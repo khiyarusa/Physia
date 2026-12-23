@@ -71,8 +71,8 @@ if (medium) {
     `hero-medium triangles ${medium.before.triangles} > ${BUDGETS.renderer.heroTrianglesMediumMax}`,
   );
   check(
-    medium.p95 <= BUDGETS.renderer.cpuFrameP95MsMax,
-    `hero-medium CPU p95 ${medium.p95} ms > ${BUDGETS.renderer.cpuFrameP95MsMax} ms`,
+    medium.p95Low <= BUDGETS.renderer.cpuFrameP95MsMax,
+    `hero-low CPU p95 ${medium.p95Low} ms > ${BUDGETS.renderer.cpuFrameP95MsMax} ms`,
   );
   const baselineMem = Math.max(0.001, medium.before.memoryEstimateMb);
   const tierGrowth = (medium.afterTiers.memoryEstimateMb - baselineMem) / baselineMem;

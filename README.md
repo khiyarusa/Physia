@@ -4,11 +4,11 @@ A jaw-dropping 3D physics laboratory you can touch: mechanics, gravity and orbit
 
 ## Status
 
-**Stage 00 (shell) built.** The repository contains the Tauri 2 + React + TypeScript strict shell, design tokens (generated CSS), fa/en i18n with RTL, typed quality tiers and budgets, settings persistence, capability probe, and CI (typecheck, lint, format, unit tests, i18n/token checks, bundle budget, Playwright screenshots, 3-OS Tauri builds).
+**Stage 01 (renderer core) built.** Stage 00 shell + Stage 01 Three.js WebGL2 renderer: PBR materials, procedural PMREM environment, soft shadows, instanced LOD pools, per-tier post chain (FXAA, bloom, SSAO, DOF), planar floor reflection, camera rig, adaptive quality controller, lazy hero demo lab and 2,500-body instancing bench, deterministic screenshot mode, context-loss recovery, and CI budgets/screenshots.
 
 - Catalog experiments shipped: **0 / 128** (labs arrive from stage 03).
-- Build stages complete: **1 / 20** (stage 00; stages 01–19 pending).
-- Unit tests: **158**; Playwright shell tests: **15** (5 committed screenshot baselines).
+- Build stages complete: **2 / 20** (stages 00–01; stages 02–19 pending).
+- Unit tests: **198**; Playwright tests: **27** (14 committed screenshot baselines).
 - Full plan: `docs/` (26 documents), stages 00–19 in `docs/stages/`, deep specs in `docs/deep/`, skills in `.opencode/skills/`.
 
 ## Development
