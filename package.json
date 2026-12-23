@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4273 --strictPort",
+    "preview": "vite preview --host 127.0.0.1 --port 4273 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && node scripts/check-css-logical.mjs",
     "format": "prettier --write .",
