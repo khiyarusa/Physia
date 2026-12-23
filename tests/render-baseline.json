@@ -1,0 +1,14 @@
+{
+  "capturedAt": "2026-12-23",
+  "notes": "Stage 01 initial renderer baseline. Deterministic draw-call/triangle/body-call counts gate >10% regressions in CI; CPU p95 values are updated from the first green CI run (SwiftShader CPU proxy varies with host load).",
+  "heroMedium": {
+    "drawCalls": 35,
+    "triangles": 10386,
+    "bodyDrawCalls": 14
+  },
+  "instancing": {
+    "drawCalls": 8,
+    "triangles": 342315,
+    "bodyDrawCalls": 2
+  }
+}

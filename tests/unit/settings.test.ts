@@ -19,6 +19,7 @@ const validSettings: SettingsV1 = {
   uiScale: 1.25,
   persianDigits: false,
   colorBlindPalette: true,
+  showPerfMeter: true,
 };
 
 beforeEach(() => {
@@ -63,6 +64,14 @@ describe('settings schema and parsing', () => {
   it('rejects an unknown schema version', () => {
     const parsed = parseSettingsJson(JSON.stringify({ ...validSettings, schema: 2 }));
     expect(parsed.notice).toBe('corrupt');
+  });
+
+  it('defaults showPerfMeter to false for older v1 payloads without it', () => {
+    const { showPerfMeter: _ignored, ...older } = validSettings;
+    void _ignored;
+    const parsed = parseSettingsJson(JSON.stringify(older));
+    expect(parsed.notice).toBeNull();
+    expect(parsed.settings.showPerfMeter).toBe(false);
   });
 
   it('falls back per field for invalid field values', () => {

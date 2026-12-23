@@ -76,7 +76,7 @@ jobs:
 
   screenshots:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -92,8 +92,10 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Build web bundle
         run: pnpm build
-      - name: Screenshot and shell invariants
+      - name: Screenshot, shell and renderer benches
         run: pnpm exec playwright test
+      - name: Render budget and regression gate
+        run: node scripts/check-render-bench.mjs
       - name: Upload screenshots and Playwright report
         if: always()
         uses: actions/upload-artifact@v4

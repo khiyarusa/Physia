@@ -98,6 +98,8 @@ export const fa: TranslationDictionary = {
   'settings.persianDigitsDesc': 'عددها را در رابط با ارقام فارسی نشان بده.',
   'settings.colorBlind': 'رنگ‌بندی کوررنگی',
   'settings.colorBlindDesc': 'برای نیرو، سرعت و میدان‌ها از رنگ‌های اوکابه–ایتو استفاده می‌کند.',
+  'settings.perfMeter': 'نمایشگر کارایی',
+  'settings.perfMeterDesc': 'نرخ فریم و آمار رندر را روی آزمایشگاه نشان می‌دهد.',
   'settings.firstRunTitle': 'زبانت را انتخاب کن',
   'settings.firstRunDesc': 'هر وقت خواستی می‌توانی از تنظیمات عوضش کنی.',
 
@@ -115,6 +117,7 @@ export const fa: TranslationDictionary = {
     'فیزیا آفلاین اجرا می‌شود. نه حساب کاربری دارد، نه ردیابی، نه هوش مصنوعی متصل.',
   'about.creatorTitle': 'سازنده',
   'about.openExternalTooltip': 'در مرورگر باز می‌شود.',
+  'about.copyTooltip': 'جزئیات برنامه و رندر را برای گزارش مشکل کپی می‌کند.',
 
   'capability.blockedTitle': 'گرافیک این دستگاه آماده نیست',
   'capability.blockedBody':
@@ -155,6 +158,27 @@ export const fa: TranslationDictionary = {
   'dock.statusReady': 'WebGL 2 آماده است',
   'dock.suggested': 'کیفیت پیشنهادی: {tier}',
   'dock.stage': 'پوستهٔ نسخهٔ {version}',
+
+  'render.loading': 'در حال آماده‌سازی آزمایشگاه سه‌بعدی…',
+  'render.canvasLabel':
+    'صحنهٔ سه‌بعدی تعاملی: جسم‌های براق بالای کف شبکه‌ای می‌چرخند. کلیدهای جهت مدار را می‌چرخانند، + و − بزرگ‌نمایی می‌کنند، ۱ ۲ ۳ نما را عوض می‌کنند و F نمایشگر کارایی را باز می‌کند.',
+  'render.dragHint': 'بکش تا بچرخی',
+  'render.restoringGraphics': 'بازگردانی گرافیک…',
+  'render.qualityAdjusted': 'کیفیت برای روان‌ماندن کار تنظیم شد',
+  'render.undo': 'بازگرداندن',
+  'render.perfToggle': 'نمایشگر کارایی (F)',
+  'render.fps': '{fps} فریم بر ثانیه',
+  'render.tier': 'رده: {tier}',
+  'render.p95': 'p95 {ms} میلی‌ثانیه',
+  'render.calls': 'فراخوانی {calls}',
+  'render.tris': 'مثلث {tris}',
+  'render.shaderFallback': 'یک جلوهٔ سفارشی اجرا نشد، پس نسخهٔ ساده‌تر نمایش داده می‌شود.',
+  'render.heroBadge': 'نمایش تصویری از پیش‌نوشته — شبیه‌سازی فیزیکی نیست',
+  'render.benchBadge': 'آزمون نمونه‌سازی: {count} جسم',
+  'render.unavailableTitle': 'نمای سه‌بعدی اجرا نشد',
+  'render.unavailableBody':
+    'صفحه را دوباره بارگذاری کن یا در تنظیمات ردهٔ کیفیت پایین‌تری انتخاب کن.',
+  'render.retry': 'بارگذاری دوباره',
 
   'a11y.canvasDescription':
     'پس‌زمینهٔ شفق فیزیا — یک گرادیان آرام و متحرک. بوم تعاملی آزمایشگاه در گام بعدی اضافه می‌شود.',

@@ -44,6 +44,18 @@ function ToastCard({ toast }: { readonly toast: ToastItem }) {
       onBlur={() => setPaused(false)}
     >
       <span className="toast__message">{message}</span>
+      {toast.action ? (
+        <button
+          type="button"
+          className="toast__action"
+          onClick={() => {
+            toast.action?.onAction();
+            dismissToast(toast.id);
+          }}
+        >
+          {t(toast.action.labelKey)}
+        </button>
+      ) : null}
       <button
         type="button"
         className="toast__dismiss"

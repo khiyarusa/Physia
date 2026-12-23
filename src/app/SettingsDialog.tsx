@@ -157,6 +157,13 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           checked={settings.colorBlindPalette}
           onChange={(checked) => void updateSettings({ colorBlindPalette: checked })}
         />
+
+        <SettingToggle
+          label={t('settings.perfMeter')}
+          description={t('settings.perfMeterDesc')}
+          checked={settings.showPerfMeter}
+          onChange={(checked) => void updateSettings({ showPerfMeter: checked })}
+        />
       </div>
     </Dialog>
   );

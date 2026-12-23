@@ -940,6 +940,22 @@ html[lang='fa'] .capability-summary__title {
   flex: 1;
 }
 
+.toast__action {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-info-text);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+}
+
+.toast__action:hover {
+  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+
 .toast__dismiss {
   display: grid;
   place-items: center;
@@ -1425,4 +1441,160 @@ html[lang='fa'] .about__section-title {
   .route-shell__card {
     padding: var(--space-24);
   }
+}
+
+/* ── Stage 01 lab / renderer shell ──────────────────────────────────────── */
+
+.lab-loading {
+  position: fixed;
+  z-index: var(--z-canvas);
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.lab-stage {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+  overflow: hidden;
+  background: var(--color-bg);
+  outline: none;
+  touch-action: none;
+}
+
+.lab-stage:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -4px;
+}
+
+.lab-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.lab-canvas:active {
+  cursor: grabbing;
+}
+
+.lab-badge {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-start: 6.2rem;
+  inset-inline-start: var(--space-24);
+  max-width: calc(100vw - 2rem);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-glass-bg-opaque);
+  pointer-events: none;
+}
+
+.lab-hint {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-end: 5.5rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-glass-bg-opaque);
+  pointer-events: none;
+  animation: fade-in var(--duration-slow) var(--ease-ease-out) both;
+}
+
+html[dir='rtl'] .lab-hint {
+  transform: translateX(50%);
+}
+
+.lab-overlay {
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  height: max-content;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-body-large);
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-glass-bg-opaque);
+}
+
+.lab-error {
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset: 0;
+  margin: auto;
+  width: min(calc(100vw - 2rem), 30rem);
+  height: max-content;
+  padding: var(--space-24);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-glass-bg-opaque);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.lab-error__title {
+  font-size: var(--font-size-title);
+  font-weight: 800;
+}
+
+.lab-error__body {
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+}
+
+.perf-pill {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-end: var(--space-16);
+  inset-inline-end: var(--space-16);
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  color: var(--color-text);
+  background-color: var(--color-glass-bg-opaque);
+  cursor: pointer;
+}
+
+.perf-pill__primary {
+  font-weight: 700;
+  color: var(--color-success-text);
+}
+
+.perf-pill__sep {
+  width: 0.2rem;
+  height: 0.2rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+/* Deep/13 glass fallback for weak/software GPUs and deterministic screenshots. */
+html[data-lab-glass='opaque'] .glass {
+  background-color: var(--color-glass-bg-opaque);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

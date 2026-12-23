@@ -9,6 +9,7 @@ export default defineConfig({
   retries: 0,
   timeout: 45_000,
   expect: {
+    timeout: 30_000,
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.001,
       animations: 'disabled',

@@ -2,6 +2,7 @@ import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import { APP_VERSION } from '../config/app';
 import { Button, IconCheck, IconCopy, IconRefresh } from '../design/components';
 import { useI18n } from '../i18n';
+import { getRendererDiagnostics } from '../render/diagnostics';
 
 interface ErrorBoundaryProps {
   readonly children: ReactNode;
@@ -23,6 +24,7 @@ export function buildDiagnostics(error: Error): string {
       platform: typeof navigator !== 'undefined' ? navigator.platform : null,
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
       url: typeof window !== 'undefined' ? window.location.href : null,
+      renderer: getRendererDiagnostics(),
     },
     null,
     2,

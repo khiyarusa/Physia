@@ -15,6 +15,7 @@ import { AppBackground } from './AppBackground';
 import { AppShell } from './AppShell';
 import { CapabilityGate } from './CapabilityGate';
 import { ErrorBoundary } from './ErrorBoundary';
+import { readScreenshotParams } from './screenshot-mode';
 
 type BootState =
   | { readonly status: 'loading' }
@@ -41,6 +42,19 @@ export function App() {
         const platform = await getPlatform();
         configureSettingsStorage(createSettingsStorage(platform));
         const notice = await useSettingsStore.getState().hydrateSettings();
+        const screenshot = readScreenshotParams(window.location.search);
+        if (screenshot.active) {
+          const current = useSettingsStore.getState().settings;
+          useSettingsStore.setState({
+            settings: {
+              ...current,
+              ...(screenshot.locale ? { language: screenshot.locale } : {}),
+              ...(screenshot.theme ? { theme: screenshot.theme } : {}),
+              ...(screenshot.tier ? { quality: screenshot.tier } : {}),
+            },
+            confirmed: true,
+          });
+        }
         const capabilities = probeCapabilities();
         let appVersion = APP_VERSION;
         try {

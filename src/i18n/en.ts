@@ -94,6 +94,8 @@ export const en = {
   'settings.persianDigitsDesc': 'Show Persian numerals in the interface.',
   'settings.colorBlind': 'Color-blind palette',
   'settings.colorBlindDesc': 'Uses Okabe–Ito colors for force, velocity, and fields.',
+  'settings.perfMeter': 'Performance meter',
+  'settings.perfMeterDesc': 'Show frame rate and renderer stats over the lab.',
   'settings.firstRunTitle': 'Choose your language',
   'settings.firstRunDesc': 'You can change this any time in Settings.',
 
@@ -111,6 +113,7 @@ export const en = {
     'Physia runs offline. There is no account, no telemetry, and no connected AI.',
   'about.creatorTitle': 'Creator',
   'about.openExternalTooltip': 'Opens in your browser.',
+  'about.copyTooltip': 'Copies app and renderer diagnostics for a bug report.',
 
   'capability.blockedTitle': "Graphics aren't ready on this device",
   'capability.blockedBody':
@@ -151,6 +154,26 @@ export const en = {
   'dock.statusReady': 'WebGL 2 ready',
   'dock.suggested': 'Suggested quality: {tier}',
   'dock.stage': 'Shell build {version}',
+
+  'render.loading': 'Preparing the 3D lab…',
+  'render.canvasLabel':
+    'Interactive 3D hero scene with glossy bodies above a grid floor. Arrow keys orbit, plus and minus zoom, 1 2 3 change view, F toggles the performance meter.',
+  'render.dragHint': 'Drag to look around',
+  'render.restoringGraphics': 'Restoring graphics…',
+  'render.qualityAdjusted': 'Quality adjusted to keep things smooth',
+  'render.undo': 'Undo',
+  'render.perfToggle': 'Performance meter (F)',
+  'render.fps': '{fps} fps',
+  'render.tier': 'Tier: {tier}',
+  'render.p95': 'p95 {ms} ms',
+  'render.calls': 'Calls {calls}',
+  'render.tris': 'Tris {tris}',
+  'render.shaderFallback': "A custom effect couldn't start, so a simpler one is shown.",
+  'render.heroBadge': 'Scripted visual demo — not a physics simulation',
+  'render.benchBadge': 'Instancing benchmark: {count} bodies',
+  'render.unavailableTitle': "The 3D view couldn't start",
+  'render.unavailableBody': 'Reload the page or choose a lower quality tier in Settings.',
+  'render.retry': 'Reload',
 
   'a11y.canvasDescription':
     'Physia aurora background — a calm animated gradient. The interactive lab canvas arrives in the next build step.',

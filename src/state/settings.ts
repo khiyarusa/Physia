@@ -21,6 +21,7 @@ export interface SettingsV1 {
   uiScale: UiScale;
   persianDigits: boolean;
   colorBlindPalette: boolean;
+  showPerfMeter: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsV1 = {
@@ -32,6 +33,7 @@ export const DEFAULT_SETTINGS: SettingsV1 = {
   uiScale: 1,
   persianDigits: true,
   colorBlindPalette: false,
+  showPerfMeter: false,
 };
 
 export type SettingsNotice = 'corrupt' | 'oversized' | null;
@@ -102,6 +104,10 @@ export function parseSettingsJson(raw: string | null): ParsedSettings {
       typeof parsed.colorBlindPalette === 'boolean'
         ? parsed.colorBlindPalette
         : DEFAULT_SETTINGS.colorBlindPalette,
+    showPerfMeter:
+      typeof parsed.showPerfMeter === 'boolean'
+        ? parsed.showPerfMeter
+        : DEFAULT_SETTINGS.showPerfMeter,
   };
   return { settings, notice: null, hasStored: true };
 }
@@ -116,6 +122,7 @@ export function serializeSettings(settings: SettingsV1): string {
     uiScale: settings.uiScale,
     persianDigits: settings.persianDigits,
     colorBlindPalette: settings.colorBlindPalette,
+    showPerfMeter: settings.showPerfMeter,
   });
 }
 
@@ -163,6 +170,9 @@ function sanitizePatch(patch: SettingsPatch): SettingsPatch {
   }
   if (typeof patch.colorBlindPalette === 'boolean') {
     clean.colorBlindPalette = patch.colorBlindPalette;
+  }
+  if (typeof patch.showPerfMeter === 'boolean') {
+    clean.showPerfMeter = patch.showPerfMeter;
   }
   return clean;
 }

@@ -62,6 +62,21 @@ const initialCssKb = initialCssBytes / 1024;
 const fontRawKb = fontRawBytes / 1024;
 const fontGzipKb = fontGzipBytes / 1024;
 
+let rendererRawKb = 0;
+let rendererGzipKb = 0;
+let rendererLazy = false;
+const initialHtml = html;
+if (fs.existsSync(assetsDir)) {
+  for (const name of fs.readdirSync(assetsDir)) {
+    if (/^three-.*\.js$/.test(name)) {
+      const file = path.join(assetsDir, name);
+      rendererRawKb = fs.statSync(file).size / 1024;
+      rendererGzipKb = gzipSize(file) / 1024;
+      rendererLazy = !initialHtml.includes(`assets/${name}`);
+    }
+  }
+}
+
 const failures = [];
 if (initialJsKb > BUDGETS.bundle.initialJsGzipKb) {
   failures.push(
@@ -76,6 +91,18 @@ if (initialCssKb > BUDGETS.bundle.initialCssGzipKb) {
 if (fontRawKb > BUDGETS.bundle.fontsTotalKb) {
   failures.push(`fonts ${fontRawKb.toFixed(1)} KB > ${BUDGETS.bundle.fontsTotalKb} KB`);
 }
+if (rendererGzipKb === 0) {
+  failures.push('renderer chunk (three-*.js) was not found in dist/assets');
+} else {
+  if (rendererGzipKb > BUDGETS.renderer.chunkMaxGzipKb) {
+    failures.push(
+      `renderer chunk ${rendererGzipKb.toFixed(1)} KB gzip > ${BUDGETS.renderer.chunkMaxGzipKb} KB`,
+    );
+  }
+  if (!rendererLazy) {
+    failures.push('renderer chunk is referenced by index.html and is not lazy-loaded');
+  }
+}
 
 const report = {
   budgets: BUDGETS.bundle,
@@ -84,6 +111,9 @@ const report = {
     initialCssGzipKb: Number(initialCssKb.toFixed(2)),
     fontsRawKb: Number(fontRawKb.toFixed(2)),
     fontsGzipKb: Number(fontGzipKb.toFixed(2)),
+    rendererChunkGzipKb: Number(rendererGzipKb.toFixed(2)),
+    rendererChunkRawKb: Number(rendererRawKb.toFixed(2)),
+    rendererChunkLazy: rendererLazy,
   },
   assets: rows,
 };
@@ -103,6 +133,9 @@ console.log(
 );
 console.log(
   `  fonts: ${fontRawKb.toFixed(2)} KB raw / ${fontGzipKb.toFixed(2)} KB gzip (budget ${BUDGETS.bundle.fontsTotalKb} KB)`,
+);
+console.log(
+  `  renderer chunk (three): ${rendererGzipKb.toFixed(2)} KB gzip / ${rendererRawKb.toFixed(2)} KB raw (budget ${BUDGETS.renderer.chunkMaxGzipKb} KB, lazy=${rendererLazy})`,
 );
 
 if (failures.length > 0) {

@@ -27,6 +27,19 @@ export const BUDGETS = {
   desktop: {
     windowsInstallerMbMax: 25,
   },
+  renderer: {
+    chunkMaxGzipKb: 450,
+    heroDrawCallsLowMax: 60,
+    heroDrawCallsMediumMax: 80,
+    heroTrianglesLowMax: 250_000,
+    heroTrianglesMediumMax: 600_000,
+    instancingBodyDrawCallsMax: 6,
+    cpuFrameP95MsMax: 6,
+    potatoFrameBudgetMs: 33.3,
+    gpuMemoryGrowthRatioMax: 0.05,
+    contextRestoreBudgetMs: 2_000,
+    perfRegressionRatioMax: 0.1,
+  },
 } as const;
 
 export type Budgets = typeof BUDGETS;

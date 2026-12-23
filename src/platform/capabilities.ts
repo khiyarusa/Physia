@@ -74,7 +74,7 @@ function probeWebGl2(): WebGlProbeResult {
 export function isScreenshotMode(
   search: string = typeof window === 'undefined' ? '' : window.location.search,
 ): boolean {
-  return new URLSearchParams(search).get('screenshot') === '1';
+  return new URLSearchParams(search).has('screenshot');
 }
 
 /**

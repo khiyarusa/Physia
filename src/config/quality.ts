@@ -111,8 +111,23 @@ export const ADAPTIVE_QUALITY = Object.freeze({
   stepUpSustainedEvaluations: 5,
   stepUpCooldownMs: 30_000,
   batteryLowPercent: 20,
-  /** Order of sacrifice inside a tier before dropping tier. */
-  sacrificeLadder: Object.freeze(['dprMinusQuarter', 'shadowThrottle', 'bloomHalfRes'] as const),
+  maxAutoTier: 'high' as QualityTier,
+  batteryCapTier: 'low' as QualityTier,
+  dprLadderStep: 0.25,
+  dprFloor: 1,
+  bloomSacrificeFactor: 0.5,
+  nominalFrameMs: 16.6,
+  ratioEpsilon: 0.0001,
+  percentScale: 100,
+  decisionLogSize: 50,
+  /** Order of sacrifice inside a tier before dropping tier (deep/01 §10). */
+  sacrificeLadder: Object.freeze([
+    'dprMinusQuarter',
+    'ssaoOff',
+    'bloomHalfRes',
+    'bloomQuarterRes',
+    'shadowThrottle',
+  ] as const),
 });
 
 export interface TierProbe {

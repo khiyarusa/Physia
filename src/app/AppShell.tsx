@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { COMMAND_PALETTE_SHORTCUT, type AppRoute } from '../config/app';
 import { guessInitialTier } from '../config/quality';
+import { RENDER_CONFIG } from '../config/render';
 import {
   IconAbout,
   IconLanguage,
@@ -10,7 +11,7 @@ import {
   Tooltip,
 } from '../design/components';
 import { useI18n, type TranslationKey } from '../i18n';
-import { toTierProbe } from '../platform/capabilities';
+import { toTierProbe, type Capabilities } from '../platform/capabilities';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import { AboutDialog } from './AboutDialog';
@@ -21,8 +22,13 @@ import { LanguageChooser } from './LanguageChooser';
 import { qualityLabelKey } from './qualityLabels';
 import { navigateToRoute, parseRoute } from './routes';
 import { RouteShell } from './RouteShell';
+import { readScreenshotParams } from './screenshot-mode';
 import { SettingsDialog } from './SettingsDialog';
-import type { Capabilities } from '../platform/capabilities';
+
+const LazyPlayLab = lazy(async () => {
+  const module = await import('./PlayLab');
+  return { default: module.PlayLab };
+});
 
 interface AppShellProps {
   readonly capabilities: Capabilities;
@@ -52,6 +58,23 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    if (route !== 'play') {
+      delete document.documentElement.dataset.labGlass;
+      return;
+    }
+    const screenshot = readScreenshotParams(window.location.search);
+    const softwareRenderer =
+      screenshot.active ||
+      (capabilities.rendererString !== null &&
+        new RegExp(RENDER_CONFIG.softwareRendererPattern, 'i').test(capabilities.rendererString));
+    if (softwareRenderer) {
+      document.documentElement.dataset.labGlass = 'opaque';
+    } else {
+      delete document.documentElement.dataset.labGlass;
+    }
+  }, [route, capabilities.rendererString]);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseRoute(window.location.hash));
@@ -107,7 +130,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
 
   return (
     <div className="app-shell" data-ready={hydrated ? 'true' : 'false'}>
-      <AppBackground />
+      {route === 'play' ? null : <AppBackground />}
 
       <a href="#main" className="skip-link">
         {t('a11y.skipToContent')}
@@ -191,6 +214,16 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
 
       {route === 'home' ? (
         <HomeScreen onOpenExternal={openExternalSafe} />
+      ) : route === 'play' ? (
+        <Suspense
+          fallback={
+            <div className="lab-loading glass" role="status">
+              {t('render.loading')}
+            </div>
+          }
+        >
+          <LazyPlayLab capabilities={capabilities} />
+        </Suspense>
       ) : (
         <RouteShell route={route} capabilities={capabilities} />
       )}

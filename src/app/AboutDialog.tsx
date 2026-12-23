@@ -1,6 +1,8 @@
 import { CREATOR_HANDLES, CREATOR_LINKS } from '../config/app';
-import { Button, Dialog, IconTelegram } from '../design/components';
+import { Button, Dialog, IconCopy, IconTelegram } from '../design/components';
 import { useI18n } from '../i18n';
+import { getRendererDiagnostics } from '../render/diagnostics';
+import { useToastStore } from '../state/toasts';
 
 interface AboutDialogProps {
   readonly open: boolean;
@@ -10,7 +12,26 @@ interface AboutDialogProps {
 }
 
 export function AboutDialog({ open, onClose, appVersion, onOpenExternal }: AboutDialogProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const pushToast = useToastStore((state) => state.pushToast);
+  const copyDiagnostics = async () => {
+    const payload = JSON.stringify(
+      {
+        app: 'Physia',
+        version: appVersion,
+        language,
+        renderer: getRendererDiagnostics(),
+      },
+      null,
+      2,
+    );
+    try {
+      await navigator.clipboard.writeText(payload);
+      pushToast('error.copied');
+    } catch {
+      pushToast('error.copyFailed');
+    }
+  };
   return (
     <Dialog
       open={open}
@@ -24,6 +45,15 @@ export function AboutDialog({ open, onClose, appVersion, onOpenExternal }: About
         <p className="about__version num">{t('about.version', { version: appVersion })}</p>
         <p className="about__line">{t('about.license')}</p>
         <p className="about__line about__muted">{t('about.licenseNote')}</p>
+        <div className="about__links">
+          <Button
+            icon={<IconCopy size={18} />}
+            tooltip={t('about.copyTooltip')}
+            onClick={() => void copyDiagnostics()}
+          >
+            {t('error.copy')}
+          </Button>
+        </div>
 
         <section className="about__section">
           <h3 className="about__section-title">{t('about.privacyTitle')}</h3>

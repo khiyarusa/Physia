@@ -78,8 +78,8 @@ describe('App shell', () => {
     await seedSettings({ language: 'en' });
     const user = userEvent.setup();
     renderShell();
-    await user.click(screen.getByTestId('home-choice-play'));
-    expect(screen.getByTestId('route-shell-play')).toBeInTheDocument();
+    await user.click(screen.getByTestId('home-choice-learn'));
+    expect(screen.getByTestId('route-shell-learn')).toBeInTheDocument();
     expect(screen.getByText('WebGL 2 graphics')).toBeInTheDocument();
     expect(screen.getByText('Suggested quality')).toBeInTheDocument();
     expect(screen.getByText('High')).toBeInTheDocument();
@@ -348,6 +348,18 @@ describe('shell components', () => {
     expect(String(writeText.mock.calls[0]?.[0])).toContain('boom-test');
     expect(await screen.findByText('Diagnostics copied')).toBeInTheDocument();
     consoleSpy.mockRestore();
+  });
+
+  it('runs a toast action and dismisses the toast', () => {
+    const onAction = vi.fn();
+    useToastStore.getState().pushToast('render.qualityAdjusted', undefined, {
+      labelKey: 'render.undo',
+      onAction,
+    });
+    render(<ToastViewport />);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(useToastStore.getState().toasts).toHaveLength(0);
   });
 
   it('renders Button labels', () => {
