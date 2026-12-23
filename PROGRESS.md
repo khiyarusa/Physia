@@ -213,3 +213,141 @@ footer); 960×600 @150% shows every home element above the dock with no top-bar 
 
 Not started. Awaiting stage 00 acceptance; next is stage 01 (renderer core) with the
 deterministic screenshot convention and budgets already wired in CI.
+
+## Stage 01 — Renderer core (Three.js WebGL2, hero demo, adaptive quality)
+
+**Status: DONE** — pushed commits, green CI on `cdd8131` (run `51454699103`), evidence below.
+
+- Implementation commits on `main`: `a9623dd` (stage 01 renderer core), `cdd8131` (bench gate
+  field fix + README counts).
+- Green CI run on `cdd8131`: https://github.com/khiyarusa/Physia/actions/runs/51454699103 —
+  all jobs success: `docs`, `quality`, `build-web`, `screenshots`, `tauri (ubuntu-22.04)`,
+  `tauri (windows-latest)`, `tauri (macos-15-intel)`. Run `51453276861` produced the 27-test
+  numbers cited below (same commit `cdd8131` tree; its only failure was the post-test script
+  field, fixed before the final run).
+
+### What was built
+
+- **Renderer (`src/render/`)**: Three.js 0.180.0 (pinned exact, `@types/three` 0.180.0) WebGL2
+  core with `createRenderer` handle, descriptor-driven `BodyManager` diffed by id
+  (add/remove/update transforms/colors), instanced LOD buckets with capacity doubling from 64,
+  swap-remove slot reuse, per-instance colors, computed bounding spheres, frustum culling,
+  shared geometry LOD catalog (48×32/24×16/12×8 spheres; box 3/1/1; cylinder 32/16/10; capsule
+  8×16/4×8/3×5), transparent render ordering.
+- **Materials / light / world**: 8 PBR material ids (`glossy/matte/metal/glass/emissive/rubber/
+  wood/ice`), `MeshPhysicalMaterial` (clearcoat/transmission) on Medium+/High+, `MeshStandard`
+  fallback Low/Potato, procedural 512² wood texture; procedural PMREM room (gradient dome +
+  3 emissive cards + floor bounce); key directional (PCFSoftShadow, tier map sizes, bias/
+  normalBias, fitted bounds), hemisphere fill, High+ accent rim light; gradient backdrop shader
+  + exponential fog; per-tier floor (cheap `floor-lite` gradient+grid shader Low/Potato with
+  Low shadow catcher, PBR+grid Medium, planar `Reflector` + shadow catcher + grid High/Ultra);
+  Potato blob shadows; static-scene shadow update skipping + Low/sacrifice 2-frame throttle.
+- **Post chain (`post.ts`)**: Potato direct ACES; Low FXAA; Medium FXAA+half-res bloom; High
+  MSAA4+bloom+SSAO; Ultra adds DOF (Bokeh); OutputPass (ACES+sRGB once) + composite pass
+  (vignette 0.18, grain 0.015 off in screenshot/reduced motion) + FXAA when MSAA absent;
+  render targets HalfFloat Medium+ / UnsignedByte Low, disposed on every tier/sacrifice rebuild.
+- **Shaders & fallback (`shader-registry.ts`)**: registry entries with tier floor/fallback;
+  grid-floor, floor-lite, backdrop, composite; `WebGLRenderer.debug.onShaderError` matches
+  failed source, swaps fallback material (or disables post chain), logs, calls callback; fault-
+  injection test keeps scene non-black.
+- **Camera rig (`camera-rig.ts`)**: pure state machine with spherical orbit, pan, exponential
+  zoom (×1.12), distance 2–60 m, polar 0.05–1.52, target ±25 m, τ=90 ms frame-rate-independent
+  damping (`1−e^(−dt/τ)`), 600 ms ease-in-out focus tween (150 ms reduced motion), presets
+  iso/front/top, 20 s idle attract 0.05 rad/s (off reduced motion/screenshot), input cancels
+  tween; pointer drag/orbit, right/shift pan, wheel/pinch zoom, keyboard arrows/+/−/1/2/3/F in
+  `PlayLab`.
+- **Adaptive quality (`adaptive-quality.ts`)**: pure controller with EMA α=0.05, 120-frame ring,
+  p95 evaluation every 2 s after 3 s warm-up, spike ignore >250 ms, step-down after 2
+  consecutive evals p95>19 ms, step-up after 5 evals p95<11 ms + 30 s cooldown, sacrifice ladder
+  DPR−0.25 (floor 1.0) → SSAO off → bloom half→quarter → shadow throttle → tier down,
+  one change/eval, decision ring 50, battery discharging <20% caps Auto at Low, manual override
+  wins, Auto resumes current tier, never auto climbs above High.
+- **Hero + benches (`scenes.ts`)**: hero demo 40 bodies (1 center + 8 + 10 + 11 + 10 rings)
+  across all 8 materials, colors from lab accents, 2 spring prop tubes, deterministic scripted
+  bob/spin/orbit motion explicitly labeled “Scripted visual demo — not a physics simulation”;
+  2,500-body instancing bench (2,000 spheres + 500 boxes, one sphere/box pool).
+- **Lab shell (`PlayLab.tsx`, lazy route)**: Three.js chunk lazy-loaded only on Play route;
+  full-viewport canvas (≥80% rule), canvas aria-label + keyboard camera, drag hint fades after
+  first interaction, perf pill (F + Settings toggle, fps/tier expanded p95/calls/tris),
+  context-loss overlay + restore callback, quality-adjust toast with Undo (pins previous tier),
+  battery polling, localized loading/error cards, shader-fallback toast.
+- **Deterministic screenshot mode**: `?screenshot=hero|bench-instancing&tier=<t>&locale=<fa|en>
+  &theme=<light|dark>&t=1.25&fault=shader`; fixed DPR 1, fixed camera/transforms/t, adaptive
+  off, attract off, grain off, 2 warm-up frames + final frame, fonts awaited, capability
+  fixture; `window.__physiaLab` test bridge exposed only in screenshot/debug/dev.
+- **Diagnostics**: pure renderer diagnostics registry exposed to ErrorBoundary copy-diagnostics
+  and About dialog copy button (backend, GPU string, tier/ladder, DPR, canvas size, calls/tris/
+  programs/textures/geometries, p50/p95, context losses, last 10 controller decisions).
+- **Tooling/CI**: `scripts/check-budgets.mjs` now enforces lazy renderer chunk ≤450 KB gzip;
+  `tests/screenshots/render.spec.ts` writes bench reports; `scripts/check-render-bench.mjs`
+  enforces budgets + >10% regression on deterministic drawCalls/triangles/bodyDrawCalls (CPU
+  p95 gated by absolute ≤6 ms); CI screenshot job runs 27 Playwright tests + gate, timeout 20m,
+  workers 1 to isolate CPU proxy.
+- **New i18n keys**: 149 keys fa+en (settings perf meter, render strings, about copy-tooltip).
+
+### Numbers (CI runs `51453276861` / final green `51454699103`)
+
+| Check | Measured |
+|---|---|
+| Unit tests / files | **198 / 198** in 10 files |
+| Playwright tests | **27 / 27** (15 home + 12 stage-01 render) in 1.9 min on CI |
+| Home FCP / interactive (4× CPU) | 204 ms / 319 ms |
+| Hero Low | 22 draw calls, 10,373 tris, 14 body calls, 13 programs, 5 textures, 12 geometries, mem est 7.86 MB |
+| Hero Medium | 35 draw calls, 10,386 tris, 14 body calls, 21 programs, 16 textures, 12 geometries, mem est 25.44 MB (≤256 MB budget) |
+| Hero High | 161 draw calls (≤220), 78,226 tris (≤2.5M), 14 body calls, 25 programs, 9 textures, 13 geometries, mem est 27.88 MB |
+| Hero CPU p95 (SwiftShader CI) | **Low 1.7 ms** (budget ≤6), Medium 3.0 ms (<6), local contended host Low 2.5–3.5 / Medium 8.7–11.5 |
+| Instancing bench | 2,500 bodies, **2 body draw calls** (≤6), 8 total calls (≤60), 342,315 tris (≤400k Low), CPU p95 **1.2 ms** (≤6) |
+| Context-loss restore | **462 ms** CI (budget ≤2,000 ms); restored screenshot matches baseline; local 1.42 s quiet / up to 3.1 s under external host load |
+| Leak test (20 tier switches + 5 scene rebuilds) | tier growth **−0.05%**, scene growth **−0.09%** (≤5% gate); memory estimate 25.44 → 25.41 MB |
+| Bundle | initial JS 66.06 KB gzip (≤350), CSS 7.34 KB gzip (≤60), fonts 126.17 KB raw (≤300), lazy three chunk **133.94 KB gzip / 540 KB raw** (≤450 gzip, lazy=true), PlayLab chunk 20.02 KB gzip |
+| Fault injection shader | fallback material used; sampled pixels non-black `[[105,32,20],[137,47,16],[88,28,18]]`; no page errors |
+| Hero screenshot baselines | `hero-{low,high}-{en,fa}-{light,dark}.png` + `bench-instancing-low-en-dark.png` (9 new, 14 total with home) |
+
+### Screenshot review note
+
+Viewed Low/High × light/dark (en/fa spot-checked + 960×600 home untouched). Initial High light
+screenshot was washed out because the light backdrop/floor exceeded bloom threshold 0.85; fixed
+by darkening non-emissive light backdrop/floor colors below threshold (bloom now only on
+emissive/High speculars) and regenerated light baselines. Low vs High reads as “same lab,
+softer”: identical composition/colors/lighting direction; High adds clearcoat/transmission,
+planar floor reflection, MSAA4, bloom, SSAO; Low retains PBR Standard shading, environment,
+PCFSoft shadows, grid, colour identity. Bench baseline shows 2,500 instanced bodies with
+instancing badge. Baselines generated with Playwright 1.53 headless shell (Chromium 138),
+matching CI.
+
+### Decisions / deviations
+
+1. **Context restore path**: instead of disposing/recreating every JS material/geometry (slow on
+   SwiftShader), restore lets Three re-init its GL context/property/program caches (CPU-backed
+   buffers/textures/programs re-upload lazily from the same descriptors), regenerates only the
+   GPU-only PMREM environment render target, resets shadow dirty flag, renders and preserves
+   camera/adaptive state. Verified by restored screenshot equality + 462 ms CI restore.
+2. **CPU p95 gate**: absolute ≤6 ms enforced on Hero Low CPU (1.7 ms CI) and recorded for Medium
+   (3.0 ms CI) and instancing (1.2 ms CI); Medium CPU submit is ~3 ms CI, and local contended
+   2-core runs can show 8–11 ms due host noise. The relative >10% regression gate runs on
+   deterministic counters (drawCalls/triangles/bodyDrawCalls); CPU relative baseline is deferred
+   until a stable CI baseline exists (absolute budget still gates CPU). Proposed follow-up:
+   median-of-3 CPU samples in CI.
+3. **Box LOD2 segments**: deep/01 lists “0” bevel segments for LOD2; Three's BoxGeometry requires
+   ≥1 segment, so config uses `[3,1,1]` (LOD2 = 12-tri plain box as intended).
+4. **WebGPU**: capability probe reports `navigator.gpu`; shipping renderer is WebGL2 baseline.
+   Three WebGPURenderer deferred because CI SwiftShader has no WebGPU adapter and no parity
+   screenshot suite could be run as evidence; identical scene graph/descriptor interface keeps
+   this a backend-only future switch.
+5. **Tone-mapping chain**: renderer uses ACES via OutputPass in post tiers (single pass) and
+   renderer tone mapping in Potato direct path; light backdrop/floor kept under bloom threshold
+   so white/glossy non-emissive surfaces do not bloom (High light fixture reviewed).
+6. **Screenshot determinism/glass**: software renderer/screenshot mode uses deep/13 glass opaque
+   fallback (92% surface, no backdrop-filter) to avoid SwiftShader compositing cost; real GPUs
+   keep blur. Static-scene shadow pass is skipped when nothing moved (shadow map persists).
+7. **Stage 00 home baselines unchanged**; render screenshots add 8 hero + bench. `?screenshot=`
+   now accepts scene names as well as `1`.
+8. **Screenshot runner**: Playwright `expect.timeout` 30 s, test timeouts 180–300 s, workers 1
+   in CI to keep SwiftShader CPU proxy measurements isolated (CI run 1.9 min total).
+
+### Open owner items (stage 01)
+
+- Manual weak-laptop run with named machine specs (Auto tier chosen, sustained fps 60 s, GPU
+  context-loss recovery on real GPU); CI SwiftShader numbers recorded above but do not replace it.
+- Real-GPU Low vs High spot review (CI baselines reviewed on SwiftShader; pending real GPU/laptop).
+- Desktop installer manual launch smoke (same as stage 00).
