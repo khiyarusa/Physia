@@ -1,0 +1,17 @@
+node_modules
+dist
+src-tauri/target
+playwright-report
+test-results
+docs
+prompts
+pnpm-lock.yaml
+PROGRESS.md
+README.md
+README.fa.md
+AGENTS.md
+src/styles/tokens.css
+tests/screenshots/baselines
+src/assets/fonts
+.github
+.opencode

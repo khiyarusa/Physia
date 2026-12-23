@@ -1,0 +1,61 @@
+{
+  "name": "physia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Physia — a 3D physics laboratory you can touch, in Persian and English.",
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4273 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && node scripts/check-css-logical.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:screenshots": "playwright test",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:tokens": "node scripts/gen-tokens.mjs --check",
+    "generate:tokens": "node scripts/gen-tokens.mjs",
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@tauri-apps/plugin-opener": "2.7.3",
+    "@tauri-apps/plugin-store": "2.5.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.29.0",
+    "@playwright/test": "1.53.0",
+    "@tauri-apps/cli": "2.13.1",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@types/node": "22.15.30",
+    "@types/react": "18.3.23",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.5.2",
+    "eslint": "9.29.0",
+    "eslint-plugin-import-x": "4.15.1",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "16.2.0",
+    "jsdom": "26.1.0",
+    "prettier": "3.5.3",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.34.1",
+    "vite": "6.3.5",
+    "vitest": "3.2.3"
+  }
+}

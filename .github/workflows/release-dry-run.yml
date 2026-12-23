@@ -1,0 +1,30 @@
+name: Release dry run
+
+on:
+  workflow_dispatch:
+
+jobs:
+  web-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build web bundle
+        run: pnpm build
+      - name: Enforce bundle budgets
+        run: pnpm check:budgets
+      - name: Upload dry-run web artifact (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dry-run-web
+          path: dist
+          if-no-files-found: error
+          retention-days: 7

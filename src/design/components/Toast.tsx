@@ -1,0 +1,71 @@
+import { useEffect, useRef, useState } from 'react';
+import { TOAST_LIFE_MS } from '../../config/app';
+import { useI18n } from '../../i18n';
+import { useToastStore, type ToastItem } from '../../state/toasts';
+import { IconClose } from './Icons';
+
+function ToastCard({ toast }: { readonly toast: ToastItem }) {
+  const { t } = useI18n();
+  const dismissToast = useToastStore((state) => state.dismissToast);
+  const [paused, setPaused] = useState(false);
+  const remainingRef = useRef(TOAST_LIFE_MS);
+  const startedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (paused) {
+      return;
+    }
+    startedAtRef.current = Date.now();
+    const timer = setTimeout(
+      () => {
+        dismissToast(toast.id);
+      },
+      Math.max(0, remainingRef.current),
+    );
+    return () => {
+      clearTimeout(timer);
+      if (startedAtRef.current !== null) {
+        const elapsed = Date.now() - startedAtRef.current;
+        remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+      }
+    };
+  }, [paused, dismissToast, toast.id]);
+
+  const message = t(toast.messageKey, toast.params);
+
+  return (
+    <div
+      className="toast"
+      role="status"
+      aria-live="polite"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <span className="toast__message">{message}</span>
+      <button
+        type="button"
+        className="toast__dismiss"
+        aria-label={t('common.close')}
+        onClick={() => dismissToast(toast.id)}
+      >
+        <IconClose size={14} />
+      </button>
+    </div>
+  );
+}
+
+export function ToastViewport() {
+  const toasts = useToastStore((state) => state.toasts);
+  if (toasts.length === 0) {
+    return null;
+  }
+  return (
+    <div className="toast-viewport">
+      {toasts.map((toast) => (
+        <ToastCard key={toast.id} toast={toast} />
+      ))}
+    </div>
+  );
+}

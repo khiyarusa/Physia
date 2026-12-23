@@ -1,5 +1,13 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   docs:
     runs-on: ubuntu-latest
@@ -13,3 +21,149 @@ jobs:
           test $(ls docs/*.md | wc -l) -ge 26
           test $(ls docs/stages/*.md | wc -l) -ge 20
           test $(ls .opencode/skills/*/SKILL.md | wc -l) -ge 15
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint (ESLint + logical CSS)
+        run: pnpm lint
+      - name: Format check
+        run: pnpm format:check
+      - name: i18n completeness
+        run: pnpm check:i18n
+      - name: Token freshness
+        run: pnpm check:tokens
+      - name: Unit tests
+        run: pnpm test:unit
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build web bundle
+        run: pnpm build
+      - name: Bundle budget
+        run: pnpm check:budgets
+      - name: Upload web build and bundle report
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: |
+            dist
+            dist/reports/bundle-report.json
+          if-no-files-found: error
+
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build web bundle
+        run: pnpm build
+      - name: Screenshot and shell invariants
+        run: pnpm exec playwright test
+      - name: Upload screenshots and Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-report
+          path: |
+            tests/screenshots/baselines
+            playwright-report
+            test-results
+          if-no-files-found: warn
+          retention-days: 14
+
+  tauri-build:
+    name: tauri (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: deb,appimage
+            artifact: physia-linux
+          - os: macos-latest
+            bundles: dmg
+            artifact: physia-macos
+          - os: windows-latest
+            bundles: nsis
+            artifact: physia-windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install Linux Tauri dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ matrix.os }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build Tauri bundles
+        run: pnpm tauri build --ci --bundles ${{ matrix.bundles }}
+      - name: Check Windows installer size budget
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path src-tauri/target/release/bundle/nsis -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw 'No NSIS installer produced' }
+          node scripts/check-installer-size.mjs $installer.FullName
+      - name: Upload bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            src-tauri/target/release/bundle/**/*.deb
+            src-tauri/target/release/bundle/**/*.AppImage
+            src-tauri/target/release/bundle/**/*.dmg
+            src-tauri/target/release/bundle/**/*.exe
+            src-tauri/target/release/bundle/**/*.msi
+          if-no-files-found: error
+          retention-days: 14

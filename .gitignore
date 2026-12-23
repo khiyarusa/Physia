@@ -3,3 +3,9 @@ dist/
 target/
 *.log
 .env
+src-tauri/target/
+test-results/
+playwright-report/
+blob-report/
+.DS_Store
+src-tauri/gen/
