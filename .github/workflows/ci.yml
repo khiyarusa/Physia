@@ -1,0 +1,15 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Specification completeness check
+        run: |
+          ls docs/*.md | wc -l
+          ls docs/stages/*.md | wc -l
+          ls .opencode/skills/*/SKILL.md | wc -l
+          test $(ls docs/*.md | wc -l) -ge 26
+          test $(ls docs/stages/*.md | wc -l) -ge 20
+          test $(ls .opencode/skills/*/SKILL.md | wc -l) -ge 15
