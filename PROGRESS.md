@@ -10,17 +10,23 @@
 
 ### Commits and CI
 
-- Implementation commits on `main`:
+- Implementation / fix commits on `main`:
   - `d642166` — stage 00 scaffold (app shell, tokens, i18n, settings, platform, Tauri shell, CI, tests, baselines).
   - `d109aa7` — CI screenshots runner pinned to `ubuntu-24.04`, Node 22 in CI (`ubuntu-latest` moved to 26.04, unsupported by Playwright 1.53).
   - `a897aa4` — Vite preview bound to `127.0.0.1` for Playwright `webServer`.
   - `2688c84` — deterministic screenshot capability fixture (`?screenshot=1`) + test (158 unit tests).
   - `8aba0a7` — regenerated all 5 baselines under the deterministic fixture.
-- Green CI run for `8aba0a7`: https://github.com/khiyarusa/Physia/actions/runs/51398651034
-  (run ID `51398651034`) — all jobs success: `docs`, `quality`, `build-web`, `screenshots`,
-  `tauri (ubuntu-22.04)`, `tauri (macos-latest)`, `tauri (windows-latest)`.
-- Evidence commit (this PROGRESS update + artifact glob cleanup) is pushed after that run; CI on
-  the pushed branch head must be green as well (check Actions on `main`).
+  - `7d032e9` — stage 00 PROGRESS evidence + narrowed Tauri artifact upload globs.
+  - `4c5f580` — pin macOS Tauri runner to `macos-15` after `macos-latest` (`macos-26-arm64`) sat queued past GitHub's 15-minute limit.
+  - `dffb8c1` — pin macOS runner to `macos-15-intel` (x64): arm64 hosted runners stayed queued/cancelled; x64 runner started immediately and built the DMG.
+- Green CI run on implementation head `dffb8c1`:
+  https://github.com/khiyarusa/Physia/actions/runs/51412290733 (run ID `51412290733`) — all jobs
+  success: `docs`, `quality`, `build-web`, `screenshots`, `tauri (ubuntu-22.04)`,
+  `tauri (macos-15-intel)`, `tauri (windows-latest)`.
+- Earlier full green run on `8aba0a7`: https://github.com/khiyarusa/Physia/actions/runs/51398651034
+  (run ID `51398651034`) — source of the measurements table below.
+- This PROGRESS update is the evidence commit pushed after `dffb8c1`; CI on the branch head
+  must be green as well (check Actions on `main`).
 
 ### What was built
 
@@ -115,16 +121,21 @@ Human review note: all five viewed after final regeneration. Light and dark auro
 glass cards with accent glows; fa RTL fully mirrored (brand/nav/actions, cards, arrows,
 footer); 960×600 @150% shows every home element above the dock with no top-bar clipping.
 
-### Desktop artifacts (run `51398651034`)
+### Desktop artifacts (run `51412290733`, final head)
 
-- Windows NSIS: `Physia_0.1.0_x64-setup.exe` — **2,533,692 bytes (2.42 MiB)**, budget ≤25 MB.
-- macOS DMG: `Physia_0.1.0_aarch64.dmg` — **5,233,825 bytes (4.99 MiB)**.
+- Windows NSIS: `Physia_0.1.0_x64-setup.exe` — **2,533,692 bytes (2.42 MiB)** (run `51398651034`; budget ≤25 MB).
+- macOS DMG: `Physia_0.1.0_x64.dmg` — **5,323,686 bytes (5.08 MiB)** (run `51412290733`; an
+  earlier arm64 build `Physia_0.1.0_aarch64.dmg` = 5,233,825 bytes exists in run `51398651034`).
 - Linux AppImage: `Physia_0.1.0_amd64.AppImage` — **83,307,000 bytes (79.4 MiB)**.
 - Linux deb: `Physia_0.1.0_amd64.deb` — **5,199,110 bytes (4.96 MiB)**.
-- Tauri job durations: Windows 2m46s; Linux 5m56s; macOS 1m20s active (queued 10m03s on
-  GitHub-hosted mac capacity); run wall time 11m23s from first job start to last finish
-  (target <12 min). Note: run `51398651034` uploaded an extra Linux `linuxdeploy` helper found
-  by a recursive `**/*.AppImage` glob; evidence commit narrows upload globs to installer paths.
+- Tauri job durations: Windows 2m46s; Linux 5m56s (run `51398651034`); final run `51412290733`
+  Windows ~3m03s / Linux ~2m58s / macOS x64 cold build 13m03s. Hosted arm64 macOS runners
+  (`macos-latest`/`macos-15`) were starved >15 min and auto-cancelled, so the macOS matrix entry
+  is pinned to `macos-15-intel` (x64 DMG still runs on macOS 12+ and Apple Silicon via Rosetta);
+  Rust cache is keyed per OS so later runs reuse the x64 build cache. The run `51398651034` was
+  11m23s first-to-last (target <12 min); the cold x64 macOS build run was 13m04s (honest delta,
+  expected to drop on warm cache). Artifact glob cleanup from `7d032e9` is active in the final
+  run (Linux artifact no longer contains `linuxdeploy` helpers).
 - Local `cargo check` on this headless 2-core server could not start (missing system
   `glib-2.0.pc` / GTK/WebKit dev libraries, no sudo); the three OS CI jobs compiled and bundled
   green with `cargo --locked` in CI.
@@ -169,7 +180,11 @@ footer); 960×600 @150% shows every home element above the dock with no top-bar 
    suggested-quality readout in the dock is host-independent (local 2-core vs CI). Stage 01's
    fuller deterministic screenshot mode will reuse this convention.
 7. **CI runner pins:** screenshot job on `ubuntu-24.04` (Playwright 1.53 does not install on
-   GitHub's new `ubuntu-latest` 26.04); CI Node 22 (engines still ≥20).
+   GitHub's new `ubuntu-latest` 26.04); CI Node 22 (engines still ≥20); macOS Tauri job pinned to
+   `macos-15-intel` because hosted arm64 `macos-latest`/`macos-15` runners were queue-starved
+   past GitHub's 15-minute limit (job name differs from the literal `macos-latest` in stage 00;
+   artifact is still a macOS x64 DMG). CI on Node 20 deprecation warnings from upstream actions
+   (checkout/setup-node/upload-artifact/pnpm setup) is informational only.
 8. **Master icon:** source master is `src-tauri/icons/source.svg` rendered to `source.png`
    (512×512), then Tauri CLI generated all platform icons; mobile/extra Windows tiles removed.
 
@@ -177,7 +192,7 @@ footer); 960×600 @150% shows every home element above the dock with no top-bar 
 
 - **Branch protection:** not changed (agent must not change repo settings). Suggested required
   checks: `docs`, `quality`, `build-web`, `screenshots`, `tauri (ubuntu-22.04)`,
-  `tauri (macos-latest)`, `tauri (windows-latest)`.
+  `tauri (macos-15-intel)`, `tauri (windows-latest)`.
 - **Manual desktop smoke:** not run on this headless Linux server (no display/WebKitGTK dev
   libs). Web build smoke (fa↔en live RTL, light/dark theme, persistence across reload) is
   automated in Playwright; desktop installers were built in CI. Owner checklist: install
