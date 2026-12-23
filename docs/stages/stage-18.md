@@ -1,16 +1,372 @@
-# Stage 18: Content completion
+# Stage 18 — Content Completion (experiments, missions, fa/en text, About)
 
-## Deliverable
-All labs to full experiment/mission counts, fa/en text review, creator corner, About.
+> Base docs: `docs/20-content-authoring.md`, `docs/18-missions-learning.md`,
+> `docs/01-product-requirements.md`, lab docs `docs/10`–`docs/17`,
+> `docs/21-i18n-accessibility.md`; deep docs 09 (i18n/QA) and 10
+> (release/security/content gates).
+> `AGENTS.md` rules apply: High thinking, small steps, this stage only;
+> done = pushed commit + green CI + `PROGRESS.md` evidence. Content is
+> hand-authored and honest — no auto-generated filler presented as depth,
+> no inflated counts; every number in README/UI comes from a script over
+> real content files.
 
-## Rules
-- Read AGENTS.md and the linked docs before coding; this stage only, no skipping, no merging stages.
-- Thinking level High. Small steps, commit and push at stage end; stage counts as done only with pushed commit + green CI + PROGRESS.md evidence.
-- Beginner-first tidy UI, canvas >=80%, floating panels, fa/en RTL, human error messages.
-- Honest physics: document model and limits; analytic checks where formulas exist.
-- Performance budgets from docs/07-performance.md are gates, not goals.
-- Screenshots in CI for every visual change; no stubs, no inflated counts.
+## 1. Goal
 
-## Acceptance
-- Tests for this stage pass locally and in CI; screenshots reviewed; budgets green.
-- PROGRESS.md updated with evidence (commit, CI run, test counts, screenshots).
+Bring every lab to its full, promised content depth so Physia 1.0 is a
+complete learning product, not eight demos: each lab ships its full set
+of guided experiments and missions in Persian and English, every text
+reviewed for plain language and physics honesty, the curriculum paths
+coherent end-to-end, and the About/creator corner finished. Exit proof
+is a content manifest generated from the files themselves, analytic
+checks behind every experiment's numbers, and a beginner walking each
+curriculum path without hitting a stub, a missing translation, or a
+mission that cannot be completed as written.
+
+## 2. Scope
+
+- Content completion per lab to the counts in §5.2 (experiments,
+  missions, presets/gallery scenes), authored as versioned data
+  (JSON + fa/en markdown), never hard-coded in components.
+- fa/en text review of 100% of content strings: accuracy, plain
+  language, terminology consistency with the stage 16 glossary, ZWNJ
+  and script correctness, honest model-limit cards.
+- Curriculum paths (school, university intro, curious adult) wired
+  start-to-finish with progress, prerequisites, and unlock logic tested.
+- Quiz cards (predict-then-run), 3-level hints, solution replays, star
+  criteria — present and completable for every mission.
+- About screen + creator corner: Amin, Telegram @mozrd, Rubika
+  @angosht0, version, licenses, honest capability summary, fa/en.
+- Content validation gates in CI: schema, counts, translation parity,
+  analytic checks, screenshot per experiment, link/asset integrity.
+
+## 3. Non-goals
+
+- No new labs or physics models; depth within the 8 promised labs only.
+  A content idea needing a new solver is logged for v2, not hacked in.
+- No release packaging/signing/store submission (stage 19).
+- No machine-translated filler: if a text cannot be written well in
+  both languages now, the item is cut and counts adjusted honestly —
+  never shipped half-translated.
+- No user-generated-content platform, cloud gallery, or accounts;
+  gallery = bundled scenes + user's own local scenes.
+- No difficulty-by-obscurity: missions test physics insight, not
+  pixel-hunting or reading tiny text (stage 16 guarantees hold).
+
+## 4. Prerequisites (verify, do not assume)
+
+- [ ] Stages 00–17 pushed, CI green; stage 17 defect log shows zero
+      open Critical/Major (content built on a stable core).
+- [ ] Content schema + validator exist (`docs/20-content-authoring.md`);
+      authoring checklist fields enforced: goal, setup, expected
+      observation, law, limits, hints, solution, screenshot.
+- [ ] Stage 16 glossary + i18n parity gates green; new content strings
+      enter through the same catalogs, never inline.
+- [ ] Analytic-check harness can assert an experiment's expected values
+      headlessly (deterministic sim, fixed seed).
+- [ ] Current content manifest generated as the baseline: real counts
+      per lab/locale today, gaps listed — the stage plan is the diff.
+
+## 5. Detailed tasks
+
+### 5.1 Content model & authoring discipline
+
+- [ ] One content package per lab: experiments, missions, presets,
+      quizzes, texts (fa/en), thumbnails/screenshots, analytic checks —
+      schema-versioned, validated in CI with file/line errors.
+- [ ] Every experiment declares: id, lab, title, one-sentence goal,
+      setup scene ref, steps, expected observation, the law in plain
+      words, model limits card, predict-quiz, 3 hints, solution,
+      estimated minutes, difficulty, curriculum tags, glossary terms.
+- [ ] Every mission declares: story hook, checkable goal predicate
+      (machine-verified, not self-reported), constraints, 3 hint levels,
+      solution replay scene, star criteria (e.g. fewest parts/fastest)
+      with thresholds proven achievable by the solution replay.
+- [ ] IDs stable and never reused; renaming content keeps progress
+      mapping; removed content migrates progress kindly (stage 17 rules).
+- [ ] No content hard-coded in components; UI renders from manifest;
+      counts in UI/README generated by script (build fails if a
+      hand-written count disagrees with the manifest).
+
+### 5.2 Per-lab completion targets (minimums, hand-authored)
+
+Each lab: ≥10 guided experiments, ≥8 missions, ≥4 presets/gallery
+scenes, predict-quiz in ≥half the experiments — all fa+en. Sandbox:
+≥12 starter assemblies + ≥8 build challenges instead of experiments.
+Relativity & Quantum: same counts, every item carrying its
+shows/does-not-show card. Targets are floors; quality gates (§7)
+decide done, not raw count — 10 shallow items fail this stage.
+
+- [ ] Mechanics: projectile range, incline friction, elastic/inelastic
+      collisions, pendulum period, spring oscillator, torque/balance,
+      center of mass, energy conversion, circular motion, rotational
+      inertia — vector overlays + energy bars used, not just present.
+- [ ] Gravity & Orbits: Earth–Moon, scaled solar system (labeled
+      scale), binary stars, escape velocity, Kepler laws, tidal demo,
+      lensing visual (labeled model), galaxy collision preset,
+      orbit-editor challenges with predicted-trajectory checks.
+- [ ] Fluids: buoyancy/Archimedes, pressure vs depth, Bernoulli tube,
+      viscosity race, surface tension, wave maker, drain/pump,
+      laminar vs turbulent coloring, floating-body stability.
+- [ ] Waves & Optics: ripple interference, double-slit, standing
+      waves, lens imaging, mirror, prism dispersion, Snell/TIR,
+      Doppler (audio optional + visual equivalent), resonance.
+- [ ] Electricity & Magnetism: Ohm's law circuit, series/parallel,
+      capacitor charge, inductor, LED + resistor sizing, motor,
+      generator/induction, transformer, field lines/equipotentials,
+      Lorentz/cyclotron — MNA values analytically checked.
+- [ ] Thermodynamics: ideal-gas laws (Boyle/Charles/Gay-Lussac),
+      Maxwell–Boltzmann distribution, conduction/convection/radiation,
+      phase change, Carnot + Otto cycles with PV sync, efficiency limits.
+- [ ] Relativity & Quantum: light clock, time dilation, length
+      contraction, twin paradox, relativistic Doppler, double-slit
+      buildup, particle in a box, tunneling, s/p/d orbitals — γ and
+      probability numbers analytic, limits card on every screen.
+- [ ] Sandbox: starter assemblies across domains (bridge, catapult,
+      circuit car, fluid pump, orbit toy…), logic-trigger challenges
+      (sensor/timer/counter), share/export walkthrough scene.
+
+### 5.3 Physics honesty review (per item)
+
+- [ ] Numbers checked against analytic values in tests: expected
+      observation ranges derived from formulas with stated tolerance,
+      not copied from whatever the sim happened to output.
+- [ ] Simplifications named in plain words where they occur: scaled
+      distances, SPH approximations, visual-only lensing/orbitals,
+      ideal components, no air resistance unless modeled.
+- [ ] No item claims quantum/relativity "simulation" beyond the
+      documented visual model (`docs/00-vision.md`); marketing-style
+      superlatives banned from content text.
+- [ ] Units SI with human formatting; fa/en values identical, only
+      formatting localized (stage 16 digit/unit rules).
+- [ ] Safety framing where apt: explosives/short circuits are
+      simulations with limits; no instructions facilitating real harm.
+
+### 5.4 fa/en text review (100%, not sampled)
+
+- [ ] Every content string present in both locales; parity gate covers
+      content catalogs exactly like UI catalogs (stage 16 §7.1).
+- [ ] Persian pass: terminology matches glossary, ZWNJ correct, ی/ک
+      Persian forms, digits per locale rule, sentences ≤~20 words in
+      beginner steps, no untranslated English fragments except symbols.
+- [ ] English pass: plain language, consistent term choice, no jargon
+      without its one-line explanation, imperative steps unambiguous.
+- [ ] Cross-locale equivalence: same steps, same numbers, same hints'
+      information content — neither language gets the "real" version.
+- [ ] Read-aloud sanity: steps make sense via screen reader order;
+      formulas have spoken forms (stage 16 §5.5) in both locales.
+- [ ] Spell/grammar check tooling in CI where available for en; fa
+      checked by the terminology/ZWNJ/script rules + human read-through
+      recorded in evidence (who/when/what was changed).
+
+### 5.5 Curriculum & progression
+
+- [ ] Three paths (school grades, university intro, curious adult)
+      each a coherent ordered route across labs; prerequisites explicit,
+      no path requires a later lab's concept unexplained.
+- [ ] Progress: completion, stars, quiz answers saved locally, survive
+      restart/update migration; reset-progress is explicit + confirmed.
+- [ ] Unlocks gentle: nothing essential hard-locked behind stars;
+      free play in every lab always available from home (≤3 choices).
+- [ ] Difficulty ramp reviewed per path: first item ≤5-min success,
+      no cliff where step count or math jumps without a bridge item.
+- [ ] Mission goal predicates tested: solution replay passes, a
+      near-miss fails with a helpful message, cheating by deleting the
+      target or pausing forever cannot fake completion.
+
+### 5.6 Gallery, presets & shareability
+
+- [ ] Every preset/gallery scene loads, runs within tier budgets
+      (Potato included or honestly labeled with required tier), has
+      fa/en title + one-line description + thumbnail from real render.
+- [ ] Scene files small (instancing/references, no embedded meshes by
+      default, `docs/01-product-requirements.md`); export/import
+      round-trip re-verified for all bundled scenes.
+- [ ] Thumbnails/screenshots regenerated deterministically in CI;
+      stale thumbnail (scene changed, image didn't) fails review.
+
+### 5.7 About & creator corner
+
+- [ ] About: Physia name/version, what it is in 2 plain sentences fa/en,
+      honest capability/limits summary, offline/no-account/no-telemetry
+      statement matching actual behavior (deep doc 10).
+- [ ] Creator corner: Amin, Telegram @mozrd, Rubika @angosht0 —
+      exactly as specified in `AGENTS.md`, tappable links open in
+      browser with confirmation (stage 19/security rules), RTL-safe.
+- [ ] Licenses/attributions for bundled libraries, fonts (Vazirmatn,
+      Inter), and assets complete and reachable offline.
+- [ ] "What's new" placeholder structure ready for stage 19 release
+      notes; support/bug-report guidance (what to copy, privacy note).
+
+### 5.8 Content performance & size
+
+- [ ] Content lazy-loads per lab; home/first lab cold start still <3s
+      weak profile; total install size budget recorded and gated.
+- [ ] Every experiment scene meets frame budgets at Medium, degrades
+      gracefully at Potato (particle/body counts in config per tier).
+- [ ] Textures/thumbnails compressed + atlased; no per-experiment
+      multi-MB asset sneaks in without a size-gate failure.
+
+## 6. Authoring workflow (how items get made, repeatably)
+
+1. Draft from the checklist (§5.1) in the content package, fa+en together
+   — never "translate later" debt.
+2. Build the setup scene; record analytic expected values + tolerance.
+3. Write predict-quiz, hints (nudge → method → near-answer), solution.
+4. Run validator + analytic check + screenshot capture locally/CI.
+5. Beginner walkthrough: follow only the written steps, fresh profile;
+   any step needing unstated knowledge is rewritten, not explained away.
+6. Review pass: physics honesty (§5.3), language (§5.4), a11y (keyboard/
+   SR completable, stage 16), tier budgets (§5.8).
+7. Manifest regenerates; counts in UI/README update from script only.
+
+## 7. Test matrices & content gates
+
+### 7.1 Automated gates (blocking)
+
+| Gate | Rule |
+|---|---|
+| Schema validation | 100% content files valid; errors name file/line |
+| Count manifest | per-lab counts ≥ §5.2 floors; README/UI counts == manifest |
+| Translation parity | content keys fa == en, placeholders match, 0 blanks |
+| Analytic checks | every experiment's expected values within tolerance |
+| Mission solvability | solution replay passes goal predicate; near-miss fails |
+| Hint completeness | 3 levels present fa/en for 100% missions/experiments |
+| Screenshot per item | deterministic render exists, diff-reviewed |
+| Glossary coverage | terms used in content defined fa/en (stage 16) |
+| Asset/size budget | install + per-lab lazy chunk within config caps |
+| Tier budgets | each scene 60fps Medium target / 30fps Potato floor or labeled |
+| Link integrity | About/creator/license links well-formed; offline-safe |
+
+### 7.2 Human review matrix (evidence recorded)
+
+| Review | Coverage | Record |
+|---|---|---|
+| Physics honesty | 100% experiments/missions | reviewer notes per lab, limits cards checked |
+| Persian language | 100% fa strings read-through | change log, terminology decisions |
+| English language | 100% en strings | change log |
+| Beginner walkthrough | ≥2 items/lab + full first path segment, fa and en | times, hesitation points, fixes |
+| Keyboard/SR completion | ≥1 mission/lab mouse-free | stage 16 scenarios still pass |
+| Curriculum coherence | all 3 paths end-to-end on paper + in app | prerequisite gaps found/fixed |
+
+### 7.3 Screenshot set for this stage
+
+Per lab: experiment list, one experiment mid-run, mission goal + hint,
+completion/stars — fa RTL and en LTR, light/dark where theme affects
+text. Plus About/creator corner fa/en, gallery grid, curriculum path
+view. Deterministic mode; golden changes justified in commit messages.
+
+## 8. Beginner usability scenarios
+
+- S1 New user (fa): home → Learn → first curriculum item → predict-quiz
+  → run → explain the law back from the card. Pass ≤5 min, unaided.
+- S2 New user (en): same path segment in English; numbers/steps match
+  the fa version exactly.
+- S3 Mission struggle: fail a Mechanics mission twice, use hint levels
+  1→2, succeed; stars explained in words, retry offered kindly.
+- S4 Sandbox challenge: build from a starter assembly, wire a sensor
+  trigger, export the scene, re-import it. Pass without documentation
+  beyond in-app text.
+- S5 Relativity honesty check: beginner reads the limits card and can
+  say what the visual does not show; no "real quantum simulation"
+  misunderstanding left by the text.
+- S6 About/creator: find version, creator corner (Amin, @mozrd,
+  @angosht0), licenses, and offline/privacy statement in ≤3 taps,
+  fa and en, keyboard only.
+
+## 9. Numeric acceptance criteria
+
+- Counts: every lab ≥10 experiments, ≥8 missions, ≥4 presets (Sandbox
+  ≥12 assemblies + ≥8 challenges); manifest script is the only source
+  of published numbers; 0 stubs/placeholder items in the manifest.
+- Language: 100% fa/en parity for content; 100% read-through recorded;
+  0 untranslated fragments outside symbols/identifiers.
+- Correctness: 100% experiments carry analytic checks passing within
+  stated tolerance; 100% missions proven solvable by replay.
+- Completeness per item: goal, law, limits, quiz (where required),
+  3 hints, solution, screenshot — 100%, validator-enforced.
+- Usability: §8 scenarios pass fa+en; first success ≤5 min; curriculum
+  paths completable in order with no prerequisite gaps.
+- Performance/size: cold start <3s weak profile; per-scene tier budgets
+  green; install size within config cap, actual number in evidence.
+- About: creator corner exact (Amin / Telegram @mozrd / Rubika
+  @angosht0), licenses complete, privacy statement matches behavior.
+
+## 10. Security & privacy notes for this stage
+
+- Bundled content is data, never code: schema-validated, no embedded
+  scripts, no silent network fetches from scenes/presets (deep doc 10).
+- External links (creator corner, licenses) open in the system browser
+  with confirmation; link text shows the destination honestly.
+- Progress/quiz data stays on device; export is user-initiated only.
+- Content text contains no personal data beyond the agreed creator
+  corner; screenshots contain no user scenes/names.
+
+## 11. Risks & mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Count-chasing produces shallow filler | Quality gates §7 decide done; shallow item = cut + honest count |
+| fa text lags en (or vice versa) | Author bilingually per item; parity gate blocks merge |
+| Mission predicate gameable/unwinnable | Solution replay + near-miss + cheat tests per mission |
+| Analytic check copied from sim output | Expected values derived from formulas, source cited in test |
+| Content bloats install/startup | Lazy per-lab loading, size caps, thumbnail compression gates |
+| Curriculum path incoherent across labs | End-to-end path review §7.2 before counts are declared done |
+| Limits cards become boilerplate | Per-item specific limits; honesty review rejects generic text |
+
+## 12. Done + evidence
+
+- [ ] Content manifest (generated) with per-lab counts fa/en attached;
+      README/UI numbers verified equal to manifest by script.
+- [ ] Validator, parity, analytic, solvability, screenshot gates green
+      in CI; artifact links recorded.
+- [ ] Human review matrix §7.2 records complete; §8 scenario results
+      fa+en with times.
+- [ ] About/creator-corner screenshots fa/en; license inventory listed.
+- [ ] Commit(s) pushed, CI links, test counts in `PROGRESS.md`.
+      Agent claim alone is never evidence; counts come from files.
+
+## 13. Appendix — one experiment, fully specified (quality bar example)
+
+Illustrative shape every item must reach (Mechanics, projectile range):
+
+- Goal (fa/en, one sentence): find the launch angle that throws the
+  ball farthest, then prove it with the graph.
+- Setup: cannon at ground level, v₀ = 20 m/s fixed first, g = 9.8 m/s²,
+  air resistance off (stated), range markers every 10 m.
+- Predict-quiz: "Which angle throws farthest: 30°, 45°, or 60°?"
+  Feedback explains symmetry around 45° after the run, not before.
+- Steps: run at 30/45/60°, pin range readout, plot range vs angle,
+  then free v₀ and repeat; expected observation ≈40.8 m at 45°
+  (R = v₀²·sin2θ/g) within the stated ±2% tolerance in the test.
+- Law in plain words + formula in Advanced; limits card: no air
+  resistance, flat ground, constant g — and how to turn drag on.
+- Hints: (1) try angles equally spaced; (2) compare pairs summing to
+  90°; (3) the graph peaks where sin2θ is largest.
+- Mission variant: hit the 35 m target with v₀ ≤ 18 m/s; stars for
+  ≤3 shots; solution replay + near-miss (34 m) tested.
+- fa text reviewed for ZWNJ/terminology; screenshot mid-flight fa+en;
+  keyboard-only completion recorded; Potato tier budget verified.
+
+## 14. Appendix — content manifest format (generated, excerpt shape)
+
+```json
+{ "generatedFrom": "content/", "version": 1,
+  "labs": { "mechanics": { "experiments": 10, "missions": 8,
+    "presets": 4, "quizzes": 6, "locales": ["fa", "en"] } },
+  "totals": { "experiments": 0, "missions": 0 } }
+```
+
+Totals in the real manifest are computed, never typed; README/UI read
+this file. Any hand-edited manifest fails CI (hash/regeneration check).
+
+## 15. Catalog alignment (deep/11 + deep/12 govern)
+
+`docs/deep/11-experiment-catalog.md` (128 experiments, IDs, production
+waves, honesty labels Exact/Approximate/Visual model) is the source of
+truth for what ships; §5.2 floors are minimums, the catalog wave is the
+promise, and the manifest reports the real shipped count. Every
+experiment shows its honesty label in UI; formulas/constants/validation
+vectors come from `docs/deep/12-formulas-units-reference.md` and each
+analytic check cites its section. Persian terminology follows deep/11
+Appendix E; machine-translated Persian is flagged for human review,
+never shipped silently.
