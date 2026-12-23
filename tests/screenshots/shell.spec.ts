@@ -43,7 +43,7 @@ async function seedStorage(page: Page, fixture: FixtureSettings) {
 
 async function openHome(page: Page, fixture: FixtureSettings) {
   await seedStorage(page, fixture);
-  await page.goto('/#/');
+  await page.goto('/?screenshot=1#/');
   await page.waitForSelector('[data-ready="true"]');
   await page.evaluate(() => document.fonts.ready);
 }
@@ -166,7 +166,7 @@ test.describe('shell invariants', () => {
       rate: BUDGETS.startup.ciCpuThrottleRate,
     });
     const startedAt = Date.now();
-    await page.goto('/#/');
+    await page.goto('/?screenshot=1#/');
     await page.waitForSelector('[data-ready="true"]');
     const metrics = await page.evaluate(() => {
       const paints = performance.getEntriesByType('paint');
@@ -211,7 +211,7 @@ test.describe('shell invariants', () => {
     page,
   }) => {
     await seedStorage(page, { language: 'en', theme: 'light' });
-    await page.goto('/#/');
+    await page.goto('/?screenshot=1#/');
     await page.waitForSelector('[data-ready="true"]');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 

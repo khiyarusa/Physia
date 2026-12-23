@@ -104,6 +104,19 @@ describe('capability probe', () => {
     expect(capabilities.rendererString).toBeNull();
     getContext.mockRestore();
   });
+
+  it('returns the deterministic fixture when screenshot mode is requested', () => {
+    window.history.replaceState({}, '', '/?screenshot=1');
+    try {
+      const capabilities = probeCapabilities();
+      expect(capabilities.webgl2).toBe(true);
+      expect(capabilities.maxTextureSize).toBe(16_384);
+      expect(capabilities.hardwareConcurrency).toBe(8);
+      expect(capabilities.rendererString).toBeNull();
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+  });
 });
 
 describe('themes and motion helpers', () => {

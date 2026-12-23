@@ -1,3 +1,5 @@
+import { SCREENSHOT_CAPABILITY_FIXTURE } from '../config/quality';
+
 export interface Capabilities {
   readonly webgl2: boolean;
   readonly webgpu: boolean;
@@ -69,12 +71,21 @@ function probeWebGl2(): WebGlProbeResult {
   }
 }
 
+export function isScreenshotMode(
+  search: string = typeof window === 'undefined' ? '' : window.location.search,
+): boolean {
+  return new URLSearchParams(search).get('screenshot') === '1';
+}
+
 /**
  * Capability probe stub (stage 00 §11): checks WebGL2 with a throwaway context,
  * reads MAX_TEXTURE_SIZE and renderer string when exposed, then loses the
  * context explicitly to avoid leaking context slots.
  */
 export function probeCapabilities(): Capabilities {
+  if (isScreenshotMode()) {
+    return { ...SCREENSHOT_CAPABILITY_FIXTURE };
+  }
   const webgl = probeWebGl2();
   const prefersReducedMotion =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'

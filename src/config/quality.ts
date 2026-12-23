@@ -123,6 +123,21 @@ export interface TierProbe {
 }
 
 /**
+ * Deterministic capability fixture for screenshot runs (`?screenshot=1`).
+ * Keeps UI readouts such as the suggested tier identical on local machines
+ * and CI runners (see stage 01 deterministic screenshot mode).
+ */
+export const SCREENSHOT_CAPABILITY_FIXTURE = Object.freeze({
+  webgl2: true,
+  webgpu: false,
+  maxTextureSize: 16_384,
+  deviceMemoryGb: 8,
+  hardwareConcurrency: 8,
+  prefersReducedMotion: false,
+  rendererString: null,
+});
+
+/**
  * Initial tier guess (stage 00 §9). WebGL2 absent => null (capability screen).
  * Never auto-starts Ultra.
  */

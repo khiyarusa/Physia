@@ -8,7 +8,7 @@ A jaw-dropping 3D physics laboratory you can touch: mechanics, gravity and orbit
 
 - Catalog experiments shipped: **0 / 128** (labs arrive from stage 03).
 - Build stages complete: **1 / 20** (stage 00; stages 01–19 pending).
-- Unit tests: **157**; Playwright shell tests: **15** (5 committed screenshot baselines).
+- Unit tests: **158**; Playwright shell tests: **15** (5 committed screenshot baselines).
 - Full plan: `docs/` (26 documents), stages 00–19 in `docs/stages/`, deep specs in `docs/deep/`, skills in `.opencode/skills/`.
 
 ## Development
