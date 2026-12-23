@@ -117,7 +117,7 @@ jobs:
           - os: ubuntu-22.04
             bundles: deb,appimage
             artifact: physia-linux
-          - os: macos-15
+          - os: macos-15-intel
             bundles: dmg
             artifact: physia-macos
           - os: windows-latest
