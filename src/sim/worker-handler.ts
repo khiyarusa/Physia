@@ -35,6 +35,7 @@ function stateReply(
     hash: buffers.hash,
     events: emptyEvents(),
     diagnostics: engine.mechanicsDiagnostics(),
+    gravity: engine.gravityDiagnostics(),
     ...(includeEntities ? { entities: engine.document().entities } : {}),
   };
   return { reply, transfer: [buffers.prev.buffer, buffers.curr.buffer] };

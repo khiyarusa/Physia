@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-earth-moon",
+  "name": "Earth\u2013Moon",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0.0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 102,
+    "timeScaleDefault": 1.0
+  },
+  "gravity": {
+    "G": 6.6743e-11,
+    "softeningM": 0.0,
+    "method": "auto",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 4714.782335433309,
+    "collisions": "pass",
+    "timeScale": 100000.0,
+    "frame": "inertial",
+    "adaptive": true
+  },
+  "entities": [
+    {
+      "id": "earth",
+      "kind": "grav-body",
+      "name": "Earth",
+      "position": [-4668280.176392165, 0.0, 0.0],
+      "velocity": [0.0, 12.442427805698173, 0.0],
+      "params": {
+        "massKg": 5.9722e24,
+        "displayRadiusM": 110000000.00000001,
+        "physicalRadiusM": 6371000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [220000000.00000003, 220000000.00000003, 220000000.00000003],
+        "color": "#3B82F6",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "moon",
+      "kind": "grav-body",
+      "name": "Moon",
+      "position": [379731719.82360786, 0.0, 0.0],
+      "velocity": [0.0, -1012.1038864231903, 0.0],
+      "params": { "massKg": 7.342e22, "displayRadiusM": 42000000.0, "physicalRadiusM": 1737400.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [84000000.0, 84000000.0, 84000000.0],
+        "color": "#CBD5E1",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.moon",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "moon", "trail": true }
+    },
+    {
+      "id": "l4-probe",
+      "kind": "grav-body",
+      "name": "L4 test particle",
+      "position": [187531719.82360783, 332900165.2147382, 0.0],
+      "velocity": [887.2831354759311, -499.83072930874584, 0.0],
+      "params": { "massKg": 0.0, "displayRadiusM": 12000000.0, "physicalRadiusM": 0.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [24000000.0, 24000000.0, 24000000.0],
+        "color": "#FDE68A",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.testParticle",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "testParticle", "trail": true }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 11, "azimuth": 0.55, "polar": 1.25 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Earth\u2013Moon preset",
+    "tags": ["gravity", "preset", "earth-moon"],
+    "preset": {
+      "id": "earth-moon",
+      "source": "NASA Moon Fact Sheet: a=384,400 km, M_Moon/M_Earth=0.012300, M_E=5.9722e24 kg; circular barycentric coplanar textbook initial conditions; test particle at L4 (co-rotating).",
+      "epoch": "idealised circular (not an ephemeris)",
+      "lengthScale": "1 unit = 100,000 km",
+      "timeScale": "1 s = 1.157 days at 1e5\u00d7 (1e5 s/s)",
+      "massScale": "kg; readout in Earth masses",
+      "scaleFactor": 100000000.0,
+      "timeFactor": 1,
+      "massFactor": 5.9722e24,
+      "suggestedSpeed": 0.02,
+      "notesFa": "\u0632\u0645\u06cc\u0646 \u0648 \u0645\u0627\u0647 \u0631\u0648\u06cc \u0645\u062f\u0627\u0631 \u062f\u0627\u06cc\u0631\u0647\u200c\u0627\u06cc \u062d\u0648\u0644 \u0645\u0631\u06a9\u0632 \u062c\u0631\u0645 \u0645\u0634\u062a\u0631\u06a9\u061b \u0630\u0631\u0647\u0654 \u0622\u0632\u0645\u0627\u06cc\u0634\u06cc \u062f\u0631 L4. \u0646\u0645\u0627\u06cc\u0634 \u0627\u0646\u062f\u0627\u0632\u0647\u200c\u0647\u0627 \u0628\u0632\u0631\u06af\u200c\u0634\u062f\u0647 \u0648 \u0628\u0631\u0686\u0633\u0628\u200c\u062e\u0648\u0631\u062f\u0647 \u0627\u0633\u062a\u061b \u0645\u062f\u0627\u0631 \u0648\u0627\u0642\u0639\u06cc \u0628\u06cc\u0636\u0648\u06cc \u0648 \u0646\u0627\u0647\u0645\u0648\u0627\u0631 \u0646\u06cc\u0633\u062a.",
+      "notesEn": "Earth and Moon on circular orbits about their barycentre; test particle at L4. Drawn sizes are enlarged and labelled; this is not an ephemeris-grade elliptic orbit.",
+      "description": "Earth\u2013Moon preset"
+    }
+  }
+}

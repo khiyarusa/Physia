@@ -2,6 +2,7 @@ import { SIM_CONFIG, type IntegratorId } from '../config/sim';
 import { hashState } from './hash';
 import { createSimRng, type SimRng } from './rng';
 import type { SimCommand } from './commands';
+import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, SceneDocument } from './ir';
 
 export const STATE_STRIDE = SIM_CONFIG.worker.stateStride;
@@ -57,6 +58,8 @@ export interface Solver {
   ): { readonly ok: boolean; readonly messageKey: string | null };
   /** Optional mechanics diagnostics for the inspector/overlays. */
   readDiagnostics?(): MechanicsDiagnostics;
+  /** Optional gravity diagnostics (energy, angular momentum, barycentre, bodies). */
+  readGravityDiagnostics?(): GravityDiagnostics;
   /** Optional field-emitter/logic hooks (Rapier sandbox objects). */
   triggerEmitter?(entityId: string): boolean;
   setMotorForEntity?(entityId: string, speed: number): boolean;

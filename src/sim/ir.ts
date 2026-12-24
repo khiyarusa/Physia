@@ -120,6 +120,21 @@ export interface EnvironmentIR {
   timeScaleDefault: number;
 }
 
+export interface GravityEnvIR {
+  G: number;
+  softeningM: number;
+  method: 'auto' | 'direct' | 'barnes-hut';
+  theta: number;
+  integrator: 'leapfrog' | 'yoshida4';
+  dtSeconds: number;
+  collisions: 'merge' | 'bounce' | 'pass';
+  timeScale: number;
+  frame: 'inertial' | 'follow' | 'rotating';
+  adaptive?: boolean;
+  /** Apple-drop comparison toggle: uniform g approximation (signed y, m/s²). */
+  uniformGravityMps2?: number;
+}
+
 export interface CameraIR {
   target: Vec3;
   distance: number;
@@ -157,6 +172,21 @@ export interface SceneMetaIR {
   description?: string;
   tags: string[];
   thumbnail?: string;
+  preset?: {
+    readonly id: string;
+    readonly source: string;
+    readonly epoch?: string;
+    readonly lengthScale?: string;
+    readonly timeScale?: string;
+    readonly massScale?: string;
+    readonly notesFa?: string;
+    readonly notesEn?: string;
+    readonly scaleFactor?: number;
+    readonly timeFactor?: number;
+    readonly massFactor?: number;
+    readonly suggestedSpeed?: number;
+    readonly displayWarpSqrtUnits?: number;
+  };
 }
 
 export interface SceneDocument {
@@ -171,6 +201,7 @@ export interface SceneDocument {
   probes: ProbeIR[];
   camera: CameraIR;
   lab: string;
+  gravity?: GravityEnvIR;
   groups?: GroupIR[];
   logic?: LogicNodeIR[];
   wires?: WireIR[];

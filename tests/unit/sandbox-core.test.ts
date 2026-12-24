@@ -238,9 +238,18 @@ describe('stage 04 palette registry and schema-generated edits', () => {
       'mech.fan',
       'mech.gravityZone',
       'mech.launcher',
+      'grav.star',
+      'grav.planet',
+      'grav.moon',
+      'grav.asteroid',
+      'grav.blackhole',
+      'grav.comet',
+      'grav.testParticle',
+      'grav.burnMarker',
+      'grav.lagrangeMarker',
     ];
     for (const id of expected) expect(ids.has(id), id).toBe(true);
-    expect(ids.size).toBe(23);
+    expect(ids.size).toBe(32);
   });
 
   it('schema edits update entity options, surface velocity, wall static type and constraint params', () => {
@@ -856,16 +865,21 @@ describe('stage 04 query budgets and extra numeric table rows', () => {
     }
     logicDoc = { ...logicDoc, logic: nodes, wires };
     const runtime = new LogicRuntime(logicDoc);
-    const start = performance.now();
-    for (let i = 0; i < 20; i += 1)
-      runtime.step({
-        tick: i + 1,
-        time: (i + 1) / 120,
-        dt: 1 / 120,
-        bodies: new Map(),
-        touched: new Set(),
-      });
-    const perTick = (performance.now() - start) / 20;
+    const batches: number[] = [];
+    for (let b = 0; b < 5; b += 1) {
+      const start = performance.now();
+      for (let i = 0; i < 20; i += 1)
+        runtime.step({
+          tick: i + 1 + b * 20,
+          time: (i + 1 + b * 20) / 120,
+          dt: 1 / 120,
+          bodies: new Map(),
+          touched: new Set(),
+        });
+      batches.push((performance.now() - start) / 20);
+    }
+    batches.sort((a, b) => a - b);
+    const perTick = batches[2]!;
     expect(perTick).toBeLessThanOrEqual(20);
   });
 

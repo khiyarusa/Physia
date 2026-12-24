@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-figure-eight",
+  "name": "Figure-8 three-body",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0.0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 106,
+    "timeScaleDefault": 1.0
+  },
+  "gravity": {
+    "G": 1.0,
+    "softeningM": 0.0,
+    "method": "auto",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 0.00316295699,
+    "collisions": "pass",
+    "timeScale": 1.0,
+    "frame": "inertial",
+    "adaptive": false
+  },
+  "entities": [
+    {
+      "id": "body-a",
+      "kind": "grav-body",
+      "name": "Figure-8 body A",
+      "position": [0.97000436, -0.24308753, 0.0],
+      "velocity": [0.466203685, 0.43236573, 0.0],
+      "params": { "massKg": 1.0, "displayRadiusM": 0.06, "physicalRadiusM": 0.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.12, 0.12, 0.12],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.star",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "star", "trail": true }
+    },
+    {
+      "id": "body-b",
+      "kind": "grav-body",
+      "name": "Figure-8 body B",
+      "position": [-0.97000436, 0.24308753, 0.0],
+      "velocity": [0.466203685, 0.43236573, 0.0],
+      "params": { "massKg": 1.0, "displayRadiusM": 0.06, "physicalRadiusM": 0.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.12, 0.12, 0.12],
+        "color": "#38BDF8",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "body-c",
+      "kind": "grav-body",
+      "name": "Figure-8 body C",
+      "position": [0.0, 0.0, 0.0],
+      "velocity": [-0.93240737, -0.86473146, 0.0],
+      "params": { "massKg": 1.0, "displayRadiusM": 0.06, "physicalRadiusM": 0.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.12, 0.12, 0.12],
+        "color": "#F472B6",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.moon",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "moon", "trail": true }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 4.2, "azimuth": 0.0, "polar": 1.5708 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Figure-8 three-body preset",
+    "tags": ["gravity", "preset", "figure-eight"],
+    "preset": {
+      "id": "figure-eight",
+      "source": "Chenciner & Montgomery (2000), \"A remarkable periodic solution of the three-body problem in the case of equal masses\", Annals of Math. 152:881\u2013901. Initial conditions r1=(0.97000436,\u22120.24308753,0), v3=(\u22120.93240737,\u22120.86473146,0), v1=v2=\u2212v3/2, G=1, m=1; period 6.32591398.",
+      "epoch": "scaled units (G=1, m=1, length=1)",
+      "lengthScale": "1 unit (scaled, G=1)",
+      "timeScale": "1 unit (scaled, G=1)",
+      "massScale": "1 unit mass (scaled, G=1)",
+      "scaleFactor": 1.0,
+      "timeFactor": 1,
+      "massFactor": 1,
+      "suggestedSpeed": 1,
+      "notesFa": "\u062c\u0648\u0627\u0628 \u062f\u0648\u0631\u0647\u200c\u0627\u06cc \u0634\u06a9\u0644\u2011\u06f8 \u0628\u0627 \u06cc\u06a9\u0627\u0647\u0627\u06cc \u0645\u0642\u06cc\u0627\u0633\u200c\u0634\u062f\u0647 (G=1\u060c \u062c\u0631\u0645=1). \u0627\u06cc\u0646 \u06cc\u06a9\u0627\u0647\u0627 \u0648\u0627\u0642\u0639\u06cc \u0646\u06cc\u0633\u062a\u0646\u062f \u0648 \u0647\u0645\u0647\u200c\u062c\u0627 \u0628\u0631\u0686\u0633\u0628 \u0645\u0642\u06cc\u0627\u0633 \u0646\u0645\u0627\u06cc\u0634 \u062f\u0627\u062f\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f\u061b \u062b\u0627\u0628\u062a G \u0648\u0627\u0642\u0639\u06cc 6.6743\u00d710\u207b\u00b9\u00b9 \u0627\u0633\u062a.",
+      "notesEn": "The periodic figure-8 solution in scaled units (G=1, mass=1). These are not SI units and the scale chip is always shown; real G is 6.6743\u00d710\u207b\u00b9\u00b9.",
+      "description": "Figure-8 three-body preset"
+    }
+  }
+}

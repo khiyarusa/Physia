@@ -1,7 +1,9 @@
+import { GRAVITY_CONFIG } from '../config/gravity';
 import { MECHANICS_CONFIG } from '../config/mechanics';
 import { SANDBOX_CONFIG } from '../config/sandbox';
 import { SIM_CONFIG } from '../config/sim';
 import { applyCommand, type SimCommand } from './commands';
+import { GravitySolver } from './gravity/solver';
 import { interpolateTransforms, type SimTransform } from './interpolation';
 import { createRigidBodyEntity, type SceneDocument } from './ir';
 import { LogicRuntime } from './logic';
@@ -9,12 +11,18 @@ import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
+import type { GravityDiagnostics } from './gravity/core';
+
+export function documentUsesGravity(doc: SceneDocument): boolean {
+  return doc.lab === 'gravity' || doc.entities.some((entity) => entity.kind === 'grav-body');
+}
 
 export function documentUsesRapier(doc: SceneDocument): boolean {
-  return doc.entities.some((entity) => entity.kind === 'rigid-body');
+  return !documentUsesGravity(doc) && doc.entities.some((entity) => entity.kind === 'rigid-body');
 }
 
 function createSolverFor(doc: SceneDocument): Solver {
+  if (documentUsesGravity(doc)) return new GravitySolver();
   return documentUsesRapier(doc) ? new RapierSolver() : new AnalyticSolver();
 }
 
@@ -108,10 +116,13 @@ export class SimulationEngine {
   }
 
   private get dt(): number {
+    if (this.doc.gravity && this.doc.gravity.dtSeconds > 0) return this.doc.gravity.dtSeconds;
     return 1 / this.doc.environment.dtHz;
   }
 
   private get snapshotIntervalSteps(): number {
+    if (this.doc.gravity)
+      return Math.max(1, Math.round(SIM_CONFIG.snapshots.intervalSimSec / this.dt));
     return Math.max(1, Math.round(SIM_CONFIG.snapshots.intervalSimSec * this.doc.environment.dtHz));
   }
 
@@ -148,6 +159,13 @@ export class SimulationEngine {
   }
 
   setTimeScale(timeScale: number): void {
+    if (this.doc.gravity) {
+      this._timeScale = Math.min(
+        GRAVITY_CONFIG.time.maxScale,
+        Math.max(GRAVITY_CONFIG.time.minScale, timeScale),
+      );
+      return;
+    }
     this._timeScale = Math.min(
       SIM_CONFIG.limits.maxTimeScale,
       Math.max(SIM_CONFIG.limits.minTimeScale, timeScale),
@@ -356,10 +374,12 @@ export class SimulationEngine {
       Math.max(0, Number.isFinite(realDtMs) ? realDtMs : 0),
     );
     this.accumulator += (clampedFrame / 1000) * this._timeScale;
-    const maxSteps = Math.ceil(
-      (SIM_CONFIG.frame.maxStepsBaseAt120Hz * this._timeScale * this.doc.environment.dtHz) /
-        SIM_CONFIG.frame.baseHz,
-    );
+    const maxSteps = this.doc.gravity
+      ? Math.max(4, SIM_CONFIG.frame.maxStepsBaseAt120Hz * 2)
+      : Math.ceil(
+          (SIM_CONFIG.frame.maxStepsBaseAt120Hz * this._timeScale * this.doc.environment.dtHz) /
+            SIM_CONFIG.frame.baseHz,
+        );
     let steps = 0;
     while (this.accumulator >= dt && steps < maxSteps) {
       this.doStep(dt);
@@ -601,6 +621,10 @@ export class SimulationEngine {
 
   mechanicsDiagnostics() {
     return this.solver.readDiagnostics?.() ?? null;
+  }
+
+  gravityDiagnostics(): GravityDiagnostics | null {
+    return this.solver.readGravityDiagnostics?.() ?? null;
   }
 
   raycast(

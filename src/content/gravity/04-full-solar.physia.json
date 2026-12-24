@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-full-solar",
+  "name": "Full solar system",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0.0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 104,
+    "timeScaleDefault": 1.0
+  },
+  "gravity": {
+    "G": 6.6743e-11,
+    "softeningM": 29919574.14,
+    "method": "auto",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 1728.0,
+    "collisions": "pass",
+    "timeScale": 1000000.0,
+    "frame": "inertial",
+    "adaptive": false
+  },
+  "entities": [
+    {
+      "id": "sun",
+      "kind": "grav-body",
+      "name": "Sun",
+      "position": [0.0, 0.0, 0.0],
+      "velocity": [10.371889644564629, 0.0, 1.6473959117551351],
+      "params": {
+        "massKg": 1.98847e30,
+        "displayRadiusM": 11967829656.0,
+        "physicalRadiusM": 695700000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [23935659312.0, 23935659312.0, 23935659312.0],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.star",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "star", "trail": true }
+    },
+    {
+      "id": "mercury",
+      "kind": "grav-body",
+      "name": "Mercury",
+      "position": [30687624591.744896, 0.0, 49110465248.418625],
+      "velocity": [-40587.7632111363, 0.0, 25370.17776506401],
+      "params": {
+        "massKg": 3.3011e23,
+        "displayRadiusM": 8227882888.500001,
+        "physicalRadiusM": 2439700.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [16455765777.000002, 16455765777.000002, 16455765777.000002],
+        "color": "#A8A29E",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "venus",
+      "kind": "grav-body",
+      "name": "Venus",
+      "position": [98071565635.23589, 0.0, 45731522102.96109],
+      "velocity": [-14790.147094147147, 0.0, 31741.462783786177],
+      "params": {
+        "massKg": 4.8675e24,
+        "displayRadiusM": 8227882888.500001,
+        "physicalRadiusM": 6051800.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [16455765777.000002, 16455765777.000002, 16455765777.000002],
+        "color": "#FDE68A",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "earth",
+      "kind": "grav-body",
+      "name": "Earth",
+      "position": [-10435419939.661606, 0.0, 149233457805.7375],
+      "velocity": [-29702.215170248248, 0.0, -2076.059091780551],
+      "params": {
+        "massKg": 5.9722e24,
+        "displayRadiusM": 8227882888.500001,
+        "physicalRadiusM": 6371000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [16455765777.000002, 16455765777.000002, 16455765777.000002],
+        "color": "#3B82F6",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "mars",
+      "kind": "grav-body",
+      "name": "Mars",
+      "position": [146517007751.94977, 0.0, 174612170364.53986],
+      "velocity": [-18474.05875407685, 0.0, 15511.92633158041],
+      "params": {
+        "massKg": 6.4171e23,
+        "displayRadiusM": 8227882888.500001,
+        "physicalRadiusM": 3389500.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [16455765777.000002, 16455765777.000002, 16455765777.000002],
+        "color": "#DC2626",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "jupiter",
+      "kind": "grav-body",
+      "name": "Jupiter",
+      "position": [13587920079.87572, 0.0, 778451420017.9115],
+      "velocity": [-13043.742095784695, 0.0, 229.5078031077743],
+      "params": {
+        "massKg": 1.8982e27,
+        "displayRadiusM": 11967829656.0,
+        "physicalRadiusM": 69911000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [23935659312.0, 23935659312.0, 23935659312.0],
+        "color": "#D97706",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "saturn",
+      "kind": "grav-body",
+      "name": "Saturn",
+      "position": [-1129613415295.2363, 0.0, -882550724879.3306],
+      "velocity": [5934.241810150853, 0.0, -7580.560339040556],
+      "params": {
+        "massKg": 5.6834e26,
+        "displayRadiusM": 11967829656.0,
+        "physicalRadiusM": 58232000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [23935659312.0, 23935659312.0, 23935659312.0],
+        "color": "#FCD34D",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "uranus",
+      "kind": "grav-body",
+      "name": "Uranus",
+      "position": [1606281615219.7185, 0.0, -2381410427164.3584],
+      "velocity": [5645.536128866076, 0.0, 3802.613669072533],
+      "params": {
+        "massKg": 8.681e25,
+        "displayRadiusM": 8227882888.500001,
+        "physicalRadiusM": 25362000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [16455765777.000002, 16455765777.000002, 16455765777.000002],
+        "color": "#67E8F9",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    },
+    {
+      "id": "neptune",
+      "kind": "grav-body",
+      "name": "Neptune",
+      "position": [857705515117.104, 0.0, -4412512352315.595],
+      "velocity": [5344.203256816072, 0.0, 1038.4391859510094],
+      "params": {
+        "massKg": 1.02413e26,
+        "displayRadiusM": 8227882888.500001,
+        "physicalRadiusM": 24646000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [16455765777.000002, 16455765777.000002, 16455765777.000002],
+        "color": "#2563EB",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": true }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 130, "azimuth": 0.6, "polar": 0.78 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Full solar system preset",
+    "tags": ["gravity", "preset", "full-solar"],
+    "preset": {
+      "id": "full-solar",
+      "source": "NASA Planetary Fact Sheet (mean mass, mean orbital radius, mean radius, sidereal period). Circular coplanar barycentric approximation at epoch J2000 mean elements; no eccentricities, inclinations, moons, asteroids or GR precession (Mercury 43\u2033/century not simulated).",
+      "epoch": "J2000 mean elements (textbook circular approximation)",
+      "lengthScale": "\u221a visual compression: r_display = 8\u00b7\u221a(r/AU) units; physics uses true AU distances",
+      "timeScale": "1 s = 11.57 days at 1e6\u00d7 (1e6 s/s)",
+      "massScale": "kg; Sun mass readout in M\u2609",
+      "scaleFactor": 14959787070.0,
+      "timeFactor": 1,
+      "massFactor": 1.98847e30,
+      "suggestedSpeed": 0.1,
+      "notesFa": "\u0645\u0646\u0638\u0648\u0645\u0647\u0654 \u0634\u0645\u0633\u06cc \u0628\u0627 \u0645\u062f\u0627\u0631\u0647\u0627\u06cc \u062f\u0627\u06cc\u0631\u0647\u200c\u0627\u06cc \u0647\u0645\u200c\u0635\u0641\u062d\u0647 \u0648 \u0641\u0627\u0635\u0644\u0647/\u062c\u0631\u0645 \u0645\u06cc\u0627\u0646\u06af\u06cc\u0646\u061b \u0627\u0646\u062f\u0627\u0632\u0647\u0654 \u0633\u06cc\u0627\u0631\u0647\u200c\u0647\u0627 \u0628\u0631\u0627\u06cc \u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0646 \u0628\u0632\u0631\u06af\u200c\u0646\u0645\u0627\u06cc\u06cc \u0634\u062f\u0647 \u0648 \u0641\u0627\u0635\u0644\u0647\u200c\u0647\u0627 \u0641\u0642\u0637 \u062f\u0631 \u0646\u0645\u0627\u06cc\u0634 \u0628\u0627 \u0641\u0634\u0631\u062f\u0647\u200c\u0633\u0627\u0632\u06cc \u062c\u0630\u0631\u06cc (\u221a) \u0646\u0634\u0627\u0646 \u062f\u0627\u062f\u0647 \u0645\u06cc\u200c\u0634\u0648\u0646\u062f\u061b \u0641\u06cc\u0632\u06cc\u06a9 \u0628\u0627 \u0641\u0627\u0635\u0644\u0647\u200c\u0647\u0627\u06cc \u0648\u0627\u0642\u0639\u06cc AU \u0627\u0633\u062a. \u0627\u06cc\u0646 \u06cc\u06a9 \u0627\u0641\u0645\u0631\u06cc\u0633 \u062f\u0642\u06cc\u0642 \u0646\u06cc\u0633\u062a\u061b \u062e\u0631\u0648\u062c \u0627\u0632 \u0645\u0631\u06a9\u0632\u060c \u0645\u06cc\u0644 \u0645\u062f\u0627\u0631\u06cc\u060c \u0642\u0645\u0631\u0647\u0627 \u0648 \u062a\u0642\u062f\u06cc\u0645 \u06af\u0631\u0627\u0646\u0634\u06cc \u0639\u0637\u0627\u0631\u062f \u0634\u0628\u06cc\u0647\u200c\u0633\u0627\u0632\u06cc \u0646\u0645\u06cc\u200c\u0634\u0648\u0646\u062f.",
+      "notesEn": "Solar system with coplanar circular orbits at mean distances/masses; planet sizes are enlarged for visibility and labelled; orbital radii are sqrt-compressed in the display only (physics uses true AU distances). Not an ephemeris; eccentricity, inclination, moons and GR precession (Mercury) are not simulated.",
+      "description": "Full solar system preset",
+      "displayWarpSqrtUnits": 8
+    }
+  }
+}

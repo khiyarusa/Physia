@@ -1027,6 +1027,140 @@ function fieldTools(): SandboxToolDef[] {
   return [impulse, magnet, fan, gravityZone, launcher];
 }
 
+function gravityTools(): SandboxToolDef[] {
+  const attractor = (
+    toolId: string,
+    prefix: string,
+    massKg: number,
+    displayRadiusM: number,
+    color: string,
+    visual: string,
+    bodyKind: string,
+    hidden = false,
+    dynamic = false,
+  ): SandboxToolDef => ({
+    toolId,
+    category: 'fields',
+    icon:
+      bodyKind === 'star'
+        ? '★'
+        : bodyKind === 'planet'
+          ? '🪐'
+          : bodyKind === 'moon'
+            ? '●'
+            : bodyKind === 'asteroid'
+              ? '⬟'
+              : bodyKind === 'blackhole'
+                ? '◉'
+                : bodyKind === 'comet'
+                  ? '☄'
+                  : '✧',
+    nameKey: `sandbox.tool.${toolId.split('.')[1]}`,
+    descriptionKey: `sandbox.tool.${toolId.split('.')[1]}Desc`,
+    modelNoteKey: 'sandbox.model.gravAttractor',
+    solverBinding: 'field',
+    defaultSize: [displayRadiusM * 2, displayRadiusM * 2, displayRadiusM * 2],
+    defaultBodyType: dynamic ? 'dynamic' : 'fixed',
+    defaultMaterial: 'steel',
+    params: [],
+    spawn: (ctx) => {
+      const id = uniqueId(ctx.doc, prefix);
+      const y = Math.max(displayRadiusM, ctx.position[1]);
+      const entity = prim(
+        toolId,
+        id,
+        bodyKind,
+        'sphere',
+        [displayRadiusM * 2, displayRadiusM * 2, displayRadiusM * 2],
+        [ctx.position[0], y, ctx.position[2]],
+        0,
+        {
+          bodyType: dynamic ? 'dynamic' : 'fixed',
+          material: 'steel',
+          color,
+          visual,
+        },
+      );
+      return {
+        entities: [
+          {
+            ...entity,
+            params: { ...entity.params, massKg },
+            options: { bodyKind, trail: false, ...(hidden ? { hidden: true } : {}), massKg },
+          },
+        ],
+        constraints: [],
+        mainId: id,
+      };
+    },
+  });
+  const marker = (toolId: string, prefix: string, color: string): SandboxToolDef => ({
+    toolId,
+    category: 'fields',
+    icon: toolId === 'grav.burnMarker' ? 'Δv' : 'L',
+    nameKey: `sandbox.tool.${toolId.split('.')[1]}`,
+    descriptionKey: `sandbox.tool.${toolId.split('.')[1]}Desc`,
+    modelNoteKey: 'sandbox.model.gravMarker',
+    solverBinding: 'field',
+    defaultSize: [0.3, 0.3, 0.3],
+    defaultBodyType: 'fixed',
+    defaultMaterial: 'glass',
+    params: [],
+    spawn: (ctx) => {
+      const id = uniqueId(ctx.doc, prefix);
+      const entity = prim(
+        toolId,
+        id,
+        prefix,
+        'sphere',
+        [0.3, 0.3, 0.3],
+        [ctx.position[0], Math.max(0.3, ctx.position[1]), ctx.position[2]],
+        0,
+        {
+          bodyType: 'fixed',
+          material: 'glass',
+          color,
+          visual: 'glass',
+        },
+      );
+      return {
+        entities: [{ ...entity, options: { bodyKind: 'marker', hidden: true, trail: false } }],
+        constraints: [],
+        mainId: id,
+      };
+    },
+  });
+  return [
+    attractor('grav.star', 'gravity-star', 1.98847e30, 0.5, '#F59E0B', 'emissive', 'star'),
+    attractor('grav.planet', 'gravity-planet', 5.9722e24, 0.34, '#3B82F6', 'glossy', 'planet'),
+    attractor('grav.moon', 'gravity-moon', 7.342e22, 0.2, '#CBD5E1', 'matte', 'moon'),
+    attractor('grav.asteroid', 'gravity-asteroid', 1e18, 0.16, '#A8A29E', 'matte', 'asteroid'),
+    attractor(
+      'grav.blackhole',
+      'gravity-blackhole',
+      1.98847e31,
+      0.36,
+      '#111827',
+      'emissive',
+      'blackhole',
+    ),
+    attractor('grav.comet', 'gravity-comet', 1e15, 0.18, '#BAE6FD', 'emissive', 'comet'),
+    attractor(
+      'grav.testParticle',
+      'gravity-test-particle',
+      1e12,
+      0.12,
+      '#F97316',
+      'glossy',
+      'testParticle',
+      false,
+      true,
+    ),
+    marker('grav.burnMarker', 'gravity-burn', '#F97316'),
+    marker('grav.lagrangeMarker', 'gravity-lagrange', '#38BDF8'),
+  ];
+}
+
 export const SANDBOX_TOOLS: readonly SandboxToolDef[] = [
   simpleTool('mech.box', 'bodies', '▢', 'box', 'box', [0.5, 0.5, 0.5], 'wood', '#B45309', 'wood'),
   simpleTool(
@@ -1273,6 +1407,7 @@ export const SANDBOX_TOOLS: readonly SandboxToolDef[] = [
   ),
   ...mechanismTools(),
   ...fieldTools(),
+  ...gravityTools(),
 ];
 
 export function allTools(): readonly SandboxToolDef[] {

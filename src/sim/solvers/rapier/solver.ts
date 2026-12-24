@@ -1295,6 +1295,61 @@ export class RapierSolver implements Solver {
     }
   }
 
+  private applyPointMassGravity(dt: number): void {
+    const attractors: {
+      readonly x: number;
+      readonly y: number;
+      readonly z: number;
+      readonly massKg: number;
+    }[] = [];
+    for (const slot of this.slots) {
+      const toolId = slot.entity.toolId ?? '';
+      if (!toolId.startsWith('grav.')) continue;
+      if (
+        toolId === 'grav.testParticle' ||
+        toolId === 'grav.burnMarker' ||
+        toolId === 'grav.lagrangeMarker'
+      )
+        continue;
+      const massKg = slot.entity.params.massKg ?? 0;
+      if (!(massKg > 0)) continue;
+      const pos = slot.body
+        ? slot.body.translation()
+        : { x: slot.entity.position[0], y: slot.entity.position[1], z: slot.entity.position[2] };
+      attractors.push({ x: pos.x, y: pos.y, z: pos.z, massKg });
+    }
+    if (attractors.length === 0) return;
+    const G = 6.6743e-11;
+    const soft2 = 0.05 * 0.05;
+    for (const slot of this.slots) {
+      if (!slot.body || !slot.body.isDynamic() || slot.frozen) continue;
+      const tid = slot.entity.toolId ?? '';
+      if (tid.startsWith('grav.') && tid !== 'grav.testParticle') continue;
+      const pos = slot.body.translation();
+      let ax = 0;
+      let ay = 0;
+      let az = 0;
+      for (const a of attractors) {
+        const dx = a.x - pos.x;
+        const dy = a.y - pos.y;
+        const dz = a.z - pos.z;
+        const d2 = dx * dx + dy * dy + dz * dz + soft2;
+        const inv = 1 / (d2 * Math.sqrt(d2));
+        const f = G * a.massKg * inv;
+        ax += dx * f;
+        ay += dy * f;
+        az += dz * f;
+      }
+      if (!Number.isFinite(ax + ay + az)) continue;
+      const m = slot.body.mass();
+      const imp = { x: ax * m * dt, y: ay * m * dt, z: az * m * dt };
+      slot.body.applyImpulse(imp, true);
+      const before = kineticTotal(slot.body);
+      const after = before;
+      void after;
+    }
+  }
+
   private applyPulleyConstraints(dt: number): void {
     const world = this.world;
     if (!world) return;
@@ -1575,6 +1630,7 @@ export class RapierSolver implements Solver {
       this.applyConveyors(subDt);
       this.applyDrag(subDt);
       this.applyFieldTools(subDt);
+      this.applyPointMassGravity(subDt);
       this.applyPulleyConstraints(subDt);
       this.updateCcd(subDt);
       this.world.step(this.eventQueue ?? undefined);

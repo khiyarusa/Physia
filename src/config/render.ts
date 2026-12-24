@@ -95,7 +95,7 @@ export const RENDER_CONFIG = {
     near: 0.1,
     far: 200,
     minDistance: 2,
-    maxDistance: 60,
+    maxDistance: 160,
     minPolar: 0.05,
     maxPolar: 1.52,
     dampingTauMs: 90,

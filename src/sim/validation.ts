@@ -1,3 +1,4 @@
+import { GRAVITY_CONFIG } from '../config/gravity';
 import { MECHANICS_CONFIG, MATERIAL_PRESET_IDS } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
 import {
@@ -202,6 +203,29 @@ function validateParams(
         issue(`${path}.params.angularDamping`, 'out-of-range', 'mech.error.dampingRange'),
       );
     }
+  } else if (kind === 'grav-body') {
+    const massKg = params.massKg;
+    if (
+      massKg !== undefined &&
+      finiteNumber(massKg) &&
+      (massKg < 0 || massKg > GRAVITY_CONFIG.limits.maxMassKg)
+    ) {
+      errors.push(issue(`${path}.params.massKg`, 'out-of-range', 'sim.error.massRange'));
+    }
+    const displayRadiusM = params.displayRadiusM;
+    if (displayRadiusM !== undefined && finiteNumber(displayRadiusM) && displayRadiusM < 0) {
+      errors.push(
+        issue(`${path}.params.displayRadiusM`, 'out-of-range', 'sim.error.invalidDocument'),
+      );
+    }
+    const physicalRadiusM = params.physicalRadiusM;
+    if (physicalRadiusM !== undefined && finiteNumber(physicalRadiusM) && physicalRadiusM < 0) {
+      errors.push(
+        issue(`${path}.params.physicalRadiusM`, 'out-of-range', 'sim.error.invalidDocument'),
+      );
+    }
+  } else if (kind === 'grav-marker') {
+    // marker entities carry no physics params
   } else {
     warnings.push(issue(path, 'unknown-kind', 'sim.warning.unknownEntityKind'));
   }
@@ -512,7 +536,7 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
         errors.push(issue(`${path}.velocity`, 'invalid-vector', 'sim.error.invalidVelocity'));
       } else if (
         Math.hypot(entity.velocity[0], entity.velocity[1], entity.velocity[2]) >
-        SIM_CONFIG.ranges.speed
+        (entity.kind === 'grav-body' ? GRAVITY_CONFIG.limits.maxSpeedMps : SIM_CONFIG.ranges.speed)
       ) {
         errors.push(issue(`${path}.velocity`, 'out-of-range', 'sim.error.speedRange'));
       }
@@ -571,7 +595,9 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
         if (
           entity.kind !== 'projectile' &&
           entity.kind !== 'spring-mass' &&
-          entity.kind !== 'rigid-body'
+          entity.kind !== 'rigid-body' &&
+          entity.kind !== 'grav-body' &&
+          entity.kind !== 'grav-marker'
         ) {
           inertEntityIds.push(entity.id);
         }
@@ -643,6 +669,38 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
       }
       probes.push(probe as unknown as ProbeIR);
     });
+  }
+
+  if (raw.gravity !== undefined) {
+    if (!isRecord(raw.gravity)) {
+      errors.push(issue('gravity', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const g = raw.gravity;
+      const numFields = ['G', 'softeningM', 'theta', 'dtSeconds', 'timeScale'];
+      for (const field of numFields) {
+        if (typeof g[field] !== 'number' || !Number.isFinite(g[field])) {
+          errors.push(issue(`gravity.${field}`, 'invalid-value', 'sim.error.invalidDocument'));
+        }
+      }
+      if (typeof g.dtSeconds === 'number' && g.dtSeconds <= 0) {
+        errors.push(issue('gravity.dtSeconds', 'out-of-range', 'sim.error.invalidDocument'));
+      }
+      if (typeof g.G === 'number' && g.G <= 0) {
+        errors.push(issue('gravity.G', 'out-of-range', 'sim.error.invalidDocument'));
+      }
+      if (!['auto', 'direct', 'barnes-hut'].includes(String(g.method))) {
+        errors.push(issue('gravity.method', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (!['leapfrog', 'yoshida4'].includes(String(g.integrator))) {
+        errors.push(issue('gravity.integrator', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (!['merge', 'bounce', 'pass'].includes(String(g.collisions))) {
+        errors.push(issue('gravity.collisions', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (!['inertial', 'follow', 'rotating'].includes(String(g.frame))) {
+        errors.push(issue('gravity.frame', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+    }
   }
 
   if (Array.isArray(raw.groups)) {

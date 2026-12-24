@@ -44,6 +44,11 @@ const LazySandboxLab = lazy(async () => {
   return { default: module.SandboxLab };
 });
 
+const LazyGravityLab = lazy(async () => {
+  const module = await import('./GravityLab');
+  return { default: module.GravityLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -143,6 +148,9 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     readScreenshotParams(window.location.search).scene ??
     new URLSearchParams(window.location.search).get('demo');
   const isSimDemo = simScene === 'projectile' || simScene === 'spring';
+  const isGravityLab =
+    new URLSearchParams(window.location.search).get('lab') === 'gravity' ||
+    (simScene ?? '').startsWith('gravity');
   const isRenderDemo =
     simScene === 'hero' ||
     simScene === 'bench-instancing' ||
@@ -246,6 +254,8 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         >
           {isSimDemo ? (
             <LazySimLab capabilities={capabilities} />
+          ) : isGravityLab ? (
+            <LazyGravityLab capabilities={capabilities} />
           ) : route === 'play' ? (
             isRenderDemo ? (
               <LazyPlayLab capabilities={capabilities} />

@@ -93,6 +93,8 @@ export default tseslint.config(
       'src/app/sandbox-types.ts',
       'src/app/sandbox-extra.ts',
       'src/labs/sandbox/**/*.ts',
+      'src/app/GravityLab.tsx',
+      'src/app/gravity/**/*.{ts,tsx}',
       'src/state/gallery.ts',
       'src/labs/mechanics/**/*.ts',
       'src/state/missions.ts',

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-escape-velocity",
+  "name": "Escape velocity",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0.0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 110,
+    "timeScaleDefault": 1.0
+  },
+  "gravity": {
+    "G": 6.6743e-11,
+    "softeningM": 0.0,
+    "method": "auto",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 20.0,
+    "collisions": "pass",
+    "timeScale": 1000.0,
+    "frame": "inertial",
+    "adaptive": true
+  },
+  "entities": [
+    {
+      "id": "earth",
+      "kind": "grav-body",
+      "name": "Earth",
+      "position": [0.0, 0.0, 0.0],
+      "velocity": [0.0, 0.0, 0.0],
+      "params": { "massKg": 5.9722e24, "displayRadiusM": 7200000.0, "physicalRadiusM": 6371000.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [14400000.0, 14400000.0, 14400000.0],
+        "color": "#3B82F6",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "planet", "trail": false }
+    },
+    {
+      "id": "probe",
+      "kind": "grav-body",
+      "name": "Launch probe",
+      "position": [6371000.0, 0.0, 0.0],
+      "velocity": [0.0, 9000.0, 0.0],
+      "params": { "massKg": 1000.0, "displayRadiusM": 1200000.0, "physicalRadiusM": 0.0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [2400000.0, 2400000.0, 2400000.0],
+        "color": "#F97316",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.testParticle",
+      "locked": false,
+      "visible": true,
+      "options": { "bodyKind": "testParticle", "trail": true }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 12, "azimuth": 0.55, "polar": 1.25 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Escape velocity preset",
+    "tags": ["gravity", "preset", "escape-velocity"],
+    "preset": {
+      "id": "escape-velocity",
+      "source": "Earth escape speed v_esc=sqrt(2GM/R)=sqrt(2\u03bc_E/R_E) with \u03bc_E=3.9860e14 m\u00b3/s\u00b2 and R_E=6.371e6 m (\u224811.19 km/s; NASA Earth Fact Sheet). Launch speed slider; uniform point-mass Earth.",
+      "epoch": "idealised two-body",
+      "lengthScale": "1 unit = 10,000 km",
+      "timeScale": "1 s = 1000 s at 1e3\u00d7",
+      "massScale": "kg",
+      "scaleFactor": 10000000.0,
+      "timeFactor": 1,
+      "massFactor": 1,
+      "suggestedSpeed": 30,
+      "notesFa": "\u0633\u0631\u0639\u062a \u067e\u0631\u062a\u0627\u0628 \u0631\u0627 \u062a\u063a\u06cc\u06cc\u0631 \u0628\u062f\u0647 \u0648 \u0628\u0628\u06cc\u0646 \u0627\u0632 v_esc=\u221a(2GM/R)\u224811.19 km/s \u0639\u0628\u0648\u0631 \u0645\u06cc\u200c\u06a9\u0646\u062f \u06cc\u0627 \u0646\u0647. \u0632\u0645\u06cc\u0646 \u0646\u0642\u0637\u0647\u200c\u0627\u06cc \u0648 \u062b\u0627\u0628\u062a \u0627\u0633\u062a\u061b \u062c\u0648 \u0648 \u0686\u0631\u062e\u0634 \u0632\u0645\u06cc\u0646 \u0645\u062f\u0644 \u0646\u0634\u062f\u0647\u200c\u0627\u0646\u062f.",
+      "notesEn": "Change the launch speed and watch whether it crosses v_esc=\u221a(2GM/R)\u224811.19 km/s. Earth is a fixed point mass; atmosphere and Earth rotation are not modelled.",
+      "description": "Escape velocity preset"
+    }
+  }
+}

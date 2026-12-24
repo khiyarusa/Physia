@@ -21,10 +21,12 @@ export function migrateSceneDocument(input: unknown): unknown {
       lab: typeof doc.lab === 'string' ? doc.lab : 'mechanics',
     });
     const legacyGravity = doc.gravity;
+    const restDoc: Record<string, unknown> = { ...doc };
+    delete restDoc.gravity;
     const legacyEntities = Array.isArray(doc.entities) ? doc.entities : [];
     const legacyEnvironment = isRecord(doc.environment) ? doc.environment : {};
     doc = {
-      ...doc,
+      ...restDoc,
       schemaVersion: 1,
       id: typeof doc.id === 'string' ? doc.id : defaults.id,
       name: defaults.name,
