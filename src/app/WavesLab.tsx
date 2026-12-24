@@ -193,7 +193,20 @@ function tankFringe(
     const d = tank.avgIntensity[iy1 * n + ix1] ?? 0;
     profile.push((a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy);
   }
-  const r = findFringePeaks(profile, y0M, y1M, { minSpacingM: 0.08 * tank.sizeM * 0.1 });
+  const w = 6;
+  const smooth = profile.map((_, i) => {
+    let sum = 0;
+    let count = 0;
+    for (let k = Math.max(0, i - w); k <= Math.min(profile.length - 1, i + w); k += 1) {
+      sum += profile[k] ?? 0;
+      count += 1;
+    }
+    return sum / count;
+  });
+  const r = findFringePeaks(smooth, y0M, y1M, {
+    minSpacingM: 2 * tank.cellM,
+    minFraction: 0.45,
+  });
   return r.peakCount >= 2 && r.spacingM > 0 ? r : null;
 }
 
@@ -456,7 +469,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
   const ingest = useCallback((d: WaveDiagnostics, force: boolean) => {
     diagRef.current = d;
     // guided auto-advance when measurement ready
-    if (guidedOnRef.current && guidedStepRef.current === 3 && d.tank && d.tank.timeSec >= 8.5) {
+    if (guidedOnRef.current && guidedStepRef.current === 3 && d.tank && d.tank.timeSec >= 9.0) {
       guidedStepRef.current = 4;
       setGuidedStep(4);
       setGuidedMessage(null);

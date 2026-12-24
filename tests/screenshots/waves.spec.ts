@@ -309,8 +309,10 @@ test.describe('stage 07 waves interactions', () => {
       )
       .toBe(true);
     const slider = page.locator('[data-testid="wave-lens-x"]');
+    await slider.scrollIntoViewIfNeeded();
     await slider.focus();
-    await page.keyboard.press('Home');
+    await expect(slider).toBeFocused();
+    await slider.press('Home');
     await expect
       .poll(
         async () =>
@@ -323,7 +325,7 @@ test.describe('stage 07 waves interactions', () => {
       )
       .toBeLessThan(0.08);
     await expect(page.locator('[data-testid="wave-lens-kind"]')).toContainText('Virtual upright');
-    await page.keyboard.press('End');
+    await slider.press('End');
     await expect
       .poll(
         async () =>
