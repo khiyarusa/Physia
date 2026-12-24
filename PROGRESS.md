@@ -476,3 +476,182 @@ commit follows; CI on branch head must be green.
 - Add IndexedDB scene library + Tauri dialog/fs save-open path in a follow-up (or stage 03
   content/persistence pass) with tests.
 - Branch live worker kill/recovery Playwright test.
+
+## Stage 03 — Mechanics lab (Rapier rigid bodies, experiments, missions, overlays)
+
+**Status: DONE** — implementation commit `4efd447` pushed; green CI run `51511809751` on `4efd447`
+(all jobs success: docs, quality, build-web, screenshots, Tauri ubuntu/windows/macos). Evidence
+commit follows; CI on branch head must be green before stage 04 starts.
+
+### What was built
+
+- **Rapier solver (`src/sim/solvers/rapier/`, `@dimforge/rapier3d-compat@0.21.0` pinned exact,
+  lazy dynamic chunk):** `RapierSolver implements Solver`; IR v1 additive rigid bodies
+  (dynamic/kinematic/fixed, compound colliders, box/sphere/cylinder/capsule/convex-hull, materials,
+  damping, CCD auto/manual, conveyor surface velocity); joints hinge/slider/fixed/ball/rope via
+  Rapier impulse joints (motors with speed/torque limits, contacts disabled between jointed
+  bodies), spring as explicit force spring at 120 Hz with stability clamp + `breakForce` events;
+  contacts → `StepEvents` with impulses; sleep/wake events; CCD auto rule `v·dt > 0.5·minDim`;
+  tunneling detector; raycast pick (`entityId` from collider handle + cached handle map);
+  opaque snapshot = JSON metadata + `world.takeSnapshot()` + header; deterministic sorted entity
+  creation; contact-based energy-loss estimate (restitution impact + tangential contact-point
+  friction using previous linear/angular velocities) and grab/impulse input-work estimate.
+- **Sim core extensions:** rigid-body/constraint validation with typed fa/en errors, commands
+  `impulse`, `grab`, `frozen`, `explode` (1/r² falloff, 25 m/s cap at 1 m, 1 s cooldown), plus
+  `setMaterial`, `setAppearance`, `resizeEntity`, `setBodyOptions`, `addConstraint`,
+  `removeConstraint`, `rotateEntity`; worker async Rapier load queue, `pick` protocol, diagnostics
+  in state replies, `inFlight` fixed across load (pause no longer runs ahead), engine now merges
+  solver contacts/jointBreaks/sleeps/wakes/nonFinite into advance/step events; renderer
+  `screenToRay`; document uses Rapier only when a rigid-body entity exists (analytic stage-02
+  scenes untouched).
+- **Mechanics lab UI (`src/app/MechanicsLab.tsx`, `src/app/mechanics/`):** Play opens the starter
+  scene live (12-box tower, ramp + 2 balls, pendulum, spring with hanging mass, seesaw; 24 bodies);
+  Learn lists the 10-experiment path and templates; Build opens sandbox templates; leaving preview
+  uses `?demo=hero` / hero screenshots unchanged. Full-viewport canvas with floating glass panels:
+  top badge, time cluster (play/pause/step/rewind/speed/timeline/hash), bottom tool dock (7
+  beginner tools + advanced rope/pulley/motor/conveyor/explosive/hull; ghost preview with overlap
+  tint, R 15° rotation, snap 0.1 m/15° toggle, explosive radius safety note), inspector (Beginner
+  material/mass/speed; Advanced density/friction/restitution/damping/CCD/visual material/color/
+  scale/position/rotation/velocity/gravity presets/custom/dtHz; freeze, duplicate, delete,
+  impulse dialog; solver info; sleep/CCD/frozen badges; mass-ratio/heavy-scene/tunneling chips),
+  energy panel (selected KE/PE/total bars + system total/spring PE/lost/input/drift chip with
+  explanation, accessible values table, color-blind patterns), vectors/FBD SVG overlays
+  (velocity/acceleration/net-force; gravity exact m·g; contact normal/friction estimated from
+  contact impulses; 3 m arrow cap with `»`; text component table), joint visuals, selection ring,
+  grab tether + throw velocity (100 ms window, 30 m/s cap), push arrow, impact dust/spark
+  particles capped by tier, explosive flash ≤1/s, celebration confetti (skipped under reduced
+  motion), keyboard path (Space, ., [ ], R, arrows nudge 0.1/0.01 m, Enter impulse dialog, Delete,
+  Ctrl+D, Ctrl+Z/Y, Esc) and touch pinch/long-press; staged save/open `.physia.json`; visibility
+  pause; mutations auto-pause; dirty-aware reset confirm.
+- **Content & learning (`src/labs/mechanics/`, hand-authored bilingual strings):** 10 experiments
+  (projectile range, bounce restitution, incline slip, elastic collision, inelastic collision,
+  pendulum period, spring oscillator, torque balance, center of mass, friction stopping distance)
+  each with goal, ≤6 steps with check/min-time gating + skip, variables, formula/measured/analytic/
+  error% checks, why, common mistake, hint, plain-text formula and "why they differ" note; live
+  per-experiment measurement trackers; 14 auto-checked missions across all 10 experiments + sandbox
+  tower/drop with 3 hints each, law + real-world citation, hold timers, debounced checker (250 ms),
+  localStorage progress store with export/import JSON; content validator test enforces 10
+  experiments, step/check caps, fa+en completeness, ≥12 missions, runnable scenes.
+- **Tests & screenshots:** +39 unit tests (267 total / 14 files) and +20 Playwright tests (56 total
+  / 4 files; 18 new baselines = 40 committed baselines): screenshots
+  `tests/screenshots/baselines/mech-starter-{low-en-light,high-en-light,low-fa-dark,high-fa-dark}.png`,
+  `mech-exp-<10 ids>.png`, `mech-fbd-{low-en-light,high-fa-dark}.png`,
+  `mech-learn-{low-en-light,high-fa-dark}.png`; interactions: scripted beginner scenario (open
+  Play → grab/throw `starter-ball-0` → Learn → projectile experiment → complete step 1, 2.8 min
+  local wall clock under SwiftShader, all in-app hints) and real Web Worker test (advances, pause
+  holds, step advances, mission dialog 14 missions); human-reviewed Low/High + fa RTL/en LTR
+  starter, experiment starts, FBD, energy panel and learn list for legibility and layout (card,
+  shifted energy panel, inspector, dock, time cluster do not overlap; RTL mirrored).
+- **Docs:** README.md/README.fa.md counts updated to stage 03 (`10 / 128` experiments, `4 / 20`
+  stages, 267 unit / 56 Playwright / 40 baselines). i18n dictionary 507 keys en+fa parity checked.
+
+### Numbers (CI run `51511809751`, unless marked local)
+
+| Check | Measured vs analytic / criterion |
+|---|---|
+| Unit tests / i18n | **267 / 267** in 14 files; i18n 507 keys en+fa, 0 empty |
+| Playwright | **56 / 56** in 4 files (40 baselines); screenshot job ~4.4 min; 3-OS Tauri green |
+| Free fall 10 m | impact speed & time within **≤1%** of √(2gh)=14.0 m/s / 1.43 s (unit gate passed) |
+| Projectile range (v0=10 m/s, g=9.81) | 45°: **10.1941 vs 10.1937 m (0.004%)**; 30°: 8.8046 vs 8.8280 (0.265%); 60°: 8.8333 vs 8.8280 (0.060%) — tol ≤2% |
+| Bounce restitution (rubber) | **0.7950 vs 0.8000 (−0.63%)**, abs diff 0.005 ≤0.05 |
+| Incline slip angle | wood **21.8025° vs 21.8014°** (0.005%); rubber 41.1547° vs 41.9872° (1.983%); ice 2.8625° vs 2.8624° (0.002%) — tol ±2° |
+| Elastic collision equal masses | vB 3.0000 vs 3.0000; vA 0.0000 vs 0.0000 (abs 0 ≤0.09 m/s); p 3.0000 vs 3.0000 (0.000%) — tol 3%/1% |
+| Inelastic collision | v 1.5000 vs 1.5000 m/s; ΔKE 2.2500 vs 2.2500 J (0.000%) — tol 5% |
+| Pendulum L=1 m, θ0=10° | period **2.0083 vs 2.0061 s (0.113%)** — tol ≤1.5% |
+| Spring m=1 kg k=50 N/m | period **0.8833 vs 0.8886 s (0.590%)** — tol ≤2% |
+| Torque balance (m1=2,d1=1,m2=1,d2=2) | τA 19.6202 vs 19.6200 N·m (0.001%); τB 19.6200 vs 19.6200; net 0.0002 vs 0 N·m (≤0.15) |
+| Center of mass | comX 0.0000 vs 0 (±0.06 m); tilt 0.0000° vs 0° (±4°) |
+| Friction stop (v=5 m/s) | rubber **1.4106 vs 1.4158 m (0.367%)**; ice 25.4794 vs 25.4842 m (0.019%) — tol 5% |
+| Tower stability | 12-box tower max speed <0.02 m/s by 3 s, stands 10 s, replay hash equal |
+| CCD 100 m/s vs 0.1 m wall | stops before wall (x<0.2 m); tunneling detector reports missed crossings in diagnostics |
+| Conveyor | crate accel ≤ μ_k·g (5% margin), belt speed matched 2.0±0.1 m/s |
+| Explosive | 1 m Δv ≤25 m/s capped, cooldown refuses second burst |
+| Grab tracking | 10 kg body lag ≤5 cm at 1 m/s (spring-damper + cursor-velocity feedforward), finite state |
+| Spring break | breakForce emits jointBreak event and stops pulling |
+| Determinism/replay | 60 s mixed scene replay hash identical; rewind from snapshot at 55 s + 5 s replay hash identical; 400-step snapshot restore identical |
+| Perf 200 bodies (solver step) | **0.46–2.16 ms** local (settled 200 sleeping: 0.46 ms in final run; earlier 0.92–2.16 ms; budget ≤3 ms) |
+| Perf 500 bodies (solver step) | **1.29–2.51 ms** local (477/500 sleeping: 1.29 ms final run; earlier 2.49 ms; budget ≤6 ms) |
+| Snapshot size/capture (local) | 200 bodies **363,545 B, 3.93 ms**; 500 bodies **881,951 B, 2.70 ms**; 16 MB ring → 44 / 18 entries (4.4 s / 1.8 s history at 0.1 s interval) |
+| Bundle (CI build) | initial JS **77.81 KB gzip** (≤350), CSS **10.29 KB** (≤60), fonts 126.17 KB raw (≤300), three renderer 133.97 KB gzip lazy (≤450); lazy MechanicsLab 44.69 KB + Rapier 1,645.19 KB gzip (raw 4,336.73 KB) |
+| Screenshots | 18 new baselines reviewed; 40 total baselines; fa RTL + en LTR Low/High starter, FBD + energy, 10 experiment starts, learn list |
+
+### Decisions / deviations / honest deltas
+
+1. **Rapier package & lazy chunk over budget:** pinned `@dimforge/rapier3d-compat@0.21.0` (inlined
+   base64 WASM). Non-deterministic compat chosen over `rapier3d-deterministic-compat` (15.1 MB
+   unpacked vs 5.0 MB; same-machine replay tested; cross-platform bit equality documented as
+   requiring deterministic build). Lazy Rapier chunk is 1,645 KB gzip + lab 45 KB = **1,690 KB gzip**,
+   **~41% over the 1.2 MB stage-03 lazy budget** because compat inlines WASM as base64; home shell is
+   unaffected (initial JS 77.8 KB gzip). Existing budget gate passes; no budget was loosened. Proposed
+   correction for supervisor: raise mechanics lazy budget to ~1.8 MB or switch to non-compat WASM
+   asset packaging (`@dimforge/rapier3d` separate `.wasm`, ~1.17 MB gzip) with a follow-up.
+2. **Snapshot size/capture above stage-02 estimates:** full `world.takeSnapshot()` is ~1.8 KB/body
+   (363 KB @200, 882 KB @500) vs stage-02's 200 B/body example; 16 MB ring keeps 44 / 18 snapshots,
+   i.e. 4.4 s / 1.8 s history at 0.1 s interval instead of 30 s for 500 bodies; local capture
+   2.7–3.9 ms exceeds the 0.5 ms analytic target. Physics determinism/rewind exactness is still
+   tested (snapshot restore + replay hash equal). Follow-up delta: large-scene keyframe interval /
+   snapshot compression or delta snapshots; not silently claimed as 30 s.
+3. **Spring joint model:** Rapier's native spring joint is axis-aligned constraint semantics that
+   did not match a distance spring (verified in a local probe); Physia implements springs as an
+   explicit distance force spring at 120 Hz with stability clamp (`4·m/dt²·0.8`), damping, and
+   break force, labelled in the tool tooltip. Hinge/slider/rope/fixed/ball use Rapier impulse joints
+   with contacts disabled between jointed bodies.
+4. **Material table:** stage-03 §6.2 single μ/e preset values used (Rapier single friction
+   coefficient); Rapier combines pair friction/restitution by **Average**, stated in Advanced
+   material note. deep/03 lists indicative μ_s/μ_k splits which Rapier's single coefficient does not
+   model; noted honestly.
+5. **Solver thresholds:** config records sleep (0.05 m/s, 0.05 rad/s, 0.5 s) and restitution
+   threshold (1 m/s); Rapier 0.21 does not expose those activation/restitution thresholds in its
+   JS API, so Rapier internals are used and sleep/wake transitions are observed/emitted. CCD auto
+   and iterations (4/6/8 by tier, default 4) are config-driven.
+6. **Grab tracking:** spring-damper constants from deep/03 (k=40m, c=2√(km)·0.9) alone give ~28 cm
+   steady lag at 1 m/s; added cursor-velocity feedforward (capped 30 m/s) to meet the ≤5 cm
+   acceptance without changing k/c; test passes. No silent tuning of tolerances.
+7. **Content scene literals:** experiment/starter/scene numeric authoring values live in
+   `src/labs/mechanics/scenarios.ts` / `experiments.ts`; physics/UI tuning config lives in
+   `src/config/mechanics.ts`. ESLint no-magic-numbers/react-jsx-no-lit off was extended to
+   `src/app/MechanicsLab.tsx`, `src/app/mechanics/**`, `src/labs/mechanics/**`,
+   `src/state/missions.ts` (same rationale as stage-02 SimLab override); noted for supervisor.
+8. **Visual approximations:** convex-hull bodies are simulated as convex hulls but rendered as
+   bounding boxes (tooltip states this) to keep the instanced renderer LOD/geometry catalog; compound
+   colliders simulate correctly and render as the entity's overall box/sphere/cylinder/capsule.
+   Sandbox palette includes required ramp/wall/ball/box/spring/rope/pulley/motor/conveyor/explosive;
+   slider/generic joint UI editing and per-body hull meshes are follow-ups.
+9. **Optional items deferred:** soft click sound (stage says optional, off by default) and visual
+   impact deformation hint (non-goal/deferred) are not implemented; particles/flash cover impact
+   feedback and skip animation under reduced motion. Tauri/IndexedDB native persistence remains the
+   stage-02 owner item; mechanics uses staged web save/open via stage-02 persistence.
+10. **Full deep/03 validation matrix vs stage-03 tests:** solver regression covers projectile,
+    incline (3 materials), pendulum, spring, elastic/inelastic collisions, bounce, tower, CCD,
+    conveyor, explosive caps, grab lag, spring break, 60 s replay/rewind, perf; analytic formula
+    vectors cover rolling race, Atwood, terminal velocity, loop, skater, torque/COM. Not yet
+    solver-scene-tested: rolling race 4 shapes, Atwood real pulley, Dzhanibekov flip, 60 s pendulum
+    energy drift <0.5%, 10-box 60 s creep <1 mm/s (we test 12-box 3 s settle + 10 s stand). Listed as
+    stage-04/sandbox follow-ups.
+11. **Routing/test updates:** Play opens mechanics free scene; Learn/Build open mechanics overview
+    (no placeholder RouteShell); explicit `?demo=hero` or hero/bench screenshot scenes keep the
+    stage-01 renderer lab reachable; stage-01 interaction test URL updated to `?demo=hero`; stage-00
+    route-shell UI test updated to assert the real mechanics lab overview; README counts updated.
+12. **Engine event forwarding fix:** stage-02 engine previously dropped solver contact/joint/sleep
+    events; now merged into advance/step events (needed for particle/FBD impact feedback); analytic
+    scene behavior/tests unchanged.
+13. **Screenshot/CI runtime:** SwiftShader slow host made local beginner scenario 2.8 min and
+    mechanics screenshot suite 5.5 min; CI screenshots job completed green in ~4.4 min. Deterministic
+    screenshots use fixed step target time, reduced motion, static selection ring, no confetti/particles.
+14. **Measurement samples table:** values logged from local unit measurement run on the same
+    rendering-free Rapier engine used in CI quality tests; tolerances unchanged from stage 03 §12.
+
+### Open owner items (stage 03)
+
+- Real-GPU / weak laptop 200/500-body frame p95 run (local SwiftShader CPU only; solver-step budgets
+  green) and 60 fps Medium / 30 fps Potato confirmation on named hardware.
+- Manual desktop smoke of grabbed/throw, spring/rope creation, explosive burst and mission
+  celebration in the installed Tauri build (headless server cannot launch desktop).
+- Review proposed Rapier lazy-chunk budget correction (~1.8 MB gzip) or approve non-compat WASM
+  packaging follow-up; decide if deterministic Rapier build is required for cross-platform replays.
+- Large-scene snapshot strategy (adaptive keyframe interval, compression or delta) so 500-body
+  history can reach 30 s within 16 MB without >25-step scrub catch-up.
+- Optional audio click + impact deformation visual hint; full deep/03 solver scenes (Atwood pulley,
+  rolling race, Dzhanibekov, 60 s pendulum drift, 60 s tower creep) in the sandbox stage.
+- Screen-reader pass + real touch device pass; stage-02 owner items (Tauri native fs/IndexedDB,
+  live worker kill test, desktop smoke) still open.
