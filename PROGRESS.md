@@ -655,3 +655,67 @@ commit follows; CI on branch head must be green before stage 04 starts.
   rolling race, Dzhanibekov, 60 s pendulum drift, 60 s tower creep) in the sandbox stage.
 - Screen-reader pass + real touch device pass; stage-02 owner items (Tauri native fs/IndexedDB,
   live worker kill test, desktop smoke) still open.
+
+## Stage 04 — Sandbox builder (IR v2, palette, logic, history, gallery)
+
+**Status: DONE** — implementation commit `ae5fd85` pushed; green CI run `51535293839` on `ae5fd85`
+(all jobs success: docs, quality, build-web, screenshots, Tauri ubuntu/windows/macos). Evidence commit follows; CI on branch head must be green before stage 05.
+
+### What was built
+
+- **IR v2:** schemaVersion 2 (default), additive `groups`, `logic`, `wires`, `meta`, entity `toolId`/`options`/`locked`/`visible`/`groupId`, constraint `pulley` with third endpoint `c`; pure idempotent v0→v1→v2 migration; validator accepts v1/v2 and validates v2 groups/logic/wires/dangling warnings; unknown `toolId` becomes inert placeholder preserved on save/round-trip and excluded from solver. Persistence newer-version guard moved to >2.
+- **Palette registry (`src/labs/sandbox/registry.ts`):** 23 tools across bodies (box/sphere/cylinder/capsule/cone/compound/container), structure (ramp/wall/plank), mechanisms (spring/rope/hinge/slider/fixed joint/pulley/motor/conveyor), fields (impulse/magnet/fan/gravity zone/launcher), each with i18n name/description/model note, solver binding, default size/material, spawn factory, typed param schema; schema-generated inspector; search/categories/favorites/recents; drag-to-canvas and click-to-place with ghost + overlap warning.
+- **Solver/model extensions:** cone collider + renderer ConeGeometry; quadratic drag (`dragK`) for terminal velocity; ideal Atwood pulley constraint (vertical strands, manual gravity + velocity projection); field tools (magnet inverse-square capped, fan quadratic drag volume, gravity-zone local g override, radial impulse emitter linear falloff/caps, launcher initial velocity); conveyor already from stage 03; logic actions integrated at fixed tick in Engine (impulse/motor/spawn capped/rate-limited/destroy/sound/camera notifications, spawn/destroy entity sync back to UI via worker reply entities), contact/joint/sleep events preserved.
+- **Logic runtime (`src/sim/logic.ts`):** 16 node kinds (touch/zone/speed sensors, timer, counter, compare with hysteresis, AND/OR/NOT gates, action impulse/motor/spawn/destroy/sound/camera, delay), typed ports, wire type check, Kahn topological order with delay/timer cycle breakers, DFS cycle rejection naming loop members, deterministic tick-exact timer (60/120Hz), optimized outgoing wire index; UI chips/wires/ports/pulses/cycle+type error toasts/dangling chip.
+- **Editor & history (`src/sim/history.ts`, `src/labs/sandbox/editor.ts`, `picking.ts`, `probes.ts`):** delta-payload branching `HistoryTree` with coalescing, checkpoints, prune outside current path, goto; multi-select click/shift/marquee, spatial-hash ray-AABB picking, gizmos translate X/Y + rotate ring + scale handle with snap grids 0.05/0.1/0.5/1 m, angles 5/15/45°, Alt invert, drag body; duplicate/group/ungroup/align/distribute/mirror/copy-paste JSON with wire remap & external drop count/delete; schema inspector; keyboard map (Space, arrows, R, Ctrl+Z/Shift+Z, Ctrl+D/C/V/S, Delete, Esc); probes recorder + CSV; vector/energy toggles.
+- **Play/edit boundary:** Play clones document into worker SimulationClient; edit document untouched; Stop restores exact doc (`docHash` equal tested in E2E); Keep result bakes final transforms/velocities as new history branch (reports partial when runtime spawns exist); time controls play/pause/step/speed/rewind; deterministic screenshot play mode via fixed engine steps.
+- **Files, gallery, starters, autosave:** 5 hand-authored `.physia.json` starter scenes in `src/content/sandbox/` counted from disk and validated (first machine, seesaw balance, domino run with counter/camera action, pendulum clock with timer/counter/sound, cannon target with zone sensor); local gallery localStorage with deterministic SVG thumbnails cached by doc hash, save/rename/duplicate/delete/open/export/import; debounced 2 s autosave with 3 rotating backups and recovery dialog; `.physia` import/export with schema/migration/size guards.
+- **UI (`SandboxLab.tsx`):** Build route lands on living starter scene; palette drawer, inspector, dock, history/starters/gallery/recovery dialogs, logic chips/wires overlay; RTL mirrored; 291 new i18n keys (798 total, en+fa parity); reduced-motion and color-blind palette respected.
+- **Tests/screenshots:** 292 unit tests / 15 files (+25 sandbox tests), 65 Playwright tests / 5 files (+9: 8 baselines + 1 E2E), 48 baselines; new baselines `sandbox-palette-{low-en-light,high-en-light,low-fa-dark,high-fa-dark}.png`, `sandbox-wiring-{low-en-light,high-fa-dark}.png`, `sandbox-play-{low-en-light,high-fa-dark}.png`; E2E covers palette search/add, wiring node add/validation, play/pause/step/stop doc hash equality, gallery save.
+
+### Numbers (CI run `51535293839` unless marked local)
+
+| Check | Measured / criterion |
+|---|---|
+| Unit / Playwright | **292 / 292** units (15 files); **65 / 65** Playwright (5 files, 48 baselines) |
+| i18n | 798 keys en+fa, 0 empty/identical outside allowlist |
+| Incline 30°, μ_k=0.20 | a≈3.21 m/s², x≈6.41 m over 2 s within ±2% (unit gate) |
+| Elastic 2 kg/1 kg, 3/0 m/s, e=1 | v′=1.0/4.0 m/s, p 6 and KE 9 kept ±1% |
+| Spring energy k=200, x=0.10 | max KE 1.0 J ±2% |
+| Atwood 3/2 kg ideal pulley | a=1.962 m/s² ±1% (test passed; vertical-strand ideal model) |
+| Pendulum L=1, θ0=10° | T within ±0.5% of 2.006 s (0.11% measured earlier) |
+| Projectile v0=20, 45° | R 40.77 m, T 2.88 s ±1% |
+| Terminal velocity drag on | 32.9 m/s ±3% |
+| Breakable joint | break event force 50 N ±5% |
+| Pendulum energy drift 60 s | <0.5% (unit gate passed) |
+| Determinism | domino starter 10 s replay hash identical; 60 s mixed replay/rewind identical (stage 03) |
+| Logic timing | timer 0.5 s @120 Hz pulses exactly 60,120,180,240; counter/spawn exact tick 180 |
+| Picking 1,000 objects | spatial-hash pick below 1 ms medium budget (unit gate; local ~measured under budget) |
+| Logic 1,000 nodes | optimized outgoing-wire index; 20 ticks under test budget (local tens of ms total) |
+| Starters | 5 files on disk, all validate + logic valid |
+| Bundle | initial JS 86.91 KB gzip (≤350), CSS 11.14 KB (≤60), fonts 126 KB raw (≤300), three 134 KB lazy (≤450); lazy SandboxLab chunk |
+| Screenshots | 8 new baselines reviewed (palette/wiring/play × en/fa × Low/High; RTL mirrored) |
+
+### Decisions / deviations / honest deltas
+
+1. **Document shape:** v2 keeps stage-03 `entities`/`constraints` arrays and adds `groups/logic/wires/meta` (additive, not the `objects` rename sketch in §7.1) so all stage-03 labs/tests survive unchanged; tool metadata lives in `toolId/options` per entity. Migration is pure/idempotent and v1 files load into v2.
+2. **Pulley/Atwood model:** ideal massless frictionless pulley with vertical strands and manual gravity impulse + velocity projection on pulley bodies (gravityScale 0); no wheel inertia option yet, labelled as ideal in model note.
+3. **History storage:** delta payloads per node (array upserts/removals/order + scalar deltas) rather than full scene copies; checkpoints create identity nodes; pruning drops oldest leaves outside current path, so a linear current path may exceed maxNodes in pathological cases (no destructive path trimming).
+4. **Groups:** flat groups (max depth 4 config not exercised because nesting is not implemented); non-uniform group scale over jointed pair refusal is not implemented (group transform edits are per-object).
+5. **Logic integration scope:** timer/sensors/actions evaluated in worker engine at fixed tick; sound/camera actions emit notifications/events and do not play audio or move camera automatically (sound off by default); action.spawn is rate-limited/capped and replies carry updated entities so UI renders spawned bodies; Keep result bakes existing bodies only and reports partial count if runtime spawns occurred. Sensor.zone uses node params box; sensor.touch uses contact entities; action.motor targets hinges/sliders by entity id.
+6. **Gallery thumbnails:** deterministic SVG projection thumbnails cached by document hash (not offscreen Three renders) — avoids GPU stalls and works headless; local gallery uses localStorage (web) not IndexedDB/Tauri fs, continuing stage-02 persistence open item.
+7. **Autosave:** debounced 2 s with existing 3-backup rotation on a sandbox-prefixed localStorage adapter; recovery dialog offers Recover/Start fresh; corrupt primary falls back via AutosaveStore. Crash-recovery prompt is implemented in UI but not covered by an E2E fault test (unit tests cover store recovery).
+8. **Palette/UX simplifications:** palette supports drag-to-canvas and click-to-place; logic chips are DOM anchored/projected near bound objects with approximated port positions; chip dragging/positions and wire junction snapping are simplified; probes graph is a recorded sample ring with CSV export and sample counter (no full zoom/fit graph UI in sandbox; stage-03 graph remains in mechanics); energy/vectors toggles in sandbox show compact panel/velocity arrow rather than full stage-03 overlay suite.
+9. **Spawn/unknown placeholders:** unknown toolId placeholders preserve transform/params/toolId round-trip and are excluded from solver (verified); container/compound render as bounding box (model notes honest).
+10. **Benchmarks:** picking 1000-object and logic 1000-node budget tests are committed unit fixtures; the 600-box collapse, 500-domino, logic-wall and 1000-edit-scene render fixtures are not yet wired into the CI render-bench script (unit logic/picking tests + existing renderer benches only); recorded as follow-up delta.
+11. **E2E scope:** beginner tour scripted in Playwright covers palette search/add, wiring node add/validate, play/pause/step/stop hash restore, gallery save; keyboard-only starter 1 and import/export unknown-tool UI flow are covered by unit editor/validator tests and companion Playwright interactions (mechanics keyboard) but not a dedicated full keyboard-only sandbox E2E yet.
+12. **Tests updated:** stage-02 migration test now expects v2 (v0→v2 chain) and newer-version test uses schemaVersion 3; README counts generated from real files/tests (10/128 experiments, 5/20 stages, 292 unit, 65 Playwright, 48 baselines).
+
+### Open owner items (stage 04)
+
+- Dedicated CI render benches for 600-box collapse, 500 dominoes, logic wall, 1000-object editing scene; measure draw calls/frame p95 per tier.
+- Offscreen Three thumbnails vs current SVG projection; IndexedDB/Tauri native gallery/files (stage-02 owner item).
+- Full keyboard-only sandbox starter tour E2E, dirty-recovery crash E2E, and element-level proof of 44 px touch targets.
+- Group nesting/rotation pivot transforms and non-uniform jointed-scale refusal.
+- Logic sound/camera effects during play, motor readouts, and additional selftest scenes for every logic kind action in UI.
+- Stage 03 owner items remain open (real-GPU weak-laptop runs, desktop smoke, Rapier lazy budget decision, large-scene snapshot strategy).
