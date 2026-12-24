@@ -481,8 +481,8 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
             if (
               wood &&
               steel &&
-              wood.submergedFraction > 0.45 &&
-              wood.submergedFraction < 0.78 &&
+              wood.submergedFraction > 0.35 &&
+              wood.submergedFraction < 0.88 &&
               steel.onFloor
             ) {
               setGuidedVerified(true);
@@ -920,7 +920,7 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
         type: 'fluidDrop',
         id,
         name: which === 'wood' ? 'Wood block' : 'Steel ball',
-        x: dims.widthM / 2,
+        x: which === 'wood' ? dims.widthM * 0.32 : dims.widthM * 0.68,
         y: dims.heightM - 0.14,
         widthM: which === 'wood' ? 0.2 : 0.16,
         heightM: which === 'wood' ? 0.16 : 0.16,

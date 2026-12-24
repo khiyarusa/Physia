@@ -2622,7 +2622,13 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
               }}
             >
               <option value="">{t('sandbox.logic.addNode')}</option>
-              {LOGIC_KINDS.map((kind) => (
+              {LOGIC_KINDS.filter(
+                (kind) =>
+                  !screenshot.active ||
+                  !['sensor.fluidLevel', 'action.pump', 'action.drain', 'action.emitter'].includes(
+                    kind,
+                  ),
+              ).map((kind) => (
                 <option key={kind} value={kind}>
                   {t(`sandbox.logic.kind.${kind}` as TranslationKey)}
                 </option>
