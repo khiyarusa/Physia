@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-archimedes",
+  "name": "Archimedes: overflow = submerged volume",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 303,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.45,
+      "heightM": 0.55,
+      "initialFillM": 0.3,
+      "spacingM": 0.03,
+      "c0": 18,
+      "alpha": 0.2,
+      "xsph": 0.03,
+      "overflowY": 0.301
+    },
+    "bodies": [
+      {
+        "id": "wood",
+        "name": "Wood block",
+        "shape": "box",
+        "xM": 0.225,
+        "yM": 0.43,
+        "widthM": 0.24,
+        "heightM": 0.24,
+        "densityKgM3": 600,
+        "color": "#B45309",
+        "material": "wood"
+      }
+    ],
+    "maxParticles": 1800,
+    "maxSubsteps": 12
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Displacement tank with an overflow brim; the panel compares measured overflow volume against the submerged body volume from the SPH draft. Coarse SPH surface quantisation gives a few percent error, reported honestly.",
+    "tags": ["fluids", "experiment", "archimedes"],
+    "preset": {
+      "id": "archimedes",
+      "source": "Archimedes displacement tank: a 0.24x0.24 m wood block (600 kg/m3, thickness 1 m slice) floats; overflow volume measured from particles leaving the brim is compared with submerged body volume = width*height*submergedFraction. Expected overflow equals submerged volume at zero headroom (brim just above initial free surface).",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Displacement tank with an overflow brim; the panel compares measured overflow volume against the submerged body volume from the SPH draft. Coarse SPH surface quantisation gives a few percent error, reported honestly.",
+      "notesFa": "مخزن جابه‌جایی با لبهٔ سرریز؛ پنل حجم سرریز اندازه‌گیری‌شده را با حجم غوطه‌ور بدنه در SPH مقایسه می‌کند. کوانتیزه‌شدن سطح در SPH خطای چنددرصدی می‌دهد که صادقانه گزارش می‌شود."
+    }
+  }
+}

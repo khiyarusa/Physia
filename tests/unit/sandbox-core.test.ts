@@ -203,7 +203,13 @@ describe('stage 04 palette registry and schema-generated edits', () => {
       const doc = createSandboxDocument({ name: 'spawn', seed: 9 });
       const sp = tool.spawn({ id: tool.toolId, position: [1, 1, 0], rotationDeg: 0, doc });
       expect(sp.entities.length).toBeGreaterThan(0);
-      expect(sp.entities.every((e) => e.kind === 'rigid-body')).toBe(true);
+      expect(
+        sp.entities.every((e) =>
+          tool.toolId.startsWith('fluid.')
+            ? e.kind === 'fluid-tool' || e.kind === 'fluid-body'
+            : e.kind === 'rigid-body',
+        ),
+      ).toBe(true);
       expect(sp.mainId.length).toBeGreaterThan(0);
       const next = appendSpawnResult(doc, sp);
       expect(validateSceneDocument(next).valid, tool.toolId).toBe(true);
@@ -247,9 +253,21 @@ describe('stage 04 palette registry and schema-generated edits', () => {
       'grav.testParticle',
       'grav.burnMarker',
       'grav.lagrangeMarker',
+      'fluid.tank',
+      'fluid.emitter',
+      'fluid.drain',
+      'fluid.pump',
+      'fluid.stirrer',
+      'fluid.rain',
+      'fluid.waveMaker',
+      'fluid.dye',
+      'fluid.pool',
+      'fluid.pipe',
+      'fluid.venturi',
+      'fluid.float',
     ];
     for (const id of expected) expect(ids.has(id), id).toBe(true);
-    expect(ids.size).toBe(32);
+    expect(ids.size).toBe(44);
   });
 
   it('schema edits update entity options, surface velocity, wall static type and constraint params', () => {

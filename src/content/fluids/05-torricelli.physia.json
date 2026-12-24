@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-torricelli",
+  "name": "Torricelli outlet jet",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 305,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.5,
+      "heightM": 0.8,
+      "initialFillM": 0.6,
+      "spacingM": 0.05,
+      "c0": 20,
+      "alpha": 0,
+      "xsph": 0,
+      "outlet": { "side": "right", "yMinM": 0.05, "yMaxM": 0.35 }
+    },
+    "maxParticles": 3800,
+    "maxSubsteps": 12
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Tank with a right-wall outlet gap; the jet is measured from exiting SPH particles and compared with sqrt(2 g h). Unsteady drawdown and vena contracta are shown as real spread; the cross-section mean is slower than the core speed.",
+    "tags": ["fluids", "experiment", "torricelli"],
+    "preset": {
+      "id": "torricelli",
+      "source": "Torricelli law: ideal frictionless jet speed v = sqrt(2 g h) where h is instantaneous free-surface height above the outlet centre. WCSPH outlet with finite opening and free-surface drawdown; panel compares the core jet speed (90th percentile of exiting vx) and cross-section mean against sqrt(2gh), with vena contracta / velocity profile noted.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Tank with a right-wall outlet gap; the jet is measured from exiting SPH particles and compared with sqrt(2 g h). Unsteady drawdown and vena contracta are shown as real spread; the cross-section mean is slower than the core speed.",
+      "notesFa": "مخزن با شکاف خروجی دیواره راست؛ سرعت جت از ذرات خارج‌شدهٔ SPH اندازه‌گیری و با √(2gh) مقایسه می‌شود. افت ناپایا و انقباض جت به‌صورت پراکندگی واقعی نشان داده می‌شود؛ میانگین سطح مقطع از سرعت هستهٔ جت کمتر است."
+    }
+  }
+}

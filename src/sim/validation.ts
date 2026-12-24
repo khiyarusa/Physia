@@ -1,3 +1,4 @@
+import { FLUIDS_CONFIG } from '../config/fluids';
 import { GRAVITY_CONFIG } from '../config/gravity';
 import { MECHANICS_CONFIG, MATERIAL_PRESET_IDS } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
@@ -226,6 +227,8 @@ function validateParams(
     }
   } else if (kind === 'grav-marker') {
     // marker entities carry no physics params
+  } else if (kind === 'fluid-tool' || kind === 'fluid-body') {
+    // fluid tool / body params are numeric and checked generically above
   } else {
     warnings.push(issue(path, 'unknown-kind', 'sim.warning.unknownEntityKind'));
   }
@@ -597,7 +600,9 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
           entity.kind !== 'spring-mass' &&
           entity.kind !== 'rigid-body' &&
           entity.kind !== 'grav-body' &&
-          entity.kind !== 'grav-marker'
+          entity.kind !== 'grav-marker' &&
+          entity.kind !== 'fluid-tool' &&
+          entity.kind !== 'fluid-body'
         ) {
           inertEntityIds.push(entity.id);
         }
@@ -700,6 +705,126 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
       if (!['inertial', 'follow', 'rotating'].includes(String(g.frame))) {
         errors.push(issue('gravity.frame', 'invalid-value', 'sim.error.invalidDocument'));
       }
+    }
+  }
+
+  if (raw.fluid !== undefined) {
+    if (!isRecord(raw.fluid)) {
+      errors.push(issue('fluid', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const f = raw.fluid;
+      if (!['sph', 'heightfield', 'venturi', 'pipe'].includes(String(f.mode))) {
+        errors.push(issue('fluid.mode', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (f.tank !== undefined) {
+        if (!isRecord(f.tank)) {
+          errors.push(issue('fluid.tank', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of ['widthM', 'heightM', 'initialFillM'] as const) {
+            if (!finiteNumber(f.tank[key]) || (f.tank[key] as number) < 0) {
+              errors.push(issue(`fluid.tank.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+            }
+          }
+          if (finiteNumber(f.tank.widthM) && (f.tank.widthM as number) > 20) {
+            errors.push(issue('fluid.tank.widthM', 'out-of-range', 'sim.error.invalidDocument'));
+          }
+          if (finiteNumber(f.tank.heightM) && (f.tank.heightM as number) > 20) {
+            errors.push(issue('fluid.tank.heightM', 'out-of-range', 'sim.error.invalidDocument'));
+          }
+          if (
+            finiteNumber(f.tank.spacingM) &&
+            ((f.tank.spacingM as number) < 0.005 || (f.tank.spacingM as number) > 0.5)
+          ) {
+            errors.push(issue('fluid.tank.spacingM', 'out-of-range', 'sim.error.invalidDocument'));
+          }
+          if (
+            finiteNumber(f.tank.c0) &&
+            ((f.tank.c0 as number) < 1 || (f.tank.c0 as number) > 200)
+          ) {
+            errors.push(issue('fluid.tank.c0', 'out-of-range', 'sim.error.invalidDocument'));
+          }
+          if (f.tank.outlet !== undefined) {
+            if (
+              !isRecord(f.tank.outlet) ||
+              !['left', 'right'].includes(String(f.tank.outlet.side))
+            ) {
+              errors.push(issue('fluid.tank.outlet', 'invalid-value', 'sim.error.invalidDocument'));
+            } else if (
+              !finiteNumber(f.tank.outlet.yMinM) ||
+              !finiteNumber(f.tank.outlet.yMaxM) ||
+              (f.tank.outlet.yMinM as number) < 0 ||
+              (f.tank.outlet.yMaxM as number) <= (f.tank.outlet.yMinM as number)
+            ) {
+              errors.push(issue('fluid.tank.outlet', 'out-of-range', 'sim.error.invalidDocument'));
+            }
+          }
+        }
+      }
+      if (f.heightfield !== undefined) {
+        if (!isRecord(f.heightfield)) {
+          errors.push(issue('fluid.heightfield', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          const hf = f.heightfield;
+          if (!finiteNumber(hf.sizeM) || (hf.sizeM as number) <= 0) {
+            errors.push(
+              issue('fluid.heightfield.sizeM', 'out-of-range', 'sim.error.invalidDocument'),
+            );
+          }
+          if (!finiteNumber(hf.depthM) || (hf.depthM as number) <= 0) {
+            errors.push(
+              issue('fluid.heightfield.depthM', 'out-of-range', 'sim.error.invalidDocument'),
+            );
+          }
+          if (![128, 256, 512].includes(hf.gridSize as number)) {
+            errors.push(
+              issue('fluid.heightfield.gridSize', 'invalid-value', 'sim.error.invalidDocument'),
+            );
+          }
+        }
+      }
+      if (f.venturi !== undefined) {
+        if (!isRecord(f.venturi)) {
+          errors.push(issue('fluid.venturi', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of [
+            'inletAreaM2',
+            'throatAreaM2',
+            'inletVelocityMps',
+            'lengthM',
+          ] as const) {
+            if (!finiteNumber(f.venturi[key]) || (f.venturi[key] as number) <= 0) {
+              errors.push(
+                issue(`fluid.venturi.${key}`, 'out-of-range', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+        }
+      }
+      if (f.pipe !== undefined) {
+        if (!isRecord(f.pipe)) {
+          errors.push(issue('fluid.pipe', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of ['radiusM', 'lengthM', 'deltaPressurePa', 'viscosityPaS'] as const) {
+            if (!finiteNumber(f.pipe[key]) || (f.pipe[key] as number) <= 0) {
+              errors.push(issue(`fluid.pipe.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+            }
+          }
+        }
+      }
+      for (const key of [
+        'bodies',
+        'emitters',
+        'drains',
+        'pumps',
+        'stirrers',
+        'rain',
+        'dyes',
+      ] as const) {
+        if (f[key] !== undefined && !Array.isArray(f[key])) {
+          errors.push(issue(`fluid.${key}`, 'invalid-array', 'sim.error.invalidDocument'));
+        }
+      }
+      void FLUIDS_CONFIG;
     }
   }
 

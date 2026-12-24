@@ -2,6 +2,7 @@ import { SIM_CONFIG, type IntegratorId } from '../config/sim';
 import { hashState } from './hash';
 import { createSimRng, type SimRng } from './rng';
 import type { SimCommand } from './commands';
+import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, SceneDocument } from './ir';
 
@@ -60,6 +61,10 @@ export interface Solver {
   readDiagnostics?(): MechanicsDiagnostics;
   /** Optional gravity diagnostics (energy, angular momentum, barycentre, bodies). */
   readGravityDiagnostics?(): GravityDiagnostics;
+  /** Optional fluid diagnostics (particles, heightfield, reduced models). */
+  readFluidDiagnostics?(): FluidDiagnostics;
+  setFluidToolEnabled?(id: string, enabled: boolean): boolean;
+  setFluidToolRate?(id: string, ratePerSec: number): boolean;
   /** Optional field-emitter/logic hooks (Rapier sandbox objects). */
   triggerEmitter?(entityId: string): boolean;
   setMotorForEntity?(entityId: string, speed: number): boolean;

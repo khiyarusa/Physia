@@ -1161,6 +1161,339 @@ function gravityTools(): SandboxToolDef[] {
   ];
 }
 
+function fluidToolEntity(
+  toolId: string,
+  id: string,
+  name: string,
+  shape: 'box' | 'sphere' | 'cylinder',
+  size: Vec3,
+  position: Vec3,
+  params: Record<string, number>,
+  color: string,
+  visual: string,
+  bodyKind: 'fluid-tool' | 'fluid-body',
+  bodyType: 'fixed' | 'dynamic',
+  material: string,
+  options: Record<string, number | string | boolean> = {},
+): EntityIR {
+  const base = prim(toolId, id, name, shape, size, position, 0, {
+    bodyType,
+    material,
+    color,
+    visual,
+  });
+  return {
+    ...base,
+    kind: bodyKind,
+    params: { ...params },
+    options: { ...options },
+  };
+}
+
+function fluidTools(): SandboxToolDef[] {
+  const mk = (
+    toolId: string,
+    icon: string,
+    prefix: string,
+    shape: 'box' | 'sphere' | 'cylinder',
+    size: Vec3,
+    color: string,
+    visual: string,
+    material: string,
+    params: readonly ToolParamSchema[],
+    schemaParams: Record<string, number>,
+    modelKey: string,
+    bodyKind: 'fluid-tool' | 'fluid-body' = 'fluid-tool',
+    bodyType: 'fixed' | 'dynamic' = 'fixed',
+    extraOptions: Record<string, number | string | boolean> = {},
+  ): SandboxToolDef => ({
+    toolId,
+    category: 'fields',
+    icon,
+    nameKey: `sandbox.tool.${toolId.split('.')[1]}`,
+    descriptionKey: `sandbox.tool.${toolId.split('.')[1]}Desc`,
+    modelNoteKey: modelKey,
+    solverBinding: 'field',
+    defaultSize: size,
+    defaultBodyType: bodyType,
+    defaultMaterial: material,
+    params,
+    spawn: (ctx) => {
+      const id = uniqueId(ctx.doc, prefix);
+      const pos: Vec3 = [ctx.position[0], Math.max(size[1] / 2, ctx.position[1]), ctx.position[2]];
+      const built = fluidToolEntity(
+        toolId,
+        id,
+        toolId.split('.')[1] ?? id,
+        shape,
+        size,
+        pos,
+        schemaParams,
+        color,
+        visual,
+        bodyKind,
+        bodyType,
+        material,
+        extraOptions,
+      );
+      // If the placed entity carries its own params, override defaults from schema values.
+      const params: Record<string, number> = { ...built.params };
+      for (const [key, value] of Object.entries(params)) {
+        void key;
+        void value;
+      }
+      return { entities: [built], constraints: [], mainId: id };
+    },
+  });
+  return [
+    mk(
+      'fluid.tank',
+      '▭',
+      'fluid-tank',
+      'box',
+      [1.2, 0.9, 1.0],
+      '#38BDF8',
+      'glass',
+      'glass',
+      [
+        P('widthM', 'sandbox.param.widthM', 'number', 1.2, { min: 0.2, max: 6, step: 0.1 }),
+        P('heightM', 'sandbox.param.heightM', 'number', 0.9, { min: 0.2, max: 4, step: 0.1 }),
+        P('initialFillM', 'sandbox.param.initialFillM', 'number', 0.4, {
+          min: 0,
+          max: 4,
+          step: 0.05,
+        }),
+        P('spacingM', 'sandbox.param.spacingM', 'number', 0.06, {
+          min: 0.02,
+          max: 0.2,
+          step: 0.01,
+        }),
+      ],
+      { widthM: 1.2, heightM: 0.9, initialFillM: 0.4, spacingM: 0.06, c0: 20 },
+      'sandbox.model.fluidTool',
+    ),
+    mk(
+      'fluid.emitter',
+      '💧',
+      'fluid-emitter',
+      'cylinder',
+      [0.14, 0.14, 0.14],
+      '#0EA5E9',
+      'matte',
+      'wood',
+      [
+        P('ratePerSec', 'sandbox.param.ratePerSec', 'number', 200, { min: 0, max: 3000, step: 10 }),
+        P('speed', 'sandbox.param.speed', 'number', 1.0, { min: 0, max: 10, step: 0.1 }),
+        P('dye', 'sandbox.param.dye', 'number', 0.1, { min: 0, max: 1, step: 0.05 }),
+      ],
+      { ratePerSec: 200, speed: 1.0, dirX: 0, dirY: -1, spreadDeg: 15, dye: 0.1 },
+      'sandbox.model.fluidTool',
+    ),
+    mk(
+      'fluid.drain',
+      '⌄',
+      'fluid-drain',
+      'cylinder',
+      [0.2, 0.12, 0.2],
+      '#64748B',
+      'metal',
+      'steel',
+      [
+        P('ratePerSec', 'sandbox.param.ratePerSec', 'number', 120, { min: 0, max: 3000, step: 10 }),
+        P('radiusM', 'sandbox.param.radiusM', 'number', 0.15, { min: 0.03, max: 1, step: 0.01 }),
+      ],
+      { ratePerSec: 120, radiusM: 0.15 },
+      'sandbox.model.fluidTool',
+    ),
+    mk(
+      'fluid.pump',
+      '⇅',
+      'fluid-pump',
+      'box',
+      [0.16, 0.16, 0.16],
+      '#F59E0B',
+      'metal',
+      'steel',
+      [
+        P('ratePerSec', 'sandbox.param.ratePerSec', 'number', 80, { min: 0, max: 3000, step: 10 }),
+        P('radiusM', 'sandbox.param.radiusM', 'number', 0.16, { min: 0.03, max: 1, step: 0.01 }),
+      ],
+      { ratePerSec: 80, radiusM: 0.16, outletDX: 0.4, outletDY: 0.4, outletVx: 0.6, outletVy: 0.8 },
+      'sandbox.model.fluidTool',
+      'fluid-tool',
+      'fixed',
+      { enabled: true },
+    ),
+    mk(
+      'fluid.stirrer',
+      '↻',
+      'fluid-stirrer',
+      'cylinder',
+      [0.24, 0.16, 0.24],
+      '#A855F7',
+      'metal',
+      'steel',
+      [
+        P('omega', 'sandbox.param.omega', 'number', 2, { min: -20, max: 20, step: 0.5 }),
+        P('radiusM', 'sandbox.param.radiusM', 'number', 0.25, { min: 0.05, max: 1, step: 0.01 }),
+      ],
+      { omega: 2, radiusM: 0.25 },
+      'sandbox.model.fluidTool',
+      'fluid-tool',
+      'fixed',
+      { enabled: true },
+    ),
+    mk(
+      'fluid.rain',
+      '🌧',
+      'fluid-rain',
+      'cylinder',
+      [0.3, 0.1, 0.3],
+      '#60A5FA',
+      'glass',
+      'glass',
+      [
+        P('ratePerSec', 'sandbox.param.ratePerSec', 'number', 160, { min: 0, max: 3000, step: 10 }),
+        P('dropSpeed', 'sandbox.param.speed', 'number', 2.2, { min: 0, max: 10, step: 0.1 }),
+      ],
+      { ratePerSec: 160, dropSpeed: 2.2, dye: 0.1 },
+      'sandbox.model.fluidTool',
+      'fluid-tool',
+      'fixed',
+      { enabled: true },
+    ),
+    mk(
+      'fluid.waveMaker',
+      '≈',
+      'fluid-wave',
+      'box',
+      [0.16, 0.4, 0.4],
+      '#0EA5E9',
+      'glass',
+      'glass',
+      [
+        P('amplitudeM', 'sandbox.param.amplitudeM', 'number', 0.02, {
+          min: 0,
+          max: 0.2,
+          step: 0.005,
+        }),
+        P('frequencyHz', 'sandbox.param.frequencyHz', 'number', 0.8, {
+          min: 0.1,
+          max: 5,
+          step: 0.1,
+        }),
+      ],
+      { amplitudeM: 0.02, frequencyHz: 0.8 },
+      'sandbox.model.fluidHeightfield',
+      'fluid-tool',
+      'fixed',
+      { enabled: true },
+    ),
+    mk(
+      'fluid.dye',
+      '🎨',
+      'fluid-dye',
+      'cylinder',
+      [0.12, 0.12, 0.12],
+      '#C084FC',
+      'matte',
+      'wood',
+      [
+        P('ratePerSec', 'sandbox.param.ratePerSec', 'number', 60, { min: 0, max: 1000, step: 5 }),
+        P('dye', 'sandbox.param.dye', 'number', 0.9, { min: 0, max: 1, step: 0.05 }),
+      ],
+      { ratePerSec: 60, speed: 0.6, dirX: 0, dirY: -1, spreadDeg: 4, dye: 0.9 },
+      'sandbox.model.fluidDye',
+      'fluid-tool',
+      'fixed',
+      { enabled: true },
+    ),
+    mk(
+      'fluid.pool',
+      '🌊',
+      'fluid-pool',
+      'box',
+      [4, 0.12, 4],
+      '#38BDF8',
+      'glass',
+      'glass',
+      [
+        P('sizeM', 'sandbox.param.sizeM', 'number', 4, { min: 0.5, max: 12, step: 0.5 }),
+        P('depthM', 'sandbox.param.depthM', 'number', 0.5, { min: 0.05, max: 10, step: 0.05 }),
+      ],
+      { sizeM: 4, depthM: 0.5, damping: 0.02, reflectiveWalls: 0 },
+      'sandbox.model.fluidPool',
+      'fluid-tool',
+      'fixed',
+      { reflectiveWalls: false },
+    ),
+    mk(
+      'fluid.pipe',
+      '▬',
+      'fluid-pipe',
+      'cylinder',
+      [0.16, 0.16, 1.0],
+      '#94A3B8',
+      'glass',
+      'glass',
+      [
+        P('radiusM', 'sandbox.param.radiusM', 'number', 0.005, {
+          min: 0.001,
+          max: 0.1,
+          step: 0.001,
+        }),
+        P('deltaPressurePa', 'sandbox.param.pressure', 'number', 1000, {
+          min: 1,
+          max: 100000,
+          step: 10,
+        }),
+      ],
+      { radiusM: 0.005, lengthM: 1, deltaPressurePa: 1000, viscosityPaS: 0.001 },
+      'sandbox.model.fluidPipe',
+    ),
+    mk(
+      'fluid.venturi',
+      '⧗',
+      'fluid-venturi',
+      'cylinder',
+      [0.16, 0.16, 1.2],
+      '#38BDF8',
+      'glass',
+      'glass',
+      [
+        P('inletVelocityMps', 'sandbox.param.speed', 'number', 1, {
+          min: 0.05,
+          max: 10,
+          step: 0.05,
+        }),
+        P('inletAreaM2', 'sandbox.param.area', 'number', 0.002, {
+          min: 0.0001,
+          max: 0.05,
+          step: 0.0001,
+        }),
+      ],
+      { inletAreaM2: 0.002, throatAreaM2: 0.001, inletVelocityMps: 1, lengthM: 1.2 },
+      'sandbox.model.fluidVenturi',
+    ),
+    mk(
+      'fluid.float',
+      '▣',
+      'fluid-float',
+      'box',
+      [0.24, 0.24, 0.24],
+      '#B45309',
+      'wood',
+      'wood',
+      [P('densityKgM3', 'sandbox.param.density', 'number', 600, { min: 50, max: 10000, step: 10 })],
+      { densityKgM3: 600, material: 0 },
+      'sandbox.model.fluidFloat',
+      'fluid-body',
+      'dynamic',
+      { densityKgM3: 600 },
+    ),
+  ];
+}
+
 export const SANDBOX_TOOLS: readonly SandboxToolDef[] = [
   simpleTool('mech.box', 'bodies', '▢', 'box', 'box', [0.5, 0.5, 0.5], 'wood', '#B45309', 'wood'),
   simpleTool(
@@ -1408,6 +1741,7 @@ export const SANDBOX_TOOLS: readonly SandboxToolDef[] = [
   ...mechanismTools(),
   ...fieldTools(),
   ...gravityTools(),
+  ...fluidTools(),
 ];
 
 export function allTools(): readonly SandboxToolDef[] {

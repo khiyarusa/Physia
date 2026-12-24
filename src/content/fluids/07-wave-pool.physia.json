@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-wave-pool",
+  "name": "Heightfield wave pool",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 307,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "heightfield",
+    "heightfield": {
+      "sizeM": 5.0,
+      "depthM": 0.5,
+      "gridSize": 128,
+      "damping": 0.02,
+      "reflectiveWalls": false,
+      "waveMaker": { "enabled": true, "amplitudeM": 0.02, "frequencyHz": 1.0 },
+      "floats": [
+        {
+          "id": "wood",
+          "xM": 1.7,
+          "zM": 2.5,
+          "widthM": 0.32,
+          "heightM": 0.32,
+          "densityKgM3": 600,
+          "color": "#B45309"
+        },
+        {
+          "id": "ice",
+          "xM": 2.6,
+          "zM": 2.5,
+          "widthM": 0.3,
+          "heightM": 0.3,
+          "densityKgM3": 917,
+          "color": "#BAE6FD"
+        }
+      ]
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Pool with a paddle wave maker and floating wood/ice floats. Crest tracking measures c and compares with sqrt(g*depth); heightfield is non-dispersive single-valued shallow water with no breaking/splash. Floats use a documented spring-damper Archimedean model.",
+    "tags": ["fluids", "experiment", "wave-pool"],
+    "preset": {
+      "id": "wave-pool",
+      "source": "Linear shallow-water / wave equation eta_tt = c^2 laplacian(eta) - gamma eta_t with c = sqrt(g*depth); depth 0.5 m gives c = 2.215 m/s. Explicit 5-point stencil on a 128^2 grid, sponge boundaries (or reflective toggle), wave-maker paddle and spring-damper float drafts equal to rho_body/rho_fluid at rest. Non-dispersive single-valued surface: no breaking or splashing (SPH owns that).",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Pool with a paddle wave maker and floating wood/ice floats. Crest tracking measures c and compares with sqrt(g*depth); heightfield is non-dispersive single-valued shallow water with no breaking/splash. Floats use a documented spring-damper Archimedean model.",
+      "notesFa": "استخر با موج‌ساز و شناورهای چوبی/یخی. ردیابی تاج موج سرعت c را اندازه می‌گیرد و با √(g·depth) مقایسه می‌کند؛ ارتفاع‌سطح تک‌مقداری و غیرپاشنده است و موج‌شکنی/پاشش ندارد. شناورها از مدل فنر-دمپر ارشمیدسی مستند استفاده می‌کنند."
+    }
+  }
+}

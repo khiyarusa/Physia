@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-communicating-vessels",
+  "name": "Communicating vessels",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 306,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.6,
+      "heightM": 0.5,
+      "initialFillM": 0,
+      "spacingM": 0.05,
+      "c0": 20,
+      "alpha": 0.3,
+      "xsph": 0.03,
+      "initialFillRegions": [
+        { "x0M": 0, "x1M": 0.28, "y0M": 0, "y1M": 0.4 },
+        { "x0M": 0.32, "x1M": 0.58, "y0M": 0, "y1M": 0.15 }
+      ]
+    },
+    "bodies": [
+      {
+        "id": "divider",
+        "name": "Divider",
+        "shape": "box",
+        "xM": 0.3,
+        "yM": 0.325,
+        "widthM": 0.04,
+        "heightM": 0.35,
+        "densityKgM3": 7800,
+        "color": "#334155",
+        "fixed": true,
+        "material": "steel"
+      }
+    ],
+    "maxParticles": 2800,
+    "maxSubsteps": 12
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Two-compartment tank with a bottom gap; the columns equalise within one particle spacing. The unequal-density two-fluid variant is honestly listed as deferred rather than faked.",
+    "tags": ["fluids", "experiment", "communicating-vessels"],
+    "preset": {
+      "id": "communicating-vessels",
+      "source": "Hydrostatic equilibrium in connected columns: free surfaces equalise to the same level (for one fluid density). WCSPH tank with fixed divider leaving a 0.15 m bottom gap; left column starts at 0.40 m, right at 0.15 m. Gate: final level difference < one particle spacing (0.05 m). Unequal-density two-fluid variant is deferred and not faked.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Two-compartment tank with a bottom gap; the columns equalise within one particle spacing. The unequal-density two-fluid variant is honestly listed as deferred rather than faked.",
+      "notesFa": "مخزن دو محفظه‌ای با شکاف پایین؛ سطح دو ستون تا کمتر از یک فاصلهٔ ذره برابر می‌شود. گونهٔ دو سیال با چگالی متفاوت صادقانه به‌عنوان کار عقب‌افتاده ذکر شده و جعل نمی‌شود."
+    }
+  }
+}

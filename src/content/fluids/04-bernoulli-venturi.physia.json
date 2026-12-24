@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-bernoulli-venturi",
+  "name": "Bernoulli Venturi tube",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 304,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "venturi",
+    "venturi": {
+      "inletAreaM2": 0.002,
+      "throatAreaM2": 0.001,
+      "inletVelocityMps": 1.0,
+      "lengthM": 1.2,
+      "densityKgM3": 1000,
+      "frictionFactor": 0.0,
+      "fluctuationAmplitude": 0.03,
+      "fluctuationHz": 0.7
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Pressure taps on a 2:1 Venturi tube; measured time-mean pressure drop with fluctuation spread is compared against the Bernoulli value 1500 Pa. Honest label: this is a 1D quasi-steady streamline reduction, not SPH or DNS/LES turbulence.",
+    "tags": ["fluids", "experiment", "bernoulli-venturi"],
+    "preset": {
+      "id": "bernoulli-venturi",
+      "source": "Steady incompressible streamline Bernoulli + continuity for a 2:1 area ratio Venturi: v1=1 m/s, v2=2 m/s, analytic pressure drop = 0.5*rho*(v2^2 - v1^2) = 1500 Pa for water (rho=1000 kg/m3). Reduced 1D quasi-steady streamline model (finite-volume integration along the tube, small inflow fluctuation), not SPH and not a turbulence solver.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Pressure taps on a 2:1 Venturi tube; measured time-mean pressure drop with fluctuation spread is compared against the Bernoulli value 1500 Pa. Honest label: this is a 1D quasi-steady streamline reduction, not SPH or DNS/LES turbulence.",
+      "notesFa": "شیرهای فشار روی لولهٔ ونتوری با نسبت سطح ۲:۱؛ افت فشار میانگین زمانی با پراکندگی نوسان در برابر مقدار برنولی ۱۵۰۰ پاسکال مقایسه می‌شود. برچسب صادقانه: این مدل کاهش‌یافتهٔ یک‌بعدی خط جریان شبه‌مانا است، نه SPH یا شبیه‌سازی آشفتگی."
+    }
+  }
+}

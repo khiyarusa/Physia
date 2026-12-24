@@ -135,6 +135,180 @@ export interface GravityEnvIR {
   uniformGravityMps2?: number;
 }
 
+export interface FluidOutletIR {
+  readonly side: 'left' | 'right';
+  readonly yMinM: number;
+  readonly yMaxM: number;
+}
+
+export interface FluidTankIR {
+  readonly widthM: number;
+  readonly heightM: number;
+  readonly initialFillM: number;
+  readonly spacingM?: number;
+  readonly c0?: number;
+  readonly alpha?: number;
+  readonly xsph?: number;
+  readonly surfaceTension?: number;
+  readonly overflowY?: number;
+  readonly outlet?: FluidOutletIR;
+  readonly waveMakerSide?: 'left' | 'right';
+  readonly initialFillRegions?: readonly {
+    readonly x0M: number;
+    readonly x1M: number;
+    readonly y0M: number;
+    readonly y1M: number;
+  }[];
+}
+
+export interface FluidBodyIR {
+  readonly id: string;
+  readonly name?: string;
+  readonly shape?: 'box' | 'sphere';
+  readonly xM: number;
+  readonly yM: number;
+  readonly widthM: number;
+  readonly heightM: number;
+  readonly densityKgM3: number;
+  readonly color?: string;
+  readonly fixed?: boolean;
+  readonly material?: string;
+}
+
+export interface FluidEmitterIR {
+  readonly id: string;
+  readonly xM: number;
+  readonly yM: number;
+  readonly vxMps: number;
+  readonly vyMps: number;
+  readonly ratePerSec: number;
+  readonly spreadDeg: number;
+  readonly dye: number;
+  readonly enabled?: boolean;
+  readonly color?: string;
+}
+
+export interface FluidDrainIR {
+  readonly id: string;
+  readonly xM: number;
+  readonly yM: number;
+  readonly radiusM: number;
+  readonly ratePerSec: number;
+  readonly enabled?: boolean;
+}
+
+export interface FluidPumpIR {
+  readonly id: string;
+  readonly inletXM: number;
+  readonly inletYM: number;
+  readonly outletXM: number;
+  readonly outletYM: number;
+  readonly radiusM: number;
+  readonly ratePerSec: number;
+  readonly outletVxMps: number;
+  readonly outletVyMps: number;
+  readonly enabled?: boolean;
+}
+
+export interface FluidStirrerIR {
+  readonly id: string;
+  readonly xM: number;
+  readonly yM: number;
+  readonly radiusM: number;
+  readonly omegaRadPerSec: number;
+  readonly enabled?: boolean;
+}
+
+export interface FluidRainIR {
+  readonly id: string;
+  readonly ratePerSec: number;
+  readonly dropSpeedMps: number;
+  readonly dye: number;
+  readonly enabled?: boolean;
+}
+
+export interface FluidDyeIR {
+  readonly id: string;
+  readonly xM: number;
+  readonly yM: number;
+  readonly ratePerSec: number;
+  readonly dye: number;
+  readonly vxMps: number;
+  readonly vyMps: number;
+  readonly enabled?: boolean;
+  readonly color?: string;
+}
+
+export interface FluidFloatIR {
+  readonly id: string;
+  readonly xM: number;
+  readonly zM: number;
+  readonly widthM: number;
+  readonly heightM: number;
+  readonly densityKgM3: number;
+  readonly color?: string;
+}
+
+export interface FluidWaveMakerIR {
+  readonly enabled: boolean;
+  readonly amplitudeM: number;
+  readonly frequencyHz: number;
+}
+
+export interface FluidHeightfieldIR {
+  readonly sizeM: number;
+  readonly depthM: number;
+  readonly gridSize: 128 | 256 | 512;
+  readonly damping: number;
+  readonly reflectiveWalls?: boolean;
+  readonly waveMaker?: FluidWaveMakerIR;
+  readonly rainRatePerSec?: number;
+  readonly floats?: readonly FluidFloatIR[];
+}
+
+export interface FluidVenturiIR {
+  readonly inletAreaM2: number;
+  readonly throatAreaM2: number;
+  readonly inletVelocityMps: number;
+  readonly lengthM: number;
+  readonly densityKgM3?: number;
+  readonly frictionFactor?: number;
+  readonly fluctuationAmplitude?: number;
+  readonly fluctuationHz?: number;
+}
+
+export interface FluidPipeIR {
+  readonly radiusM: number;
+  readonly lengthM: number;
+  readonly deltaPressurePa: number;
+  readonly viscosityPaS: number;
+  readonly densityKgM3?: number;
+  readonly radialCells?: number;
+}
+
+export interface FluidEnvIR {
+  readonly mode: 'sph' | 'heightfield' | 'venturi' | 'pipe';
+  readonly tank?: FluidTankIR;
+  readonly viscosityModel?: 'morris' | 'artificial';
+  readonly viscosity?: number;
+  readonly gravityScale?: number;
+  readonly maxParticles?: number;
+  readonly maxSubsteps?: number;
+  readonly dtSeconds?: number;
+  readonly deterministic?: boolean;
+  readonly bodies?: readonly FluidBodyIR[];
+  readonly emitters?: readonly FluidEmitterIR[];
+  readonly drains?: readonly FluidDrainIR[];
+  readonly pumps?: readonly FluidPumpIR[];
+  readonly stirrers?: readonly FluidStirrerIR[];
+  readonly rain?: readonly FluidRainIR[];
+  readonly dyes?: readonly FluidDyeIR[];
+  readonly heightfield?: FluidHeightfieldIR;
+  readonly venturi?: FluidVenturiIR;
+  readonly pipe?: FluidPipeIR;
+  readonly notes?: { readonly fa?: string; readonly en?: string };
+}
+
 export interface CameraIR {
   target: Vec3;
   distance: number;
@@ -202,6 +376,7 @@ export interface SceneDocument {
   camera: CameraIR;
   lab: string;
   gravity?: GravityEnvIR;
+  fluid?: FluidEnvIR;
   groups?: GroupIR[];
   logic?: LogicNodeIR[];
   wires?: WireIR[];

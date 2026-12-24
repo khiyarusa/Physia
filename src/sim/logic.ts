@@ -19,6 +19,7 @@ const PORTS: Record<LogicKind, LogicPorts> = {
   'sensor.touch': { inputs: [], outputs: [OUT('out', 'signal')] },
   'sensor.zone': { inputs: [], outputs: [OUT('out', 'signal'), OUT('inside', 'boolean')] },
   'sensor.speed': { inputs: [], outputs: [OUT('over', 'boolean'), OUT('speed', 'number')] },
+  'sensor.fluidLevel': { inputs: [], outputs: [OUT('over', 'boolean'), OUT('level', 'number')] },
   timer: { inputs: [], outputs: [OUT('out', 'signal')] },
   counter: {
     inputs: [IN('in', 'signal')],
@@ -42,6 +43,9 @@ const PORTS: Record<LogicKind, LogicPorts> = {
     inputs: [IN('run', 'boolean'), IN('speed', 'number')],
     outputs: [],
   },
+  'action.pump': { inputs: [IN('run', 'boolean')], outputs: [] },
+  'action.drain': { inputs: [IN('open', 'boolean')], outputs: [] },
+  'action.emitter': { inputs: [IN('rate', 'number')], outputs: [] },
   'action.spawn': { inputs: [IN('in', 'signal')], outputs: [] },
   'action.destroy': { inputs: [IN('in', 'signal')], outputs: [] },
   'action.sound': { inputs: [IN('in', 'signal')], outputs: [] },
@@ -252,10 +256,24 @@ export interface LogicFrameInput {
   readonly dt: number;
   readonly bodies: ReadonlyMap<string, LogicBodyState>;
   readonly touched: ReadonlySet<string>;
+  readonly fluid?: {
+    readonly levelM: number;
+    readonly fillFraction: number;
+    readonly particleCount: number;
+  };
 }
 
 export interface LogicAction {
-  readonly type: 'impulse' | 'motor' | 'spawn' | 'destroy' | 'sound' | 'camera';
+  readonly type:
+    | 'impulse'
+    | 'motor'
+    | 'pump'
+    | 'drain'
+    | 'emitter'
+    | 'spawn'
+    | 'destroy'
+    | 'sound'
+    | 'camera';
   readonly nodeId: string;
   readonly boundObjectId?: string;
   readonly params: Readonly<Record<string, number | string | boolean>>;
@@ -289,6 +307,7 @@ export class LogicRuntime {
   private counters = new Map<string, number>();
   private speedState = new Map<string, boolean>();
   private zoneState = new Map<string, boolean>();
+  private fluidLevelState = new Map<string, boolean>();
   private delayMemory = new Map<string, boolean>();
 
   constructor(document: {
@@ -323,6 +342,7 @@ export class LogicRuntime {
     this.counters = new Map();
     this.speedState = new Map();
     this.zoneState = new Map();
+    this.fluidLevelState = new Map();
     this.delayMemory = new Map();
     for (const node of this.nodes) {
       this.outputs.set(node.id, new Map());
@@ -406,6 +426,17 @@ export class LogicRuntime {
           const over = was ? speed > threshold - hyst : speed > threshold + hyst;
           this.speedState.set(id, over);
           out.set('speed', speed);
+          out.set('over', over);
+          break;
+        }
+        case 'sensor.fluidLevel': {
+          const threshold = Number(params.threshold ?? 0.5);
+          const hyst = Number(params.hysteresis ?? SANDBOX_CONFIG.logic.compareHysteresis);
+          const level = frame.fluid?.levelM ?? 0;
+          const was = this.fluidLevelState.get(id) ?? false;
+          const over = was ? level > threshold - hyst : level > threshold + hyst;
+          this.fluidLevelState.set(id, over);
+          out.set('level', level);
           out.set('over', over);
           break;
         }
@@ -513,6 +544,38 @@ export class LogicRuntime {
               ...(node.boundObjectId ? { boundObjectId: node.boundObjectId } : {}),
               params: { ...params },
               value: run ? speed : 0,
+            });
+          }
+          break;
+        }
+        case 'action.pump':
+        case 'action.drain': {
+          const port = node.kind === 'action.pump' ? 'run' : 'open';
+          const on = Boolean(this.readInput(id, port, nextOutputs));
+          const prev = Boolean(this.prevInputs.get(id)?.get(port) ?? false);
+          if (on !== prev) {
+            actions.push({
+              type: node.kind === 'action.pump' ? 'pump' : 'drain',
+              nodeId: id,
+              ...(node.boundObjectId ? { boundObjectId: node.boundObjectId } : {}),
+              params: { ...params },
+              value: on ? 1 : 0,
+            });
+          }
+          break;
+        }
+        case 'action.emitter': {
+          const rate = Number(
+            this.readInput(id, 'rate', nextOutputs) || Number(params.ratePerSec ?? 120),
+          );
+          const prevRate = Number(this.prevInputs.get(id)?.get('rate') ?? -1);
+          if (Math.abs(rate - prevRate) > 1e-6) {
+            actions.push({
+              type: 'emitter',
+              nodeId: id,
+              ...(node.boundObjectId ? { boundObjectId: node.boundObjectId } : {}),
+              params: { ...params },
+              value: rate,
             });
           }
           break;

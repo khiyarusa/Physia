@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-laminar-turbulent",
+  "name": "Laminar vs turbulent pipe flow",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 308,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "pipe",
+    "pipe": {
+      "radiusM": 0.005,
+      "lengthM": 1.0,
+      "deltaPressurePa": 1000,
+      "viscosityPaS": 0.001,
+      "densityKgM3": 1000,
+      "radialCells": 48
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Radial finite-volume laminar pipe solver; Q is compared with Poiseuille. Re readout is exact; high-Re water case is labelled turbulent indicator with a schematic dye profile — not a turbulence simulation.",
+    "tags": ["fluids", "experiment", "laminar-turbulent"],
+    "preset": {
+      "id": "laminar-turbulent",
+      "source": "Hagen-Poiseuille laminar pipe flow Q = pi R^4 deltaP / (8 mu L); benchmark vector R=5 mm, deltaP=1 kPa, L=1 m, water mu=1.0e-3 Pa s gives Q=2.45e-4 m3/s. Reynolds number Re = rho v D / mu is computed exactly from inputs; for these water values Re > 20,000 (turbulent in reality) so the Poiseuille check is a labelled laminar benchmark and the dye-coloured velocity profile is a schematic turbulence indicator, not DNS/LES.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Radial finite-volume laminar pipe solver; Q is compared with Poiseuille. Re readout is exact; high-Re water case is labelled turbulent indicator with a schematic dye profile — not a turbulence simulation.",
+      "notesFa": "حل‌کنندهٔ شعاعی حجم محدود برای جریان آرام لوله؛ دبی Q با پوازوی مقایسه می‌شود. عدد رینولدز دقیق از ورودی‌هاست؛ مورد آب با Re بالا به‌عنوان نشانگر آشفته برچسب‌دار است و نمای رنگ‌آمیزی شماتیک است، نه شبیه‌سازی آشفتگی."
+    }
+  }
+}

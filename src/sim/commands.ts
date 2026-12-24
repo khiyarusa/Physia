@@ -60,6 +60,31 @@ export type SimCommand =
       readonly radius: number;
       readonly impulseMax: number;
     }
+  | {
+      readonly type: 'fluidTool';
+      readonly targetId: string;
+      readonly enabled?: boolean;
+      readonly ratePerSec?: number;
+    }
+  | {
+      readonly type: 'fluidPulse';
+      readonly x: number;
+      readonly y: number;
+      readonly amplitude: number;
+      readonly radiusM: number;
+    }
+  | {
+      readonly type: 'fluidDrop';
+      readonly id: string;
+      readonly name: string;
+      readonly x: number;
+      readonly y: number;
+      readonly widthM: number;
+      readonly heightM: number;
+      readonly densityKgM3: number;
+      readonly color: string;
+      readonly shape?: 'box' | 'sphere';
+    }
   | { readonly type: 'addConstraint'; readonly constraint: ConstraintIR }
   | { readonly type: 'removeConstraint'; readonly id: string }
   | {
@@ -304,6 +329,61 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
             path: 'entityId',
             code: 'missing-entity',
             messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      break;
+    }
+    case 'fluidTool': {
+      if (
+        command.ratePerSec !== undefined &&
+        (!Number.isFinite(command.ratePerSec) || command.ratePerSec < 0)
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'ratePerSec',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      break;
+    }
+    case 'fluidPulse': {
+      if (
+        ![command.x, command.y, command.amplitude, command.radiusM].every(Number.isFinite) ||
+        command.radiusM <= 0
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'fluidPulse',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      break;
+    }
+    case 'fluidDrop': {
+      if (
+        ![command.x, command.y, command.widthM, command.heightM, command.densityKgM3].every(
+          Number.isFinite,
+        ) ||
+        command.widthM <= 0 ||
+        command.heightM <= 0 ||
+        command.densityKgM3 <= 0
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'fluidDrop',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
           },
         };
       }

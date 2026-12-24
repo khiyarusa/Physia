@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-dam-break",
+  "name": "Dam break",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 309,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.9,
+      "heightM": 0.45,
+      "initialFillM": 0,
+      "spacingM": 0.03,
+      "c0": 15,
+      "alpha": 0,
+      "xsph": 0,
+      "initialFillRegions": [{ "x0M": 0, "x1M": 0.12, "y0M": 0, "y1M": 0.3 }]
+    },
+    "maxParticles": 3000,
+    "maxSubsteps": 12
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Column collapse on a dry floor; front position vs time graph overlays the Ritter dry-bed reference and the Martin-Moyce band. Coarse SPH spacing (0.03 m) and zero artificial viscosity are labelled; the measured front is slower than Ritter.",
+    "tags": ["fluids", "experiment", "dam-break"],
+    "preset": {
+      "id": "dam-break",
+      "source": "Classic dam-break collapse of a 0.30 m high, 0.12 m wide column on a dry floor. Early-time dry-bed Ritter reference x_front = 2 sqrt(g H) t; the SPH front is tracked and compared with the experimental Martin-Moyce band (front speed slower than Ritter; coarse 0.03 m particle spacing with zero artificial viscosity for near-slip floor).",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Column collapse on a dry floor; front position vs time graph overlays the Ritter dry-bed reference and the Martin-Moyce band. Coarse SPH spacing (0.03 m) and zero artificial viscosity are labelled; the measured front is slower than Ritter.",
+      "notesFa": "ریزش ستون روی کف خشک؛ نمودار مکان جبهه بر حسب زمان خط مرجع ریتر و باند مارتین-مویس را نشان می‌دهد. فاصلهٔ درشت ذرات (۰٫۰۳ متر) و ویسکوزیتهٔ مصنوعی صفر برچسب‌دار است؛ جبههٔ اندازه‌گیری‌شده از ریتر کندتر است."
+    }
+  }
+}

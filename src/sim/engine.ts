@@ -3,6 +3,7 @@ import { MECHANICS_CONFIG } from '../config/mechanics';
 import { SANDBOX_CONFIG } from '../config/sandbox';
 import { SIM_CONFIG } from '../config/sim';
 import { applyCommand, type SimCommand } from './commands';
+import { FluidSolver } from './fluids/solver';
 import { GravitySolver } from './gravity/solver';
 import { interpolateTransforms, type SimTransform } from './interpolation';
 import { createRigidBodyEntity, type SceneDocument } from './ir';
@@ -11,17 +12,36 @@ import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
+import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 
 export function documentUsesGravity(doc: SceneDocument): boolean {
   return doc.lab === 'gravity' || doc.entities.some((entity) => entity.kind === 'grav-body');
 }
 
+export function documentUsesFluids(doc: SceneDocument): boolean {
+  return (
+    doc.lab === 'fluids' ||
+    doc.fluid !== undefined ||
+    doc.entities.some(
+      (entity) =>
+        (entity.toolId ?? '').startsWith('fluid.') ||
+        entity.kind === 'fluid-body' ||
+        entity.kind === 'fluid-tool',
+    )
+  );
+}
+
 export function documentUsesRapier(doc: SceneDocument): boolean {
-  return !documentUsesGravity(doc) && doc.entities.some((entity) => entity.kind === 'rigid-body');
+  return (
+    !documentUsesGravity(doc) &&
+    !documentUsesFluids(doc) &&
+    doc.entities.some((entity) => entity.kind === 'rigid-body')
+  );
 }
 
 function createSolverFor(doc: SceneDocument): Solver {
+  if (documentUsesFluids(doc)) return new FluidSolver();
   if (documentUsesGravity(doc)) return new GravitySolver();
   return documentUsesRapier(doc) ? new RapierSolver() : new AnalyticSolver();
 }
@@ -279,7 +299,23 @@ export class SimulationEngine {
         touched.add(contact.b);
       }
     }
-    const result = this.logicRuntime.step({ tick, time: tick * dt, dt, bodies, touched });
+    const fluid = this.solver.readFluidDiagnostics?.();
+    const result = this.logicRuntime.step({
+      tick,
+      time: tick * dt,
+      dt,
+      bodies,
+      touched,
+      ...(fluid
+        ? {
+            fluid: {
+              levelM: fluid.levelM,
+              fillFraction: fluid.fillFraction,
+              particleCount: fluid.particleCount,
+            },
+          }
+        : {}),
+    });
     const pulses = [...result.pulses];
     const notifications: { type: string; nodeId: string }[] = [];
     for (const action of result.actions) {
@@ -287,6 +323,16 @@ export class SimulationEngine {
         this.solver.triggerEmitter?.(action.boundObjectId);
       } else if (action.type === 'motor' && action.boundObjectId) {
         this.solver.setMotorForEntity?.(action.boundObjectId, action.value ?? 0);
+      } else if (
+        (action.type === 'pump' || action.type === 'drain' || action.type === 'emitter') &&
+        action.boundObjectId
+      ) {
+        if (action.type === 'emitter' && action.value !== undefined) {
+          this.solver.setFluidToolRate?.(action.boundObjectId, action.value);
+          this.solver.setFluidToolEnabled?.(action.boundObjectId, true);
+        } else {
+          this.solver.setFluidToolEnabled?.(action.boundObjectId, Boolean(action.value ?? true));
+        }
       } else if (action.type === 'spawn') {
         const canSpawn =
           this.spawnedCount < SANDBOX_CONFIG.limits.maxSpawnBodies &&
@@ -625,6 +671,10 @@ export class SimulationEngine {
 
   gravityDiagnostics(): GravityDiagnostics | null {
     return this.solver.readGravityDiagnostics?.() ?? null;
+  }
+
+  fluidDiagnostics(): FluidDiagnostics | null {
+    return this.solver.readFluidDiagnostics?.() ?? null;
   }
 
   raycast(

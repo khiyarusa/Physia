@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-float-or-sink",
+  "name": "Float or sink? Density ladder",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 301,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.9,
+      "heightM": 0.9,
+      "initialFillM": 0.55,
+      "spacingM": 0.06,
+      "c0": 16,
+      "alpha": 0.25,
+      "xsph": 0.03
+    },
+    "bodies": [
+      {
+        "id": "cork",
+        "name": "Cork",
+        "shape": "box",
+        "xM": 0.1,
+        "yM": 0.76,
+        "widthM": 0.12,
+        "heightM": 0.12,
+        "densityKgM3": 240,
+        "color": "#E7C9A9",
+        "material": "cork"
+      },
+      {
+        "id": "wood",
+        "name": "Wood",
+        "shape": "box",
+        "xM": 0.24000000000000002,
+        "yM": 0.76,
+        "widthM": 0.12,
+        "heightM": 0.12,
+        "densityKgM3": 600,
+        "color": "#B45309",
+        "material": "wood"
+      },
+      {
+        "id": "ice",
+        "name": "Ice",
+        "shape": "box",
+        "xM": 0.38,
+        "yM": 0.76,
+        "widthM": 0.12,
+        "heightM": 0.12,
+        "densityKgM3": 917,
+        "color": "#BAE6FD",
+        "material": "ice"
+      },
+      {
+        "id": "plastic",
+        "name": "Plastic",
+        "shape": "box",
+        "xM": 0.52,
+        "yM": 0.76,
+        "widthM": 0.12,
+        "heightM": 0.12,
+        "densityKgM3": 950,
+        "color": "#F472B6",
+        "material": "plastic"
+      },
+      {
+        "id": "aluminium",
+        "name": "Aluminium",
+        "shape": "box",
+        "xM": 0.66,
+        "yM": 0.76,
+        "widthM": 0.12,
+        "heightM": 0.12,
+        "densityKgM3": 2700,
+        "color": "#CBD5E1",
+        "material": "aluminium"
+      },
+      {
+        "id": "steel",
+        "name": "Steel",
+        "shape": "box",
+        "xM": 0.8,
+        "yM": 0.76,
+        "widthM": 0.12,
+        "heightM": 0.12,
+        "densityKgM3": 7800,
+        "color": "#64748B",
+        "material": "steel"
+      }
+    ],
+    "maxParticles": 2500,
+    "maxSubsteps": 8
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Density ladder drop test over a WCSPH tank. Predict before dropping: floating draft fraction equals body/fluid density for cork, wood, ice and plastic; aluminium and steel sink. Used as the Stage 06 prediction-first experiment; SPH draft error is shown live rather than hidden.",
+    "tags": ["fluids", "experiment", "float-or-sink"],
+    "preset": {
+      "id": "float-or-sink",
+      "source": "Archimedes principle: a floating body displaces its own weight, so equilibrium draft fraction = rho_body/rho_fluid for densities below 1000 kg/m3 (cork 240, wood 600, ice 917, plastic 950) and bodies denser than water (aluminium 2700, steel 7800) sink to the tank floor. Preset densities are given in kg/m3 and shown before each drop; prediction prompt asks the learner to predict first.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Density ladder drop test over a WCSPH tank. Predict before dropping: floating draft fraction equals body/fluid density for cork, wood, ice and plastic; aluminium and steel sink. Used as the Stage 06 prediction-first experiment; SPH draft error is shown live rather than hidden.",
+      "notesFa": "آزمایش نردبان چگالی روی مخزن SPH؛ پیش‌بینی کن: کُرک، چوب، یخ و پلاستیک شناور می‌مانند و نسبت غوطه‌وری در تعادل برابر چگالی جسم به آب است؛ آلومینیوم و فولاد ته‌نشین می‌شوند. خطای واقعی SPH زنده نمایش داده می‌شود."
+    }
+  }
+}

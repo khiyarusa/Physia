@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-pressure-vs-depth",
+  "name": "Hydrostatic pressure vs depth",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 302,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.2,
+      "heightM": 1.12,
+      "initialFillM": 1.0,
+      "spacingM": 0.05,
+      "c0": 25,
+      "alpha": 0.5,
+      "xsph": 0.05
+    },
+    "maxParticles": 1200,
+    "maxSubsteps": 12
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Probe column in a settled WCSPH tank; p-depth graph overlays the analytic rho g h line. The model is weakly compressible (artificial c0), not incompressible water; probes are kernel-weighted averages with sample counts.",
+    "tags": ["fluids", "experiment", "pressure-vs-depth"],
+    "preset": {
+      "id": "pressure-vs-depth",
+      "source": "Hydrostatics p_gauge = rho g h with rho=1000 kg/m3 and g=9.81 m/s2; probe depths 0.25, 0.5 and 1.0 m expect 2.45, 4.91 and 9.81 kPa gauge. WCSPH weakly compressible model with c0=25 m/s (vs real water sound speed 1480 m/s); density fluctuation ~1% shown live.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Probe column in a settled WCSPH tank; p-depth graph overlays the analytic rho g h line. The model is weakly compressible (artificial c0), not incompressible water; probes are kernel-weighted averages with sample counts.",
+      "notesFa": "ستون کاوشگر در مخزن SPH ته‌نشین‌شده؛ نمودار فشار-عمق روی خط تحلیلی ρgh می‌افتد. مدل تراکم‌پذیر ضعیف با c₀ مصنوعی است نه آب تراکم‌ناپذیر؛ کاوشگر میانگین کرنلی با تعداد نمونه است."
+    }
+  }
+}

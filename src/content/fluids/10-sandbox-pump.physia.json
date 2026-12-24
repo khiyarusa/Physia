@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-sandbox-pump",
+  "name": "Sandbox sensor + pump level control",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 310,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.9,
+      "heightM": 0.65,
+      "initialFillM": 0.28,
+      "spacingM": 0.07,
+      "c0": 15,
+      "alpha": 0.15,
+      "xsph": 0.02
+    },
+    "emitters": [
+      {
+        "id": "emitter",
+        "xM": 0.18,
+        "yM": 0.58,
+        "vxMps": 0,
+        "vyMps": -0.8,
+        "ratePerSec": 120,
+        "spreadDeg": 12,
+        "dye": 0.2,
+        "enabled": true,
+        "color": "#0EA5E9"
+      }
+    ],
+    "pumps": [
+      {
+        "id": "pump",
+        "inletXM": 0.75,
+        "inletYM": 0.08,
+        "outletXM": 1.15,
+        "outletYM": 0.25,
+        "radiusM": 0.24,
+        "ratePerSec": 320,
+        "outletVxMps": 0.5,
+        "outletVyMps": 0.3,
+        "enabled": false
+      }
+    ],
+    "maxParticles": 1890,
+    "maxSubsteps": 8
+  },
+  "entities": [
+    {
+      "id": "tank",
+      "kind": "fluid-tool",
+      "name": "Tank",
+      "position": [0, 0, 0],
+      "velocity": [0, 0, 0],
+      "params": { "widthM": 0.9, "heightM": 0.65, "initialFillM": 0.28 },
+      "appearance": {
+        "shape": "box",
+        "size": [0.9, 0.65, 1.0],
+        "color": "#38BDF8",
+        "materialId": "glass"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "fluid.tank",
+      "locked": true,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "emitter",
+      "kind": "fluid-tool",
+      "name": "Pour spout",
+      "position": [0.18, 0.58, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "ratePerSec": 120,
+        "speed": 0.8,
+        "dirX": 0,
+        "dirY": -1,
+        "spreadDeg": 12,
+        "dye": 0.2
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.12, 0.12, 0.12],
+        "color": "#0EA5E9",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "fluid.emitter",
+      "locked": true,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "pump",
+      "kind": "fluid-tool",
+      "name": "Recirculation pump",
+      "position": [0.75, 0.08, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "ratePerSec": 320,
+        "radiusM": 0.24,
+        "outletDX": 0.4,
+        "outletDY": 0.2,
+        "outletVx": 0.5,
+        "outletVy": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.16, 0.16, 0.16],
+        "color": "#F59E0B",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "fluid.pump",
+      "locked": true,
+      "visible": true,
+      "options": {}
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0.45, 0.45, 0], "distance": 3.5, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [
+    {
+      "id": "level-sensor",
+      "kind": "sensor.fluidLevel",
+      "params": { "threshold": 0.34, "hysteresis": 0.02 },
+      "position": [0, 0]
+    },
+    {
+      "id": "pump-action",
+      "kind": "action.pump",
+      "params": {},
+      "boundObjectId": "pump",
+      "position": [240, 0]
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": { "nodeId": "level-sensor", "port": "over" },
+      "to": { "nodeId": "pump-action", "port": "run" }
+    }
+  ],
+  "meta": {
+    "description": "Emitter pours into the tank; sensor.fluidLevel toggles action.pump bound to the pump to keep the level near threshold. This is the sandbox fluid logic starter demo.",
+    "tags": ["fluids", "experiment", "sandbox-pump"],
+    "preset": {
+      "id": "sandbox-pump",
+      "source": "Stage 04 logic + Stage 06 fluid tools: a seeded emitter pours water; a sensor.fluidLevel watches the tank level and toggles action.pump bound to the outflow pump to hold the level near the threshold (hysteresis 0.02 m). Tank is a 2D vertical slice (thickness 1 m); pump moves fluid out to recycle.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "Emitter pours into the tank; sensor.fluidLevel toggles action.pump bound to the pump to keep the level near threshold. This is the sandbox fluid logic starter demo.",
+      "notesFa": "ریزنده آب را به مخزن می‌ریزد؛ حسگر سطح مایع کنش پمپ متصل به پمپ خروجی را روشن/خاموش می‌کند تا سطح نزدیک آستانه بماند. این صحنهٔ نمونهٔ منطق سیال در کارگاه است."
+    }
+  }
+}

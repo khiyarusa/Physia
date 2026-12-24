@@ -1,4 +1,5 @@
 import type { SimCommand } from './commands';
+import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, ProbeIR, SceneDocument } from './ir';
 import type { MechanicsDiagnostics, StepEvents } from './solvers';
@@ -44,6 +45,7 @@ export interface WorkerStateReply {
   readonly events: StepEvents;
   readonly diagnostics?: MechanicsDiagnostics | null;
   readonly gravity?: GravityDiagnostics | null;
+  readonly fluid?: FluidDiagnostics | null;
   readonly entities?: readonly EntityIR[];
 }
 
