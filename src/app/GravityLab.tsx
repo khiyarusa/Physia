@@ -1285,17 +1285,6 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
             }),
       });
       handleRef.current = handle;
-      handle.setScene(
-        buildSceneDescriptor(docRef.current, themeRef.current, scaleFactorOf(docRef.current), null),
-      );
-      handle.setTransforms(
-        buildTransformsMap(
-          docRef.current,
-          new Map(),
-          frameStateRef.current,
-          scaleFactorOf(docRef.current),
-        ),
-      );
       if (!screenshot.active) {
         const client = new SimulationClient(docRef.current, {
           preferWorker: true,
