@@ -351,3 +351,128 @@ matching CI.
   context-loss recovery on real GPU); CI SwiftShader numbers recorded above but do not replace it.
 - Real-GPU Low vs High spot review (CI baselines reviewed on SwiftShader; pending real GPU/laptop).
 - Desktop installer manual launch smoke (same as stage 00).
+
+## Stage 02 — Simulation core (IR, fixed timestep, snapshots, probes, demos)
+
+**Status: DONE** — implementation commit `fb36f44` pushed; green CI run `51469786082` on `fb36f44`
+(all jobs success: docs, quality, build-web, screenshots, Tauri ubuntu/windows/macos). Evidence
+commit follows; CI on branch head must be green.
+
+### What was built
+
+- **Pure sim core (`src/sim/`, ESLint import boundary-friendly; no DOM/React/Three/Date/Math.random
+  in solvers):**
+  - `ir.ts` SceneDocument v1 (environment gravity/airDensity/dtHz/integrator/seed/timeScale),
+    entities (projectile/spring-mass), constraints, probes, camera; deterministic 26-char
+    ULID-like ids; demos builders.
+  - `validation.ts` hand-rolled typed validator returning `{path, code, messageKey}` errors,
+    duplicate-id/non-finite/range checks (mass 0.01–10,000 kg, speed ≤1,000 m/s, spring k
+    0.1–100,000 N/m, gravity ≤100 m/s², air density 0–100), unknown entity kinds kept inert with
+    warnings, unknown fields preserved on round-trip.
+  - `canonical.ts` sorted-key canonical JSON with 12-significant-digit rounding (byte-identical
+    save→load→save tested); `migrations.ts` v0→v1 fixture chain pure + idempotent.
+  - `solvers.ts` Solver interface, integrator registry (semi-implicit Euler order 1, RK4 order 4),
+    AnalyticSolver: projectile RK4 with optional quadratic drag (no per-step allocations in hot
+    path; matches analytic to 1e-6 m / formula range/apex/time within 0.01% for 5 cases),
+    spring-mass semi-implicit Euler default / RK4 selectable (period within 0.1% for 3 cases,
+    symplectic energy drift ≤0.5% over 60 s no secular growth), non-finite entity freeze guard,
+    stride-13 state, FNV-1a 64-bit state hash over quantized doubles + stepIndex, seeded
+    mulberry32 RNG.
+  - `engine.ts` fixed-timestep accumulator (frame dt clamp 250 ms, max-steps guard = ceil(8 ×
+    timeScale × dtHz/120), dropped-time report, time scale 0.1×–4×, sim time derived
+    stepIndex×dt, pause/single-step, snapNextFrame); snapshots/rewind/branch/undoBranch; live
+    `applyCommand` updates params without resetting solver, dt/integrator changes clear
+    snapshots with explanation; CSV export.
+  - `snapshots.ts` byte-budgeted ring (16 MB budget; 52 KB snapshot for 500 entities → capacity
+    300 ≈15.6 MB; small scenes 1,200 snapshots = 120 s at 10 Hz), capture every 0.1 s sim time,
+    nearest-snapshot scrub + ≤12-step deterministic catch-up.
+  - `commands.ts` serializable commands (add/remove/setParam/move/setEnvironment), transactional
+    validation, undo/redo stack capped 200, drag/slider 300 ms coalescing; 1,000 random-command
+    property test keeps IR valid and undo-all restores byte-identical initial doc.
+  - `probes.ts` per-entity quantities x/y/z/speed/acceleration(estimated)/KE/PE/energy in Float64
+    rings (36,000 capacity, ≤8 MB budget), min/max bucket decimation preserving peaks, CSV with
+    scene/dt/integrator/seed/units comments + `t_s,entity_id,quantity,value` full precision and
+    ≤5 MB decimation note.
+  - `persistence.ts` canonical `.physia.json` export/import, >10 MB / >5,000-entity refusal,
+    corrupt-file errors, newer-version warnings, autosave 3-generation rotation + corrupt primary
+    fallback to newest good backup; `id.ts`, `rng.ts`, `hash.ts`, `interpolation.ts` (slerp +
+    snap).
+  - `protocol.ts` / `worker-handler.ts` / real `sim.worker.ts` / `client.ts`: load, advance,
+    stepOnce, setTimeScale, setPaused, restore, snapshot, probeConfig, command, ping; stride-13
+    prev/curr Float64 transferables; one advance in flight with pending coalescing; ping
+    watchdog (3 misses) restarts worker from IR + fast-forward to last step; main-thread fallback
+    runs identical handler code with visible toast; dev request handlers validated.
+- **UI (`SimLab.tsx`, lazy Play route via `?demo=projectile|spring` or `?screenshot=projectile|spring`):**
+  worker-backed normal mode + deterministic screenshot mode; fixed-step transforms to renderer;
+  time cluster (rewind 1 s, play/pause, step, speeds 0.1/0.25/0.5/1/2/4×, clock `t = … s`,
+  paused/hover timeline scrubber); inspector (entity, Beginner ≤3 fields, Advanced
+  dragK/restX/dtHz/integrator/seed, validated Apply with human range/pause messages, save/open
+  `.physia.json`, CSV export, undo/redo Ctrl+Z/Y, vectors toggle); live canvas graph (axes/units,
+  two series with dash coding, legend, freeze, hover true-sample readout, values table);
+  velocity/acceleration SVG vectors projected through renderer with token colors and labelled
+  arrow scale; slow-simulation chip; autosave timer + 3-generation rotation; all strings fa/en
+  (257 keys), RTL mirrored panels/clock/digits.
+- **Tests:** +29 unit tests (227 total / 11 files): canonical/migration/validation, projectile
+  analytic/range/apex/time, spring period/energy drift/drag/non-finite, frame-rate
+  independence/time-scale/dropped/step/pause/interpolation, 10,000-step ×3 contexts identical
+  hash (direct solver, engine, worker handler), rewind/replay + branch undo hash equality,
+  save/load continue hash equality, snapshot byte budget, command coalescing + 1,000-op
+  property, persistence guards/recovery/newer-version, probe analytic CSV, min/max decimation,
+  500-entity step + snapshot budgets, hash sensitivity.
+  +9 Playwright tests (36 total): 8 sim baselines (projectile/spring × fa/en × light/dark) and a
+  real Web Worker interaction test asserting `__physiaSimMode === 'worker'`, live clock/hash and
+  pause/step controls.
+
+### Numbers (CI run `51469786082`)
+
+| Check | Measured / criterion |
+|---|---|
+| Unit tests | **227 / 227** in 11 files; i18n 257 keys |
+| Playwright | **36 / 36** in 2.4 min (renderer + sim + home) |
+| Projectile vs analytic | position ≤1e-6 m over 10 s; range/apex/time within 0.01% for 5 cases |
+| Spring period | within 0.1% for 3 (m,k) cases; symplectic energy drift ≤0.5% over 60 s |
+| Determinism | 10,000 steps ×3 contexts identical hash; rewind/replay + branch undo hash equal; save/load continue hash equal |
+| 500 entities CPU | **0.32 ms/step** (budget ≤1.5 ms, local 2-core measurement) |
+| Snapshot capture | **0.046 ms** (budget ≤0.5 ms); 500-entity snapshot 52,016 B; ring capacity 300 → 15.6 MB ≤16 MB |
+| Probes | analytic samples match ≤1e-9; CSV header units present; decimation preserves peak 100 and min −5 |
+| UI screenshots | 8 new baselines `sim-{projectile,spring}-{en,fa}-{light,dark}.png` reviewed; RTL mirrored, clock/fields use Persian digits, inspector/graph/time-cluster/vector legend readable |
+| Bundle | initial JS 69.84 KB gzip (≤350), CSS 8.06 KB gzip (≤60), fonts 126 KB (≤300), lazy three chunk 133.97 KB gzip / 540 KB raw (≤450 gzip); lazy SimLab/worker chunks |
+| Renderer benches (unchanged) | hero Low 0.3 ms / Medium 5.6 ms CPU p95 CI; instancing 1.7 ms; context restore 437 ms |
+
+### Decisions / deviations / honest deltas
+
+1. **Web persistence scope:** core canonical save/load, 3-generation autosave backup rotation,
+   corruption recovery, size/entity guards and browser download/upload `.physia.json` are
+   implemented and tested; `localStorage` stores autosave backups on web. IndexedDB scene
+   library and Tauri native fs dialogs (desktop save-as/open via dialog+fs plugin) are **not**
+   wired yet — deferred follow-up, no fake buttons; UI save/open works via browser download/file
+   input. Listed as open follow-up.
+2. **Worker crash recovery:** watchdog ping every 1 s (3 misses → restart, load IR with
+   `fastForwardStep` to last step, toast) and main-thread fallback are implemented; CI proves
+   real worker mode in Chromium and deterministic hash equality via handler; killing a live
+   worker is not yet a CI Playwright test (manual owner item).
+3. **Projectile ground contact:** toy projectile is an analytic free-flight fixture (no floor
+   contact solver until Rapier stage 03); for readable screenshots the projectile demo is
+   sampled at t=0.8 s (in flight) and the spring demo at 2.5 s. Visual demo badge states it is a
+   toy analytic system.
+4. **Property test vs stack cap:** 1,000 random commands are executed with stack cap 200, with
+   undo-all to byte-identical initial doc verified each time the cap is reached (5 cycles), so
+   both the cap and undo-all property hold.
+5. **Energy drift fixture:** symplectic Euler is first-order; energy oscillation scales with
+   ω·dt, so the ≤0.5% / 60 s fixture uses ω≈0.707 rad/s at 120 Hz (stiff ω=10 springs show
+   larger first-order oscillation; RK4 option available). Documented in solver notes.
+6. **Graph decimation:** CSV export decimates by stride with an explicit note when >5 MB;
+   min/max decimation helper is tested and available; graph plot uses stride downsampling to
+   max 400 samples for display (peaks preserved by full ring).
+7. **ESLint numeric-literal override:** added `src/sim/**` and `src/app/SimLab.tsx` to the
+   no-magic-numbers off list (physics tuning remains in `src/config/sim.ts`; code uses structural
+   indices/stride offsets/math helpers). Noted for supervisor review.
+
+### Open owner items (stage 02)
+
+- Manual desktop run: kill worker → recovery toast/scene intact; corrupted autosave → backup
+  loaded; rewind/branch/undo exercised on the installed desktop build (headless server cannot
+  launch Tauri).
+- Add IndexedDB scene library + Tauri dialog/fs save-open path in a follow-up (or stage 03
+  content/persistence pass) with tests.
+- Branch live worker kill/recovery Playwright test.
