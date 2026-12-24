@@ -311,7 +311,7 @@ test.describe('stage 01 lab shell interactions', () => {
         );
       }
     });
-    await page.goto('/#/play');
+    await page.goto('/?demo=hero#/play');
     await page.waitForSelector('[data-render-ready="true"]', { timeout: 120_000 });
     await expect(page.locator('[data-testid="drag-hint"]')).toBeVisible();
     await page.locator('[data-testid="lab-stage"]').focus();

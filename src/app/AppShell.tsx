@@ -21,7 +21,6 @@ import { HomeScreen } from './HomeScreen';
 import { LanguageChooser } from './LanguageChooser';
 import { qualityLabelKey } from './qualityLabels';
 import { navigateToRoute, parseRoute } from './routes';
-import { RouteShell } from './RouteShell';
 import { readScreenshotParams } from './screenshot-mode';
 import { SettingsDialog } from './SettingsDialog';
 
@@ -33,6 +32,11 @@ const LazyPlayLab = lazy(async () => {
 const LazySimLab = lazy(async () => {
   const module = await import('./SimLab');
   return { default: module.SimLab };
+});
+
+const LazyMechanicsLab = lazy(async () => {
+  const module = await import('./MechanicsLab');
+  return { default: module.MechanicsLab };
 });
 
 interface AppShellProps {
@@ -65,7 +69,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useLayoutEffect(() => {
-    if (route !== 'play') {
+    if (route === 'home') {
       delete document.documentElement.dataset.labGlass;
       return;
     }
@@ -134,6 +138,10 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     readScreenshotParams(window.location.search).scene ??
     new URLSearchParams(window.location.search).get('demo');
   const isSimDemo = simScene === 'projectile' || simScene === 'spring';
+  const isRenderDemo =
+    simScene === 'hero' ||
+    simScene === 'bench-instancing' ||
+    new URLSearchParams(window.location.search).get('demo') === 'hero';
   const suggestedTier = guessInitialTier(toTierProbe(capabilities));
   const nextLanguageLabel = language === 'fa' ? t('language.switchToEn') : t('language.switchToFa');
 
@@ -223,7 +231,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
 
       {route === 'home' ? (
         <HomeScreen onOpenExternal={openExternalSafe} />
-      ) : route === 'play' ? (
+      ) : (
         <Suspense
           fallback={
             <div className="lab-loading glass" role="status">
@@ -233,12 +241,18 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         >
           {isSimDemo ? (
             <LazySimLab capabilities={capabilities} />
+          ) : route === 'play' ? (
+            isRenderDemo ? (
+              <LazyPlayLab capabilities={capabilities} />
+            ) : (
+              <LazyMechanicsLab capabilities={capabilities} mode="play" />
+            )
+          ) : route === 'learn' ? (
+            <LazyMechanicsLab capabilities={capabilities} mode="learn" />
           ) : (
-            <LazyPlayLab capabilities={capabilities} />
+            <LazyMechanicsLab capabilities={capabilities} mode="build" />
           )}
         </Suspense>
-      ) : (
-        <RouteShell route={route} capabilities={capabilities} />
       )}
 
       <footer className="dock glass" data-testid="bottom-dock">

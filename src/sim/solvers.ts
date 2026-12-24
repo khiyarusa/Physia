@@ -1,6 +1,7 @@
 import { SIM_CONFIG, type IntegratorId } from '../config/sim';
 import { hashState } from './hash';
 import { createSimRng, type SimRng } from './rng';
+import type { SimCommand } from './commands';
 import type { EntityIR, SceneDocument } from './ir';
 
 export const STATE_STRIDE = SIM_CONFIG.worker.stateStride;
@@ -38,10 +39,56 @@ export interface Solver {
   init(doc: SceneDocument): void;
   step(dt: number, inputs?: StepInputs): StepEvents;
   readState(out: Float64Array): void;
+  readPreviousState(out: Float64Array): void;
+  stepIndexNow(): number;
+  rngState(): number;
   snapshot(): Uint8Array;
   restore(bytes: Uint8Array): void;
   hash(): string;
   dispose(): void;
+  /** Optional incremental update after a command (default: rebuild from IR). */
+  updateDocument?(doc: SceneDocument, command?: SimCommand): void;
+  /** Optional transient command application (impulse/grab/frozen/explode). */
+  applyTransientCommand?(
+    command: SimCommand,
+    doc: SceneDocument,
+  ): { readonly ok: boolean; readonly messageKey: string | null };
+  /** Optional mechanics diagnostics for the inspector/overlays. */
+  readDiagnostics?(): MechanicsDiagnostics;
+  /** Optional raycast pick for pointer interaction (instanced body → entity id). */
+  raycast?(
+    origin: readonly [number, number, number],
+    direction: readonly [number, number, number],
+    maxDistance: number,
+  ): {
+    readonly entityId: string;
+    readonly point: readonly [number, number, number];
+    readonly distance: number;
+  } | null;
+}
+
+export interface SolverDiagnostics {
+  readonly entityId: string;
+  readonly mass: number;
+  readonly inertia: readonly [number, number, number];
+  readonly sleeping: boolean;
+  readonly ccd: boolean;
+  readonly bodyType: 'dynamic' | 'kinematic' | 'fixed';
+  readonly friction?: number;
+  readonly restitution?: number;
+  readonly density?: number;
+  readonly keTrans?: number;
+  readonly keRot?: number;
+}
+
+export interface MechanicsDiagnostics {
+  readonly bodies: readonly SolverDiagnostics[];
+  readonly ccdAutoEnabled: readonly string[];
+  readonly tunnelingSuspects: readonly string[];
+  readonly brokenJoints: readonly string[];
+  readonly lostEnergyJ: number;
+  readonly inputEnergyJ: number;
+  readonly stepMsLast: number;
 }
 
 export interface IntegratorDescription {

@@ -3,8 +3,17 @@ import { applyCommand, type SimCommand } from './commands';
 import { interpolateTransforms, type SimTransform } from './interpolation';
 import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
-import { AnalyticSolver, STATE_STRIDE, type StepEvents } from './solvers';
+import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
+import { RapierSolver } from './solvers/rapier/solver';
 import type { SceneDocument } from './ir';
+
+export function documentUsesRapier(doc: SceneDocument): boolean {
+  return doc.entities.some((entity) => entity.kind === 'rigid-body');
+}
+
+function createSolverFor(doc: SceneDocument): Solver {
+  return documentUsesRapier(doc) ? new RapierSolver() : new AnalyticSolver();
+}
 
 export interface AdvanceResult {
   readonly steps: number;
@@ -39,7 +48,7 @@ interface PreBranchTip {
 
 export class SimulationEngine {
   private doc: SceneDocument;
-  private solver = new AnalyticSolver();
+  private solver: Solver;
   private snapshots: SnapshotRing;
   private probes: ProbeManager;
   private sortedEntities: SceneDocument['entities'];
@@ -63,6 +72,7 @@ export class SimulationEngine {
     this.sortedEntities = [...doc.entities].sort((a, b) =>
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
+    this.solver = createSolverFor(doc);
     this.solver.init(doc);
     this.events = this.emptyEvents();
     this.snapshots = new SnapshotRing(this.solver.snapshot().byteLength);
@@ -180,12 +190,31 @@ export class SimulationEngine {
     this.probes.sampleStep(this.currScratch, this.simTime(), this.dt, this.doc.environment.gravity);
   }
 
+  private mergeEvents(partial: StepEvents): void {
+    if (
+      partial.contacts.length === 0 &&
+      partial.jointBreaks.length === 0 &&
+      partial.sleeps.length === 0 &&
+      partial.wakes.length === 0 &&
+      partial.nonFinite.length === 0 &&
+      Object.keys(partial.missionSignals).length === 0
+    ) {
+      return;
+    }
+    this.events = {
+      contacts: [...this.events.contacts, ...partial.contacts],
+      jointBreaks: [...this.events.jointBreaks, ...partial.jointBreaks],
+      sleeps: [...this.events.sleeps, ...partial.sleeps],
+      wakes: [...this.events.wakes, ...partial.wakes],
+      missionSignals: { ...this.events.missionSignals, ...partial.missionSignals },
+      nonFinite: [...this.events.nonFinite, ...partial.nonFinite],
+    };
+  }
+
   private doStep(dt: number): void {
     this.commitBranchIfNeeded();
     const events = this.solver.step(dt);
-    if (events.nonFinite.length > 0) {
-      this.events = { ...this.events, nonFinite: [...this.events.nonFinite, ...events.nonFinite] };
-    }
+    this.mergeEvents(events);
     this._stepIndex += 1;
     this.lastHash = this.solver.hash();
     this.sampleProbes();
@@ -393,7 +422,7 @@ export class SimulationEngine {
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
     this.solver.dispose();
-    this.solver = new AnalyticSolver();
+    this.solver = createSolverFor(doc);
     this.solver.init(doc);
     this.probes = new ProbeManager(this.sortedEntities);
     this.probes.configure(doc.probes);
@@ -423,7 +452,14 @@ export class SimulationEngine {
     this.sortedEntities = [...outcome.doc.entities].sort((a, b) =>
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
-    this.solver.updateDocument(outcome.doc);
+    this.solver.updateDocument?.(outcome.doc, command);
+    const transient = this.solver.applyTransientCommand?.(command, outcome.doc);
+    if (transient && !transient.ok) {
+      return {
+        ok: false,
+        messageKey: transient.messageKey ?? 'sim.error.commandFailed',
+      };
+    }
     this.probes.configure(outcome.doc.probes);
     if (
       this.doc.environment.dtHz !== previousDt ||
@@ -439,6 +475,22 @@ export class SimulationEngine {
     }
     this.snapNextFrame = true;
     return { ok: true, messageKey: null };
+  }
+
+  mechanicsDiagnostics() {
+    return this.solver.readDiagnostics?.() ?? null;
+  }
+
+  raycast(
+    origin: readonly [number, number, number],
+    direction: readonly [number, number, number],
+    maxDistance = 200,
+  ) {
+    return this.solver.raycast?.(origin, direction, maxDistance) ?? null;
+  }
+
+  solverId(): string {
+    return this.solver.id;
   }
 
   dispose(): void {

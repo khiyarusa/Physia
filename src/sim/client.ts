@@ -4,6 +4,7 @@ import type { SimCommand } from './commands';
 import type { SceneDocument } from './ir';
 import type {
   WorkerErrorReply,
+  WorkerPickReply,
   WorkerReply,
   WorkerRequest,
   WorkerSnapshotReply,
@@ -35,6 +36,7 @@ export class SimulationClient {
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private disposed = false;
   private pendingSnapshot: ((reply: WorkerSnapshotReply) => void) | null = null;
+  private pendingPick: ((reply: WorkerPickReply) => void) | null = null;
   private readonly options: SimulationClientOptions;
 
   constructor(doc: SceneDocument, options?: SimulationClientOptions) {
@@ -71,6 +73,7 @@ export class SimulationClient {
     }
 
     if (this.mode === 'worker' && this.worker) {
+      this.inFlight = true;
       this.worker.postMessage({ type: 'load', doc: this.doc } satisfies WorkerRequest);
     } else {
       this.pathMain({ type: 'load', doc: this.doc });
@@ -108,6 +111,11 @@ export class SimulationClient {
     if (reply.type === 'snapshot') {
       this.pendingSnapshot?.(reply);
       this.pendingSnapshot = null;
+      return;
+    }
+    if (reply.type === 'pick') {
+      this.pendingPick?.(reply);
+      this.pendingPick = null;
       return;
     }
     if (reply.type === 'error') {
@@ -176,6 +184,11 @@ export class SimulationClient {
     this.doc = doc;
     this.timeScale = doc.environment.timeScaleDefault;
     this.lastStep = 0;
+    this.pendingRealDtMs = 0;
+    this.pendingTimeScale = undefined;
+    if (this.mode === 'worker') {
+      this.inFlight = true;
+    }
     this.send({ type: 'load', doc });
   }
 
@@ -183,6 +196,27 @@ export class SimulationClient {
     return new Promise((resolve) => {
       this.pendingSnapshot = resolve;
       this.send({ type: 'snapshot' });
+    });
+  }
+
+  pick(
+    origin: readonly [number, number, number],
+    direction: readonly [number, number, number],
+    maxDistance = 200,
+  ): Promise<WorkerPickReply['hit']> {
+    return new Promise((resolve) => {
+      const timeout = setTimeout(() => {
+        if (this.pendingPick === handler) {
+          this.pendingPick = null;
+          resolve(null);
+        }
+      }, 500);
+      const handler = (reply: WorkerPickReply) => {
+        clearTimeout(timeout);
+        resolve(reply.hit);
+      };
+      this.pendingPick = handler;
+      this.send({ type: 'pick', origin, direction, maxDistance });
     });
   }
 

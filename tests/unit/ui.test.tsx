@@ -74,16 +74,15 @@ describe('App shell', () => {
     expect(screen.getByTestId('canvas-region')).toBeInTheDocument();
   });
 
-  it('navigates to a living route shell with capability summary and back', async () => {
+  it('opens the mechanics lab on Learn/Build routes and returns home', async () => {
     await seedSettings({ language: 'en' });
     const user = userEvent.setup();
     renderShell();
     await user.click(screen.getByTestId('home-choice-learn'));
-    expect(screen.getByTestId('route-shell-learn')).toBeInTheDocument();
-    expect(screen.getByText('WebGL 2 graphics')).toBeInTheDocument();
-    expect(screen.getByText('Suggested quality')).toBeInTheDocument();
-    expect(screen.getByText('High')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Back to home' }));
+    expect(await screen.findByTestId('mech-stage', {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByTestId('mech-overview')).toBeInTheDocument();
+    expect(screen.getAllByText('Guided experiments').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Home' }));
     expect(screen.getByTestId('home')).toBeInTheDocument();
   });
 

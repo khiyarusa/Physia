@@ -1,5 +1,6 @@
-import { SimulationEngine } from './engine';
+import { SimulationEngine, documentUsesRapier } from './engine';
 import { createDefaultSceneDocument } from './ir';
+import { ensureRapier } from './solvers/rapier/init';
 import type { WorkerReply, WorkerRequest, WorkerStateReply } from './protocol';
 
 export type WorkerReplySink = (reply: WorkerReply, transfer?: Transferable[]) => void;
@@ -30,6 +31,7 @@ function stateReply(engine: SimulationEngine): {
     droppedMs: buffers.droppedMs,
     hash: buffers.hash,
     events: emptyEvents(),
+    diagnostics: engine.mechanicsDiagnostics(),
   };
   return { reply, transfer: [buffers.prev.buffer, buffers.curr.buffer] };
 }
@@ -40,78 +42,122 @@ function stateReply(engine: SimulationEngine): {
  */
 export function createWorkerHandler(reply: WorkerReplySink) {
   let engine = new SimulationEngine(createDefaultSceneDocument());
+  let queued: Promise<void> | null = null;
+
+  const process = (request: WorkerRequest) => {
+    switch (request.type) {
+      case 'load': {
+        engine = new SimulationEngine(request.doc);
+        if (request.fastForwardStep && request.fastForwardStep > 0) {
+          engine.fastForwardToStep(request.fastForwardStep);
+        }
+        const built = stateReply(engine);
+        reply(built.reply, built.transfer);
+        break;
+      }
+      case 'advance': {
+        const result = engine.advance(request.realDtMs, request.timeScale);
+        const built = stateReply(engine);
+        reply({ ...built.reply, events: result.events }, built.transfer);
+        break;
+      }
+      case 'stepOnce': {
+        const result = engine.stepOnce();
+        const built = stateReply(engine);
+        reply({ ...built.reply, events: result.events }, built.transfer);
+        break;
+      }
+      case 'setTimeScale':
+        engine.setTimeScale(request.timeScale);
+        break;
+      case 'setPaused':
+        engine.setPaused(request.paused);
+        break;
+      case 'restore': {
+        const result = engine.scrubToStep(request.stepIndex);
+        const built = stateReply(engine);
+        reply(built.reply, built.transfer);
+        if (!result.ok) {
+          reply({
+            type: 'error',
+            code: 'restore-failed',
+            messageKey: 'sim.error.restoreFailed',
+          });
+        }
+        break;
+      }
+      case 'snapshot': {
+        const snap = engine.takeSnapshot();
+        reply({ type: 'snapshot', bytes: snap.bytes, stepIndex: snap.stepIndex }, [
+          snap.bytes.buffer,
+        ]);
+        break;
+      }
+      case 'probeConfig':
+        engine.configureProbes(request.probes);
+        break;
+      case 'command': {
+        const outcome = engine.applyCommand(request.command);
+        if (!outcome.ok) {
+          reply({
+            type: 'error',
+            code: 'command-failed',
+            messageKey: outcome.messageKey ?? 'sim.error.commandFailed',
+          });
+          break;
+        }
+        const built = stateReply(engine);
+        reply(built.reply, built.transfer);
+        break;
+      }
+      case 'pick': {
+        const hit = engine.raycast(request.origin, request.direction, request.maxDistance);
+        reply({ type: 'pick', hit });
+        break;
+      }
+      case 'ping':
+        reply({ type: 'pong' });
+        break;
+    }
+  };
 
   return {
     handleMessage(request: WorkerRequest) {
-      switch (request.type) {
-        case 'load': {
-          engine = new SimulationEngine(request.doc);
-          if (request.fastForwardStep && request.fastForwardStep > 0) {
-            engine.fastForwardToStep(request.fastForwardStep);
-          }
-          const built = stateReply(engine);
-          reply(built.reply, built.transfer);
-          break;
-        }
-        case 'advance': {
-          const result = engine.advance(request.realDtMs, request.timeScale);
-          const built = stateReply(engine);
-          reply({ ...built.reply, events: result.events }, built.transfer);
-          break;
-        }
-        case 'stepOnce': {
-          const result = engine.stepOnce();
-          const built = stateReply(engine);
-          reply({ ...built.reply, events: result.events }, built.transfer);
-          break;
-        }
-        case 'setTimeScale':
-          engine.setTimeScale(request.timeScale);
-          break;
-        case 'setPaused':
-          engine.setPaused(request.paused);
-          break;
-        case 'restore': {
-          const result = engine.scrubToStep(request.stepIndex);
-          const built = stateReply(engine);
-          reply(built.reply, built.transfer);
-          if (!result.ok) {
-            reply({
-              type: 'error',
-              code: 'restore-failed',
-              messageKey: 'sim.error.restoreFailed',
-            });
-          }
-          break;
-        }
-        case 'snapshot': {
-          const snap = engine.takeSnapshot();
-          reply({ type: 'snapshot', bytes: snap.bytes, stepIndex: snap.stepIndex }, [
-            snap.bytes.buffer,
-          ]);
-          break;
-        }
-        case 'probeConfig':
-          engine.configureProbes(request.probes);
-          break;
-        case 'command': {
-          const outcome = engine.applyCommand(request.command);
-          if (!outcome.ok) {
-            reply({
-              type: 'error',
-              code: 'command-failed',
-              messageKey: outcome.messageKey ?? 'sim.error.commandFailed',
-            });
-            break;
-          }
-          const built = stateReply(engine);
-          reply(built.reply, built.transfer);
-          break;
-        }
-        case 'ping':
-          reply({ type: 'pong' });
-          break;
+      if (queued) {
+        const next: Promise<void> = queued
+          .then(() => {
+            process(request);
+          })
+          .finally(() => {
+            if (queued === next) {
+              queued = null;
+            }
+          });
+        queued = next;
+        return next;
       }
+      if (request.type === 'load' && documentUsesRapier(request.doc)) {
+        const next: Promise<void> = ensureRapier()
+          .then(() => {
+            process(request);
+          })
+          .catch(() => {
+            reply({
+              type: 'error',
+              code: 'wasm-load-failed',
+              messageKey: 'mech.error.wasmLoadFailed',
+            });
+          })
+          .finally(() => {
+            if (queued === next) {
+              queued = null;
+            }
+          });
+        queued = next;
+        return next;
+      }
+      process(request);
+      return undefined;
     },
   };
 }

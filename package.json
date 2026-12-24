@@ -27,6 +27,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-dialog": "2.9.0",
     "@tauri-apps/plugin-opener": "2.7.3",

@@ -1,9 +1,13 @@
+import { MECHANICS_CONFIG, MATERIAL_PRESET_IDS } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
 import {
   isFiniteVec3,
+  isFiniteVec4,
   type CameraIR,
+  type ColliderIR,
   type ConstraintIR,
   type EnvironmentIR,
+  type MaterialRef,
   type ProbeIR,
   type SceneDocument,
   type ValidationIssue,
@@ -144,8 +148,288 @@ function validateParams(
     ) {
       errors.push(issue(`${path}.params.damping`, 'out-of-range', 'sim.error.dampingRange'));
     }
+  } else if (kind === 'rigid-body') {
+    const limits = MECHANICS_CONFIG.solver.bodyLimits;
+    const mass = params.mass;
+    if (
+      mass !== undefined &&
+      finiteNumber(mass) &&
+      !inRange(mass, [limits.massMin, limits.massMax])
+    ) {
+      errors.push(issue(`${path}.params.mass`, 'out-of-range', 'mech.error.massRange'));
+    }
+    const density = params.density;
+    if (
+      density !== undefined &&
+      finiteNumber(density) &&
+      !inRange(density, [limits.densityMin, limits.densityMax])
+    ) {
+      errors.push(issue(`${path}.params.density`, 'out-of-range', 'mech.error.densityRange'));
+    }
+    const friction = params.friction;
+    if (
+      friction !== undefined &&
+      finiteNumber(friction) &&
+      !inRange(friction, [limits.frictionMin, limits.frictionMax])
+    ) {
+      errors.push(issue(`${path}.params.friction`, 'out-of-range', 'mech.error.frictionRange'));
+    }
+    const restitution = params.restitution;
+    if (
+      restitution !== undefined &&
+      finiteNumber(restitution) &&
+      !inRange(restitution, [limits.restitutionMin, limits.restitutionMax])
+    ) {
+      errors.push(
+        issue(`${path}.params.restitution`, 'out-of-range', 'mech.error.restitutionRange'),
+      );
+    }
+    const linearDamping = params.linearDamping;
+    if (
+      linearDamping !== undefined &&
+      finiteNumber(linearDamping) &&
+      !inRange(linearDamping, [limits.dampingMin, limits.dampingMax])
+    ) {
+      errors.push(issue(`${path}.params.linearDamping`, 'out-of-range', 'mech.error.dampingRange'));
+    }
+    const angularDamping = params.angularDamping;
+    if (
+      angularDamping !== undefined &&
+      finiteNumber(angularDamping) &&
+      !inRange(angularDamping, [limits.dampingMin, limits.dampingMax])
+    ) {
+      errors.push(
+        issue(`${path}.params.angularDamping`, 'out-of-range', 'mech.error.dampingRange'),
+      );
+    }
   } else {
     warnings.push(issue(path, 'unknown-kind', 'sim.warning.unknownEntityKind'));
+  }
+}
+
+function validateMaterialRef(
+  path: string,
+  material: unknown,
+  errors: ValidationIssue[],
+): MaterialRef | undefined {
+  if (material === undefined) {
+    return undefined;
+  }
+  const limits = MECHANICS_CONFIG.solver.bodyLimits;
+  if (typeof material === 'string') {
+    if (!(MATERIAL_PRESET_IDS as readonly string[]).includes(material)) {
+      errors.push(issue(`${path}.material`, 'unknown-material', 'mech.error.material'));
+      return undefined;
+    }
+    return material;
+  }
+  if (typeof material !== 'object' || material === null || Array.isArray(material)) {
+    errors.push(issue(`${path}.material`, 'invalid-material', 'mech.error.material'));
+    return undefined;
+  }
+  const record = material as Record<string, unknown>;
+  if (
+    !finiteNumber(record.density) ||
+    !inRange(record.density, [limits.densityMin, limits.densityMax]) ||
+    !finiteNumber(record.friction) ||
+    !inRange(record.friction, [limits.frictionMin, limits.frictionMax]) ||
+    !finiteNumber(record.restitution) ||
+    !inRange(record.restitution, [limits.restitutionMin, limits.restitutionMax])
+  ) {
+    errors.push(issue(`${path}.material`, 'out-of-range', 'mech.error.materialRange'));
+    return undefined;
+  }
+  return {
+    density: record.density,
+    friction: record.friction,
+    restitution: record.restitution,
+  };
+}
+
+function validateColliders(
+  path: string,
+  entity: Record<string, unknown>,
+  errors: ValidationIssue[],
+): ColliderIR[] | undefined {
+  const raw = entity.colliders;
+  if (raw === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(raw)) {
+    errors.push(issue(`${path}.colliders`, 'invalid-array', 'mech.error.collider'));
+    return undefined;
+  }
+  const knownShapes = ['sphere', 'box', 'cylinder', 'capsule', 'convex-hull', 'compound'] as const;
+  if (raw.length === 0) {
+    errors.push(issue(`${path}.colliders`, 'empty', 'mech.error.colliderEmpty'));
+    return undefined;
+  }
+  if (raw.length > 16) {
+    errors.push(issue(`${path}.colliders`, 'too-many', 'mech.error.colliderCount'));
+  }
+  const colliders: ColliderIR[] = [];
+  raw.forEach((item, index) => {
+    const itemPath = `${path}.colliders[${index}]`;
+    if (!isRecord(item)) {
+      errors.push(issue(itemPath, 'invalid-object', 'mech.error.collider'));
+      return;
+    }
+    if (
+      typeof item.shape !== 'string' ||
+      !(knownShapes as readonly string[]).includes(item.shape)
+    ) {
+      errors.push(issue(`${itemPath}.shape`, 'invalid-shape', 'mech.error.colliderShape'));
+      return;
+    }
+    if (!isFiniteVec3(item.size) || item.size.some((value) => value <= 0)) {
+      errors.push(issue(`${itemPath}.size`, 'invalid-size', 'mech.error.colliderSize'));
+      return;
+    }
+    if (item.offset !== undefined && !isFiniteVec3(item.offset)) {
+      errors.push(issue(`${itemPath}.offset`, 'invalid-vector', 'mech.error.colliderOffset'));
+      return;
+    }
+    if (item.rotation !== undefined && !isFiniteVec4(item.rotation)) {
+      errors.push(issue(`${itemPath}.rotation`, 'invalid-vector', 'mech.error.colliderRotation'));
+      return;
+    }
+    if (item.points !== undefined) {
+      if (
+        !Array.isArray(item.points) ||
+        item.points.length < 12 ||
+        item.points.length % 3 !== 0 ||
+        !item.points.every((value) => finiteNumber(value))
+      ) {
+        errors.push(issue(`${itemPath}.points`, 'invalid-points', 'mech.error.colliderPoints'));
+        return;
+      }
+    }
+    colliders.push({
+      ...(typeof item.id === 'string' ? { id: item.id } : {}),
+      shape: item.shape as ColliderIR['shape'],
+      size: [...(item.size as [number, number, number])] as [number, number, number],
+      ...(item.offset
+        ? { offset: [...(item.offset as [number, number, number])] as [number, number, number] }
+        : {}),
+      ...(item.rotation
+        ? {
+            rotation: [...(item.rotation as [number, number, number, number])] as [
+              number,
+              number,
+              number,
+              number,
+            ],
+          }
+        : {}),
+      ...(Array.isArray(item.points) ? { points: [...(item.points as number[])] } : {}),
+    });
+  });
+  return colliders;
+}
+
+function validateBodyFields(
+  path: string,
+  entity: Record<string, unknown>,
+  errors: ValidationIssue[],
+): void {
+  if (entity.kind !== 'rigid-body') {
+    return;
+  }
+  const limits = MECHANICS_CONFIG.solver.bodyLimits;
+  if (
+    entity.bodyType !== undefined &&
+    entity.bodyType !== 'dynamic' &&
+    entity.bodyType !== 'kinematic' &&
+    entity.bodyType !== 'fixed'
+  ) {
+    errors.push(issue(`${path}.bodyType`, 'invalid-body-type', 'mech.error.bodyType'));
+  }
+  if (entity.orientation !== undefined && !isFiniteVec4(entity.orientation)) {
+    errors.push(issue(`${path}.orientation`, 'invalid-quaternion', 'mech.error.orientation'));
+  }
+  if (entity.angularVelocity !== undefined) {
+    if (!isFiniteVec3(entity.angularVelocity)) {
+      errors.push(issue(`${path}.angularVelocity`, 'invalid-vector', 'sim.error.invalidVelocity'));
+    } else if (
+      Math.hypot(entity.angularVelocity[0], entity.angularVelocity[1], entity.angularVelocity[2]) >
+      limits.angularSpeedMax
+    ) {
+      errors.push(issue(`${path}.angularVelocity`, 'out-of-range', 'sim.error.speedRange'));
+    }
+  }
+  validateMaterialRef(path, entity.material, errors);
+  for (const key of ['linearDamping', 'angularDamping'] as const) {
+    const value = entity[key];
+    if (
+      value !== undefined &&
+      (!finiteNumber(value) || !inRange(value, [limits.dampingMin, limits.dampingMax]))
+    ) {
+      errors.push(issue(`${path}.${key}`, 'out-of-range', 'mech.error.dampingRange'));
+    }
+  }
+  if (entity.ccd !== undefined && typeof entity.ccd !== 'boolean' && entity.ccd !== 'auto') {
+    errors.push(issue(`${path}.ccd`, 'invalid-ccd', 'mech.error.ccd'));
+  }
+  if (
+    entity.surfaceVelocity !== undefined &&
+    (!finiteNumber(entity.surfaceVelocity) ||
+      Math.abs(entity.surfaceVelocity) > SIM_CONFIG.ranges.speed)
+  ) {
+    errors.push(issue(`${path}.surfaceVelocity`, 'out-of-range', 'sim.error.speedRange'));
+  }
+  validateColliders(path, entity, errors);
+  if (entity.convexPoints !== undefined) {
+    if (
+      !Array.isArray(entity.convexPoints) ||
+      entity.convexPoints.length < 12 ||
+      entity.convexPoints.length % 3 !== 0 ||
+      !entity.convexPoints.every((value) => finiteNumber(value))
+    ) {
+      errors.push(issue(`${path}.convexPoints`, 'invalid-points', 'mech.error.colliderPoints'));
+    }
+  }
+}
+
+function validateConstraintFields(
+  path: string,
+  constraint: Record<string, unknown>,
+  errors: ValidationIssue[],
+): void {
+  for (const key of ['anchorA', 'anchorB', 'axis'] as const) {
+    const value = constraint[key];
+    if (value !== undefined && !isFiniteVec3(value)) {
+      errors.push(issue(`${path}.${key}`, 'invalid-vector', 'sim.error.invalidConstraint'));
+    }
+  }
+  for (const key of ['limitsDeg', 'limits'] as const) {
+    const value = constraint[key];
+    if (
+      value !== undefined &&
+      (!Array.isArray(value) ||
+        value.length !== 2 ||
+        !value.every((item) => finiteNumber(item)) ||
+        (value[0] as number) > (value[1] as number))
+    ) {
+      errors.push(issue(`${path}.${key}`, 'invalid-limits', 'sim.error.invalidConstraint'));
+    }
+  }
+  for (const key of ['restLength', 'stiffness', 'damping', 'maxLength', 'breakForce'] as const) {
+    const value = constraint[key];
+    if (value !== undefined && (!finiteNumber(value) || value < 0)) {
+      errors.push(issue(`${path}.${key}`, 'out-of-range', 'sim.error.invalidConstraint'));
+    }
+  }
+  if (constraint.motor !== undefined) {
+    const motor = constraint.motor as Record<string, unknown> | null;
+    if (
+      !motor ||
+      typeof motor !== 'object' ||
+      !finiteNumber(motor.speed) ||
+      !finiteNumber(motor.maxTorque) ||
+      (motor.maxTorque as number) < 0
+    ) {
+      errors.push(issue(`${path}.motor`, 'invalid-motor', 'sim.error.invalidConstraint'));
+    }
   }
 }
 
@@ -235,7 +519,12 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
       }
       if (typeof entity.kind === 'string') {
         validateParams(`${path}`, entity.kind, entity.params, errors, warnings);
-        if (entity.kind !== 'projectile' && entity.kind !== 'spring-mass') {
+        validateBodyFields(path, entity, errors);
+        if (
+          entity.kind !== 'projectile' &&
+          entity.kind !== 'spring-mass' &&
+          entity.kind !== 'rigid-body'
+        ) {
           inertEntityIds.push(entity.id);
         }
       }
@@ -269,6 +558,7 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
         errors.push(issue(`${path}.params`, 'invalid-object', 'sim.error.invalidParams'));
         return;
       }
+      validateConstraintFields(path, constraint, errors);
       constraints.push(constraint as unknown as ConstraintIR);
     });
   }

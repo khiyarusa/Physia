@@ -1,6 +1,16 @@
+import { MECHANICS_CONFIG } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
 import { validateSceneDocument } from './validation';
-import type { EntityIR, EnvironmentIR, SceneDocument, ValidationIssue } from './ir';
+import type {
+  BodyType,
+  ConstraintIR,
+  EntityIR,
+  EnvironmentIR,
+  MaterialRef,
+  SceneDocument,
+  ValidationIssue,
+  Vec3,
+} from './ir';
 
 export type SimCommand =
   | { readonly type: 'addEntity'; readonly entity: EntityIR }
@@ -18,14 +28,125 @@ export type SimCommand =
       readonly velocity?: readonly [number, number, number];
     }
   | {
+      readonly type: 'rotateEntity';
+      readonly id: string;
+      readonly orientation: readonly [number, number, number, number];
+      readonly angularVelocity?: readonly [number, number, number];
+    }
+  | {
       readonly type: 'setEnvironment';
       readonly patch: Partial<EnvironmentIR>;
+    }
+  | {
+      readonly type: 'impulse';
+      readonly entityId: string;
+      readonly impulse: Vec3;
+      readonly point?: Vec3;
+    }
+  | {
+      readonly type: 'grab';
+      readonly entityId: string;
+      readonly target: Vec3 | null;
+      readonly vertical?: boolean;
+    }
+  | {
+      readonly type: 'frozen';
+      readonly entityId: string;
+      readonly frozen: boolean;
+    }
+  | {
+      readonly type: 'explode';
+      readonly origin: Vec3;
+      readonly radius: number;
+      readonly impulseMax: number;
+    }
+  | { readonly type: 'addConstraint'; readonly constraint: ConstraintIR }
+  | { readonly type: 'removeConstraint'; readonly id: string }
+  | {
+      readonly type: 'setMaterial';
+      readonly entityId: string;
+      readonly material: MaterialRef;
+      readonly appearance?: { readonly color?: string; readonly materialId?: string };
+    }
+  | {
+      readonly type: 'setAppearance';
+      readonly entityId: string;
+      readonly color?: string;
+      readonly materialId?: string;
+    }
+  | {
+      readonly type: 'resizeEntity';
+      readonly id: string;
+      readonly size: Vec3;
+    }
+  | {
+      readonly type: 'setBodyOptions';
+      readonly entityId: string;
+      readonly ccd?: boolean | 'auto';
+      readonly bodyType?: BodyType;
+      readonly linearDamping?: number;
+      readonly angularDamping?: number;
     };
 
 export interface CommandOutcome {
   readonly ok: boolean;
   readonly doc: SceneDocument | null;
   readonly error: ValidationIssue | null;
+}
+
+function cloneEntity(entity: EntityIR): EntityIR {
+  return {
+    ...entity,
+    position: [...entity.position] as [number, number, number],
+    velocity: [...entity.velocity] as [number, number, number],
+    params: { ...entity.params },
+    appearance: {
+      ...entity.appearance,
+      size: [...entity.appearance.size] as [number, number, number],
+    },
+    ...(entity.orientation
+      ? {
+          orientation: [...entity.orientation] as [number, number, number, number],
+        }
+      : {}),
+    ...(entity.angularVelocity
+      ? { angularVelocity: [...entity.angularVelocity] as [number, number, number] }
+      : {}),
+    ...(entity.material && typeof entity.material !== 'string'
+      ? { material: { ...entity.material } }
+      : {}),
+    ...(entity.colliders
+      ? {
+          colliders: entity.colliders.map((collider) => ({
+            ...collider,
+            size: [...collider.size] as [number, number, number],
+            ...(collider.offset
+              ? { offset: [...collider.offset] as [number, number, number] }
+              : {}),
+            ...(collider.rotation
+              ? {
+                  rotation: [...collider.rotation] as [number, number, number, number],
+                }
+              : {}),
+            ...(collider.points ? { points: [...collider.points] } : {}),
+          })),
+        }
+      : {}),
+    ...(entity.convexPoints ? { convexPoints: [...entity.convexPoints] } : {}),
+  };
+}
+
+function cloneConstraint(constraint: ConstraintIR): ConstraintIR {
+  return {
+    ...constraint,
+    params: { ...constraint.params },
+    ...(constraint.anchorA ? { anchorA: [...constraint.anchorA] as [number, number, number] } : {}),
+    ...(constraint.anchorB ? { anchorB: [...constraint.anchorB] as [number, number, number] } : {}),
+    ...(constraint.axis ? { axis: [...constraint.axis] as [number, number, number] } : {}),
+    ...(constraint.limitsDeg ? { limitsDeg: [...constraint.limitsDeg] as [number, number] } : {}),
+    ...(constraint.limits ? { limits: [...constraint.limits] as [number, number] } : {}),
+    ...(constraint.motor ? { motor: { ...constraint.motor } } : {}),
+  };
 }
 
 function cloneDoc(doc: SceneDocument): SceneDocument {
@@ -35,17 +156,8 @@ function cloneDoc(doc: SceneDocument): SceneDocument {
       ...doc.environment,
       gravity: [...doc.environment.gravity] as [number, number, number],
     },
-    entities: doc.entities.map((entity) => ({
-      ...entity,
-      position: [...entity.position] as [number, number, number],
-      velocity: [...entity.velocity] as [number, number, number],
-      params: { ...entity.params },
-      appearance: {
-        ...entity.appearance,
-        size: [...entity.appearance.size] as [number, number, number],
-      },
-    })),
-    constraints: doc.constraints.map((c) => ({ ...c, params: { ...c.params } })),
+    entities: doc.entities.map(cloneEntity),
+    constraints: doc.constraints.map(cloneConstraint),
     probes: doc.probes.map((p) => ({ ...p, quantities: [...p.quantities] })),
     camera: {
       ...doc.camera,
@@ -58,6 +170,17 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
   const next = cloneDoc(doc);
   switch (command.type) {
     case 'addEntity': {
+      if (next.entities.length >= MECHANICS_CONFIG.solver.maxBodies) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'entities',
+            code: 'too-many',
+            messageKey: 'mech.error.maxBodies',
+          },
+        };
+      }
       if (
         !Number.isFinite(
           command.entity.position[0] + command.entity.position[1] + command.entity.position[2],
@@ -73,16 +196,7 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
           },
         };
       }
-      next.entities.push({
-        ...command.entity,
-        position: [...command.entity.position] as [number, number, number],
-        velocity: [...command.entity.velocity] as [number, number, number],
-        params: { ...command.entity.params },
-        appearance: {
-          ...command.entity.appearance,
-          size: [...command.entity.appearance.size] as [number, number, number],
-        },
-      });
+      next.entities.push(cloneEntity(command.entity));
       break;
     }
     case 'removeEntity': {
@@ -137,6 +251,230 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
     }
     case 'setEnvironment': {
       next.environment = { ...next.environment, ...command.patch };
+      break;
+    }
+    case 'rotateEntity': {
+      const entity = next.entities.find((item) => item.id === command.id);
+      if (!entity) {
+        return {
+          ok: false,
+          doc: null,
+          error: { path: 'id', code: 'missing-entity', messageKey: 'sim.error.missingEntity' },
+        };
+      }
+      entity.orientation = [...command.orientation] as [number, number, number, number];
+      if (command.angularVelocity) {
+        entity.angularVelocity = [...command.angularVelocity] as [number, number, number];
+      }
+      break;
+    }
+    case 'impulse':
+    case 'grab':
+    case 'frozen':
+    case 'explode': {
+      if (command.type === 'explode') {
+        if (
+          !Number.isFinite(command.radius) ||
+          command.radius <= 0 ||
+          !Number.isFinite(command.impulseMax) ||
+          command.impulseMax <= 0 ||
+          command.origin.some((value) => !Number.isFinite(value))
+        ) {
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: 'explode',
+              code: 'invalid-value',
+              messageKey: 'mech.error.invalidExplosion',
+            },
+          };
+        }
+        // Emitted into next only when values are valid; physics effect is transient in the solver.
+        // Validate on the cloned doc so schema errors still surface.
+        break;
+      }
+      const entityId = command.type === 'impulse' ? command.entityId : command.entityId;
+      const exists = next.entities.some((item) => item.id === entityId);
+      if (!exists) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'entityId',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      break;
+    }
+    case 'addConstraint': {
+      if (next.constraints.some((item) => item.id === command.constraint.id)) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'constraint.id',
+            code: 'duplicate-id',
+            messageKey: 'sim.error.duplicateId',
+          },
+        };
+      }
+      if (
+        !next.entities.some((item) => item.id === command.constraint.a) ||
+        !next.entities.some((item) => item.id === command.constraint.b)
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'constraint',
+            code: 'missing-endpoint',
+            messageKey: 'sim.error.constraintEndpoint',
+          },
+        };
+      }
+      next.constraints.push(cloneConstraint(command.constraint));
+      break;
+    }
+    case 'removeConstraint': {
+      next.constraints = next.constraints.filter((item) => item.id !== command.id);
+      break;
+    }
+    case 'setMaterial': {
+      const entity = next.entities.find((item) => item.id === command.entityId);
+      if (!entity) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'entityId',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      entity.material =
+        typeof command.material === 'string' ? command.material : { ...command.material };
+      if (command.appearance) {
+        if (command.appearance.color) {
+          entity.appearance.color = command.appearance.color;
+        }
+        if (command.appearance.materialId) {
+          entity.appearance.materialId = command.appearance.materialId;
+        }
+      }
+      break;
+    }
+    case 'setAppearance': {
+      const entity = next.entities.find((item) => item.id === command.entityId);
+      if (!entity) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'entityId',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      if (command.color) {
+        entity.appearance.color = command.color;
+      }
+      if (command.materialId) {
+        entity.appearance.materialId = command.materialId;
+      }
+      break;
+    }
+    case 'setBodyOptions': {
+      const entity = next.entities.find((item) => item.id === command.entityId);
+      if (!entity) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'entityId',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      if (command.ccd !== undefined) {
+        entity.ccd = command.ccd;
+      }
+      if (command.bodyType !== undefined) {
+        entity.bodyType = command.bodyType;
+      }
+      if (command.linearDamping !== undefined) {
+        entity.linearDamping = command.linearDamping;
+      }
+      if (command.angularDamping !== undefined) {
+        entity.angularDamping = command.angularDamping;
+      }
+      break;
+    }
+    case 'resizeEntity': {
+      const entity = next.entities.find((item) => item.id === command.id);
+      if (!entity) {
+        return {
+          ok: false,
+          doc: null,
+          error: { path: 'id', code: 'missing-entity', messageKey: 'sim.error.missingEntity' },
+        };
+      }
+      const oldSize = entity.appearance.size;
+      const nextSize = [...command.size] as Vec3;
+      if (nextSize.some((value) => !Number.isFinite(value) || value <= 0)) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'size',
+            code: 'out-of-range',
+            messageKey: 'mech.error.colliderSize',
+          },
+        };
+      }
+      const ratios: Vec3 = [
+        nextSize[0] / oldSize[0],
+        nextSize[1] / oldSize[1],
+        nextSize[2] / oldSize[2],
+      ];
+      entity.appearance.size = nextSize;
+      if (entity.colliders) {
+        entity.colliders = entity.colliders.map((collider) => ({
+          ...collider,
+          size: [
+            collider.size[0] * ratios[0],
+            collider.size[1] * ratios[1],
+            collider.size[2] * ratios[2],
+          ] as Vec3,
+          ...(collider.offset
+            ? {
+                offset: [
+                  collider.offset[0] * ratios[0],
+                  collider.offset[1] * ratios[1],
+                  collider.offset[2] * ratios[2],
+                ] as Vec3,
+              }
+            : {}),
+          ...(collider.rotation
+            ? { rotation: [...collider.rotation] as [number, number, number, number] }
+            : {}),
+          ...(collider.points
+            ? {
+                points: collider.points.map((value, index) => value * (ratios[index % 3] ?? 1)),
+              }
+            : {}),
+        }));
+      }
+      if (entity.convexPoints) {
+        entity.convexPoints = entity.convexPoints.map(
+          (value, index) => value * (ratios[index % 3] ?? 1),
+        );
+      }
       break;
     }
   }

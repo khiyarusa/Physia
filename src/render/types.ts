@@ -142,4 +142,12 @@ export interface RendererHandle {
   projectToScreen(
     point: readonly [number, number, number],
   ): { readonly x: number; readonly y: number; readonly visible: boolean } | null;
+  /** Ray through a screen position (CSS pixels) for pointer picking/grab planes. */
+  screenToRay(
+    clientX: number,
+    clientY: number,
+  ): {
+    readonly origin: readonly [number, number, number];
+    readonly direction: readonly [number, number, number];
+  } | null;
 }

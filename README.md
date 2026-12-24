@@ -4,11 +4,11 @@ A jaw-dropping 3D physics laboratory you can touch: mechanics, gravity and orbit
 
 ## Status
 
-**Stage 02 (simulation core) built.** Stages 00–01 shell + Three.js WebGL2 renderer, plus a deterministic pure-TypeScript simulation core: versioned Scene IR with validator/canonical serialization/migrations, Web Worker with main-thread fallback, fixed timestep accumulator + interpolation, snapshot ring with rewind/branch, command stack with undo/redo, probes + canvas graph + CSV export, autosave backup rotation, and analytic projectile/spring demo labs proving the pipeline.
+**Stage 03 (mechanics lab) built.** The first real lab adds Rapier WASM rigid bodies, joints, materials, grab/push/throw/impulse tools, vector and free-body overlays, KE/PE energy bars with drift readout, 10 hand-authored fa/en guided experiments with measured-vs-analytic error %, 14 automatically checked missions with local progress, and a mechanics sandbox palette with templates and staged save/load.
 
-- Catalog experiments shipped: **0 / 128** (labs arrive from stage 03).
-- Build stages complete: **3 / 20** (stages 00–02; stages 03–19 pending).
-- Unit tests: **198**; Playwright tests: **27** (14 committed screenshot baselines).
+- Catalog experiments shipped: **10 / 128** (mechanics experiments from stage 03; later labs arrive in stages 04–19).
+- Build stages complete: **4 / 20** (stages 00–03; stages 04–19 pending).
+- Unit tests: **267**; Playwright tests: **56** (40 committed screenshot baselines).
 - Full plan: `docs/` (26 documents), stages 00–19 in `docs/stages/`, deep specs in `docs/deep/`, skills in `.opencode/skills/`.
 
 ## Development

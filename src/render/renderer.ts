@@ -924,6 +924,33 @@ export function createRenderer(options: RendererOptions): RendererHandle {
         visible: vector.z > -1 && vector.z < 1,
       };
     },
+    screenToRay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        return null;
+      }
+      const ndcX =
+        ((clientX - rect.left) / rect.width) * RENDER_CONFIG.math.easeHalf -
+        RENDER_CONFIG.math.easeHalf;
+      const ndcY =
+        RENDER_CONFIG.math.easeHalf -
+        ((clientY - rect.top) / rect.height) * RENDER_CONFIG.math.easeHalf;
+      camera.updateMatrixWorld();
+      const point = new Vector3(ndcX, ndcY, RENDER_CONFIG.math.easeHalf).unproject(camera);
+      const origin: [number, number, number] = [
+        camera.position.x,
+        camera.position.y,
+        camera.position.z,
+      ];
+      const dx = point.x - camera.position.x;
+      const dy = point.y - camera.position.y;
+      const dz = point.z - camera.position.z;
+      const length = Math.hypot(dx, dy, dz) || 1;
+      return {
+        origin,
+        direction: [dx / length, dy / length, dz / length],
+      };
+    },
   };
 
   void buildPost;

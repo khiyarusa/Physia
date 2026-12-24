@@ -1,6 +1,6 @@
 import type { SimCommand } from './commands';
 import type { ProbeIR, SceneDocument } from './ir';
-import type { StepEvents } from './solvers';
+import type { MechanicsDiagnostics, StepEvents } from './solvers';
 
 export type WorkerRequest =
   | { readonly type: 'load'; readonly doc: SceneDocument; readonly fastForwardStep?: number }
@@ -12,7 +12,24 @@ export type WorkerRequest =
   | { readonly type: 'snapshot' }
   | { readonly type: 'probeConfig'; readonly probes: readonly ProbeIR[] }
   | { readonly type: 'command'; readonly command: SimCommand }
+  | {
+      readonly type: 'pick';
+      readonly origin: readonly [number, number, number];
+      readonly direction: readonly [number, number, number];
+      readonly maxDistance: number;
+    }
   | { readonly type: 'ping' };
+
+export interface WorkerPickHit {
+  readonly entityId: string;
+  readonly point: readonly [number, number, number];
+  readonly distance: number;
+}
+
+export interface WorkerPickReply {
+  readonly type: 'pick';
+  readonly hit: WorkerPickHit | null;
+}
 
 export interface WorkerStateReply {
   readonly type: 'state';
@@ -24,6 +41,7 @@ export interface WorkerStateReply {
   readonly droppedMs: number;
   readonly hash: string;
   readonly events: StepEvents;
+  readonly diagnostics?: MechanicsDiagnostics | null;
 }
 
 export interface WorkerPongReply {
@@ -46,4 +64,5 @@ export type WorkerReply =
   | WorkerStateReply
   | WorkerPongReply
   | WorkerSnapshotReply
-  | WorkerErrorReply;
+  | WorkerErrorReply
+  | WorkerPickReply;

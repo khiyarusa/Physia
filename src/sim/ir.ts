@@ -2,9 +2,33 @@ import { SIM_CONFIG } from '../config/sim';
 import type { IntegratorId } from '../config/sim';
 
 export type Vec3 = [number, number, number];
+export type Vec4 = [number, number, number, number];
 export type ShapeId = string;
 
-export type EntityKind = 'projectile' | 'spring-mass' | string;
+export type EntityKind = 'projectile' | 'spring-mass' | 'rigid-body' | string;
+
+export type BodyType = 'dynamic' | 'kinematic' | 'fixed';
+export type ColliderShape = 'sphere' | 'box' | 'cylinder' | 'capsule' | 'convex-hull' | 'compound';
+
+export interface ColliderIR {
+  readonly id?: string;
+  readonly shape: ColliderShape;
+  /** Shape dimensions: sphere=[d,d,d], box=[w,h,d], cylinder/capsule=[d,h,d]. */
+  size: Vec3;
+  /** Local offset from body origin. */
+  readonly offset?: Vec3;
+  readonly rotation?: Vec4;
+  /** Convex hull point cloud (local space, xyz triplets). */
+  readonly points?: readonly number[];
+}
+
+export interface MaterialSpec {
+  readonly density: number;
+  readonly friction: number;
+  readonly restitution: number;
+}
+
+export type MaterialRef = string | MaterialSpec;
 
 export interface EntityAppearance {
   shape: ShapeId;
@@ -21,6 +45,29 @@ export interface EntityIR {
   velocity: Vec3;
   params: Record<string, number>;
   appearance: EntityAppearance;
+  /** Rigid body orientation (x, y, z, w); defaults to identity. */
+  orientation?: Vec4;
+  /** Rigid body angular velocity (rad/s). */
+  angularVelocity?: Vec3;
+  bodyType?: BodyType;
+  /** Compound colliders (one rigid body, many colliders). */
+  colliders?: ColliderIR[];
+  /** Preset id or explicit density/friction/restitution values. */
+  material?: MaterialRef;
+  linearDamping?: number;
+  angularDamping?: number;
+  ccd?: boolean | 'auto';
+  /** Fixed surface speed for conveyor belts (m/s along +x), simplified model. */
+  surfaceVelocity?: number;
+  /** Convex hull point cloud (xyz triplets) when using a hull collider. */
+  convexPoints?: readonly number[];
+}
+
+export type ConstraintType = 'hinge' | 'spring' | 'rope' | 'slider' | 'fixed' | 'ball';
+
+export interface JointMotorIR {
+  readonly speed: number;
+  readonly maxTorque: number;
 }
 
 export interface ConstraintIR {
@@ -29,6 +76,17 @@ export interface ConstraintIR {
   readonly a: string;
   readonly b: string;
   params: Record<string, number>;
+  readonly anchorA?: Vec3;
+  readonly anchorB?: Vec3;
+  readonly axis?: Vec3;
+  readonly limitsDeg?: [number, number];
+  readonly limits?: [number, number];
+  readonly motor?: JointMotorIR;
+  readonly restLength?: number;
+  readonly stiffness?: number;
+  readonly damping?: number;
+  readonly maxLength?: number;
+  readonly breakForce?: number;
 }
 
 export interface ProbeIR {
@@ -184,4 +242,112 @@ export function isFiniteVec3(value: unknown): value is Vec3 {
     value.length === 3 &&
     value.every((item) => typeof item === 'number' && Number.isFinite(item))
   );
+}
+
+export function isFiniteVec4(value: unknown): value is Vec4 {
+  return (
+    Array.isArray(value) &&
+    value.length === 4 &&
+    value.every((item) => typeof item === 'number' && Number.isFinite(item))
+  );
+}
+
+export interface RigidBodyOptions {
+  readonly id: string;
+  readonly name?: string;
+  readonly shape?: 'sphere' | 'box' | 'cylinder' | 'capsule';
+  readonly size?: Vec3;
+  readonly position?: Vec3;
+  readonly velocity?: Vec3;
+  readonly orientation?: Vec4;
+  readonly angularVelocity?: Vec3;
+  readonly bodyType?: BodyType;
+  readonly material?: MaterialRef;
+  readonly color?: string;
+  readonly visualMaterialId?: string;
+  readonly colliders?: ColliderIR[];
+  readonly linearDamping?: number;
+  readonly angularDamping?: number;
+  readonly ccd?: boolean | 'auto';
+  readonly surfaceVelocity?: number;
+  readonly mass?: number;
+  readonly convexPoints?: readonly number[];
+}
+
+export function createRigidBodyEntity(options: RigidBodyOptions): EntityIR {
+  const shape = options.shape ?? 'box';
+  const size = options.size ?? [1, 1, 1];
+  const material = options.material ?? 'wood';
+  return {
+    id: options.id,
+    kind: 'rigid-body',
+    name: options.name ?? options.id,
+    position: options.position ? [...options.position] : [0, 1, 0],
+    velocity: options.velocity ? [...options.velocity] : [0, 0, 0],
+    params: options.mass !== undefined ? { mass: options.mass } : {},
+    appearance: {
+      shape,
+      size: [...size] as Vec3,
+      color: options.color ?? '#F97316',
+      materialId: options.visualMaterialId ?? 'matte',
+    },
+    orientation: options.orientation ? [...options.orientation] : [0, 0, 0, 1],
+    angularVelocity: options.angularVelocity ? [...options.angularVelocity] : [0, 0, 0],
+    bodyType: options.bodyType ?? 'dynamic',
+    ...(options.colliders
+      ? {
+          colliders: options.colliders.map((collider) => ({
+            ...collider,
+            size: [...collider.size] as Vec3,
+            ...(collider.offset ? { offset: [...collider.offset] as Vec3 } : {}),
+            ...(collider.rotation ? { rotation: [...collider.rotation] as Vec4 } : {}),
+            ...(collider.points ? { points: [...collider.points] } : {}),
+          })),
+        }
+      : {}),
+    material: typeof material === 'string' ? material : { ...material },
+    linearDamping: options.linearDamping ?? 0,
+    angularDamping: options.angularDamping ?? 0,
+    ccd: options.ccd ?? 'auto',
+    ...(options.surfaceVelocity !== undefined ? { surfaceVelocity: options.surfaceVelocity } : {}),
+    ...(options.convexPoints ? { convexPoints: [...options.convexPoints] } : {}),
+  };
+}
+
+export function createConstraint(options: {
+  readonly id: string;
+  readonly type: ConstraintType;
+  readonly a: string;
+  readonly b: string;
+  readonly anchorA?: Vec3;
+  readonly anchorB?: Vec3;
+  readonly axis?: Vec3;
+  readonly limitsDeg?: [number, number];
+  readonly limits?: [number, number];
+  readonly motor?: JointMotorIR;
+  readonly restLength?: number;
+  readonly stiffness?: number;
+  readonly damping?: number;
+  readonly maxLength?: number;
+  readonly breakForce?: number;
+  readonly params?: Record<string, number>;
+}): ConstraintIR {
+  return {
+    id: options.id,
+    type: options.type,
+    a: options.a,
+    b: options.b,
+    params: options.params ? { ...options.params } : {},
+    ...(options.anchorA ? { anchorA: [...options.anchorA] as Vec3 } : {}),
+    ...(options.anchorB ? { anchorB: [...options.anchorB] as Vec3 } : {}),
+    ...(options.axis ? { axis: [...options.axis] as Vec3 } : {}),
+    ...(options.limitsDeg ? { limitsDeg: [...options.limitsDeg] as [number, number] } : {}),
+    ...(options.limits ? { limits: [...options.limits] as [number, number] } : {}),
+    ...(options.motor ? { motor: { ...options.motor } } : {}),
+    ...(options.restLength !== undefined ? { restLength: options.restLength } : {}),
+    ...(options.stiffness !== undefined ? { stiffness: options.stiffness } : {}),
+    ...(options.damping !== undefined ? { damping: options.damping } : {}),
+    ...(options.maxLength !== undefined ? { maxLength: options.maxLength } : {}),
+    ...(options.breakForce !== undefined ? { breakForce: options.breakForce } : {}),
+  };
 }
