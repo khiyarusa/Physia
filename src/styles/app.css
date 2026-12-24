@@ -4161,3 +4161,205 @@ html[data-lab-glass='opaque'] .glass {
     inset-block-end: 17rem;
   }
 }
+
+/* ── Stage 07 Waves & Optics lab ───────────────────────────────────────── */
+
+.wave-stage {
+  --lab-gravity: var(--lab-waves, #db2777);
+}
+
+.wave-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wave-card {
+  gap: 0.4rem;
+}
+
+.wave-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wave-graph {
+  width: 100%;
+  height: 4.2rem;
+  border-radius: 0.5rem;
+}
+
+.wave-axis {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.wave-line-measured {
+  stroke: var(--lab-waves, #db2777);
+  stroke-width: 2.2;
+}
+
+.wave-slider {
+  width: 100%;
+  accent-color: var(--lab-waves, #db2777);
+  min-height: 1.4rem;
+}
+
+.wave-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.wave-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wave-swatches {
+  display: flex;
+  gap: 0.15rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.wave-swatch {
+  flex: 1;
+}
+
+.wave-audio-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.wave-view-bar {
+  position: fixed;
+  z-index: 14;
+  inset-block-start: 4.9rem;
+  inset-inline-end: var(--space-24);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-glass-bg-opaque);
+  max-width: 28rem;
+}
+
+.wave-legend {
+  position: fixed;
+  z-index: 13;
+  inset-block-end: 9.6rem;
+  inset-inline-start: var(--space-24);
+  width: 11.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-glass-bg-opaque);
+  font-size: 0.64rem;
+  pointer-events: none;
+}
+
+.wave-legend__title {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.wave-legend__bar {
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+}
+
+.wave-legend__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  color: var(--color-text-muted);
+}
+
+.wave-legend__model {
+  align-self: flex-start;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.wave-left {
+  inset-block-start: 10.9rem;
+  max-height: calc(100dvh - 24.8rem);
+}
+
+.wave-inspector {
+  max-height: calc(100dvh - 24.8rem);
+  overflow-y: auto;
+}
+
+.wave-dock {
+  gap: 0.18rem;
+}
+
+.wave-dock__hint {
+  max-width: 56rem;
+  text-align: center;
+  margin: 0;
+}
+
+.wave-badge {
+  max-width: 36rem;
+}
+
+.wave-chips {
+  inset-inline-end: calc(var(--space-24) + 20.2rem);
+}
+
+@media (max-width: 1180px) {
+  .wave-chips {
+    inset-inline-end: calc(var(--space-24) + 17.6rem);
+  }
+  .wave-legend {
+    width: 9.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .wave-view-bar {
+    inset-block-start: auto;
+    inset-block-end: 12.4rem;
+    inset-inline-end: var(--space-16);
+    max-width: 20rem;
+  }
+  .wave-chips {
+    inset-inline-end: var(--space-24);
+  }
+  .wave-legend {
+    inset-block-end: 17rem;
+  }
+}
+
+/* Stage 07 wave layout spacing (badge can wrap to two lines) */
+.wave-chips {
+  inset-block-start: 8.6rem;
+}
+.wave-left {
+  inset-block-start: 12.3rem;
+  max-height: calc(100dvh - 28.5rem);
+}

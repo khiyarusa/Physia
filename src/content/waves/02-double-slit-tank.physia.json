@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-double-slit-tank",
+  "name": "Double-slit tank — fringe spacing vs λL/d",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 402,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "ripple",
+    "tank": {
+      "sizeM": 3,
+      "gridSize": 384,
+      "waveSpeedMps": 0.4,
+      "damping": 0.015,
+      "absorbing": true,
+      "sources": [
+        {
+          "id": "a",
+          "kind": "point",
+          "xM": 0.25,
+          "yM": 1.25,
+          "frequencyHz": 5.0,
+          "amplitude": 0.09,
+          "phaseRad": 0
+        },
+        {
+          "id": "b",
+          "kind": "point",
+          "xM": 0.25,
+          "yM": 1.75,
+          "frequencyHz": 5.0,
+          "amplitude": 0.09,
+          "phaseRad": 0
+        }
+      ]
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Effective double-slit pair from two coherent slit sources; fringe spacing measured from the lock-in time-averaged intensity probe line and compared with λL/d. Wave-tank scalar model (384² grid, dx=7.8 mm, λ=80 mm ≈10.2 cells/λ); not a light EM solver.",
+    "tags": ["waves", "experiment", "double-slit-tank"],
+    "preset": {
+      "id": "double-slit-tank",
+      "source": "Two phase-locked coherent point sources separated d=0.5 m at 5 Hz in a tank with c=0.4 m/s (lambda=0.08 m), probe line at L=2.5 m; measured fringe spacing compared with delta_y = lambda L / d = 0.40 m, tolerance ±5% (384^2 grid, dx=7.8 mm, ~10.2 cells per wavelength).",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Effective double-slit pair from two coherent slit sources; fringe spacing measured from the lock-in time-averaged intensity probe line and compared with λL/d. Wave-tank scalar model (384² grid, dx=7.8 mm, λ=80 mm ≈10.2 cells/λ); not a light EM solver.",
+      "notesFa": "جفت شکاف مؤثر از دو چشمهٔ هم‌فاز؛ فاصلهٔ نوارها از خط کاوشگر شدت میانگین‌گیری‌شدهٔ زمانی اندازه‌گیری و با λL/d مقایسه می‌شود. مدل موج اسکالر حوضچه (شبکهٔ ۳۸۴²، dx=۷٫۸ میلی‌متر، λ=۸۰ میلی‌متر ≈۱۰٫۲ خانه در طول موج)؛ حل‌کنندهٔ الکترومغناطیسی نور نیست."
+    }
+  }
+}

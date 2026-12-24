@@ -74,6 +74,39 @@ export type SimCommand =
       readonly radiusM: number;
     }
   | {
+      readonly type: 'wavePulse';
+      readonly xM: number;
+      readonly yM: number;
+      readonly amplitude: number;
+      readonly radiusM?: number;
+    }
+  | {
+      readonly type: 'waveSource';
+      readonly sourceId: string;
+      readonly enabled?: boolean;
+      readonly frequencyHz?: number;
+      readonly amplitude?: number;
+      readonly phaseRad?: number;
+      readonly xM?: number;
+      readonly yM?: number;
+    }
+  | {
+      readonly type: 'waveOptics';
+      readonly componentId: string;
+      readonly xM?: number;
+      readonly yM?: number;
+      readonly angleDeg?: number;
+      readonly focalM?: number;
+      readonly apertureM?: number;
+      readonly enabled?: boolean;
+      readonly wavelengthNm?: number;
+    }
+  | {
+      readonly type: 'waveSetting';
+      readonly key: string;
+      readonly value: number | boolean | string;
+    }
+  | {
       readonly type: 'fluidDrop';
       readonly id: string;
       readonly name: string;
@@ -386,6 +419,429 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
             messageKey: 'sim.error.commandFailed',
           },
         };
+      }
+      break;
+    }
+    case 'wavePulse': {
+      if (
+        ![command.xM, command.yM, command.amplitude].every(Number.isFinite) ||
+        (command.radiusM !== undefined &&
+          (!Number.isFinite(command.radiusM) || command.radiusM <= 0))
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'wavePulse',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      break;
+    }
+    case 'waveSource': {
+      const wave = next.wave;
+      const sources = wave?.tank?.sources;
+      if (!wave || !sources) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'waveSource',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      const idx = sources.findIndex((src) => src.id === command.sourceId);
+      if (idx < 0) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'waveSource',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      for (const field of ['frequencyHz', 'amplitude', 'phaseRad', 'xM', 'yM'] as const) {
+        const v = command[field];
+        if (v !== undefined && !Number.isFinite(v)) {
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: `waveSource.${field}`,
+              code: 'non-finite',
+              messageKey: 'sim.error.nonFiniteParam',
+            },
+          };
+        }
+      }
+      const current = sources[idx]!;
+      const updated = {
+        ...current,
+        ...(command.enabled !== undefined ? { enabled: command.enabled } : {}),
+        ...(command.frequencyHz !== undefined ? { frequencyHz: command.frequencyHz } : {}),
+        ...(command.amplitude !== undefined ? { amplitude: command.amplitude } : {}),
+        ...(command.phaseRad !== undefined ? { phaseRad: command.phaseRad } : {}),
+        ...(command.xM !== undefined ? { xM: command.xM } : {}),
+        ...(command.yM !== undefined ? { yM: command.yM } : {}),
+      };
+      next.wave = {
+        ...wave,
+        tank: {
+          ...wave.tank!,
+          sources: sources.map((src, i) => (i === idx ? updated : src)),
+        },
+      };
+      break;
+    }
+    case 'waveOptics': {
+      const wave = next.wave;
+      const components = wave?.optics?.components;
+      if (!wave || !components) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'waveOptics',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      const idx = components.findIndex((c) => c.id === command.componentId);
+      if (idx < 0) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'waveOptics',
+            code: 'missing-entity',
+            messageKey: 'sim.error.missingEntity',
+          },
+        };
+      }
+      for (const field of [
+        'xM',
+        'yM',
+        'angleDeg',
+        'focalM',
+        'apertureM',
+        'wavelengthNm',
+      ] as const) {
+        const v = command[field];
+        if (v !== undefined && !Number.isFinite(v)) {
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: `waveOptics.${field}`,
+              code: 'non-finite',
+              messageKey: 'sim.error.nonFiniteParam',
+            },
+          };
+        }
+      }
+      const current = components[idx]!;
+      const updated = {
+        ...current,
+        ...(command.xM !== undefined ? { xM: command.xM } : {}),
+        ...(command.yM !== undefined ? { yM: command.yM } : {}),
+        ...(command.angleDeg !== undefined ? { angleDeg: command.angleDeg } : {}),
+        ...(command.focalM !== undefined ? { focalM: command.focalM } : {}),
+        ...(command.apertureM !== undefined ? { apertureM: command.apertureM } : {}),
+        ...(command.enabled !== undefined ? { enabled: command.enabled } : {}),
+        ...(command.wavelengthNm !== undefined ? { wavelengthNm: command.wavelengthNm } : {}),
+      };
+      next.wave = {
+        ...wave,
+        optics: {
+          ...wave.optics!,
+          components: components.map((c, i) => (i === idx ? updated : c)),
+        },
+      };
+      break;
+    }
+    case 'waveSetting': {
+      const wave = next.wave;
+      if (!wave) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'waveSetting',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const numVal = typeof command.value === 'number' && Number.isFinite(command.value);
+      switch (command.key) {
+        case 'harmonic':
+          if (!numVal || (command.value as number) < 1) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'harmonic',
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            string: {
+              ...(wave.string ?? { lengthM: 1, tensionN: 100, densityKgM: 0.01 }),
+              harmonic: Math.round(command.value as number),
+            },
+          };
+          break;
+        case 'pluck':
+          break;
+        case 'stringFrequency':
+          if (!numVal || (command.value as number) <= 0) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'stringFrequency',
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            string: {
+              ...(wave.string ?? { lengthM: 1, tensionN: 100, densityKgM: 0.01 }),
+              driveFrequencyHz: command.value as number,
+            },
+          };
+          break;
+        case 'modeM':
+        case 'modeN':
+          if (!numVal || (command.value as number) < 1) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: command.key,
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            membrane: {
+              ...(wave.membrane ?? { sizeM: 1, waveSpeedMps: 120, modeM: 1, modeN: 1 }),
+              ...(command.key === 'modeM'
+                ? { modeM: Math.round(command.value as number) }
+                : { modeN: Math.round(command.value as number) }),
+            },
+          };
+          break;
+        case 'soundFrequency':
+          if (!numVal || (command.value as number) <= 0) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'soundFrequency',
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'doppler', frequencyHz: 440 }),
+              frequencyHz: command.value as number,
+            },
+          };
+          break;
+        case 'soundSecondFrequency':
+          if (!numVal || (command.value as number) <= 0) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'soundSecondFrequency',
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'beats', frequencyHz: 440 }),
+              secondFrequencyHz: command.value as number,
+            },
+          };
+          break;
+        case 'soundMode':
+          if (!['doppler', 'beats', 'resonance'].includes(String(command.value))) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'soundMode',
+                code: 'invalid-value',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'doppler', frequencyHz: 440 }),
+              mode: command.value as 'doppler' | 'beats' | 'resonance',
+            },
+          };
+          break;
+        case 'waveSourceSpeed':
+        case 'waveObserverSpeed':
+          if (!numVal) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: command.key,
+                code: 'non-finite',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'doppler', frequencyHz: 440 }),
+              ...(command.key === 'waveSourceSpeed'
+                ? { sourceSpeedMps: command.value as number }
+                : { observerSpeedMps: command.value as number }),
+            },
+          };
+          break;
+        case 'tubeLengthM':
+        case 'temperatureC':
+          if (!numVal) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: command.key,
+                code: 'non-finite',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'resonance', frequencyHz: 440 }),
+              ...(command.key === 'tubeLengthM'
+                ? { tubeLengthM: command.value as number }
+                : { temperatureC: command.value as number }),
+            },
+          };
+          break;
+        case 'soundWaveform':
+          if (!['sine', 'square', 'sawtooth'].includes(String(command.value))) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'soundWaveform',
+                code: 'invalid-value',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'doppler', frequencyHz: 440 }),
+              waveform: command.value as 'sine' | 'square' | 'sawtooth',
+            },
+          };
+          break;
+        case 'autoMove':
+          next.wave = {
+            ...wave,
+            sound: {
+              ...(wave.sound ?? { mode: 'doppler', frequencyHz: 440 }),
+              autoMove: Boolean(command.value),
+            },
+          };
+          break;
+        case 'fresnelSplit':
+          next.wave = {
+            ...wave,
+            optics: {
+              ...(wave.optics ?? { components: [] }),
+              fresnelSplit: Boolean(command.value),
+            },
+          };
+          break;
+        case 'waveSpeed':
+        case 'tankSize':
+          if (!numVal || (command.value as number) <= 0) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: command.key,
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            tank: {
+              ...(wave.tank ?? { sizeM: 4, waveSpeedMps: 0.3 }),
+              ...(command.key === 'waveSpeed' ? { waveSpeedMps: command.value as number } : {}),
+              ...(command.key === 'tankSize' ? { sizeM: command.value as number } : {}),
+            },
+          };
+          break;
+        case 'gridSize':
+          if (!numVal || ![64, 128, 160, 256, 512].includes(command.value as number)) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'gridSize',
+                code: 'invalid-value',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            tank: {
+              ...(wave.tank ?? { sizeM: 4, waveSpeedMps: 0.3 }),
+              gridSize: command.value as number,
+            },
+          };
+          break;
+        default:
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: 'waveSetting',
+              code: 'invalid-value',
+              messageKey: 'sim.error.commandFailed',
+            },
+          };
       }
       break;
     }

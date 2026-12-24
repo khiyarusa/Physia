@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-doppler-passby",
+  "name": "Doppler pass-by — heard and graphed",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 408,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "sound",
+    "sound": {
+      "mode": "doppler",
+      "frequencyHz": 440,
+      "waveform": "sine",
+      "sourceSpeedMps": 20,
+      "observerSpeedMps": 0,
+      "temperatureC": 20,
+      "sourceX": 0.2,
+      "observerX": 0.8,
+      "autoMove": true
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Moving-source Doppler pass-by; optional audio after gesture/mute, visual waveform and observed frequency graph. Shifted oscillator only, no room acoustics or HRTF.",
+    "tags": ["waves", "experiment", "doppler-passby"],
+    "preset": {
+      "id": "doppler-passby",
+      "source": "Doppler formula f_prime = f (v ± v_obs)/(v ∓ v_src) with sound speed v(T)=331.3+0.606 T_C; 440 Hz source approaching at 20 m/s in 20 C air gives 440*343.4/(343.4-20)=467.5 Hz. Optional WebAudio tone is a shifted oscillator (not recorded field), created only after a user gesture with gain guard; graph is always visible.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Moving-source Doppler pass-by; optional audio after gesture/mute, visual waveform and observed frequency graph. Shifted oscillator only, no room acoustics or HRTF.",
+      "notesFa": "عبور چشمهٔ متحرک با اثر دوپلر؛ صدای اختیاری پس از کلیک/بی‌صدا، نمودار موج و بسامد مشاهده‌شده. فقط نوسان‌ساز شیفت‌یافته، بدون آکوستیک اتاق یا HRTF."
+    }
+  }
+}

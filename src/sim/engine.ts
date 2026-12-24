@@ -12,11 +12,27 @@ import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
+import { WaveSolver } from './waves/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
+import type { WaveDiagnostics } from './waves/solver';
 
 export function documentUsesGravity(doc: SceneDocument): boolean {
   return doc.lab === 'gravity' || doc.entities.some((entity) => entity.kind === 'grav-body');
+}
+
+export function documentUsesWaves(doc: SceneDocument): boolean {
+  return (
+    doc.lab === 'waves' ||
+    doc.wave !== undefined ||
+    doc.entities.some(
+      (entity) =>
+        (entity.toolId ?? '').startsWith('wave.') ||
+        (entity.toolId ?? '').startsWith('optics.') ||
+        (entity.toolId ?? '').startsWith('sound.') ||
+        entity.kind === 'wave-tool',
+    )
+  );
 }
 
 export function documentUsesFluids(doc: SceneDocument): boolean {
@@ -36,11 +52,13 @@ export function documentUsesRapier(doc: SceneDocument): boolean {
   return (
     !documentUsesGravity(doc) &&
     !documentUsesFluids(doc) &&
+    !documentUsesWaves(doc) &&
     doc.entities.some((entity) => entity.kind === 'rigid-body')
   );
 }
 
 function createSolverFor(doc: SceneDocument): Solver {
+  if (documentUsesWaves(doc)) return new WaveSolver();
   if (documentUsesFluids(doc)) return new FluidSolver();
   if (documentUsesGravity(doc)) return new GravitySolver();
   return documentUsesRapier(doc) ? new RapierSolver() : new AnalyticSolver();
@@ -300,6 +318,22 @@ export class SimulationEngine {
       }
     }
     const fluid = this.solver.readFluidDiagnostics?.();
+    const waveDiag = this.solver.readWaveDiagnostics?.();
+    const lightLevel = (() => {
+      if (!waveDiag) return 0;
+      if (waveDiag.optics) {
+        const screen = waveDiag.optics.components.find((c) => c.kind === 'screen');
+        if (!screen) return 0;
+        const total = waveDiag.optics.screenHits
+          .filter((hit) => hit.componentId === screen.id)
+          .reduce((sum, hit) => sum + hit.intensity, 0);
+        return Math.max(0, Math.min(1, total / 4));
+      }
+      if (waveDiag.tank) {
+        return Math.max(0, Math.min(1, waveDiag.tank.maxEta * 4));
+      }
+      return 0;
+    })();
     const result = this.logicRuntime.step({
       tick,
       time: tick * dt,
@@ -315,6 +349,7 @@ export class SimulationEngine {
             },
           }
         : {}),
+      wave: { lightLevel },
     });
     const pulses = [...result.pulses];
     const notifications: { type: string; nodeId: string }[] = [];
@@ -333,6 +368,11 @@ export class SimulationEngine {
         } else {
           this.solver.setFluidToolEnabled?.(action.boundObjectId, Boolean(action.value ?? true));
         }
+      } else if (
+        (action.type === 'source' || action.type === 'laser' || action.type === 'shutter') &&
+        action.boundObjectId
+      ) {
+        this.solver.setWaveToolEnabled?.(action.boundObjectId, Boolean(action.value ?? true));
       } else if (action.type === 'spawn') {
         const canSpawn =
           this.spawnedCount < SANDBOX_CONFIG.limits.maxSpawnBodies &&
@@ -675,6 +715,10 @@ export class SimulationEngine {
 
   fluidDiagnostics(): FluidDiagnostics | null {
     return this.solver.readFluidDiagnostics?.() ?? null;
+  }
+
+  waveDiagnostics(): WaveDiagnostics | null {
+    return this.solver.readWaveDiagnostics?.() ?? null;
   }
 
   raycast(

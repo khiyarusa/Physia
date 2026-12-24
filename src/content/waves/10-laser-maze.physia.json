@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-laser-maze",
+  "name": "Laser maze — mirrors, screen sensor and logic shutter",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 410,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "optics",
+    "optics": {
+      "wavelengthNm": 650,
+      "rayCount": 1,
+      "maxBounces": 8,
+      "components": [
+        {
+          "id": "laser",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.25,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 650
+        },
+        {
+          "id": "shutter",
+          "kind": "shutter",
+          "xM": 0.25,
+          "yM": 0.25,
+          "angleDeg": 90,
+          "heightM": 0.2,
+          "enabled": false
+        },
+        {
+          "id": "m1",
+          "kind": "mirror-plane",
+          "xM": 0.55,
+          "yM": 0.25,
+          "angleDeg": 45,
+          "heightM": 0.3
+        },
+        {
+          "id": "m2",
+          "kind": "mirror-plane",
+          "xM": 0.55,
+          "yM": 0.55,
+          "angleDeg": 45,
+          "heightM": 0.3
+        },
+        {
+          "id": "screen",
+          "kind": "screen",
+          "xM": 0.85,
+          "yM": 0.55,
+          "angleDeg": 90,
+          "heightM": 0.3,
+          "widthM": 0.2
+        }
+      ]
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [
+    { "id": "timer", "kind": "timer", "params": { "periodSec": 0.4 }, "position": [0, 0] },
+    { "id": "hold-or", "kind": "gate.or", "params": {}, "position": [80, 0] },
+    { "id": "hold-delay", "kind": "delay", "params": {}, "position": [160, 0] },
+    {
+      "id": "shutter-act",
+      "kind": "action.shutter",
+      "params": {},
+      "boundObjectId": "shutter",
+      "position": [240, 0]
+    },
+    {
+      "id": "screen-sensor",
+      "kind": "sensor.lightScreen",
+      "params": { "threshold": 0.1, "hysteresis": 0.02 },
+      "position": [0, 120]
+    },
+    {
+      "id": "laser-act",
+      "kind": "action.laser",
+      "params": {},
+      "boundObjectId": "laser",
+      "position": [200, 120]
+    }
+  ],
+  "wires": [
+    {
+      "id": "w0",
+      "from": { "nodeId": "timer", "port": "out" },
+      "to": { "nodeId": "hold-or", "port": "a" }
+    },
+    {
+      "id": "w1",
+      "from": { "nodeId": "hold-or", "port": "out" },
+      "to": { "nodeId": "shutter-act", "port": "open" }
+    },
+    {
+      "id": "w2",
+      "from": { "nodeId": "hold-or", "port": "out" },
+      "to": { "nodeId": "hold-delay", "port": "in" }
+    },
+    {
+      "id": "w3",
+      "from": { "nodeId": "hold-delay", "port": "out" },
+      "to": { "nodeId": "hold-or", "port": "b" }
+    },
+    {
+      "id": "w4",
+      "from": { "nodeId": "screen-sensor", "port": "over" },
+      "to": { "nodeId": "laser-act", "port": "run" }
+    }
+  ],
+  "meta": {
+    "description": "Laser maze with two mirrors, screen sensor and timer-driven logic shutter; geometric ray tracing only, no wave diffraction at apertures.",
+    "tags": ["waves", "experiment", "laser-maze"],
+    "preset": {
+      "id": "laser-maze",
+      "source": "Geometric ray maze: 650 nm laser, two 45 deg plane mirrors, shutter (closed then opened by a timer logic action), screen with irradiance histogram and light-on-screen threshold sensor feeding action.laser. Rays use analytic Snell/reflection with maxBounces; diffraction is not modelled (wave tank owns diffraction).",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Laser maze with two mirrors, screen sensor and timer-driven logic shutter; geometric ray tracing only, no wave diffraction at apertures.",
+      "notesFa": "هزارتوی لیزر با دو آینه، حسگر صفحه و شاتر منطقی زمان‌دار؛ فقط ردیابی پرتو هندسی، بدون پراش موجی در روزنه‌ها."
+    }
+  }
+}

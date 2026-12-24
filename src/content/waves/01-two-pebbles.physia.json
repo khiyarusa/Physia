@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-two-pebbles",
+  "name": "Two pebbles — interference",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 401,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "ripple",
+    "tank": {
+      "sizeM": 4,
+      "gridSize": 192,
+      "waveSpeedMps": 0.4,
+      "damping": 0.015,
+      "absorbing": true,
+      "sources": [
+        {
+          "id": "a",
+          "kind": "point",
+          "xM": 0.8,
+          "yM": 1.68,
+          "frequencyHz": 2.0,
+          "amplitude": 0.09,
+          "phaseRad": 0
+        },
+        {
+          "id": "b",
+          "kind": "point",
+          "xM": 0.8,
+          "yM": 2.32,
+          "frequencyHz": 2.0,
+          "amplitude": 0.09,
+          "phaseRad": 0
+        }
+      ]
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Two coherent point sources in a ripple tank; manual/simulated interfering ripples with quiet nodal lines. Phase slider shows fringe shift; random-phase toggle washes contrast out (coherence demo). Scalar wave model, not SPH or EM.",
+    "tags": ["waves", "experiment", "two-pebbles"],
+    "preset": {
+      "id": "two-pebbles",
+      "source": "Scalar linear 2D wave equation eta_tt = c^2 laplacian(eta) - gamma eta_t with c=0.4 m/s on a 192^2 grid (size 4 m, dx=20.8 mm), seeded/phase-locked point dippers, absorbing sponge boundary. This is a classical scalar wave model, not SPH fluid and not electromagnetism.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Two coherent point sources in a ripple tank; manual/simulated interfering ripples with quiet nodal lines. Phase slider shows fringe shift; random-phase toggle washes contrast out (coherence demo). Scalar wave model, not SPH or EM.",
+      "notesFa": "دو چشمهٔ هم‌فاز در حوضچهٔ موج؛ موج‌های متداخل با خطوط گرهی آرام. لغزندهٔ فاز جابه‌جایی نوارها را نشان می‌دهد و حالت فاز تصادفی کنتراست را می‌شوید (نمایش همدوسی). مدل موج اسکالر است، نه SPH یا الکترومغناطیس."
+    }
+  }
+}

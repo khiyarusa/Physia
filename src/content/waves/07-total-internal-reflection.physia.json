@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-total-internal-reflection",
+  "name": "Total internal reflection — angle sweep past θ_c",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 407,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "optics",
+    "optics": {
+      "wavelengthNm": 532,
+      "rayCount": 1,
+      "maxBounces": 8,
+      "components": [
+        {
+          "id": "laser",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.35,
+          "angleDeg": 20,
+          "rayCount": 1,
+          "wavelengthNm": 532
+        },
+        {
+          "id": "slab",
+          "kind": "slab",
+          "xM": 0.42,
+          "yM": 0.5,
+          "angleDeg": 0,
+          "widthM": 0.3,
+          "heightM": 0.22,
+          "material": "crown"
+        },
+        {
+          "id": "screen",
+          "xM": 0.9,
+          "yM": 0.5,
+          "kind": "screen",
+          "angleDeg": 90,
+          "heightM": 0.5,
+          "widthM": 0.2
+        }
+      ]
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Sweep the laser angle into a crown-glass slab; compare incidence with the critical angle θ_c=asin(n_air/n_glass); beyond θ_c total internal reflection occurs, traced honestly with Snell/TIR branches.",
+    "tags": ["waves", "experiment", "total-internal-reflection"],
+    "preset": {
+      "id": "total-internal-reflection",
+      "source": "Snell refraction and TIR at glass(n=1.52)-air interface: critical angle theta_c=asin(1/1.52)=41.1 deg (for n=1.5: 41.8 deg); sweep laser incidence angle with the slab; beyond theta_c the internal ray reflects totally. Fresnel split mode is an advanced toggle; geometric ray model.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Sweep the laser angle into a crown-glass slab; compare incidence with the critical angle θ_c=asin(n_air/n_glass); beyond θ_c total internal reflection occurs, traced honestly with Snell/TIR branches.",
+      "notesFa": "زاویهٔ لیزر را در بلوک شیشهٔ کراون بچرخان؛ زاویهٔ تابش را با زاویهٔ بحرانی θ_c=asin(n_air/n_glass) مقایسه کن؛ فراتر از θ_c بازتاب کلی داخلی رخ می‌دهد و با شاخه‌های اسنل/TIR صادقانه ردیابی می‌شود."
+    }
+  }
+}

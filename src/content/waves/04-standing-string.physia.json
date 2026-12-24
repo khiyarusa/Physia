@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-standing-string",
+  "name": "Standing string — f₁ = 50 Hz",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 404,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "string",
+    "string": {
+      "lengthM": 1,
+      "tensionN": 100,
+      "densityKgM": 0.01,
+      "endMode": "fixed-fixed",
+      "harmonic": 1,
+      "amplitude": 0.25,
+      "driven": false,
+      "damping": 0.002
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Plucked string with fixed ends; harmonics formula compared with measured zero-crossing frequency. Fixed-free mode shows odd harmonics only (f1=25 Hz, next 75 Hz).",
+    "tags": ["waves", "experiment", "standing-string"],
+    "preset": {
+      "id": "standing-string",
+      "source": "1D wave equation string with fixed–fixed ends, T=100 N, mu=0.01 kg/m, L=1 m: f_n = (n/2L) sqrt(T/mu) gives f1=50 Hz, f2=100 Hz. Explicit CFL substeps with damping; measured frequency from zero crossings of the plucked string.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Plucked string with fixed ends; harmonics formula compared with measured zero-crossing frequency. Fixed-free mode shows odd harmonics only (f1=25 Hz, next 75 Hz).",
+      "notesFa": "سیم زهی با دو سر ثابت؛ فرمول هماهنگ‌ها با بسامد اندازه‌گیری‌شده از گذر صفر مقایسه می‌شود. حالت یک‌سر آزاد فقط هماهنگ‌های فرد را نشان می‌دهد (f₁=۲۵ هرتز، بعدی ۷۵ هرتز)."
+    }
+  }
+}

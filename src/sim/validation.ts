@@ -227,8 +227,13 @@ function validateParams(
     }
   } else if (kind === 'grav-marker') {
     // marker entities carry no physics params
-  } else if (kind === 'fluid-tool' || kind === 'fluid-body') {
-    // fluid tool / body params are numeric and checked generically above
+  } else if (
+    kind === 'fluid-tool' ||
+    kind === 'fluid-body' ||
+    kind === 'wave-tool' ||
+    kind === 'wave-body'
+  ) {
+    // fluid/wave tool / body params are numeric and checked generically above
   } else {
     warnings.push(issue(path, 'unknown-kind', 'sim.warning.unknownEntityKind'));
   }
@@ -602,7 +607,9 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
           entity.kind !== 'grav-body' &&
           entity.kind !== 'grav-marker' &&
           entity.kind !== 'fluid-tool' &&
-          entity.kind !== 'fluid-body'
+          entity.kind !== 'fluid-body' &&
+          entity.kind !== 'wave-tool' &&
+          entity.kind !== 'wave-body'
         ) {
           inertEntityIds.push(entity.id);
         }
@@ -828,6 +835,168 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
     }
   }
 
+  if (raw.wave !== undefined) {
+    if (!isRecord(raw.wave)) {
+      errors.push(issue('wave', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const w = raw.wave;
+      if (!['ripple', 'string', 'membrane', 'optics', 'sound'].includes(String(w.mode))) {
+        errors.push(issue('wave.mode', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (w.tank !== undefined) {
+        if (!isRecord(w.tank)) {
+          errors.push(issue('wave.tank', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          const t = w.tank;
+          if (!finiteNumber(t.sizeM) || (t.sizeM as number) <= 0 || (t.sizeM as number) > 50) {
+            errors.push(issue('wave.tank.sizeM', 'out-of-range', 'sim.error.invalidDocument'));
+          }
+          if (!finiteNumber(t.waveSpeedMps) || (t.waveSpeedMps as number) <= 0) {
+            errors.push(
+              issue('wave.tank.waveSpeedMps', 'out-of-range', 'sim.error.invalidDocument'),
+            );
+          }
+          if (
+            t.gridSize !== undefined &&
+            (!Number.isInteger(t.gridSize) ||
+              (t.gridSize as number) < 32 ||
+              (t.gridSize as number) > 512)
+          ) {
+            errors.push(issue('wave.tank.gridSize', 'out-of-range', 'sim.error.invalidDocument'));
+          }
+          if (t.sources !== undefined) {
+            if (!Array.isArray(t.sources)) {
+              errors.push(issue('wave.tank.sources', 'invalid-array', 'sim.error.invalidDocument'));
+            } else {
+              t.sources.forEach((src, i) => {
+                if (
+                  !isRecord(src) ||
+                  typeof src.id !== 'string' ||
+                  !['point', 'line'].includes(String(src.kind)) ||
+                  !finiteNumber(src.xM) ||
+                  !finiteNumber(src.yM) ||
+                  !finiteNumber(src.frequencyHz) ||
+                  (src.frequencyHz as number) <= 0 ||
+                  !finiteNumber(src.amplitude) ||
+                  !finiteNumber(src.phaseRad)
+                ) {
+                  errors.push(
+                    issue(`wave.tank.sources[${i}]`, 'invalid-value', 'sim.error.invalidDocument'),
+                  );
+                }
+              });
+            }
+          }
+          if (t.barrier !== undefined && t.barrier !== null) {
+            if (!isRecord(t.barrier)) {
+              errors.push(
+                issue('wave.tank.barrier', 'invalid-object', 'sim.error.invalidDocument'),
+              );
+            } else {
+              const b = t.barrier;
+              if (
+                !finiteNumber(b.xM) ||
+                !finiteNumber(b.slitWidthM) ||
+                (b.slitWidthM as number) <= 0 ||
+                !finiteNumber(b.slitSpacingM) ||
+                !Number.isInteger(b.slitCount) ||
+                (b.slitCount as number) < 1
+              ) {
+                errors.push(
+                  issue('wave.tank.barrier', 'invalid-value', 'sim.error.invalidDocument'),
+                );
+              }
+            }
+          }
+        }
+      }
+      if (w.string !== undefined) {
+        if (!isRecord(w.string)) {
+          errors.push(issue('wave.string', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of ['lengthM', 'tensionN', 'densityKgM'] as const) {
+            if (!finiteNumber(w.string[key]) || (w.string[key] as number) <= 0) {
+              errors.push(issue(`wave.string.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+            }
+          }
+          if (
+            w.string.endMode !== undefined &&
+            !['fixed-fixed', 'fixed-free'].includes(String(w.string.endMode))
+          ) {
+            errors.push(issue('wave.string.endMode', 'invalid-value', 'sim.error.invalidDocument'));
+          }
+        }
+      }
+      if (w.membrane !== undefined) {
+        if (!isRecord(w.membrane)) {
+          errors.push(issue('wave.membrane', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of ['sizeM', 'waveSpeedMps', 'modeM', 'modeN'] as const) {
+            if (!finiteNumber(w.membrane[key]) || (w.membrane[key] as number) <= 0) {
+              errors.push(
+                issue(`wave.membrane.${key}`, 'out-of-range', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+        }
+      }
+      if (w.optics !== undefined) {
+        if (!isRecord(w.optics) || !Array.isArray(w.optics.components)) {
+          errors.push(issue('wave.optics', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          const validKinds = [
+            'laser',
+            'source',
+            'lens-convex',
+            'lens-concave',
+            'mirror-plane',
+            'mirror-concave',
+            'mirror-convex',
+            'prism',
+            'slab',
+            'aperture',
+            'screen',
+            'shutter',
+            'sensor',
+          ];
+          w.optics.components.forEach((comp, i) => {
+            if (
+              !isRecord(comp) ||
+              typeof comp.id !== 'string' ||
+              !validKinds.includes(String(comp.kind)) ||
+              !finiteNumber(comp.xM) ||
+              !finiteNumber(comp.yM) ||
+              !finiteNumber(comp.angleDeg)
+            ) {
+              errors.push(
+                issue(`wave.optics.components[${i}]`, 'invalid-value', 'sim.error.invalidDocument'),
+              );
+            }
+          });
+        }
+      }
+      if (w.sound !== undefined) {
+        if (!isRecord(w.sound)) {
+          errors.push(issue('wave.sound', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          if (
+            !['doppler', 'beats', 'resonance'].includes(String(w.sound.mode)) ||
+            !finiteNumber(w.sound.frequencyHz) ||
+            (w.sound.frequencyHz as number) <= 0
+          ) {
+            errors.push(issue('wave.sound', 'invalid-value', 'sim.error.invalidDocument'));
+          }
+          if (
+            w.sound.waveform !== undefined &&
+            !['sine', 'square', 'sawtooth'].includes(String(w.sound.waveform))
+          ) {
+            errors.push(issue('wave.sound.waveform', 'invalid-value', 'sim.error.invalidDocument'));
+          }
+        }
+      }
+    }
+  }
+
   if (Array.isArray(raw.groups)) {
     raw.groups.forEach((group, index) => {
       const path = `groups[${index}]`;
@@ -848,6 +1017,21 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
     });
   }
   if (Array.isArray(raw.logic)) {
+    // Wave sources and optics components are logic-bindable targets too.
+    if (isRecord(raw.wave)) {
+      const tank = raw.wave.tank;
+      if (isRecord(tank) && Array.isArray(tank.sources)) {
+        for (const src of tank.sources) {
+          if (isRecord(src) && typeof src.id === 'string') entityIds.add(src.id);
+        }
+      }
+      const optics = raw.wave.optics;
+      if (isRecord(optics) && Array.isArray(optics.components)) {
+        for (const comp of optics.components) {
+          if (isRecord(comp) && typeof comp.id === 'string') entityIds.add(comp.id);
+        }
+      }
+    }
     const nodeIds = new Set<string>();
     raw.logic.forEach((node, index) => {
       const path = `logic[${index}]`;

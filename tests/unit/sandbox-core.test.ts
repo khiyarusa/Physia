@@ -207,7 +207,11 @@ describe('stage 04 palette registry and schema-generated edits', () => {
         sp.entities.every((e) =>
           tool.toolId.startsWith('fluid.')
             ? e.kind === 'fluid-tool' || e.kind === 'fluid-body'
-            : e.kind === 'rigid-body',
+            : tool.toolId.startsWith('wave.') ||
+                tool.toolId.startsWith('optics.') ||
+                tool.toolId.startsWith('sound.')
+              ? e.kind === 'wave-tool' || e.kind === 'wave-body'
+              : e.kind === 'rigid-body',
         ),
       ).toBe(true);
       expect(sp.mainId.length).toBeGreaterThan(0);
@@ -265,9 +269,26 @@ describe('stage 04 palette registry and schema-generated edits', () => {
       'fluid.pipe',
       'fluid.venturi',
       'fluid.float',
+      'wave.pointSource',
+      'wave.lineSource',
+      'wave.barrier',
+      'wave.string',
+      'wave.membrane',
+      'optics.laser',
+      'optics.source',
+      'optics.lensConvex',
+      'optics.lensConcave',
+      'optics.mirrorPlane',
+      'optics.mirrorCurved',
+      'optics.prism',
+      'optics.slab',
+      'optics.aperture',
+      'optics.screen',
+      'sound.speaker',
+      'sound.tube',
     ];
     for (const id of expected) expect(ids.has(id), id).toBe(true);
-    expect(ids.size).toBe(44);
+    expect(ids.size).toBe(61);
   });
 
   it('schema edits update entity options, surface velocity, wall static type and constraint params', () => {

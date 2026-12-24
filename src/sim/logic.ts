@@ -20,6 +20,7 @@ const PORTS: Record<LogicKind, LogicPorts> = {
   'sensor.zone': { inputs: [], outputs: [OUT('out', 'signal'), OUT('inside', 'boolean')] },
   'sensor.speed': { inputs: [], outputs: [OUT('over', 'boolean'), OUT('speed', 'number')] },
   'sensor.fluidLevel': { inputs: [], outputs: [OUT('over', 'boolean'), OUT('level', 'number')] },
+  'sensor.lightScreen': { inputs: [], outputs: [OUT('over', 'boolean'), OUT('level', 'number')] },
   timer: { inputs: [], outputs: [OUT('out', 'signal')] },
   counter: {
     inputs: [IN('in', 'signal')],
@@ -46,6 +47,9 @@ const PORTS: Record<LogicKind, LogicPorts> = {
   'action.pump': { inputs: [IN('run', 'boolean')], outputs: [] },
   'action.drain': { inputs: [IN('open', 'boolean')], outputs: [] },
   'action.emitter': { inputs: [IN('rate', 'number')], outputs: [] },
+  'action.source': { inputs: [IN('run', 'boolean')], outputs: [] },
+  'action.laser': { inputs: [IN('run', 'boolean')], outputs: [] },
+  'action.shutter': { inputs: [IN('open', 'boolean')], outputs: [] },
   'action.spawn': { inputs: [IN('in', 'signal')], outputs: [] },
   'action.destroy': { inputs: [IN('in', 'signal')], outputs: [] },
   'action.sound': { inputs: [IN('in', 'signal')], outputs: [] },
@@ -261,6 +265,9 @@ export interface LogicFrameInput {
     readonly fillFraction: number;
     readonly particleCount: number;
   };
+  readonly wave?: {
+    readonly lightLevel: number;
+  };
 }
 
 export interface LogicAction {
@@ -270,6 +277,9 @@ export interface LogicAction {
     | 'pump'
     | 'drain'
     | 'emitter'
+    | 'source'
+    | 'laser'
+    | 'shutter'
     | 'spawn'
     | 'destroy'
     | 'sound'
@@ -308,6 +318,7 @@ export class LogicRuntime {
   private speedState = new Map<string, boolean>();
   private zoneState = new Map<string, boolean>();
   private fluidLevelState = new Map<string, boolean>();
+  private lightScreenState = new Map<string, boolean>();
   private delayMemory = new Map<string, boolean>();
 
   constructor(document: {
@@ -343,6 +354,7 @@ export class LogicRuntime {
     this.speedState = new Map();
     this.zoneState = new Map();
     this.fluidLevelState = new Map();
+    this.lightScreenState = new Map();
     this.delayMemory = new Map();
     for (const node of this.nodes) {
       this.outputs.set(node.id, new Map());
@@ -436,6 +448,17 @@ export class LogicRuntime {
           const was = this.fluidLevelState.get(id) ?? false;
           const over = was ? level > threshold - hyst : level > threshold + hyst;
           this.fluidLevelState.set(id, over);
+          out.set('level', level);
+          out.set('over', over);
+          break;
+        }
+        case 'sensor.lightScreen': {
+          const threshold = Number(params.threshold ?? 0.5);
+          const hyst = Number(params.hysteresis ?? SANDBOX_CONFIG.logic.compareHysteresis);
+          const level = frame.wave?.lightLevel ?? 0;
+          const was = this.lightScreenState.get(id) ?? false;
+          const over = was ? level > threshold - hyst : level > threshold + hyst;
+          this.lightScreenState.set(id, over);
           out.set('level', level);
           out.set('over', over);
           break;
@@ -544,6 +567,28 @@ export class LogicRuntime {
               ...(node.boundObjectId ? { boundObjectId: node.boundObjectId } : {}),
               params: { ...params },
               value: run ? speed : 0,
+            });
+          }
+          break;
+        }
+        case 'action.source':
+        case 'action.laser':
+        case 'action.shutter': {
+          const port = node.kind === 'action.shutter' ? 'open' : 'run';
+          const on = Boolean(this.readInput(id, port, nextOutputs));
+          const prev = Boolean(this.prevInputs.get(id)?.get(port) ?? false);
+          if (on !== prev) {
+            actions.push({
+              type:
+                node.kind === 'action.source'
+                  ? 'source'
+                  : node.kind === 'action.laser'
+                    ? 'laser'
+                    : 'shutter',
+              nodeId: id,
+              ...(node.boundObjectId ? { boundObjectId: node.boundObjectId } : {}),
+              params: { ...params },
+              value: on ? 1 : 0,
             });
           }
           break;

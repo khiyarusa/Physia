@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-single-slit-barrier",
+  "name": "Single-slit barrier diffraction",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 403,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "ripple",
+    "tank": {
+      "sizeM": 4,
+      "gridSize": 192,
+      "waveSpeedMps": 0.4,
+      "damping": 0.015,
+      "absorbing": true,
+      "sources": [
+        {
+          "id": "plane",
+          "kind": "line",
+          "xM": 0.45,
+          "yM": 2.0,
+          "lengthM": 2.2,
+          "angleDeg": 90,
+          "frequencyHz": 2.0,
+          "amplitude": 0.1,
+          "phaseRad": 0
+        }
+      ],
+      "barrier": { "xM": 1.4, "slitCount": 1, "slitWidthM": 0.1, "slitSpacingM": 0 }
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Plane wave hitting a single slit; Huygens spreading visible on the scalar wave grid. Slit width quantised to Δx (effective width shown); no SPH fluid and no quantum-optics claim.",
+    "tags": ["waves", "experiment", "single-slit-barrier"],
+    "preset": {
+      "id": "single-slit-barrier",
+      "source": "Plane line source at 2 Hz (lambda=0.2 m) incident on a 1-slit barrier (slit 0.10 m, ~4.8 cells); Huygens secondary waves spread beyond the opening. Barrier mask is Dirichlet u=0 applied each step; slit width is quantised to grid cells and effective width is displayed.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Plane wave hitting a single slit; Huygens spreading visible on the scalar wave grid. Slit width quantised to Δx (effective width shown); no SPH fluid and no quantum-optics claim.",
+      "notesFa": "موج تخت روی یک شکاف؛ پخش هویگنسی روی شبکهٔ موج اسکالر دیده می‌شود. عرض شکاف به Δx کوانتیزه می‌شود (عرض مؤثر نمایش داده می‌شود)؛ نه سیال SPH و نه ادعای اپتیک کوانتومی."
+    }
+  }
+}

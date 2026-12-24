@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-beats-resonance",
+  "name": "Beats & resonance tube",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 409,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "sound",
+    "sound": {
+      "mode": "beats",
+      "frequencyHz": 440,
+      "secondFrequencyHz": 444,
+      "waveform": "sine",
+      "temperatureC": 20,
+      "tubeLengthM": 0.1951,
+      "sourceSpeedMps": 0
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Two-tone beats (4 Hz envelope) and closed-tube resonance length λ/4 slider; both visual graph and optional audio after gesture, with gain guard and mute persistence.",
+    "tags": ["waves", "experiment", "beats-resonance"],
+    "preset": {
+      "id": "beats-resonance",
+      "source": "Beats of 440 Hz + 444 Hz have envelope beat frequency |f1-f2|=4 Hz. Closed resonance tube odd harmonics L=(2n-1)lambda/4: at 440 Hz and 343.4 m/s, first resonance length 0.1951 m (lambda/4); detuning drops resonance gain. Pure formula/oscillator model.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "Two-tone beats (4 Hz envelope) and closed-tube resonance length λ/4 slider; both visual graph and optional audio after gesture, with gain guard and mute persistence.",
+      "notesFa": "ضربان دو نت ۴۴۰ و ۴۴۴ هرتز (پوش ۴ هرتز) و طول تشدید لولهٔ بسته λ/4؛ هم نمودار دیداری و هم صدای اختیاری پس از کلیک، با محدودساز بهره و حفظ بی‌صدا."
+    }
+  }
+}

@@ -2625,9 +2625,16 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
               {LOGIC_KINDS.filter(
                 (kind) =>
                   !screenshot.active ||
-                  !['sensor.fluidLevel', 'action.pump', 'action.drain', 'action.emitter'].includes(
-                    kind,
-                  ),
+                  ![
+                    'sensor.fluidLevel',
+                    'action.pump',
+                    'action.drain',
+                    'action.emitter',
+                    'sensor.lightScreen',
+                    'action.source',
+                    'action.laser',
+                    'action.shutter',
+                  ].includes(kind),
               ).map((kind) => (
                 <option key={kind} value={kind}>
                   {t(`sandbox.logic.kind.${kind}` as TranslationKey)}

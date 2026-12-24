@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "waves-prism-rainbow",
+  "name": "Prism rainbow — Cauchy dispersion order",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "waves",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 406,
+    "timeScaleDefault": 1
+  },
+  "wave": {
+    "mode": "optics",
+    "optics": {
+      "wavelengthNm": 532,
+      "rayCount": 7,
+      "maxBounces": 8,
+      "components": [
+        {
+          "id": "l0",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 400
+        },
+        {
+          "id": "l1",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 450
+        },
+        {
+          "id": "l2",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 500
+        },
+        {
+          "id": "l3",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 550
+        },
+        {
+          "id": "l4",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 600
+        },
+        {
+          "id": "l5",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 650
+        },
+        {
+          "id": "l6",
+          "kind": "laser",
+          "xM": 0.05,
+          "yM": 0.015,
+          "angleDeg": 0,
+          "rayCount": 1,
+          "wavelengthNm": 700
+        },
+        {
+          "id": "prism",
+          "kind": "prism",
+          "xM": 0.3,
+          "yM": 0,
+          "angleDeg": 0,
+          "apexDeg": 45,
+          "heightM": 0.12,
+          "material": "crown"
+        },
+        {
+          "id": "screen",
+          "kind": "screen",
+          "xM": 0.95,
+          "yM": 0.05,
+          "angleDeg": 90,
+          "heightM": 0.4,
+          "widthM": 0.2
+        }
+      ]
+    }
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "White-ray bundle through a crown glass prism; discrete wavelengths fan by Cauchy dispersion, red least deviated. Geometric ray model with labelled Cauchy coefficients, not Maxwell FDTD.",
+    "tags": ["waves", "experiment", "prism-rainbow"],
+    "preset": {
+      "id": "prism-rainbow",
+      "source": "Geometric Snell refraction at a crown-glass prism (apex 45 deg) for 7 wavelengths 400–700 nm with Cauchy n(lambda)=A+B/lambda^2 (A=1.5046, B=0.00420 um^2); blue (400 nm) is deviated most and red (700 nm) least. Ray trace deviation compared with analytic prism formula ±5%.",
+      "epoch": "bench/tank-scale idealised",
+      "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+      "timeScale": "1 s sim = 1 s real at 1×",
+      "massScale": "kg (SI)",
+      "notesEn": "White-ray bundle through a crown glass prism; discrete wavelengths fan by Cauchy dispersion, red least deviated. Geometric ray model with labelled Cauchy coefficients, not Maxwell FDTD.",
+      "notesFa": "بستهٔ پرتو سفید از منشور شیشهٔ کراون؛ طول‌موج‌های گسسته با پاشندگی کوشی بادبزن می‌شوند و قرمز کمترین انحراف را دارد. مدل پرتو هندسی با ضرایب کوشی برچسب‌دار، نه FDTD ماکسول."
+    }
+  }
+}

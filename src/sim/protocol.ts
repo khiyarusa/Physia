@@ -3,6 +3,7 @@ import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, ProbeIR, SceneDocument } from './ir';
 import type { MechanicsDiagnostics, StepEvents } from './solvers';
+import type { WaveDiagnostics } from './waves/solver';
 
 export type WorkerRequest =
   | { readonly type: 'load'; readonly doc: SceneDocument; readonly fastForwardStep?: number }
@@ -46,6 +47,7 @@ export interface WorkerStateReply {
   readonly diagnostics?: MechanicsDiagnostics | null;
   readonly gravity?: GravityDiagnostics | null;
   readonly fluid?: FluidDiagnostics | null;
+  readonly wave?: WaveDiagnostics | null;
   readonly entities?: readonly EntityIR[];
 }
 

@@ -54,6 +54,11 @@ const LazyFluidsLab = lazy(async () => {
   return { default: module.FluidsLab };
 });
 
+const LazyWavesLab = lazy(async () => {
+  const module = await import('./WavesLab');
+  return { default: module.WavesLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -159,6 +164,11 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const isFluidsLab =
     new URLSearchParams(window.location.search).get('lab') === 'fluids' ||
     (simScene ?? '').startsWith('fluid');
+  const isWavesLab =
+    new URLSearchParams(window.location.search).get('lab') === 'waves' ||
+    new URLSearchParams(window.location.search).get('lab') === 'optics' ||
+    (simScene ?? '').startsWith('wave') ||
+    (simScene ?? '').startsWith('optics');
   const isRenderDemo =
     simScene === 'hero' ||
     simScene === 'bench-instancing' ||
@@ -266,6 +276,8 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
             <LazyGravityLab capabilities={capabilities} />
           ) : isFluidsLab ? (
             <LazyFluidsLab capabilities={capabilities} />
+          ) : isWavesLab ? (
+            <LazyWavesLab capabilities={capabilities} />
           ) : route === 'play' ? (
             isRenderDemo ? (
               <LazyPlayLab capabilities={capabilities} />

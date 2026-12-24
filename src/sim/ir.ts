@@ -309,6 +309,122 @@ export interface FluidEnvIR {
   readonly notes?: { readonly fa?: string; readonly en?: string };
 }
 
+export interface WaveSourceIR {
+  readonly id: string;
+  readonly kind: 'point' | 'line';
+  readonly xM: number;
+  readonly yM: number;
+  readonly lengthM?: number;
+  readonly angleDeg?: number;
+  readonly frequencyHz: number;
+  readonly amplitude: number;
+  readonly phaseRad: number;
+  readonly randomPhase?: boolean;
+  readonly enabled?: boolean;
+}
+
+export interface WaveBarrierIR {
+  readonly xM: number;
+  readonly slitCount: number;
+  readonly slitWidthM: number;
+  readonly slitSpacingM: number;
+}
+
+export interface WaveTankIR {
+  readonly sizeM: number;
+  readonly gridSize?: number;
+  readonly waveSpeedMps: number;
+  readonly damping?: number;
+  readonly absorbing?: boolean;
+  readonly reflective?: boolean;
+  readonly sources?: readonly WaveSourceIR[];
+  readonly barrier?: WaveBarrierIR | null;
+}
+
+export interface WaveStringIR {
+  readonly lengthM: number;
+  readonly tensionN: number;
+  readonly densityKgM: number;
+  readonly endMode?: 'fixed-fixed' | 'fixed-free';
+  readonly harmonic?: number;
+  readonly amplitude?: number;
+  readonly driven?: boolean;
+  readonly driveFrequencyHz?: number;
+  readonly damping?: number;
+}
+
+export interface WaveMembraneIR {
+  readonly sizeM: number;
+  readonly waveSpeedMps: number;
+  readonly modeM: number;
+  readonly modeN: number;
+}
+
+export interface WaveOpticsComponentIR {
+  readonly id: string;
+  readonly kind:
+    | 'laser'
+    | 'source'
+    | 'lens-convex'
+    | 'lens-concave'
+    | 'mirror-plane'
+    | 'mirror-concave'
+    | 'mirror-convex'
+    | 'prism'
+    | 'slab'
+    | 'aperture'
+    | 'screen'
+    | 'shutter'
+    | 'sensor';
+  readonly xM: number;
+  readonly yM: number;
+  readonly angleDeg: number;
+  readonly focalM?: number;
+  readonly apertureM?: number;
+  readonly thicknessM?: number;
+  readonly heightM?: number;
+  readonly widthM?: number;
+  readonly apexDeg?: number;
+  readonly material?: string;
+  readonly wavelengthNm?: number;
+  readonly rayCount?: number;
+  readonly coneDeg?: number;
+  readonly enabled?: boolean;
+}
+
+export interface WaveOpticsIR {
+  readonly wavelengthNm?: number;
+  readonly rayCount?: number;
+  readonly fresnelSplit?: boolean;
+  readonly maxBounces?: number;
+  readonly maxRays?: number;
+  readonly components: readonly WaveOpticsComponentIR[];
+}
+
+export interface WaveSoundIR {
+  readonly mode: 'doppler' | 'beats' | 'resonance';
+  readonly frequencyHz: number;
+  readonly secondFrequencyHz?: number;
+  readonly waveform?: 'sine' | 'square' | 'sawtooth';
+  readonly sourceSpeedMps?: number;
+  readonly observerSpeedMps?: number;
+  readonly temperatureC?: number;
+  readonly tubeLengthM?: number;
+  readonly sourceX?: number;
+  readonly observerX?: number;
+  readonly autoMove?: boolean;
+}
+
+export interface WaveEnvIR {
+  readonly mode: 'ripple' | 'string' | 'membrane' | 'optics' | 'sound';
+  readonly tank?: WaveTankIR;
+  readonly string?: WaveStringIR;
+  readonly membrane?: WaveMembraneIR;
+  readonly optics?: WaveOpticsIR;
+  readonly sound?: WaveSoundIR;
+  readonly notes?: { readonly fa?: string; readonly en?: string };
+}
+
 export interface CameraIR {
   target: Vec3;
   distance: number;
@@ -377,6 +493,7 @@ export interface SceneDocument {
   lab: string;
   gravity?: GravityEnvIR;
   fluid?: FluidEnvIR;
+  wave?: WaveEnvIR;
   groups?: GroupIR[];
   logic?: LogicNodeIR[];
   wires?: WireIR[];

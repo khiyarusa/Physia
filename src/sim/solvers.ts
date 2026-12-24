@@ -5,6 +5,7 @@ import type { SimCommand } from './commands';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, SceneDocument } from './ir';
+import type { WaveDiagnostics } from './waves/solver';
 
 export const STATE_STRIDE = SIM_CONFIG.worker.stateStride;
 
@@ -63,6 +64,9 @@ export interface Solver {
   readGravityDiagnostics?(): GravityDiagnostics;
   /** Optional fluid diagnostics (particles, heightfield, reduced models). */
   readFluidDiagnostics?(): FluidDiagnostics;
+  /** Optional wave/optics diagnostics. */
+  readWaveDiagnostics?(): WaveDiagnostics;
+  setWaveToolEnabled?(id: string, enabled: boolean): boolean;
   setFluidToolEnabled?(id: string, enabled: boolean): boolean;
   setFluidToolRate?(id: string, ratePerSec: number): boolean;
   /** Optional field-emitter/logic hooks (Rapier sandbox objects). */
