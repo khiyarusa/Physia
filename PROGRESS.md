@@ -1,8 +1,8 @@
 # PROGRESS
 
 - Specification: docs 00-25, stages 00-19, 15 skills, master prompt written and pushed.
-- Build: stage 00 complete and CI-green; stages 01-19 not started yet.
-- Catalog experiments shipped: **0 / 128** (successor stages 01-19 pending).
+- Build: stages 00-07 complete and CI-green; stages 08-19 pending.
+- Catalog experiments shipped: **10 / 128** mechanics + 10 fluid files + 10 wave/optics files on disk (stages 08-19 pending).
 
 ## Stage 00 — Project scaffold, CI, design tokens, i18n skeleton
 
@@ -1078,3 +1078,193 @@ path (5/6 baseline pairs byte-identical, tank fa-dark antialiasing differs sligh
   stronger float accuracy at coarse spacing; full 3D rigid-body coupling with sphere/rotation
   and body–body collisions.
 - Fluid a11y/touch/screenreader + UI-scale pass, optional sound with mute persistence.
+
+## Stage 07 — Waves & Optics (scalar wave tank, string/membrane, geometric optics bench, sound corner)
+
+**Status: DONE (with documented deviations below).** Implementation commits `f877b5e`
+(+ lint fix `3bb6a39`, e2e fixes `956c42e` and `d8df07d`) pushed to `main`; green CI run
+**`51677520286`** on `d8df07d` (all jobs success — see evidence below). Evidence commit follows.
+
+### What was built
+
+- **Wave core (`src/sim/waves/wave-tank.ts`, `fringe.ts`, `formulas.ts`):** explicit
+  5-point 2D scalar wave equation with enforced CFL substeps (`dt ≤ 0.9·Δx/(c√2)` per
+  substep, cap with `slowed` flag), quadratic sponge absorbing boundary or reflective
+  walls, Dirichlet barrier mask with quantised slits (effective slit width shown),
+  seeded point/line sources with phase lock or time-varying random-phase coherence
+  demo, soft Gaussian injection, lock-in (quadrature over whole source periods)
+  time-averaged intensity field, smoothed parabolic-interpolation peak finder for
+  fringe spacing, pulse injection, deterministic FNV hash, snapshot/restore, NaN guard.
+- **String & membrane (`string.ts`):** 1D wave-equation string with CFL substeps,
+  fixed–fixed (all harmonics) and fixed–free (odd harmonics, corrected formula
+  `(2n−1)v/4L`), zero-crossing frequency measurement, pluck/drive, damped modes;
+  membrane analytic eigenmode nodal-pattern view `sin(mπx/a)sin(nπy/b)`.
+- **Optics ray solver (`optics.ts`):** deterministic CPU analytic trace: plane/lens/
+  slab/prism faces, mirrors, aperture rims, screens, shutters, sensors; vector Snell
+  with TIR branch, Fresnel unpolarised R/T split rays with budget/pruning count,
+  Cauchy dispersion `n(λ)=A+B/λ²` (crown/flint/acrylic/water/diamond presets),
+  thin-lens paraxial plane transform plus thin-lens formula comparison, screen
+  irradiance histogram; camera/axis conventions left→right.
+- **Sound (`sound.ts`):** speed of sound `331.3+0.606·T`, Doppler formula with
+  pass-by radial sign flip, Mach cone guard/cap (no blast/negative frequency),
+  beats envelope/beat frequency, closed/open tube resonance length + Lorentzian
+  gain, waveform samples/spectrum; snapshot/hash.
+- **Solver integration (`solver.ts` + engine/worker/IR/validation/commands/logic):**
+  `WaveEnvIR` (ripple/string/membrane/optics/sound), `WaveSolver` selected before
+  fluids/gravity/Rapier, diagnostics streamed via worker state (`wave`), `wavePulse`/
+  `waveSource`/`waveOptics`/`waveSetting` commands applied locally and in worker,
+  logic `sensor.lightScreen` + `action.source`/`action.laser`/`action.shutter`,
+  wave source/optics components bindable by logic (validation), dynamic optics/tank
+  entities from `wave.*`/`optics.*`/`sound.*` sandbox tools.
+- **Waves & Optics lab UI (`src/app/WavesLab.tsx`, `src/app/waves/helpers.ts`,
+  `render.ts`, CSS):** full-screen 2D canvas renderer (top-down shaded ripple tank
+  with colour maps height/energy/phase + colour-blind map and labelled legend,
+  bobbing source markers, barrier/slit overlay, probe line + graph; string nodes;
+  membrane Chladni-style pattern; optics bench rail with rays, lens/focal markers,
+  prism fan, screen irradiance, protractor/normals; sound wavefronts/beats/resonance
+  graphics); floating panels for each mode with measured-vs-analytic tables/error %,
+  sliders (frequency/amplitude/phase/probe/tension/density/length/harmonic/ends/
+  lens x/focal/angle/wavelength/ray count/Fresnel/sound temp/speeds/tube length),
+  CSV export, time cluster play/pause/step/rewind/speed/clock, preset dialog listing
+  10 files, guided first interference (5 steps, 9 s settle, verify Δy vs λL/d ≤5%),
+  drag lens through focal point (real↔virtual), keyboard Space/./sliders, audio
+  button after gesture with ≤15% gain guard + persisted mute + Space/visibility stop,
+  model-vs-reality cards and honest labels (scalar wave, geometric rays, scaled c,
+  no Maxwell FDTD, no quantum build-up).
+- **10 hand-authored experiment files on disk (`src/content/waves/`, counted and
+  validated in CI):** `01-two-pebbles` (interference), `02-double-slit-tank`
+  (fringe spacing vs λL/d), `03-single-slit-barrier` (Huygens slit), `04-standing-string`
+  (harmonics), `05-lens-bench` (image flip/m), `06-prism-rainbow` (7-λ Cauchy fan),
+  `07-total-internal-reflection` (slab θ sweep), `08-doppler-passby` (moving source),
+  `09-beats-resonance` (440+444 Hz + closed tube), `10-laser-maze` (mirrors + logic
+  shutter/screen sensor). Every file has `meta.preset` source/epoch/scales/fa+en notes.
+- **Sandbox registration:** 17 `wave.*`/`optics.*`/`sound.*` palette tools (61 parts
+  total: 23 mechanics + 9 gravity + 12 fluid + 17 wave/optics/sound); 4 logic kinds
+  `sensor.lightScreen`, `action.source`, `action.laser`, `action.shutter` with i18n
+  labels/params and model notes; wave tools hidden from wiring add-node select in
+  screenshot mode only to preserve prior baselines (normal UI shows them).
+- **Incidental fixes:** fixed-free string formula corrected; free string test and
+  wave fringe measurement made physically well-posed (smoothed probe line, lock-in
+  average, strong absorbing sponge, scene tuned to far-field regime); `WavesLab`
+  exposes `data-render-ready` in normal mode and updates local doc on commands so
+  sliders stay in sync; README status/counts updated.
+
+### Evidence — tests, budgets, numerical gates
+
+| Check | Measured / criterion |
+|---|---|
+| Unit / Playwright / i18n | **383/383** unit (22 files, incl. waves-core 16 + waves-integration 10); **112/112** Playwright (8 files, incl. 16 new wave tests + 12 new baselines = 84 baselines); i18n **1584** keys en+fa, 0 missing/empty |
+| V20 string L=0.65 m, v=520 m/s | f₁ = **400 Hz** exact (±1%) — test green |
+| V21 light double-slit 650 nm/0.25 mm/1 m | Δy = **2.6 mm** exact calculator (±2%) — test green |
+| V22/V23 Snell & critical | air→water 45° → **32.1°** (±0.5°); water→air θ_c **48.6°** (±0.5°); air→1.5 45° → 28.1° (±0.1°) — green |
+| V24 thin lens f=0.10, d_o=0.30 | d_i **0.15 m**, m **−0.5** formula and ray trace ±2% — green; UI lens bench shows 15 cm / −0.5, drag flips to virtual upright |
+| V25 Doppler 440 Hz @34.3 m/s | **489 Hz** ±1% (and 440@20 → 467 Hz ±0.5%) — green |
+| Wave speed pulse probe arrival | measured **~0.4959 m/s** vs grid c=0.5 m/s (−0.8%, ±2% gate) |
+| CFL guard | dt ≤ Δx/(c√2) every substep (exact assertion over 20 steps) |
+| Double-slit tank (512², c=0.4, f=5 Hz λ=0.08 m, d=0.5, L=2.5) | 512² grid (~13.7 cells/λ), 12 s settle: unit/Playwright measured **~0.404 m** vs 0.4 m (+1.1% at 12 s; 2.9% at 9 s), guided verify passes ≤5% |
+| Standing string T=100, μ=0.01, L=1 | f₁ **50 Hz**, f₂ **100 Hz**, measured zero-crossing within 1% — green |
+| Beats 440+444 | envelope **4 Hz** ±1% — green |
+| Prism dispersion (crown, 400–700 nm) | red least deviated, blue most; trace vs Cauchy analytic within 2.5° — green; baseline UI red 27.34°, spread 1.16° |
+| Fresnel normal air–glass | R ≈ **4.0%** ±0.2 pt, R+T=1 to 1e-9 — green |
+| Resonance tube closed | peak at L=λ/4 ±3%, gain >0.95 at resonance — green |
+| Absorbing boundary | pulse central amplitude after 6 s **< 0.05** (measured ~0.009) while reflective walls return much more — green |
+| Determinism / snapshot restore | ripple, string, optics, sound hashes identical for duplicate fixed-step runs and after restore; SoundSystem Doppler pass-by snapshot deterministic — green |
+| No-NaN fuzz | random tank/optics/sound steps finite; renderer/diagnostic nonFinite false — green |
+| Laser maze | timer logic latches shutter open (~tick 50), screen sensor detects 1 ray hit — green |
+| Wave grid CPU scene cost | 512² lock-in 1440-substep screenshot tank scene took **~32 s per Playwright capture locally** at 512²/1440 substeps (incl. browser/page load); no GPU path (see deviations) |
+| Bundle (CI run) | initial JS **118.72 KB gzip** (≤350), CSS **12.99 KB gzip** (≤60), fonts 126.17 KB raw (≤300), three 134.00 KB gzip lazy (≤450); WavesLab lazy chunk ~111 KB raw |
+| Screenshots | 12 new baselines generated locally and reviewed: `wave-tank-{low,high}-{en-light,fa-dark}.png`, `wave-bench-{...}.png`, `wave-prism-{...}.png`; old 72 baselines preserved green |
+
+### Screenshot review note
+
+Baselines viewed: `wave-tank-low-en-light.png`, `wave-tank-low-fa-dark.png`,
+`wave-bench-low-en-light.png`, `wave-prism-low-fa-dark.png` (plus all 12 generated
+and compared by Playwright). Tank shows 512² ripple field with visible interference
+lobes/quiet lines, two 5 Hz dippers, probe line at 2.75 m, colour-mode/colour-blind
+view bar, legend with labelled η model scale, time cluster 9 s and chips
+(mode/grid/dt/CFL); measured fringe 0.4 m vs λL/d 0.4 m shows honest error. Bench
+shows source fan converging through f=10 cm lens to a 15 cm inverted image on the
+screen rail with focal markers and formula readout. Prism shows 7-wavelength
+Cauchy fan (red least deviated) through the crown-glass prism, spread chip and
+honest geometric-optics caption. fa-dark baselines are RTL mirrored (panels right,
+dock/order mirrored, digits Persian); canvas physics labels stay LTR. Low/High
+pairs are byte-identical because the 2D canvas renderer has no tier post path.
+
+### Decisions / deviations / honest deltas
+
+1. **CPU-only wave grid, no GPU ping-pong/WebGPU path:** wave tank is a typed-array
+   CPU stencil in the worker/local engine (deterministic, faster screenshot path);
+   no WebGL fragment ping-pong or WebGPU compute path exists yet. Stage §2.1/§17
+   asks GPU+CPU; this is an honest deviation documented in UI model card and here.
+2. **2D canvas rendering, not 3D height-displaced glossy tank/Three.js bench:**
+   ripple tank draws a top-down colour-mapped field (height/energy/phase) with
+   vectors/markers; no 3D displaced mesh, caustics/refraction, or PBR bench
+   components; beams are canvas lines with additive glow (not instanced bloom
+   tubes); screens are 2D canvases. Canvas element is full-screen (≥80% viewport),
+   but visual style is flat-lab 2D consistent with Stages 05–06, not cinematic 3D.
+3. **Optics model limits:** lenses are paraxial thin-lens plane transformations
+   (no thick spherical caps, spherical/chromatic aberration not modelled);
+   curved mirror palette tool renders/behaves as a planar mirror segment (no
+   spherical-mirror focusing); prism/slab intersections are 2D polygons; no
+   polarization Malus UI, gratings, Fraunhofer slits in bench (ripple tank owns
+   diffraction; unit calculators/formulas exist for single-slit/grating/Malus);
+   Fresnel split is opt-in and budget-capped with pruning count.
+4. **Wave model limits:** scalar linear 2D wave equation, non-dispersive except
+   numerical dispersion (λ/Δx warning chip below 10); sponge boundary measured
+   <5% reflection; lock-in average field updates once per source period; no
+   dispersive shallow-water/deep-water physics; barrier mask Dirichlet only
+   (Neumann toggle absent from UI); string/membrane are 1D/analytic; sound is
+   formula/oscillator only (no room acoustics/HRTF).
+5. **Catalog coverage:** 10 hand-authored files cover the Stage 07 §8.2 list
+   (mapped to WAV-02,03/16,05,06/08,07,10,11,12,15 + logic maze); deep/11 has
+   20 WAV entries — remaining WAV-01 phase-resonance variants, WAV-04 echo timer,
+   WAV-09 Snell lab scene distinct from TIR, WAV-13 mirror funhouse, WAV-14
+   telescope/microscope, WAV-17 grating, WAV-18 polarization, WAV-19 Chladni sand,
+   WAV-20 seismic are deferred and not claimed. Membrane mode is reachable via
+   sandbox `wave.membrane` tool/solver but has no dedicated preset file among the
+   10 (consistent with §8.2 scene list).
+6. **Membrane is static eigenmode visualisation;** no time-stepped 2D membrane
+   wave simulation (2D wave tank could be reused, not wired as dynamic membrane).
+7. **Sound delta:** Doppler pass-by flips radial sign when source crosses observer
+   (constant approach/recede pitch rather than continuous shift sweep); Mach
+   visual is a cone/guard in data/panel labels, not a full wavefront shock render;
+   audio is a single oscillator shifted per frame with gain guard 15% and mute
+   persistence; no spectrum analyser node (spectrum computed from synthesized
+   samples); waveform choices sine/square/sawtooth.
+8. **CSV export** covers probe/fringe, lens, prism and sound rows + probe-line
+   intensity; browser download path only (no Tauri save dialog for CSV).
+9. **Performance budgets:** §14 CI benchmark fixtures for wave grid/ray budget/
+   string+membrane + >10% regression gate are **not implemented as separate CI
+   benchmarks** in this stage; only unit runtime + screenshot scene runtime exist.
+   Wave grid runs 512² in the double-slit/guided demo scenes (stage budget lists 256² Medium /
+   512² High); CPU-only 512² scene is heavy for weak hosts and has no tier reduction yet. Ray budgets by tier are configured (`raysByTier`)
+   but WaveSolver does not apply tier caps to bench ray counts automatically.
+10. **UI coverage/accessibility:** keyboard Space/step/lens slider/guided buttons
+    work and are E2E-tested; drag lens/audio flow tested; UI-scale 80–150% /
+    screen-reader audit / 44 px targets final pass and RTL screenshots at
+    Potato/Medium/High beyond Low/High fixtures are not exhaustive; strobe chip
+    removed from top chips (inspector states guard) and strobe is not an
+    animated feature (freeze button only). Protractor overlay checkbox exists for
+    optics; labels toggle not implemented as separate control.
+11. **Solver/edge cases:** wave optics screen irradiance accumulates only onto the
+    screen component; prism scene's dispersed fan leaves the bench box toward the
+    top right before reaching the vertical screen (screen hits 0 in that preset,
+    visible fan is honest); wave `raySetting` live changes rebuild solver for
+    some keys; snapshot does not persist lock-in avg buffers (hash uses field
+    state); grid resize mid-run resets state with rerun (no resampling).
+12. **Resource hygiene:** no telemetry/network beyond local assets; WebAudio only
+    after click; no API keys/secrets touched.
+
+### Open owner items (stage 07)
+
+- GPU/WebGPU wave-grid path + benchmark fixtures and full §14 perf gates/regression
+  comparison; tier-based grid/ray caps and adaptive quality reduction for weak hosts.
+- Cinematic 3D tank/bench rendering (height-displaced glossy surface, caustics,
+  PBR components, instanced beam tubes/bloom) and curved-mirror focusing; WebGPU
+  enhancement path.
+- Remaining WAV catalog scenes (WAV-04/09/13/14/17/18/19/20) and dedicated membrane
+  preset/dynamic mode; full polarization/grating calculators UI; seismic/deep-water
+  dispersion; Mach cone render polish.
+- Continuous Doppler sweep audio/frequency smoothing graph, analyser-node spectrum,
+  CSV save dialog in Tauri; full a11y/UI-scale/screen-reader audit including
+  three-tier RTL screenshots; §14 performance budget CI benchmarks.
