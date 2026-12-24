@@ -85,6 +85,8 @@ export default tseslint.config(
   {
     files: [
       'src/config/**/*.ts',
+      'src/sim/**/*.ts',
+      'src/app/SimLab.tsx',
       'src/design/tokens.ts',
       'tests/**/*.{ts,tsx}',
       'vite.config.ts',

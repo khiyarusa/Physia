@@ -8,8 +8,8 @@ import {
   SRGBColorSpace,
   Scene,
   TubeGeometry,
-  CatmullRomCurve3,
   Vector3,
+  CatmullRomCurve3,
   WebGLRenderer,
   type Material,
   type ShaderMaterial,
@@ -911,6 +911,18 @@ export function createRenderer(options: RendererOptions): RendererHandle {
     },
     getCanvas() {
       return canvas;
+    },
+    projectToScreen(point) {
+      if (typeof point[0] !== 'number' || !Number.isFinite(point[0] + point[1] + point[2])) {
+        return null;
+      }
+      camera.updateMatrixWorld();
+      const vector = new Vector3(point[0], point[1], point[2]).project(camera);
+      return {
+        x: (vector.x * RENDER_CONFIG.math.easeHalf + RENDER_CONFIG.math.easeHalf) * widthPx,
+        y: (-vector.y * RENDER_CONFIG.math.easeHalf + RENDER_CONFIG.math.easeHalf) * heightPx,
+        visible: vector.z > -1 && vector.z < 1,
+      };
     },
   };
 

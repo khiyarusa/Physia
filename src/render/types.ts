@@ -139,4 +139,7 @@ export interface RendererHandle {
   isAttractIdle(): boolean;
   setSelectedForDof(id: string | null): void;
   getCanvas(): HTMLCanvasElement;
+  projectToScreen(
+    point: readonly [number, number, number],
+  ): { readonly x: number; readonly y: number; readonly visible: boolean } | null;
 }

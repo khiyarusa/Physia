@@ -30,6 +30,11 @@ const LazyPlayLab = lazy(async () => {
   return { default: module.PlayLab };
 });
 
+const LazySimLab = lazy(async () => {
+  const module = await import('./SimLab');
+  return { default: module.SimLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -125,6 +130,10 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   }, [language, updateSettings]);
 
   const isFirstRun = hydrated && !confirmed;
+  const simScene =
+    readScreenshotParams(window.location.search).scene ??
+    new URLSearchParams(window.location.search).get('demo');
+  const isSimDemo = simScene === 'projectile' || simScene === 'spring';
   const suggestedTier = guessInitialTier(toTierProbe(capabilities));
   const nextLanguageLabel = language === 'fa' ? t('language.switchToEn') : t('language.switchToFa');
 
@@ -222,7 +231,11 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
             </div>
           }
         >
-          <LazyPlayLab capabilities={capabilities} />
+          {isSimDemo ? (
+            <LazySimLab capabilities={capabilities} />
+          ) : (
+            <LazyPlayLab capabilities={capabilities} />
+          )}
         </Suspense>
       ) : (
         <RouteShell route={route} capabilities={capabilities} />

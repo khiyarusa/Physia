@@ -1,0 +1,457 @@
+import { SIM_CONFIG } from '../config/sim';
+import { applyCommand, type SimCommand } from './commands';
+import { interpolateTransforms, type SimTransform } from './interpolation';
+import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
+import { SnapshotRing, type SnapshotEntry } from './snapshots';
+import { AnalyticSolver, STATE_STRIDE, type StepEvents } from './solvers';
+import type { SceneDocument } from './ir';
+
+export interface AdvanceResult {
+  readonly steps: number;
+  readonly droppedMs: number;
+  readonly alpha: number;
+  readonly simTime: number;
+  readonly stepIndex: number;
+  readonly hash: string;
+  readonly events: StepEvents;
+}
+
+export interface EngineStateBuffers {
+  readonly stepIndex: number;
+  readonly simTime: number;
+  readonly alpha: number;
+  readonly prev: Float64Array;
+  readonly curr: Float64Array;
+  readonly droppedMs: number;
+  readonly hash: string;
+}
+
+export interface BranchMarker {
+  readonly atStep: number;
+  readonly truncatedFromStep: number;
+}
+
+interface PreBranchTip {
+  readonly bytes: Uint8Array;
+  readonly stepIndex: number;
+  readonly simTime: number;
+}
+
+export class SimulationEngine {
+  private doc: SceneDocument;
+  private solver = new AnalyticSolver();
+  private snapshots: SnapshotRing;
+  private probes: ProbeManager;
+  private sortedEntities: SceneDocument['entities'];
+  private accumulator = 0;
+  private _paused = false;
+  private _timeScale: number;
+  private _stepIndex = 0;
+  private droppedMs = 0;
+  private events: StepEvents;
+  private snapNextFrame = true;
+  private rewound = false;
+  private preBranchTip: PreBranchTip | null = null;
+  private branchMarkers: BranchMarker[] = [];
+  private prevScratch = new Float64Array(0);
+  private currScratch = new Float64Array(0);
+  private lastHash = '';
+
+  constructor(doc: SceneDocument) {
+    this.doc = doc;
+    this._timeScale = doc.environment.timeScaleDefault;
+    this.sortedEntities = [...doc.entities].sort((a, b) =>
+      a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+    );
+    this.solver.init(doc);
+    this.events = this.emptyEvents();
+    this.snapshots = new SnapshotRing(this.solver.snapshot().byteLength);
+    this.probes = new ProbeManager(this.sortedEntities);
+    this.probes.configure(doc.probes);
+    this.prevScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
+    this.currScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
+    this._stepIndex = 0;
+    this.lastHash = this.solver.hash();
+    this.captureSnapshot();
+  }
+
+  private emptyEvents(): StepEvents {
+    return {
+      contacts: [],
+      jointBreaks: [],
+      sleeps: [],
+      wakes: [],
+      missionSignals: {},
+      nonFinite: [],
+    };
+  }
+
+  private get dt(): number {
+    return 1 / this.doc.environment.dtHz;
+  }
+
+  private get snapshotIntervalSteps(): number {
+    return Math.max(1, Math.round(SIM_CONFIG.snapshots.intervalSimSec * this.doc.environment.dtHz));
+  }
+
+  private simTime(): number {
+    return this._stepIndex * this.dt;
+  }
+
+  private captureSnapshot(): void {
+    const bytes = this.solver.snapshot();
+    const entry: SnapshotEntry = {
+      stepIndex: this._stepIndex,
+      simTime: this.simTime(),
+      bytes,
+      rngState: this.solver.rngState(),
+      hash: this.lastHash,
+    };
+    this.snapshots.capture(entry);
+  }
+
+  document(): SceneDocument {
+    return this.doc;
+  }
+
+  paused(): boolean {
+    return this._paused;
+  }
+
+  setPaused(paused: boolean): void {
+    this._paused = paused;
+  }
+
+  timeScale(): number {
+    return this._timeScale;
+  }
+
+  setTimeScale(timeScale: number): void {
+    this._timeScale = Math.min(
+      SIM_CONFIG.limits.maxTimeScale,
+      Math.max(SIM_CONFIG.limits.minTimeScale, timeScale),
+    );
+  }
+
+  stepIndex(): number {
+    return this._stepIndex;
+  }
+
+  time(): number {
+    return this.simTime();
+  }
+
+  alpha(): number {
+    return Math.min(1, Math.max(0, this.accumulator / this.dt));
+  }
+
+  hash(): string {
+    return this.lastHash;
+  }
+
+  snapshotStats() {
+    return this.snapshots.stats();
+  }
+
+  snapshotRing(): SnapshotRing {
+    return this.snapshots;
+  }
+
+  probeManager(): ProbeManager {
+    return this.probes;
+  }
+
+  branchHistory(): readonly BranchMarker[] {
+    return this.branchMarkers;
+  }
+
+  private commitBranchIfNeeded(): void {
+    if (!this.rewound) {
+      return;
+    }
+    const truncatedFrom = this.preBranchTip?.stepIndex ?? this._stepIndex;
+    this.snapshots.truncateAfter(this._stepIndex);
+    this.branchMarkers.push({ atStep: this._stepIndex, truncatedFromStep: truncatedFrom });
+    this.rewound = false;
+  }
+
+  private sampleProbes(): void {
+    this.solver.readState(this.currScratch);
+    this.probes.sampleStep(this.currScratch, this.simTime(), this.dt, this.doc.environment.gravity);
+  }
+
+  private doStep(dt: number): void {
+    this.commitBranchIfNeeded();
+    const events = this.solver.step(dt);
+    if (events.nonFinite.length > 0) {
+      this.events = { ...this.events, nonFinite: [...this.events.nonFinite, ...events.nonFinite] };
+    }
+    this._stepIndex += 1;
+    this.lastHash = this.solver.hash();
+    this.sampleProbes();
+    if (this._stepIndex % this.snapshotIntervalSteps === 0) {
+      this.captureSnapshot();
+    }
+  }
+
+  advance(realDtMs: number, timeScale?: number): AdvanceResult {
+    if (timeScale !== undefined) {
+      this.setTimeScale(timeScale);
+    }
+    if (this._paused) {
+      return {
+        steps: 0,
+        droppedMs: 0,
+        alpha: this.alpha(),
+        simTime: this.simTime(),
+        stepIndex: this._stepIndex,
+        hash: this.lastHash,
+        events: this.emptyEvents(),
+      };
+    }
+    const dt = this.dt;
+    const clampedFrame = Math.min(
+      SIM_CONFIG.frame.maxDtMs,
+      Math.max(0, Number.isFinite(realDtMs) ? realDtMs : 0),
+    );
+    this.accumulator += (clampedFrame / 1000) * this._timeScale;
+    const maxSteps = Math.ceil(
+      (SIM_CONFIG.frame.maxStepsBaseAt120Hz * this._timeScale * this.doc.environment.dtHz) /
+        SIM_CONFIG.frame.baseHz,
+    );
+    let steps = 0;
+    while (this.accumulator >= dt && steps < maxSteps) {
+      this.doStep(dt);
+      this.accumulator -= dt;
+      steps += 1;
+    }
+    let droppedMs = 0;
+    if (steps === maxSteps && this.accumulator > dt) {
+      droppedMs = (this.accumulator - dt) * 1000;
+      this.accumulator = dt;
+    }
+    this.droppedMs = droppedMs;
+    const events = this.events;
+    this.events = this.emptyEvents();
+    return {
+      steps,
+      droppedMs,
+      alpha: this.alpha(),
+      simTime: this.simTime(),
+      stepIndex: this._stepIndex,
+      hash: this.lastHash,
+      events,
+    };
+  }
+
+  stepOnce(): AdvanceResult {
+    this.doStep(this.dt);
+    this.accumulator = 0;
+    this.snapNextFrame = true;
+    const events = this.events;
+    this.events = this.emptyEvents();
+    return {
+      steps: 1,
+      droppedMs: 0,
+      alpha: 0,
+      simTime: this.simTime(),
+      stepIndex: this._stepIndex,
+      hash: this.lastHash,
+      events,
+    };
+  }
+
+  scrubToStep(targetStep: number): {
+    readonly ok: boolean;
+    readonly stepIndex: number;
+    readonly hash: string;
+  } {
+    const target = Math.max(0, Math.floor(targetStep));
+    const snapshot = this.snapshots.atOrBefore(target);
+    if (!snapshot) {
+      return { ok: false, stepIndex: this._stepIndex, hash: this.lastHash };
+    }
+    if (target < this._stepIndex && this.preBranchTip === null) {
+      this.preBranchTip = {
+        bytes: this.solver.snapshot(),
+        stepIndex: this._stepIndex,
+        simTime: this.simTime(),
+      };
+    }
+    this.solver.restore(snapshot.bytes);
+    this._stepIndex = snapshot.stepIndex;
+    let catchUp = 0;
+    while (this._stepIndex < target && catchUp < SIM_CONFIG.snapshots.maxScrubSteps) {
+      this.solver.step(this.dt);
+      this._stepIndex = this.solver.stepIndexNow();
+      catchUp += 1;
+    }
+    this.lastHash = this.solver.hash();
+    this.accumulator = 0;
+    this.snapNextFrame = true;
+    this.rewound = this._stepIndex < (this.preBranchTip?.stepIndex ?? this._stepIndex);
+    return { ok: this._stepIndex === target, stepIndex: this._stepIndex, hash: this.lastHash };
+  }
+
+  undoBranch(): boolean {
+    if (!this.preBranchTip || this.branchMarkers.length === 0) {
+      return false;
+    }
+    this.solver.restore(this.preBranchTip.bytes);
+    this._stepIndex = this.preBranchTip.stepIndex;
+    this.lastHash = this.solver.hash();
+    this.preBranchTip = null;
+    this.branchMarkers.pop();
+    this.snapNextFrame = true;
+    this.rewound = false;
+    return true;
+  }
+
+  restoreSnapshot(stepIndex: number): boolean {
+    const snapshot = this.snapshots.atOrBefore(stepIndex);
+    if (!snapshot) {
+      return false;
+    }
+    this.solver.restore(snapshot.bytes);
+    this._stepIndex = snapshot.stepIndex;
+    this.lastHash = snapshot.hash;
+    this.accumulator = 0;
+    this.snapNextFrame = true;
+    return true;
+  }
+
+  fastForwardToStep(targetStep: number): void {
+    const target = Math.max(this._stepIndex, Math.floor(targetStep));
+    while (this._stepIndex < target) {
+      this.doStep(this.dt);
+    }
+    this.accumulator = 0;
+    this.snapNextFrame = true;
+  }
+
+  configureProbes(probes: readonly SceneDocument['probes'][number][]): void {
+    this.doc = { ...this.doc, probes: [...probes] };
+    this.probes.configure(probes);
+  }
+
+  takeSnapshot(): { readonly bytes: Uint8Array; readonly stepIndex: number } {
+    const bytes = this.solver.snapshot();
+    this.captureSnapshot();
+    return { bytes, stepIndex: this._stepIndex };
+  }
+
+  reset(): void {
+    this.solver.init(this.doc);
+    this._stepIndex = 0;
+    this.accumulator = 0;
+    this.lastHash = this.solver.hash();
+    this.snapshots.clear();
+    this.captureSnapshot();
+    this.preBranchTip = null;
+    this.branchMarkers = [];
+    this.rewound = false;
+    this.snapNextFrame = true;
+  }
+
+  getStateBuffers(): EngineStateBuffers {
+    this.solver.readState(this.currScratch);
+    this.solver.readPreviousState(this.prevScratch);
+    return {
+      stepIndex: this._stepIndex,
+      simTime: this.simTime(),
+      alpha: this.alpha(),
+      prev: this.prevScratch.slice(),
+      curr: this.currScratch.slice(),
+      droppedMs: this.droppedMs,
+      hash: this.lastHash,
+    };
+  }
+
+  entityIdsInSlotOrder(): readonly string[] {
+    return this.sortedEntities.map((entity) => entity.id);
+  }
+
+  interpolatedTransforms(alpha = this.alpha()): Map<string, SimTransform> {
+    this.solver.readState(this.currScratch);
+    this.solver.readPreviousState(this.prevScratch);
+    const snap = this.snapNextFrame;
+    if (snap) {
+      this.snapNextFrame = false;
+    }
+    return interpolateTransforms(
+      this.prevScratch,
+      this.currScratch,
+      alpha,
+      this.entityIdsInSlotOrder(),
+      snap,
+    );
+  }
+
+  setDocument(doc: SceneDocument): void {
+    this.doc = doc;
+    this.sortedEntities = [...doc.entities].sort((a, b) =>
+      a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+    );
+    this.solver.dispose();
+    this.solver = new AnalyticSolver();
+    this.solver.init(doc);
+    this.probes = new ProbeManager(this.sortedEntities);
+    this.probes.configure(doc.probes);
+    this.snapshots = new SnapshotRing(this.solver.snapshot().byteLength);
+    this.prevScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
+    this.currScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
+    this._stepIndex = 0;
+    this.accumulator = 0;
+    this._timeScale = doc.environment.timeScaleDefault;
+    this.lastHash = this.solver.hash();
+    this.events = this.emptyEvents();
+    this.preBranchTip = null;
+    this.branchMarkers = [];
+    this.rewound = false;
+    this.snapNextFrame = true;
+    this.captureSnapshot();
+  }
+
+  applyCommand(command: SimCommand): { readonly ok: boolean; readonly messageKey: string | null } {
+    const outcome = applyCommand(this.doc, command);
+    if (!outcome.ok || !outcome.doc) {
+      return { ok: false, messageKey: outcome.error?.messageKey ?? 'sim.error.commandFailed' };
+    }
+    const previousDt = this.doc.environment.dtHz;
+    const previousIntegrator = this.doc.environment.integrator;
+    this.doc = outcome.doc;
+    this.sortedEntities = [...outcome.doc.entities].sort((a, b) =>
+      a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+    );
+    this.solver.updateDocument(outcome.doc);
+    this.probes.configure(outcome.doc.probes);
+    if (
+      this.doc.environment.dtHz !== previousDt ||
+      this.doc.environment.integrator !== previousIntegrator
+    ) {
+      this.accumulator = 0;
+      this.snapshots.clear();
+      this.lastHash = this.solver.hash();
+      this.captureSnapshot();
+      this.preBranchTip = null;
+      this.branchMarkers = [];
+      this.rewound = false;
+    }
+    this.snapNextFrame = true;
+    return { ok: true, messageKey: null };
+  }
+
+  dispose(): void {
+    this.solver.dispose();
+  }
+
+  exportCsv(): CsvExportResult {
+    return exportCsv(
+      this.probes,
+      this.doc.name,
+      this.dt,
+      this.doc.environment.integrator,
+      this.doc.environment.seed,
+    );
+  }
+}
