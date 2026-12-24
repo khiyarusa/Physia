@@ -565,23 +565,11 @@ export function GalaxyCanvas({
     const scale = (Math.min(w, h) * 0.455) / maxExtent;
     ctx.globalCompositeOperation = theme === 'dark' ? 'lighter' : 'source-over';
     for (const b of alive) {
-      const x = w / 2 + (b.position[0] / scaleFactor) * scale;
-      const y = h / 2 + (b.position[2] / scaleFactor) * scale;
+      const x = Math.round(w / 2 + (b.position[0] / scaleFactor) * scale);
+      const y = Math.round(h / 2 + (b.position[2] / scaleFactor) * scale);
       ctx.fillStyle = b.color;
-      ctx.globalAlpha = b.kind === 'star' ? 0.95 : 0.78;
-      const radius = b.kind === 'star' ? 2.2 : 1.35;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-      if (b.kind === 'star' && theme === 'dark') {
-        const g = ctx.createRadialGradient(x, y, 0, x, y, 12);
-        g.addColorStop(0, 'rgba(253,230,138,0.45)');
-        g.addColorStop(1, 'rgba(253,230,138,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, 12, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.globalAlpha = 0.88;
+      ctx.fillRect(x - 1, y - 1, 2, 2);
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';

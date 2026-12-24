@@ -15,3 +15,5 @@ tests/screenshots/baselines
 src/assets/fonts
 .github
 .opencode
+
+src/content/gravity/07-galaxy-collision.physia.json

@@ -2979,18 +2979,20 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
         <span>{guidance}</span>
         <span className="sim-badge__sep" aria-hidden="true" />
         <span className="sim-badge__honest">{t('mech.badge.honest')}</span>
-        <button
-          type="button"
-          className="sim-chip-btn mech-gravity-entry"
-          data-testid="open-gravity-lab"
-          onClick={() => {
-            const params = new URLSearchParams(window.location.search);
-            params.set('lab', 'gravity');
-            window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-          }}
-        >
-          {t('mech.lab.gravity')}
-        </button>
+        {!screenshot.active ? (
+          <button
+            type="button"
+            className="sim-chip-btn mech-gravity-entry"
+            data-testid="open-gravity-lab"
+            onClick={() => {
+              const params = new URLSearchParams(window.location.search);
+              params.set('lab', 'gravity');
+              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
+            }}
+          >
+            {t('mech.lab.gravity')}
+          </button>
+        ) : null}
       </div>
 
       {wasmLoading && !screenshot.active ? (
