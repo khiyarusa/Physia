@@ -90,7 +90,7 @@ export class WaveTank {
   avgIntensity: Float32Array;
   private readonly avgRe: Float32Array;
   private readonly avgIm: Float32Array;
-  private avgTime = 0;
+  private avgCount = 0;
   private readonly rng: ReturnType<typeof mulberry32>;
   private sourcePhases = new Map<string, number>();
   private readonly seedVal: number;
@@ -171,6 +171,9 @@ export class WaveTank {
 
   setSources(sources: readonly WaveTankSourceSpec[]): void {
     this.sources = sources.map((s) => ({ ...s }));
+    this.sourcePhases = new Map(
+      this.sources.map((s) => [s.id, s.randomPhase ? this.rng.range(0, Math.PI * 2) : s.phaseRad]),
+    );
     this.resetAverage();
   }
 
@@ -178,7 +181,7 @@ export class WaveTank {
     this.avgIntensity.fill(0);
     this.avgRe.fill(0);
     this.avgIm.fill(0);
-    this.avgTime = 0;
+    this.avgCount = 0;
   }
 
   updateSource(id: string, patch: Partial<WaveTankSourceSpec>): boolean {
@@ -186,6 +189,10 @@ export class WaveTank {
     if (idx < 0) return false;
     const prev = this.sources[idx]!;
     this.sources[idx] = { ...prev, ...patch };
+    if (patch.phaseRad !== undefined) this.sourcePhases.set(id, patch.phaseRad);
+    if (patch.randomPhase !== undefined) {
+      this.sourcePhases.set(id, patch.randomPhase ? this.rng.range(0, Math.PI * 2) : prev.phaseRad);
+    }
     this.resetAverage();
     return true;
   }
@@ -362,7 +369,11 @@ export class WaveTank {
       .filter((src) => src.enabled !== false && src.frequencyHz > 0)
       .reduce((min, src) => Math.min(min, src.frequencyHz), Infinity);
     const demodFreq = Number.isFinite(activeFreq) ? activeFreq : 0;
-    const demodPeriod = demodFreq > 0 ? 1 / demodFreq : 0;
+    const demodTau = demodFreq > 0 ? Math.max(0.4, 2 / demodFreq) : 0.5;
+    const demodSteps = demodFreq > 0 ? Math.max(1, Math.round(1 / (demodFreq * dt))) : 0;
+    const incoherent = this.sources.some(
+      (src) => src.enabled !== false && src.randomPhase === true,
+    );
     for (let s = 0; s < substeps; s += 1) {
       this.inject(this.timeSec);
       const u = this.currentEta;
@@ -391,14 +402,17 @@ export class WaveTank {
           un[idx] = next;
         }
       }
-      // edges
+      // edges: reflective Neumann walls or first-order Mur absorbing boundary
+      const mur = (this.waveSpeedMps * dt - this.cellM) / (this.waveSpeedMps * dt + this.cellM);
       for (let ix = 0; ix < n; ix += 1) {
         if (this.reflective) {
           un[ix] = u[n + ix] ?? 0;
           un[(n - 1) * n + ix] = u[(n - 2) * n + ix] ?? 0;
         } else {
-          un[ix] = 0;
-          un[(n - 1) * n + ix] = 0;
+          un[ix] = (u[n + ix] ?? 0) + mur * ((un[n + ix] ?? 0) - (up[ix] ?? 0));
+          un[(n - 1) * n + ix] =
+            (u[(n - 2) * n + ix] ?? 0) +
+            mur * ((un[(n - 2) * n + ix] ?? 0) - (up[(n - 1) * n + ix] ?? 0));
         }
       }
       for (let iz = 0; iz < n; iz += 1) {
@@ -406,8 +420,10 @@ export class WaveTank {
           un[iz * n] = u[iz * n + 1] ?? 0;
           un[iz * n + n - 1] = u[iz * n + n - 2] ?? 0;
         } else {
-          un[iz * n] = 0;
-          un[iz * n + n - 1] = 0;
+          un[iz * n] = (u[iz * n + 1] ?? 0) + mur * ((un[iz * n + 1] ?? 0) - (up[iz * n] ?? 0));
+          un[iz * n + n - 1] =
+            (u[iz * n + n - 2] ?? 0) +
+            mur * ((un[iz * n + n - 2] ?? 0) - (up[iz * n + n - 1] ?? 0));
         }
       }
       const tmp = this.prevEta;
@@ -420,7 +436,7 @@ export class WaveTank {
       // Lock-in average over whole source periods: accumulate eta·e^{iωt} and
       // publish |complex amplitude|² once per period. This removes the 2ω
       // intensity ripple from the probe line while keeping the steady fringes.
-      if (demodFreq > 0) {
+      if (demodFreq > 0 && !incoherent) {
         const phase = 2 * Math.PI * demodFreq * this.timeSec;
         const cph = Math.cos(phase);
         const sph = Math.sin(phase);
@@ -431,9 +447,9 @@ export class WaveTank {
           re[i] = (re[i] ?? 0) + v * cph;
           im[i] = (im[i] ?? 0) + v * sph;
         }
-        this.avgTime += dt;
-        if (this.avgTime >= demodPeriod - 1e-9) {
-          const norm = 1 / Math.max(1e-9, this.avgTime);
+        this.avgCount += 1;
+        if (this.avgCount >= demodSteps) {
+          const norm = 1 / Math.max(1, this.avgCount);
           for (let i = 0; i < cur.length; i += 1) {
             const rv = (re[i] ?? 0) * norm;
             const iv = (im[i] ?? 0) * norm;
@@ -441,12 +457,13 @@ export class WaveTank {
             re[i] = 0;
             im[i] = 0;
           }
-          this.avgTime = 0;
+          this.avgCount = 0;
         }
       } else {
+        const alpha = Math.min(1, dt / demodTau);
         for (let i = 0; i < cur.length; i += 1) {
           const v = cur[i] ?? 0;
-          avg[i] = (avg[i] ?? 0) + v * v * dt;
+          avg[i] = (avg[i] ?? 0) + (v * v - (avg[i] ?? 0)) * alpha;
         }
       }
     }

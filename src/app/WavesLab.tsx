@@ -49,7 +49,7 @@ const SCREENSHOT_FILES: Readonly<Record<string, string>> = {
   'wave-prism': '06-prism-rainbow.physia.json',
 };
 const SCREENSHOT_STEPS: Readonly<Record<string, number>> = {
-  'wave-tank': 1080,
+  'wave-tank': 1440,
   'wave-bench': 2,
   'wave-prism': 2,
 };
@@ -106,7 +106,7 @@ function buildGuidedScene(): SceneDocument {
       mode: 'ripple',
       tank: {
         sizeM: 3,
-        gridSize: 384,
+        gridSize: 512,
         waveSpeedMps: 0.4,
         damping: 0.015,
         absorbing: true,
@@ -151,15 +151,15 @@ function buildGuidedScene(): SceneDocument {
       preset: {
         id: 'guided',
         source:
-          'Guided first interference in the scalar linear wave tank: two coherent point sources at 5 Hz, c=0.4 m/s (λ=0.08 m), separation d=0.5 m, 384² grid (≈10.2 cells/λ).',
+          'Guided first interference in the scalar linear wave tank: two coherent point sources at 5 Hz, c=0.4 m/s (λ=0.08 m), separation d=0.5 m, 512² grid (≈13.7 cells/λ).',
         epoch: 'tank-scale idealised',
         lengthScale: '1 world unit = 1 m (tank scale)',
         timeScale: '1 s sim = 1 s real at 1×',
         massScale: 'kg (SI)',
         notesFa:
-          'تداخل راهنما در حوضچهٔ موج اسکالر: دو چشمهٔ هم‌فاز ۵ هرتز، c=۰٫۴ متر بر ثانیه (λ=۰٫۰۸ متر)، فاصلهٔ d=۰٫۵ متر و شبکهٔ ۳۸۴²؛ فاصلهٔ نوارها Δy=λL/d. مدل موج اسکالر است نه الکترومغناطیس.',
+          'تداخل راهنما در حوضچهٔ موج اسکالر: دو چشمهٔ هم‌فاز ۵ هرتز، c=۰٫۴ متر بر ثانیه (λ=۰٫۰۸ متر)، فاصلهٔ d=۰٫۵ متر و شبکهٔ ۵۱۲²؛ فاصلهٔ نوارها Δy=λL/d. مدل موج اسکالر است نه الکترومغناطیس.',
         notesEn:
-          'Guided interference in the scalar wave tank: two coherent 5 Hz sources, c=0.4 m/s (λ=0.08 m), d=0.5 m, 384² grid; fringe spacing Δy=λL/d. Scalar wave model, not EM.',
+          'Guided interference in the scalar wave tank: two coherent 5 Hz sources, c=0.4 m/s (λ=0.08 m), d=0.5 m, 512² grid; fringe spacing Δy=λL/d. Scalar wave model, not EM.',
       },
     },
   };
@@ -469,7 +469,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
   const ingest = useCallback((d: WaveDiagnostics, force: boolean) => {
     diagRef.current = d;
     // guided auto-advance when measurement ready
-    if (guidedOnRef.current && guidedStepRef.current === 3 && d.tank && d.tank.timeSec >= 9.0) {
+    if (guidedOnRef.current && guidedStepRef.current === 3 && d.tank && d.tank.timeSec >= 12.0) {
       guidedStepRef.current = 4;
       setGuidedStep(4);
       setGuidedMessage(null);

@@ -120,7 +120,7 @@ describe('stage 07 wave tank solver', () => {
     const x0 = 0.25;
     const yc = sizeM / 2;
     const tank = new WaveTank({
-      gridSize: 384,
+      gridSize: 512,
       sizeM,
       waveSpeedMps: waveSpeed,
       damping: 0.015,
@@ -148,7 +148,7 @@ describe('stage 07 wave tank solver', () => {
       ],
     });
     for (let i = 0; i < 540; i += 1) tank.step(1 / 60);
-    const measured = tank.measureFringeSpacing(x0 + L, yc - 0.55, yc + 0.55);
+    const measured = tank.measureFringeSpacing(x0 + L, yc - 0.5, yc + 0.5);
     const expected = doubleSlitFringeSpacing(lambda, L, d);
     expect(measured).not.toBeNull();
     if (measured) {
