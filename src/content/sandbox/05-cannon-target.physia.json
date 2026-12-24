@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-105",
+  "name": "Cannon target",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "sandbox",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 105,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "kind": "rigid-body",
+      "name": "Floor",
+      "position": [0, -0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [24, 0.5, 18],
+        "color": "#64748B",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": {
+        "density": 700,
+        "friction": 0.7,
+        "restitution": 0.05
+      },
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.wall",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "launcher",
+      "kind": "rigid-body",
+      "name": "Launcher",
+      "position": [0, 0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [0.5, 0.5, 0.5],
+        "color": "#0F766E",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.launcher",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "speed": 12,
+        "angleDeg": 35,
+        "boundObjectId": "ball"
+      }
+    },
+    {
+      "id": "ball",
+      "kind": "rigid-body",
+      "name": "Cannon ball",
+      "position": [0.55, 0.7, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.5
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.4, 0.4, 0.4],
+        "color": "#F97316",
+        "materialId": "glossy"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "rubber",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.sphere",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "target",
+      "kind": "rigid-body",
+      "name": "Target wall",
+      "position": [10, 1, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [0.3, 2, 3],
+        "color": "#16A34A",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.wall",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 1.5, 0],
+    "distance": 15,
+    "azimuth": 0.62,
+    "polar": 1.04
+  },
+  "groups": [],
+  "logic": [
+    {
+      "id": "zone",
+      "kind": "sensor.zone",
+      "params": {
+        "x": 10,
+        "y": 1,
+        "z": 0,
+        "width": 1.2,
+        "height": 2.4,
+        "depth": 4
+      },
+      "boundObjectId": "ball",
+      "position": [0, 0],
+      "enabled": true
+    },
+    {
+      "id": "count",
+      "kind": "counter",
+      "params": {
+        "target": 1
+      },
+      "position": [1, 0],
+      "enabled": true
+    },
+    {
+      "id": "cam",
+      "kind": "action.camera",
+      "params": {},
+      "position": [2, 0],
+      "enabled": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "nodeId": "zone",
+        "port": "out"
+      },
+      "to": {
+        "nodeId": "count",
+        "port": "in"
+      }
+    },
+    {
+      "id": "w2",
+      "from": {
+        "nodeId": "count",
+        "port": "out"
+      },
+      "to": {
+        "nodeId": "cam",
+        "port": "in"
+      }
+    }
+  ],
+  "meta": {
+    "description": "Cannon target",
+    "tags": ["starter", "projectile"]
+  }
+}

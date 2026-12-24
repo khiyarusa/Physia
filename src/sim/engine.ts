@@ -1,11 +1,14 @@
+import { MECHANICS_CONFIG } from '../config/mechanics';
+import { SANDBOX_CONFIG } from '../config/sandbox';
 import { SIM_CONFIG } from '../config/sim';
 import { applyCommand, type SimCommand } from './commands';
 import { interpolateTransforms, type SimTransform } from './interpolation';
+import { createRigidBodyEntity, type SceneDocument } from './ir';
+import { LogicRuntime } from './logic';
 import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
-import type { SceneDocument } from './ir';
 
 export function documentUsesRapier(doc: SceneDocument): boolean {
   return doc.entities.some((entity) => entity.kind === 'rigid-body');
@@ -65,6 +68,9 @@ export class SimulationEngine {
   private prevScratch = new Float64Array(0);
   private currScratch = new Float64Array(0);
   private lastHash = '';
+  private logicRuntime: LogicRuntime | null = null;
+  private spawnedCount = 0;
+  private lastSpawnTick = -100;
 
   constructor(doc: SceneDocument) {
     this.doc = doc;
@@ -81,6 +87,9 @@ export class SimulationEngine {
     this.prevScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
     this.currScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
     this._stepIndex = 0;
+    this.logicRuntime = (doc.logic ?? []).length > 0 ? new LogicRuntime(doc) : null;
+    this.spawnedCount = 0;
+    this.lastSpawnTick = -100;
     this.lastHash = this.solver.hash();
     this.captureSnapshot();
   }
@@ -93,6 +102,8 @@ export class SimulationEngine {
       wakes: [],
       missionSignals: {},
       nonFinite: [],
+      logicPulses: [],
+      notifications: [],
     };
   }
 
@@ -197,7 +208,9 @@ export class SimulationEngine {
       partial.sleeps.length === 0 &&
       partial.wakes.length === 0 &&
       partial.nonFinite.length === 0 &&
-      Object.keys(partial.missionSignals).length === 0
+      Object.keys(partial.missionSignals).length === 0 &&
+      (partial.logicPulses?.length ?? 0) === 0 &&
+      (partial.notifications?.length ?? 0) === 0
     ) {
       return;
     }
@@ -208,13 +221,112 @@ export class SimulationEngine {
       wakes: [...this.events.wakes, ...partial.wakes],
       missionSignals: { ...this.events.missionSignals, ...partial.missionSignals },
       nonFinite: [...this.events.nonFinite, ...partial.nonFinite],
+      logicPulses: [...(this.events.logicPulses ?? []), ...(partial.logicPulses ?? [])],
+      notifications: [...(this.events.notifications ?? []), ...(partial.notifications ?? [])],
     };
+  }
+
+  private evaluateLogic(events: StepEvents, dt: number): void {
+    if (!this.logicRuntime) return;
+    const tick = this._stepIndex + 1;
+    this.solver.readState(this.currScratch);
+    const bodies = new Map<
+      string,
+      { position: [number, number, number]; velocity: [number, number, number]; speed: number }
+    >();
+    for (let i = 0; i < this.sortedEntities.length; i += 1) {
+      const entity = this.sortedEntities[i];
+      if (!entity || entity.kind !== 'rigid-body' || entity.options?.placeholder === true) continue;
+      const base = i * STATE_STRIDE;
+      const position: [number, number, number] = [
+        this.currScratch[base] ?? 0,
+        this.currScratch[base + 1] ?? 0,
+        this.currScratch[base + 2] ?? 0,
+      ];
+      const velocity: [number, number, number] = [
+        this.currScratch[base + 7] ?? 0,
+        this.currScratch[base + 8] ?? 0,
+        this.currScratch[base + 9] ?? 0,
+      ];
+      bodies.set(entity.id, {
+        position,
+        velocity,
+        speed: Math.hypot(velocity[0], velocity[1], velocity[2]),
+      });
+    }
+    const touched = new Set<string>();
+    for (const contact of events.contacts) {
+      if (contact.a !== contact.b) {
+        touched.add(contact.a);
+        touched.add(contact.b);
+      }
+    }
+    const result = this.logicRuntime.step({ tick, time: tick * dt, dt, bodies, touched });
+    const pulses = [...result.pulses];
+    const notifications: { type: string; nodeId: string }[] = [];
+    for (const action of result.actions) {
+      if (action.type === 'impulse' && action.boundObjectId) {
+        this.solver.triggerEmitter?.(action.boundObjectId);
+      } else if (action.type === 'motor' && action.boundObjectId) {
+        this.solver.setMotorForEntity?.(action.boundObjectId, action.value ?? 0);
+      } else if (action.type === 'spawn') {
+        const canSpawn =
+          this.spawnedCount < SANDBOX_CONFIG.limits.maxSpawnBodies &&
+          this.sortedEntities.length < MECHANICS_CONFIG.solver.maxBodies &&
+          tick - this.lastSpawnTick >= 6;
+        if (canSpawn) {
+          const x = Number(action.params.x ?? 0);
+          const y = Number(action.params.y ?? 2);
+          const z = Number(action.params.z ?? 0);
+          const vx = Number(action.params.vx ?? 0);
+          const vy = Number(action.params.vy ?? 0);
+          const vz = Number(action.params.vz ?? 0);
+          const entity = createRigidBodyEntity({
+            id: `spawn-${tick}-${this.spawnedCount + 1}`,
+            name: `Spawn ${this.spawnedCount + 1}`,
+            shape: 'sphere',
+            size: [0.4, 0.4, 0.4],
+            position: [
+              Number.isFinite(x) ? x : 0,
+              Number.isFinite(y) ? y : 2,
+              Number.isFinite(z) ? z : 0,
+            ],
+            velocity: [
+              Number.isFinite(vx) ? vx : 0,
+              Number.isFinite(vy) ? vy : 0,
+              Number.isFinite(vz) ? vz : 0,
+            ],
+            material: 'rubber',
+          });
+          this.applyCommand({ type: 'addEntity', entity });
+          this.spawnedCount += 1;
+          this.lastSpawnTick = tick;
+        }
+      } else if (action.type === 'destroy' && action.boundObjectId) {
+        this.applyCommand({ type: 'removeEntity', id: action.boundObjectId });
+      } else {
+        notifications.push({ type: action.type, nodeId: action.nodeId });
+      }
+    }
+    if (pulses.length > 0 || notifications.length > 0) {
+      this.mergeEvents({
+        ...this.emptyEvents(),
+        contacts: [],
+        jointBreaks: [],
+        sleeps: [],
+        wakes: [],
+        nonFinite: [],
+        logicPulses: pulses,
+        notifications,
+      });
+    }
   }
 
   private doStep(dt: number): void {
     this.commitBranchIfNeeded();
     const events = this.solver.step(dt);
     this.mergeEvents(events);
+    this.evaluateLogic(events, dt);
     this._stepIndex += 1;
     this.lastHash = this.solver.hash();
     this.sampleProbes();
@@ -371,6 +483,9 @@ export class SimulationEngine {
 
   reset(): void {
     this.solver.init(this.doc);
+    this.logicRuntime = (this.doc.logic ?? []).length > 0 ? new LogicRuntime(this.doc) : null;
+    this.spawnedCount = 0;
+    this.lastSpawnTick = -100;
     this._stepIndex = 0;
     this.accumulator = 0;
     this.lastHash = this.solver.hash();
@@ -424,6 +539,9 @@ export class SimulationEngine {
     this.solver.dispose();
     this.solver = createSolverFor(doc);
     this.solver.init(doc);
+    this.logicRuntime = (doc.logic ?? []).length > 0 ? new LogicRuntime(doc) : null;
+    this.spawnedCount = 0;
+    this.lastSpawnTick = -100;
     this.probes = new ProbeManager(this.sortedEntities);
     this.probes.configure(doc.probes);
     this.snapshots = new SnapshotRing(this.solver.snapshot().byteLength);
@@ -453,6 +571,10 @@ export class SimulationEngine {
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
     this.solver.updateDocument?.(outcome.doc, command);
+    if (this.currScratch.length !== this.sortedEntities.length * STATE_STRIDE) {
+      this.currScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
+      this.prevScratch = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
+    }
     const transient = this.solver.applyTransientCommand?.(command, outcome.doc);
     if (transient && !transient.ok) {
       return {

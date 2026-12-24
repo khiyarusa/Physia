@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-101",
+  "name": "First machine",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "sandbox",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 101,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "kind": "rigid-body",
+      "name": "Floor",
+      "position": [0, -0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [24, 0.5, 18],
+        "color": "#64748B",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": {
+        "density": 700,
+        "friction": 0.7,
+        "restitution": 0.05
+      },
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.wall",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "ramp",
+      "kind": "rigid-body",
+      "name": "Ramp",
+      "position": [0, 0.66, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [2.6, 0.16, 1.5],
+        "color": "#475569",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, -0.1908089953765448, 0.981627183447664],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.ramp",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "length": 2.6,
+        "angleDeg": 22,
+        "width": 1.5
+      }
+    },
+    {
+      "id": "ball",
+      "kind": "rigid-body",
+      "name": "Ball",
+      "position": [-0.9, 1.15, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.44, 0.44, 0.44],
+        "color": "#F97316",
+        "materialId": "glossy"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "rubber",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.sphere",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "emitter",
+      "kind": "rigid-body",
+      "name": "Impulse emitter",
+      "position": [2.4, 0.15, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "cylinder",
+        "size": [0.4, 0.3, 0.4],
+        "color": "#F97316",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.impulse",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "J0": 5,
+        "R": 3,
+        "triggerStep": 99999
+      }
+    },
+    {
+      "id": "launcher",
+      "kind": "rigid-body",
+      "name": "Launcher",
+      "position": [-1.6, 0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [0.5, 0.5, 0.5],
+        "color": "#0F766E",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.launcher",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "speed": 8,
+        "angleDeg": 35,
+        "boundObjectId": "ball"
+      }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 1.5, 0],
+    "distance": 15,
+    "azimuth": 0.62,
+    "polar": 1.04
+  },
+  "groups": [],
+  "logic": [
+    {
+      "id": "touch1",
+      "kind": "sensor.touch",
+      "params": {},
+      "boundObjectId": "ball",
+      "position": [0, 0],
+      "enabled": true
+    },
+    {
+      "id": "act1",
+      "kind": "action.impulse",
+      "params": {},
+      "boundObjectId": "emitter",
+      "position": [1, 0],
+      "enabled": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "nodeId": "touch1",
+        "port": "out"
+      },
+      "to": {
+        "nodeId": "act1",
+        "port": "in"
+      }
+    }
+  ],
+  "meta": {
+    "description": "First machine",
+    "tags": ["starter", "tour"]
+  }
+}

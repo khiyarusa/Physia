@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   CapsuleGeometry,
+  ConeGeometry,
   CylinderGeometry,
   SphereGeometry,
   type BufferGeometry,
@@ -53,6 +54,10 @@ function createShapeGeometry(shape: BodyShape, lod: LodLevel): BufferGeometry {
         throw new Error('Capsule LOD table missing');
       }
       return new CapsuleGeometry(geo.capsuleRadius, geo.capsuleLength, pair[0], pair[1]);
+    }
+    case 'cone': {
+      const radial = lodConfig.cylinderRadial[level] ?? lodConfig.cylinderRadial[2];
+      return new ConeGeometry(geo.cylinderRadius, geo.cylinderHeight, radial, 1);
     }
   }
 }

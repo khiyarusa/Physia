@@ -16,7 +16,10 @@ function emptyEvents(): WorkerStateReply['events'] {
   };
 }
 
-function stateReply(engine: SimulationEngine): {
+function stateReply(
+  engine: SimulationEngine,
+  includeEntities: boolean,
+): {
   reply: WorkerStateReply;
   transfer: Transferable[];
 } {
@@ -32,6 +35,7 @@ function stateReply(engine: SimulationEngine): {
     hash: buffers.hash,
     events: emptyEvents(),
     diagnostics: engine.mechanicsDiagnostics(),
+    ...(includeEntities ? { entities: engine.document().entities } : {}),
   };
   return { reply, transfer: [buffers.prev.buffer, buffers.curr.buffer] };
 }
@@ -43,6 +47,15 @@ function stateReply(engine: SimulationEngine): {
 export function createWorkerHandler(reply: WorkerReplySink) {
   let engine = new SimulationEngine(createDefaultSceneDocument());
   let queued: Promise<void> | null = null;
+  let lastEntityCount = -1;
+  const withEntities = (engine: SimulationEngine) => {
+    const count = engine.document().entities.length;
+    if (count !== lastEntityCount) {
+      lastEntityCount = count;
+      return true;
+    }
+    return false;
+  };
 
   const process = (request: WorkerRequest) => {
     switch (request.type) {
@@ -51,19 +64,19 @@ export function createWorkerHandler(reply: WorkerReplySink) {
         if (request.fastForwardStep && request.fastForwardStep > 0) {
           engine.fastForwardToStep(request.fastForwardStep);
         }
-        const built = stateReply(engine);
+        const built = stateReply(engine, withEntities(engine));
         reply(built.reply, built.transfer);
         break;
       }
       case 'advance': {
         const result = engine.advance(request.realDtMs, request.timeScale);
-        const built = stateReply(engine);
+        const built = stateReply(engine, withEntities(engine));
         reply({ ...built.reply, events: result.events }, built.transfer);
         break;
       }
       case 'stepOnce': {
         const result = engine.stepOnce();
-        const built = stateReply(engine);
+        const built = stateReply(engine, withEntities(engine));
         reply({ ...built.reply, events: result.events }, built.transfer);
         break;
       }
@@ -75,7 +88,7 @@ export function createWorkerHandler(reply: WorkerReplySink) {
         break;
       case 'restore': {
         const result = engine.scrubToStep(request.stepIndex);
-        const built = stateReply(engine);
+        const built = stateReply(engine, withEntities(engine));
         reply(built.reply, built.transfer);
         if (!result.ok) {
           reply({
@@ -106,7 +119,7 @@ export function createWorkerHandler(reply: WorkerReplySink) {
           });
           break;
         }
-        const built = stateReply(engine);
+        const built = stateReply(engine, withEntities(engine));
         reply(built.reply, built.transfer);
         break;
       }

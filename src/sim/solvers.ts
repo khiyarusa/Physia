@@ -19,6 +19,8 @@ export interface StepEvents {
   readonly wakes: readonly string[];
   readonly missionSignals: Readonly<Record<string, number>>;
   readonly nonFinite: readonly string[];
+  readonly logicPulses?: readonly string[];
+  readonly notifications?: readonly { readonly type: string; readonly nodeId: string }[];
 }
 
 export const EMPTY_EVENTS: StepEvents = {
@@ -55,6 +57,9 @@ export interface Solver {
   ): { readonly ok: boolean; readonly messageKey: string | null };
   /** Optional mechanics diagnostics for the inspector/overlays. */
   readDiagnostics?(): MechanicsDiagnostics;
+  /** Optional field-emitter/logic hooks (Rapier sandbox objects). */
+  triggerEmitter?(entityId: string): boolean;
+  setMotorForEntity?(entityId: string, speed: number): boolean;
   /** Optional raycast pick for pointer interaction (instanced body → entity id). */
   raycast?(
     origin: readonly [number, number, number],

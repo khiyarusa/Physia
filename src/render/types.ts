@@ -10,7 +10,7 @@ export type MaterialId =
   | 'wood'
   | 'ice';
 
-export type BodyShape = 'sphere' | 'box' | 'cylinder' | 'capsule';
+export type BodyShape = 'sphere' | 'box' | 'cylinder' | 'capsule' | 'cone';
 
 export interface BodyDescriptor {
   readonly id: string;

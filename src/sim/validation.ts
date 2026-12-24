@@ -259,7 +259,15 @@ function validateColliders(
     errors.push(issue(`${path}.colliders`, 'invalid-array', 'mech.error.collider'));
     return undefined;
   }
-  const knownShapes = ['sphere', 'box', 'cylinder', 'capsule', 'convex-hull', 'compound'] as const;
+  const knownShapes = [
+    'sphere',
+    'box',
+    'cylinder',
+    'capsule',
+    'convex-hull',
+    'cone',
+    'compound',
+  ] as const;
   if (raw.length === 0) {
     errors.push(issue(`${path}.colliders`, 'empty', 'mech.error.colliderEmpty'));
     return undefined;
@@ -442,8 +450,19 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
     errors.push(issue('', 'invalid-document', 'sim.error.invalidDocument'));
     return { valid: false, errors, warnings, doc: null, inertEntityIds };
   }
-  if (raw.schemaVersion !== 1) {
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) {
     errors.push(issue('schemaVersion', 'unsupported-version', 'sim.error.unsupportedVersion'));
+  }
+  if (raw.schemaVersion === 2) {
+    if (!Array.isArray(raw.groups))
+      errors.push(issue('groups', 'invalid-array', 'sim.error.invalidEntities'));
+    if (!Array.isArray(raw.logic))
+      errors.push(issue('logic', 'invalid-array', 'sim.error.invalidEntities'));
+    if (!Array.isArray(raw.wires))
+      errors.push(issue('wires', 'invalid-array', 'sim.error.invalidEntities'));
+    if (!isRecord(raw.meta) || !Array.isArray(raw.meta.tags)) {
+      errors.push(issue('meta', 'invalid-object', 'sim.error.invalidDocument'));
+    }
   }
   if (typeof raw.id !== 'string' || raw.id.trim() === '') {
     errors.push(issue('id', 'invalid-id', 'sim.error.invalidId'));
@@ -517,6 +536,35 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
           );
         }
       }
+      if (entity.toolId !== undefined && typeof entity.toolId !== 'string') {
+        errors.push(issue(`${path}.toolId`, 'invalid-value', 'sim.error.invalidName'));
+      }
+      if (entity.groupId !== undefined && typeof entity.groupId !== 'string') {
+        errors.push(issue(`${path}.groupId`, 'invalid-value', 'sim.error.invalidName'));
+      }
+      if (entity.locked !== undefined && typeof entity.locked !== 'boolean') {
+        errors.push(issue(`${path}.locked`, 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (entity.visible !== undefined && typeof entity.visible !== 'boolean') {
+        errors.push(issue(`${path}.visible`, 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (entity.options !== undefined) {
+        if (!isRecord(entity.options)) {
+          errors.push(issue(`${path}.options`, 'invalid-object', 'sim.error.invalidParams'));
+        } else {
+          for (const [key, value] of Object.entries(entity.options)) {
+            if (
+              typeof value !== 'string' &&
+              typeof value !== 'number' &&
+              typeof value !== 'boolean'
+            ) {
+              errors.push(
+                issue(`${path}.options.${key}`, 'invalid-value', 'sim.error.nonFiniteParam'),
+              );
+            }
+          }
+        }
+      }
       if (typeof entity.kind === 'string') {
         validateParams(`${path}`, entity.kind, entity.params, errors, warnings);
         validateBodyFields(path, entity, errors);
@@ -550,7 +598,12 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
         errors.push(issue(path, 'invalid-constraint', 'sim.error.invalidConstraint'));
         return;
       }
-      if (!entityIds.has(constraint.a) || !entityIds.has(constraint.b)) {
+      if (
+        !entityIds.has(constraint.a) ||
+        !entityIds.has(constraint.b) ||
+        (constraint.c !== undefined &&
+          (typeof constraint.c !== 'string' || !entityIds.has(constraint.c)))
+      ) {
         errors.push(issue(path, 'missing-endpoint', 'sim.error.constraintEndpoint'));
         return;
       }
@@ -590,6 +643,80 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
       }
       probes.push(probe as unknown as ProbeIR);
     });
+  }
+
+  if (Array.isArray(raw.groups)) {
+    raw.groups.forEach((group, index) => {
+      const path = `groups[${index}]`;
+      if (
+        !isRecord(group) ||
+        typeof group.id !== 'string' ||
+        typeof group.name !== 'string' ||
+        !Array.isArray(group.memberIds)
+      ) {
+        errors.push(issue(path, 'invalid-object', 'sim.error.invalidDocument'));
+        return;
+      }
+      for (const memberId of group.memberIds) {
+        if (typeof memberId !== 'string' || !entityIds.has(memberId)) {
+          errors.push(issue(`${path}.memberIds`, 'missing-entity', 'sim.error.missingEntity'));
+        }
+      }
+    });
+  }
+  if (Array.isArray(raw.logic)) {
+    const nodeIds = new Set<string>();
+    raw.logic.forEach((node, index) => {
+      const path = `logic[${index}]`;
+      if (
+        !isRecord(node) ||
+        typeof node.id !== 'string' ||
+        typeof node.kind !== 'string' ||
+        !isRecord(node.params) ||
+        !Array.isArray(node.position) ||
+        node.position.length !== 2 ||
+        !node.position.every((value) => finiteNumber(value))
+      ) {
+        errors.push(issue(path, 'invalid-object', 'sim.error.invalidDocument'));
+        return;
+      }
+      if (nodeIds.has(node.id))
+        errors.push(issue(`${path}.id`, 'duplicate-id', 'sim.error.duplicateId'));
+      nodeIds.add(node.id);
+      if (node.boundObjectId !== undefined) {
+        if (typeof node.boundObjectId !== 'string') {
+          errors.push(issue(`${path}.boundObjectId`, 'invalid-value', 'sim.error.invalidDocument'));
+        } else if (!entityIds.has(node.boundObjectId)) {
+          warnings.push(
+            issue(`${path}.boundObjectId`, 'dangling-logic', 'sandbox.warning.danglingLogic'),
+          );
+        }
+      }
+    });
+    if (Array.isArray(raw.wires)) {
+      raw.wires.forEach((wire, index) => {
+        const path = `wires[${index}]`;
+        if (
+          !isRecord(wire) ||
+          typeof wire.id !== 'string' ||
+          !isRecord(wire.from) ||
+          !isRecord(wire.to)
+        ) {
+          errors.push(issue(path, 'invalid-object', 'sim.error.invalidDocument'));
+          return;
+        }
+        const from = wire.from as Record<string, unknown>;
+        const to = wire.to as Record<string, unknown>;
+        if (
+          typeof from.nodeId !== 'string' ||
+          typeof to.nodeId !== 'string' ||
+          !nodeIds.has(from.nodeId) ||
+          !nodeIds.has(to.nodeId)
+        ) {
+          errors.push(issue(path, 'missing-endpoint', 'sim.error.missingEntity'));
+        }
+      });
+    }
   }
 
   if (errors.length > 0 || !environment || !camera) {

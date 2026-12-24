@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-102",
+  "name": "Seesaw balance",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "sandbox",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 102,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "kind": "rigid-body",
+      "name": "Floor",
+      "position": [0, -0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [24, 0.5, 18],
+        "color": "#64748B",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": {
+        "density": 700,
+        "friction": 0.7,
+        "restitution": 0.05
+      },
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.wall",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "fulcrum",
+      "kind": "rigid-body",
+      "name": "Fulcrum",
+      "position": [0, 0.45, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [0.5, 0.9, 0.7],
+        "color": "#64748B",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.wall",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "plank",
+      "kind": "rigid-body",
+      "name": "Seesaw plank",
+      "position": [0, 1.0, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [4.2, 0.12, 1],
+        "color": "#B45309",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.plank",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "mass-a",
+      "kind": "rigid-body",
+      "name": "Mass A",
+      "position": [-1, 1.21, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.5, 0.3, 0.5],
+        "color": "#DC2626",
+        "materialId": "rubber"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "rubber",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "mass-b",
+      "kind": "rigid-body",
+      "name": "Mass B",
+      "position": [2, 1.21, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.5, 0.3, 0.5],
+        "color": "#2563EB",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    }
+  ],
+  "constraints": [
+    {
+      "id": "hinge",
+      "type": "hinge",
+      "a": "fulcrum",
+      "b": "plank",
+      "params": {},
+      "anchorA": [0, 0.55, 0],
+      "anchorB": [0, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "fix-a",
+      "type": "fixed",
+      "a": "plank",
+      "b": "mass-a",
+      "params": {},
+      "anchorA": [-1, 0.21, 0],
+      "anchorB": [0, 0, 0]
+    },
+    {
+      "id": "fix-b",
+      "type": "fixed",
+      "a": "plank",
+      "b": "mass-b",
+      "params": {},
+      "anchorA": [2, 0.21, 0],
+      "anchorB": [0, 0, 0]
+    }
+  ],
+  "probes": [],
+  "camera": {
+    "target": [0, 1.5, 0],
+    "distance": 15,
+    "azimuth": 0.62,
+    "polar": 1.04
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Seesaw balance",
+    "tags": ["starter", "balance"]
+  }
+}

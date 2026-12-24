@@ -39,6 +39,11 @@ const LazyMechanicsLab = lazy(async () => {
   return { default: module.MechanicsLab };
 });
 
+const LazySandboxLab = lazy(async () => {
+  const module = await import('./SandboxLab');
+  return { default: module.SandboxLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -250,7 +255,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
           ) : route === 'learn' ? (
             <LazyMechanicsLab capabilities={capabilities} mode="learn" />
           ) : (
-            <LazyMechanicsLab capabilities={capabilities} mode="build" />
+            <LazySandboxLab capabilities={capabilities} />
           )}
         </Suspense>
       )}

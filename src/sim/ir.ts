@@ -8,7 +8,14 @@ export type ShapeId = string;
 export type EntityKind = 'projectile' | 'spring-mass' | 'rigid-body' | string;
 
 export type BodyType = 'dynamic' | 'kinematic' | 'fixed';
-export type ColliderShape = 'sphere' | 'box' | 'cylinder' | 'capsule' | 'convex-hull' | 'compound';
+export type ColliderShape =
+  | 'sphere'
+  | 'box'
+  | 'cylinder'
+  | 'capsule'
+  | 'convex-hull'
+  | 'cone'
+  | 'compound';
 
 export interface ColliderIR {
   readonly id?: string;
@@ -61,9 +68,16 @@ export interface EntityIR {
   surfaceVelocity?: number;
   /** Convex hull point cloud (xyz triplets) when using a hull collider. */
   convexPoints?: readonly number[];
+  /** Sandbox palette tool id (v2); unknown ids are kept as inert placeholders. */
+  toolId?: string;
+  locked?: boolean;
+  visible?: boolean;
+  groupId?: string;
+  /** Non-numeric v2 object options (logic bindings, force settings, etc.). */
+  options?: Record<string, string | number | boolean>;
 }
 
-export type ConstraintType = 'hinge' | 'spring' | 'rope' | 'slider' | 'fixed' | 'ball';
+export type ConstraintType = 'hinge' | 'spring' | 'rope' | 'slider' | 'fixed' | 'ball' | 'pulley';
 
 export interface JointMotorIR {
   readonly speed: number;
@@ -87,6 +101,8 @@ export interface ConstraintIR {
   readonly damping?: number;
   readonly maxLength?: number;
   readonly breakForce?: number;
+  /** Third endpoint for pulley/Atwood constraints (mass B), when needed. */
+  readonly c?: string;
 }
 
 export interface ProbeIR {
@@ -111,8 +127,40 @@ export interface CameraIR {
   polar: number;
 }
 
+export interface GroupIR {
+  readonly id: string;
+  name: string;
+  memberIds: string[];
+}
+
+export interface LogicNodeIR {
+  readonly id: string;
+  readonly kind: string;
+  params: Record<string, number | string | boolean>;
+  boundObjectId?: string;
+  position: [number, number];
+  enabled?: boolean;
+}
+
+export interface WirePortRef {
+  readonly nodeId: string;
+  readonly port: string;
+}
+
+export interface WireIR {
+  readonly id: string;
+  readonly from: WirePortRef;
+  readonly to: WirePortRef;
+}
+
+export interface SceneMetaIR {
+  description?: string;
+  tags: string[];
+  thumbnail?: string;
+}
+
 export interface SceneDocument {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 1 | 2;
   readonly id: string;
   name: string;
   readonly createdAt: string;
@@ -123,6 +171,10 @@ export interface SceneDocument {
   probes: ProbeIR[];
   camera: CameraIR;
   lab: string;
+  groups?: GroupIR[];
+  logic?: LogicNodeIR[];
+  wires?: WireIR[];
+  meta?: SceneMetaIR;
 }
 
 export interface ValidationIssue {
@@ -151,7 +203,7 @@ export function createDefaultSceneDocument(options?: {
   const seed = options?.seed ?? SIM_CONFIG.defaults.seed;
   const now = options?.nowIso ?? '1970-01-01T00:00:00.000Z';
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: `scene-${seed}-${options?.idSequence ?? 0}`,
     name: options?.name ?? 'Untitled scene',
     createdAt: now,
@@ -169,6 +221,10 @@ export function createDefaultSceneDocument(options?: {
     probes: [],
     camera: { target: [0, 1.5, 0], distance: 15, azimuth: 0.62, polar: 1.04 },
     lab: options?.lab ?? 'mechanics',
+    groups: [],
+    logic: [],
+    wires: [],
+    meta: { tags: [] },
   };
 }
 
@@ -330,6 +386,7 @@ export function createConstraint(options: {
   readonly damping?: number;
   readonly maxLength?: number;
   readonly breakForce?: number;
+  readonly c?: string;
   readonly params?: Record<string, number>;
 }): ConstraintIR {
   return {
@@ -349,5 +406,6 @@ export function createConstraint(options: {
     ...(options.damping !== undefined ? { damping: options.damping } : {}),
     ...(options.maxLength !== undefined ? { maxLength: options.maxLength } : {}),
     ...(options.breakForce !== undefined ? { breakForce: options.breakForce } : {}),
+    ...(options.c !== undefined ? { c: options.c } : {}),
   };
 }

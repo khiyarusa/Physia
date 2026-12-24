@@ -287,6 +287,7 @@ export const RENDER_CONFIG = {
       cylinder: [0.9, 1.3, 0.9] as readonly [number, number, number],
       box: [1.05, 0.95, 1.05] as readonly [number, number, number],
       sphere: [1, 1, 1] as readonly [number, number, number],
+      cone: [0.9, 1.3, 0.9] as readonly [number, number, number],
     },
     camera: {
       azimuthRad: 0.62,

@@ -60,14 +60,14 @@ export function importSceneJson(text: string): ImportResult {
     candidate !== null &&
     'schemaVersion' in candidate &&
     typeof (candidate as { schemaVersion?: unknown }).schemaVersion === 'number' &&
-    ((candidate as { schemaVersion: number }).schemaVersion ?? 0) > 1
+    ((candidate as { schemaVersion: number }).schemaVersion ?? 0) > 2
   ) {
     warnings.push({
       path: 'schemaVersion',
       code: 'newer-version',
       messageKey: 'sim.warning.newerVersion',
     });
-    candidate = { ...(candidate as Record<string, unknown>), schemaVersion: 1 };
+    candidate = { ...(candidate as Record<string, unknown>), schemaVersion: 2 };
   }
   if (
     typeof candidate === 'object' &&

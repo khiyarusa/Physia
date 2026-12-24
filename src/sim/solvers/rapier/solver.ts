@@ -1,4 +1,5 @@
 import { MECHANICS_CONFIG } from '../../../config/mechanics';
+import { SANDBOX_CONFIG } from '../../../config/sandbox';
 import { hashState } from '../../hash';
 import { clampNumber, materialForEntity, type ResolvedMaterial } from '../../mechanics/materials';
 import { createSimRng, type SimRng } from '../../rng';
@@ -135,6 +136,10 @@ function shapeVolume(collider: ColliderIR): number {
       const cylinderHeight = Math.max(0, sy - 2 * r);
       return Math.PI * r * r * cylinderHeight + (4 / 3) * Math.PI * r * r * r;
     }
+    case 'cone': {
+      const r = sx / 2;
+      return (1 / 3) * Math.PI * r * r * sy;
+    }
     case 'box':
     case 'convex-hull':
     case 'compound':
@@ -228,6 +233,7 @@ export class RapierSolver implements Solver {
   private readonly scratchVec = { x: 0, y: 0, z: 0 };
   private readonly scratchRot = { x: 0, y: 0, z: 0, w: 1 };
   private readonly scratchVel = { x: 0, y: 0, z: 0 };
+  private triggeredEmitters = new Set<string>();
 
   init(doc: SceneDocument): void {
     this.dispose();
@@ -250,6 +256,7 @@ export class RapierSolver implements Solver {
     this.lostEnergyJ = 0;
     this.frozen.clear();
     this.brokenJoints.clear();
+    this.triggeredEmitters.clear();
     this.tunnelingSuspects = [];
     this.buildWorldFromDocument(doc);
   }
@@ -282,7 +289,7 @@ export class RapierSolver implements Solver {
 
   private createSlot(entity: EntityIR): BodySlot {
     const material = materialForEntity(entity);
-    if (entity.kind !== 'rigid-body' || !this.world) {
+    if (entity.kind !== 'rigid-body' || !this.world || entity.options?.placeholder === true) {
       return {
         id: entity.id,
         body: null,
@@ -390,6 +397,10 @@ export class RapierSolver implements Solver {
         desc = R.ColliderDesc.capsule(halfHeight, radius);
         break;
       }
+      case 'cone': {
+        desc = R.ColliderDesc.cone(Math.max(0.001, size[1] / 2), Math.max(0.001, size[0] / 2));
+        break;
+      }
       case 'convex-hull': {
         if (collider.points && collider.points.length >= 12) {
           desc = R.ColliderDesc.convexHull(new Float32Array(collider.points));
@@ -447,7 +458,7 @@ export class RapierSolver implements Solver {
     const axis = axisOrDefault(constraint.axis);
     let joint: RapierImpulseJoint | null = null;
     let broken = this.brokenJoints.has(constraint.id);
-    if (!broken && constraint.type !== 'spring') {
+    if (!broken && constraint.type !== 'spring' && constraint.type !== 'pulley') {
       try {
         if (constraint.type === 'hinge') {
           const data = R.JointData.revolute(anchorA, anchorB, axis);
@@ -500,6 +511,10 @@ export class RapierSolver implements Solver {
         joint = null;
       }
     }
+    if (constraint.type === 'pulley') {
+      slotB.body.setGravityScale(0, true);
+      if (constraint.c) this.slotById.get(constraint.c)?.body?.setGravityScale(0, true);
+    }
     if (joint) {
       try {
         joint.setContactsEnabled(false);
@@ -515,7 +530,8 @@ export class RapierSolver implements Solver {
       constraint,
       joint,
       handle: joint ? joint.handle : -1,
-      broken: broken || (constraint.type !== 'spring' && joint === null),
+      broken:
+        broken || (constraint.type !== 'spring' && constraint.type !== 'pulley' && joint === null),
     };
     if (slot.broken) {
       this.brokenJoints.add(constraint.id);
@@ -1067,6 +1083,259 @@ export class RapierSolver implements Solver {
     }
   }
 
+  private applyDrag(dt: number): void {
+    for (const slot of this.slots) {
+      if (!slot.body || !slot.body.isDynamic()) continue;
+      const dragK = slot.entity.params.dragK ?? 0;
+      if (!(dragK > 0)) continue;
+      const v = slot.body.linvel();
+      const speed = Math.hypot(v.x, v.y, v.z);
+      if (speed < 1e-6) continue;
+      const factor = -dragK * speed;
+      slot.body.applyImpulse(
+        { x: v.x * factor * dt, y: v.y * factor * dt, z: v.z * factor * dt },
+        true,
+      );
+    }
+  }
+
+  private applyRadialJ(origin: Vec3, radius: number, J0: number, linear = true): void {
+    for (const slot of this.slots) {
+      if (!slot.body || !slot.body.isDynamic() || slot.frozen) continue;
+      const pos = slot.body.translation();
+      const dx = pos.x - origin[0];
+      const dy = pos.y - origin[1];
+      const dz = pos.z - origin[2];
+      const distance = Math.hypot(dx, dy, dz);
+      if (distance > radius) continue;
+      const falloff = linear ? Math.max(0, 1 - distance / radius) : 1 / (1 + distance * distance);
+      if (falloff <= 0) continue;
+      const dirX = distance > 1e-6 ? dx / distance : 0;
+      const dirY = distance > 1e-6 ? dy / distance : 1;
+      const dirZ = distance > 1e-6 ? dz / distance : 0;
+      const impulse = J0 * falloff;
+      const mass = slot.body.mass();
+      const before = kineticTotal(slot.body);
+      slot.body.applyImpulse({ x: dirX * impulse, y: dirY * impulse, z: dirZ * impulse }, true);
+      const after = kineticTotal(slot.body);
+      if (after > before) this.inputEnergyJ += after - before;
+      void mass;
+    }
+  }
+
+  triggerEmitter(entityId: string): boolean {
+    const slot = this.slotById.get(entityId);
+    if (!slot || !slot.body || slot.entity.toolId !== 'mech.impulse') return false;
+    const options = slot.entity.options ?? {};
+    const J0 = Math.min(
+      MECHANICS_CONFIG.explosive.impulseMax,
+      Math.max(0, Number(options.J0 ?? 5)),
+    );
+    const R = Math.min(
+      MECHANICS_CONFIG.explosive.radiusMax,
+      Math.max(0.1, Number(options.R ?? 2.5)),
+    );
+    const pos = slot.body.translation();
+    this.triggeredEmitters.add(entityId);
+    this.applyRadialJ([pos.x, pos.y, pos.z], R, J0, true);
+    this.syncStateFromWorld();
+    return true;
+  }
+
+  setMotorForEntity(entityId: string, speed: number): boolean {
+    const worldEntity = this.slotById.get(entityId);
+    for (const joint of this.joints) {
+      if (joint.type !== 'hinge' && joint.type !== 'slider') continue;
+      const matches =
+        joint.a === entityId ||
+        joint.b === entityId ||
+        (joint.constraint.motor && (joint.a === entityId || joint.b === entityId));
+      if (!matches || !joint.joint) {
+        if (matches && joint.a === entityId) continue;
+      }
+      const slotA = this.slotById.get(joint.a);
+      const slotB = this.slotById.get(joint.b);
+      if (!slotA || !slotB) continue;
+      if (joint.a !== entityId && joint.b !== entityId) continue;
+      if (joint.joint && 'configureMotorVelocity' in joint.joint) {
+        try {
+          (joint.joint as RapierNS.RevoluteImpulseJoint).configureMotorVelocity(speed, 1);
+          slotA.body?.wakeUp();
+          slotB.body?.wakeUp();
+          void worldEntity;
+          return true;
+        } catch {
+          // ignore unsupported joint
+        }
+      }
+    }
+    return false;
+  }
+
+  private applyFieldTools(dt: number): void {
+    if (!this.world) return;
+    const airDensity = this.doc?.environment.airDensity ?? 1.225;
+    const currentStep = this.stepIndex;
+    for (const field of this.slots) {
+      if (!field.body) continue;
+      const options = field.entity.options ?? {};
+      const toolId = field.entity.toolId;
+      const center = field.body.translation();
+      if (toolId === 'mech.gravityZone') {
+        const size = Number(options.size ?? field.entity.appearance.size[0]);
+        const gZone = Number(options.gravityY ?? this.world.gravity.y);
+        const deltaG = gZone - this.world.gravity.y;
+        for (const slot of this.slots) {
+          if (!slot.body || !slot.body.isDynamic()) continue;
+          const p = slot.body.translation();
+          if (
+            Math.abs(p.x - center.x) <= size / 2 &&
+            Math.abs(p.y - center.y) <= size / 2 &&
+            Math.abs(p.z - center.z) <= size / 2
+          ) {
+            slot.body.applyImpulse({ x: 0, y: deltaG * slot.body.mass() * dt, z: 0 }, true);
+          }
+        }
+      } else if (toolId === 'mech.fan') {
+        const speed = Number(options.windSpeed ?? 4);
+        const dirKey = String(options.direction ?? 'x');
+        const dir: Vec3 = dirKey === 'y' ? [0, 1, 0] : dirKey === 'z' ? [0, 0, 1] : [1, 0, 0];
+        const air: Vec3 = [dir[0] * speed, dir[1] * speed, dir[2] * speed];
+        const volume = String(options.volume ?? '4,3,4')
+          .split(',')
+          .map(Number);
+        const vx = volume[0] ?? 4;
+        const vy = volume[1] ?? 3;
+        const vz = volume[2] ?? 4;
+        const sx = Number.isFinite(vx) ? vx : 4;
+        const sy = Number.isFinite(vy) ? vy : 3;
+        const sz = Number.isFinite(vz) ? vz : 4;
+        const area = Number(options.area ?? 1.5);
+        const cd = SANDBOX_CONFIG.limits.fanDragCoeff;
+        for (const slot of this.slots) {
+          if (!slot.body || !slot.body.isDynamic()) continue;
+          const p = slot.body.translation();
+          if (
+            Math.abs(p.x - center.x) > sx / 2 ||
+            Math.abs(p.y - center.y) > sy / 2 ||
+            Math.abs(p.z - center.z) > sz / 2
+          )
+            continue;
+          const v = slot.body.linvel();
+          const rel = [air[0] - v.x, air[1] - v.y, air[2] - v.z] as Vec3;
+          const relSpeed = Math.hypot(rel[0], rel[1], rel[2]);
+          const k = 0.5 * airDensity * cd * area * relSpeed;
+          slot.body.applyImpulse(
+            { x: rel[0] * k * dt, y: rel[1] * k * dt, z: rel[2] * k * dt },
+            true,
+          );
+        }
+      } else if (toolId === 'mech.magnet') {
+        const strength = Number(options.strength ?? 8);
+        const range = Number(options.range ?? 4);
+        const polarity = String(options.polarity ?? 'repel');
+        const sign = polarity === 'attract' ? -1 : 1;
+        const rMin = SANDBOX_CONFIG.limits.magneticMinRadius;
+        for (const slot of this.slots) {
+          if (!slot.body || !slot.body.isDynamic()) continue;
+          const p = slot.body.translation();
+          const dx = p.x - center.x;
+          const dy = p.y - center.y;
+          const dz = p.z - center.z;
+          const distance = Math.hypot(dx, dy, dz);
+          if (distance > range || distance < 1e-4) continue;
+          const magnitude = Math.min(
+            SANDBOX_CONFIG.limits.magneticMaxForce,
+            strength / (distance * distance + rMin * rMin),
+          );
+          const f = sign * magnitude;
+          slot.body.applyImpulse(
+            {
+              x: (dx / distance) * f * dt,
+              y: (dy / distance) * f * dt,
+              z: (dz / distance) * f * dt,
+            },
+            true,
+          );
+        }
+      } else if (toolId === 'mech.impulse') {
+        const triggerStep = Number(options.triggerStep ?? 12);
+        if (currentStep === triggerStep && !this.triggeredEmitters.has(field.id)) {
+          const J0 = Math.min(
+            MECHANICS_CONFIG.explosive.impulseMax,
+            Math.max(0, Number(options.J0 ?? 5)),
+          );
+          const R = Math.min(
+            MECHANICS_CONFIG.explosive.radiusMax,
+            Math.max(0.1, Number(options.R ?? 2.5)),
+          );
+          this.triggeredEmitters.add(field.id);
+          this.applyRadialJ([center.x, center.y, center.z], R, J0, true);
+        }
+      } else if (toolId === 'mech.launcher') {
+        if (currentStep === 0) {
+          const boundId =
+            typeof options.boundObjectId === 'string' ? options.boundObjectId : undefined;
+          const target = boundId
+            ? this.slotById.get(boundId)
+            : this.slots.find((s) => s.body?.isDynamic());
+          if (target?.body) {
+            const speed = Math.min(
+              SANDBOX_CONFIG.limits.launcherMaxSpeed,
+              Number(options.speed ?? 8),
+            );
+            const angle = (Number(options.angleDeg ?? 35) * Math.PI) / 180;
+            target.body.setLinvel(
+              { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed, z: 0 },
+              true,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  private applyPulleyConstraints(dt: number): void {
+    const world = this.world;
+    if (!world) return;
+    for (const joint of this.joints) {
+      if (joint.broken || joint.type !== 'pulley') continue;
+      const wheel = this.slotById.get(joint.a);
+      const mA = this.slotById.get(joint.b);
+      const mB = joint.constraint.c ? this.slotById.get(joint.constraint.c) : undefined;
+      const bodyA = mA?.body;
+      const bodyB = mB?.body;
+      const wheelBody = wheel?.body;
+      if (!wheelBody || !bodyA || !bodyB) continue;
+      if (!bodyA.isDynamic() || !bodyB.isDynamic()) continue;
+      const wheelPos = wheelBody.translation();
+      const L = joint.constraint.maxLength ?? 2;
+      const gy = world.gravity.y;
+      bodyA.applyImpulse({ x: 0, y: gy * bodyA.mass() * dt, z: 0 }, true);
+      bodyB.applyImpulse({ x: 0, y: gy * bodyB.mass() * dt, z: 0 }, true);
+      for (let iter = 0; iter < 2; iter += 1) {
+        const pA = bodyA.translation();
+        const pB = bodyB.translation();
+        const lenA = wheelPos.y - pA.y;
+        const lenB = wheelPos.y - pB.y;
+        const C = lenA + lenB - L;
+        const vA = bodyA.linvel();
+        const vB = bodyB.linvel();
+        const Cdot = -vA.y - vB.y;
+        const invMass = 1 / Math.max(1e-4, bodyA.mass()) + 1 / Math.max(1e-4, bodyB.mass());
+        const lambda = (Cdot + C / Math.max(dt, 1e-4)) / invMass;
+        if (lambda <= 0) continue;
+        if (joint.constraint.breakForce && lambda / dt > joint.constraint.breakForce) {
+          joint.broken = true;
+          this.brokenJoints.add(joint.id);
+          break;
+        }
+        bodyA.applyImpulse({ x: 0, y: lambda, z: 0 }, true);
+        bodyB.applyImpulse({ x: 0, y: lambda, z: 0 }, true);
+      }
+    }
+  }
+
   private applyConveyors(dt: number): void {
     if (!this.world) {
       return;
@@ -1304,6 +1573,9 @@ export class RapierSolver implements Solver {
       this.applyGrab(subDt);
       this.applySprings(subDt, jointBreaks);
       this.applyConveyors(subDt);
+      this.applyDrag(subDt);
+      this.applyFieldTools(subDt);
+      this.applyPulleyConstraints(subDt);
       this.updateCcd(subDt);
       this.world.step(this.eventQueue ?? undefined);
       this.drainContacts(subDt, eventsContacts);
@@ -1790,6 +2062,7 @@ export class RapierSolver implements Solver {
     this.grab = null;
     this.frozen.clear();
     this.brokenJoints.clear();
+    this.triggeredEmitters.clear();
   }
 }
 

@@ -4,11 +4,11 @@ A jaw-dropping 3D physics laboratory you can touch: mechanics, gravity and orbit
 
 ## Status
 
-**Stage 03 (mechanics lab) built.** The first real lab adds Rapier WASM rigid bodies, joints, materials, grab/push/throw/impulse tools, vector and free-body overlays, KE/PE energy bars with drift readout, 10 hand-authored fa/en guided experiments with measured-vs-analytic error %, 14 automatically checked missions with local progress, and a mechanics sandbox palette with templates and staged save/load.
+**Stage 04 (sandbox builder) built.** The free builder adds a searchable 23-part palette (bodies, structure, mechanisms, fields), schema-generated inspector, gizmos/marquee/multi-select/group/align/distribute/mirror/copy-paste, branching delta history with checkpoints, typed logic nodes and wires with deterministic tick evaluation, play/edit boundary with Stop/Keep result, 5 hand-authored starter scene files, local gallery with deterministic thumbnails, debounced autosave/recovery and `.physia` export/import.
 
-- Catalog experiments shipped: **10 / 128** (mechanics experiments from stage 03; later labs arrive in stages 04–19).
-- Build stages complete: **4 / 20** (stages 00–03; stages 04–19 pending).
-- Unit tests: **267**; Playwright tests: **56** (40 committed screenshot baselines).
+- Catalog experiments shipped: **10 / 128** (mechanics experiments; later labs arrive in stages 05–19).
+- Build stages complete: **5 / 20** (stages 00–04; stages 05–19 pending).
+- Unit tests: **292**; Playwright tests: **65** (48 committed screenshot baselines).
 - Full plan: `docs/` (26 documents), stages 00–19 in `docs/stages/`, deep specs in `docs/deep/`, skills in `.opencode/skills/`.
 
 ## Development

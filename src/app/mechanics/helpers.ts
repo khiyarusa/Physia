@@ -5,7 +5,7 @@ import type { BodyShape, MaterialId, SceneDescriptor, Transform } from '../../re
 import type { RendererHandle } from '../../render/types';
 import type { ColliderIR, EntityIR, SceneDocument, Vec3, Vec4 } from '../../sim/ir';
 
-export const SHAPE_IDS: readonly BodyShape[] = ['sphere', 'box', 'cylinder', 'capsule'];
+export const SHAPE_IDS: readonly BodyShape[] = ['sphere', 'box', 'cylinder', 'capsule', 'cone'];
 export const MATERIAL_IDS: readonly MaterialId[] = [
   'glossy',
   'matte',

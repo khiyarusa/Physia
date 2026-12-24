@@ -1,0 +1,706 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-103",
+  "name": "Domino run",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "sandbox",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 103,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "kind": "rigid-body",
+      "name": "Floor",
+      "position": [0, -0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [24, 0.5, 18],
+        "color": "#64748B",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": {
+        "density": 700,
+        "friction": 0.7,
+        "restitution": 0.05
+      },
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.wall",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-1",
+      "kind": "rigid-body",
+      "name": "Domino 1",
+      "position": [0.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-2",
+      "kind": "rigid-body",
+      "name": "Domino 2",
+      "position": [1.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-3",
+      "kind": "rigid-body",
+      "name": "Domino 3",
+      "position": [1.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-4",
+      "kind": "rigid-body",
+      "name": "Domino 4",
+      "position": [2.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-5",
+      "kind": "rigid-body",
+      "name": "Domino 5",
+      "position": [2.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-6",
+      "kind": "rigid-body",
+      "name": "Domino 6",
+      "position": [3.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-7",
+      "kind": "rigid-body",
+      "name": "Domino 7",
+      "position": [3.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-8",
+      "kind": "rigid-body",
+      "name": "Domino 8",
+      "position": [4.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-9",
+      "kind": "rigid-body",
+      "name": "Domino 9",
+      "position": [4.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-10",
+      "kind": "rigid-body",
+      "name": "Domino 10",
+      "position": [5.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-11",
+      "kind": "rigid-body",
+      "name": "Domino 11",
+      "position": [5.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-12",
+      "kind": "rigid-body",
+      "name": "Domino 12",
+      "position": [6.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-13",
+      "kind": "rigid-body",
+      "name": "Domino 13",
+      "position": [6.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-14",
+      "kind": "rigid-body",
+      "name": "Domino 14",
+      "position": [7.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-15",
+      "kind": "rigid-body",
+      "name": "Domino 15",
+      "position": [7.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-16",
+      "kind": "rigid-body",
+      "name": "Domino 16",
+      "position": [8.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-17",
+      "kind": "rigid-body",
+      "name": "Domino 17",
+      "position": [8.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-18",
+      "kind": "rigid-body",
+      "name": "Domino 18",
+      "position": [9.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-19",
+      "kind": "rigid-body",
+      "name": "Domino 19",
+      "position": [9.6, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#2563EB",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "domino-20",
+      "kind": "rigid-body",
+      "name": "Domino 20",
+      "position": [10.1, 0.4, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 0.3
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.18, 0.8, 0.42],
+        "color": "#0EA5E9",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.box",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "ramp",
+      "kind": "rigid-body",
+      "name": "Ramp",
+      "position": [-1.4, 0.62, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [2.4, 0.16, 1.4],
+        "color": "#475569",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, -0.17364817766693033, 0.984807753012208],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "mech.ramp",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "length": 2.4,
+        "angleDeg": 20,
+        "width": 1.4
+      }
+    },
+    {
+      "id": "ball",
+      "kind": "rigid-body",
+      "name": "Starter ball",
+      "position": [-1.8, 1.28, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.44, 0.44, 0.44],
+        "color": "#F97316",
+        "materialId": "glossy"
+      },
+      "orientation": [0, 0, 0.0, 1.0],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto",
+      "toolId": "mech.sphere",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 1.5, 0],
+    "distance": 15,
+    "azimuth": 0.62,
+    "polar": 1.04
+  },
+  "groups": [],
+  "logic": [
+    {
+      "id": "touch-last",
+      "kind": "sensor.touch",
+      "params": {},
+      "boundObjectId": "domino-20",
+      "position": [0, 0],
+      "enabled": true
+    },
+    {
+      "id": "count",
+      "kind": "counter",
+      "params": {
+        "target": 1
+      },
+      "position": [1, 0],
+      "enabled": true
+    },
+    {
+      "id": "cam",
+      "kind": "action.camera",
+      "params": {},
+      "position": [2, 0],
+      "enabled": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "nodeId": "touch-last",
+        "port": "out"
+      },
+      "to": {
+        "nodeId": "count",
+        "port": "in"
+      }
+    },
+    {
+      "id": "w2",
+      "from": {
+        "nodeId": "count",
+        "port": "out"
+      },
+      "to": {
+        "nodeId": "cam",
+        "port": "in"
+      }
+    }
+  ],
+  "meta": {
+    "description": "Domino run",
+    "tags": ["starter", "chain"]
+  }
+}

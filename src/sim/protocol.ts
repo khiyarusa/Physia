@@ -1,5 +1,5 @@
 import type { SimCommand } from './commands';
-import type { ProbeIR, SceneDocument } from './ir';
+import type { EntityIR, ProbeIR, SceneDocument } from './ir';
 import type { MechanicsDiagnostics, StepEvents } from './solvers';
 
 export type WorkerRequest =
@@ -42,6 +42,7 @@ export interface WorkerStateReply {
   readonly hash: string;
   readonly events: StepEvents;
   readonly diagnostics?: MechanicsDiagnostics | null;
+  readonly entities?: readonly EntityIR[];
 }
 
 export interface WorkerPongReply {

@@ -43,6 +43,37 @@ export function migrateSceneDocument(input: unknown): unknown {
       lab: typeof doc.lab === 'string' ? doc.lab : defaults.lab,
     };
   }
+  if (doc.schemaVersion === 1) {
+    const entities = Array.isArray(doc.entities) ? (doc.entities as Record<string, unknown>[]) : [];
+    const constraints = Array.isArray(doc.constraints)
+      ? (doc.constraints as Record<string, unknown>[])
+      : [];
+    doc = {
+      ...doc,
+      schemaVersion: 2,
+      entities: entities.map((entity) => ({
+        ...entity,
+        ...(typeof entity.toolId === 'string'
+          ? {}
+          : {
+              toolId:
+                typeof entity.kind === 'string' && entity.kind !== 'rigid-body'
+                  ? `mech.${entity.kind}`
+                  : `mech.${String((entity.params as Record<string, unknown> | undefined)?.toolShape ?? 'box')}`,
+            }),
+      })),
+      constraints: constraints.map((constraint) => ({
+        ...constraint,
+        ...(typeof constraint.toolId === 'string'
+          ? {}
+          : { toolId: `mech.${String(constraint.type)}` }),
+      })),
+      groups: Array.isArray(doc.groups) ? doc.groups : [],
+      logic: Array.isArray(doc.logic) ? doc.logic : [],
+      wires: Array.isArray(doc.wires) ? doc.wires : [],
+      meta: isRecord(doc.meta) ? doc.meta : { tags: [] },
+    };
+  }
   return doc;
 }
 
@@ -57,6 +88,6 @@ export function migrateAndReport(input: unknown): {
   return {
     doc: migratedDoc,
     migrated: before !== after,
-    newerVersion: typeof after === 'number' && after > 1,
+    newerVersion: typeof after === 'number' && after > 2,
   };
 }
