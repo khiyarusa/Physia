@@ -3954,3 +3954,210 @@ html[data-lab-glass='opaque'] .glass {
     max-height: 2.8rem;
   }
 }
+
+/* ── Stage 06 Fluids lab ──────────────────────────────────────────────── */
+
+.fluid-stage {
+  --lab-gravity: var(--lab-fluids, #0284c7);
+}
+
+.fluid-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fluid-card {
+  gap: 0.4rem;
+}
+
+.fluid-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fluid-material-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.fluid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.65rem;
+}
+
+.fluid-table th {
+  text-align: start;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  border-block-end: 1px solid var(--color-border);
+  padding-block: 0.15rem;
+}
+
+.fluid-table td {
+  padding-block: 0.18rem;
+  border-block-end: 1px dashed var(--color-border);
+  vertical-align: top;
+}
+
+.fluid-graph {
+  width: 100%;
+  height: 5.2rem;
+  border-radius: 0.5rem;
+}
+
+.fluid-axis {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.fluid-line-analytic {
+  stroke: var(--lab-gravity, #0284c7);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.fluid-line-measured {
+  stroke: #f97316;
+  stroke-width: 2.2;
+}
+
+.fluid-band {
+  fill: color-mix(in srgb, var(--lab-gravity, #0284c7) 16%, transparent);
+  stroke: none;
+}
+
+.fluid-dot-measured {
+  fill: #f97316;
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.fluid-graph-label {
+  font-size: 8px;
+  fill: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.fluid-slider {
+  width: 100%;
+  accent-color: var(--lab-gravity, #0284c7);
+  min-height: 1.4rem;
+}
+
+.fluid-view-bar {
+  position: fixed;
+  z-index: 14;
+  inset-block-start: 4.9rem;
+  inset-inline-end: var(--space-24);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-glass-bg-opaque);
+  max-width: 28rem;
+}
+
+.fluid-legend {
+  position: fixed;
+  z-index: 13;
+  inset-block-end: 9.6rem;
+  inset-inline-start: var(--space-24);
+  width: 11.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-glass-bg-opaque);
+  font-size: 0.64rem;
+  pointer-events: none;
+}
+
+.fluid-legend__title {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fluid-legend__bar {
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+}
+
+.fluid-legend__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  color: var(--color-text-muted);
+}
+
+.fluid-legend__model {
+  align-self: flex-start;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.fluid-left {
+  inset-block-start: 10.9rem;
+  max-height: calc(100dvh - 24.8rem);
+}
+
+.fluid-inspector {
+  max-height: calc(100dvh - 24.8rem);
+  overflow-y: auto;
+}
+
+.fluid-dock {
+  gap: 0.18rem;
+}
+
+.fluid-dock__hint {
+  max-width: 56rem;
+  text-align: center;
+  margin: 0;
+}
+
+.fluid-badge {
+  max-width: 36rem;
+}
+
+.fluid-chips {
+  inset-inline-end: calc(var(--space-24) + 20.2rem);
+}
+
+@media (max-width: 1180px) {
+  .fluid-chips {
+    inset-inline-end: calc(var(--space-24) + 17.6rem);
+  }
+  .fluid-legend {
+    width: 9.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .fluid-view-bar {
+    inset-block-start: auto;
+    inset-block-end: 12.4rem;
+    inset-inline-end: var(--space-16);
+    max-width: 20rem;
+  }
+  .fluid-chips {
+    inset-inline-end: var(--space-24);
+  }
+  .fluid-legend {
+    inset-block-end: 17rem;
+  }
+}

@@ -2993,6 +2993,20 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
             {t('mech.lab.gravity')}
           </button>
         ) : null}
+        {!screenshot.active ? (
+          <button
+            type="button"
+            className="sim-chip-btn mech-gravity-entry"
+            data-testid="open-fluids-lab"
+            onClick={() => {
+              const params = new URLSearchParams(window.location.search);
+              params.set('lab', 'fluids');
+              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
+            }}
+          >
+            {t('mech.lab.fluids')}
+          </button>
+        ) : null}
       </div>
 
       {wasmLoading && !screenshot.active ? (
