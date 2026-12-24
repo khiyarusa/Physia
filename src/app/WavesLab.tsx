@@ -13,6 +13,7 @@ import { Button, Dialog, useDialogLabels } from '../design/components';
 import { isDarkSystemPreference, resolveTheme } from '../design/themes';
 import { useI18n, type TranslationKey } from '../i18n';
 import { SimulationClient } from '../sim/client';
+import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
 import { findFringePeaks, type FringeReading } from '../sim/waves/fringe';
 import {
@@ -33,7 +34,6 @@ import {
 } from './waves/helpers';
 import { drawWaveScene, opticsWorldMapping } from './waves/render';
 import type { Capabilities } from '../platform/capabilities';
-import { applyCommand, type SimCommand } from '../sim/commands';
 import type { SceneDocument } from '../sim/ir';
 import type { WaveDiagnostics } from '../sim/waves/solver';
 
