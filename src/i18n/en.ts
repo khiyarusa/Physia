@@ -2783,6 +2783,8 @@ export const en = {
     'Time still flows left to right in Persian; scientific graphs keep this convention.',
   'data.graph.reset': 'Reset view',
   'data.graph.errorBars': 'Error bars',
+  'data.graph.hiddenUnits':
+    'Some visible series use other units and are not plotted ({units}). Enable dual axis to compare two units.',
   'data.graph.dualAxis': 'Dual axis',
   'data.graph.zoomHint':
     'Wheel: zoom time · Shift+wheel: zoom values · Drag: pan · Shift+drag: select region · Double-click: reset · Arrow keys move the cursor.',
@@ -2943,6 +2945,13 @@ export const en = {
   'data.io.show': 'Data tools',
   'data.table.time': 'Time (s)',
   'data.table.noRows': 'No data rows yet.',
+  'data.stats.n': 'Points (n)',
+  'data.stats.mean': 'Mean',
+  'data.stats.median': 'Median',
+  'data.stats.min': 'Minimum',
+  'data.stats.max': 'Maximum',
+  'data.stats.stddev': 'Std dev (n−1)',
+  'data.stats.rms': 'RMS',
   'data.units.base': 'SI units are stored internally; prefixes are display-only.',
   'data.q.bodyX': 'x position',
   'data.q.bodyY': 'y position',

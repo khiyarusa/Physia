@@ -51,7 +51,7 @@ export function computeStats(values: readonly number[]): Stats {
     sum2 += v * v;
   }
   const mean = sum / n;
-  const variance = Math.max(0, sum2 / n - mean * mean);
+  const variance = n > 1 ? Math.max(0, (sum2 - n * mean * mean) / (n - 1)) : 0;
   const median = n % 2 === 1 ? sorted[(n - 1) / 2]! : 0.5 * (sorted[n / 2 - 1]! + sorted[n / 2]!);
   return {
     n,

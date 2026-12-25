@@ -400,6 +400,17 @@ export function DataPanel() {
     return { clippedX: view.clippedX, clippedY: view.clippedY };
   }, [visibleSeries, logX, logY, xyMode, xSeriesId]);
 
+  const hiddenUnits = useMemo(() => {
+    const groups = new Map<string, string>();
+    for (const s of visibleSeries) {
+      const key = `${s.unit}|${s.dimension.join(',')}`;
+      if (!groups.has(key)) groups.set(key, s.unit);
+    }
+    const list = [...groups.values()];
+    const shown = dualAxis ? 2 : 1;
+    return list.length > shown ? list.slice(shown) : [];
+  }, [visibleSeries, dualAxis]);
+
   const activeStats = useMemo(() => {
     if (!selectedSeries) return null;
     return statsForSeries(selectedSeries, selectionRange ?? undefined);
@@ -1203,6 +1214,11 @@ export function DataPanel() {
                               })}
                             </p>
                           ) : null}
+                          {hiddenUnits.length > 0 ? (
+                            <p className="data-warning" data-testid="data-hidden-units">
+                              {t('data.graph.hiddenUnits', { units: hiddenUnits.join(', ') })}
+                            </p>
+                          ) : null}
                         </>
                       )}
 
@@ -1608,20 +1624,20 @@ function StatsGrid({
   if (stats.n === 0) {
     return <p className="data-hint">{t('data.graph.noDataTable')}</p>;
   }
-  const rows: readonly [TranslationKey | string, number][] = [
-    ['n', stats.n],
-    ['mean', stats.mean],
-    ['median', stats.median],
-    ['min', stats.min],
-    ['max', stats.max],
-    ['stddev', stats.stddev],
-    ['rms', stats.rms],
+  const rows: readonly [TranslationKey, number][] = [
+    ['data.stats.n', stats.n],
+    ['data.stats.mean', stats.mean],
+    ['data.stats.median', stats.median],
+    ['data.stats.min', stats.min],
+    ['data.stats.max', stats.max],
+    ['data.stats.stddev', stats.stddev],
+    ['data.stats.rms', stats.rms],
   ];
   return (
     <dl className="data-stats__grid num">
       {rows.map(([label, value]) => (
-        <div key={String(label)}>
-          <dt>{label}</dt>
+        <div key={label}>
+          <dt>{t(label)}</dt>
           <dd>
             {number(value, { maximumFractionDigits: 4 })} {unit}
           </dd>

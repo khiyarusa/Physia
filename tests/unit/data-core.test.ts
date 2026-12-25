@@ -285,7 +285,8 @@ describe('stage 12 analysis & fits', () => {
     expect(s.median).toBeCloseTo(2.5, 12);
     expect(s.min).toBe(1);
     expect(s.max).toBe(4);
-    expect(s.stddev).toBeCloseTo(Math.sqrt(1.25), 12);
+    // sample standard deviation (n − 1), stated in deep/07 §5.1
+    expect(s.stddev).toBeCloseTo(Math.sqrt(5 / 3), 12);
     expect(computeStats([]).n).toBe(0);
     expect(Number.isNaN(computeStats([]).mean)).toBe(true);
   });

@@ -2764,6 +2764,8 @@ export const fa: TranslationDictionary = {
     'زمان در فارسی هم چپ به راست می‌رود؛ نمودارهای علمی این قرارداد را نگه می‌دارند.',
   'data.graph.reset': 'بازنشانی نما',
   'data.graph.errorBars': 'میله‌های خطا',
+  'data.graph.hiddenUnits':
+    'برخی سری‌های پیدا یکای دیگری دارند و رسم نشده‌اند ({units}). برای مقایسهٔ دو یکا محور دوگانه را روشن کن.',
   'data.graph.dualAxis': 'دو محوره',
   'data.graph.zoomHint':
     'چرخ: بزرگ‌نمایی زمان · Shift+چرخ: بزرگ‌نمایی مقدار · کشیدن: جابه‌جایی · Shift+کشیدن: انتخاب بازه · دوبار کلیک: بازنشانی · کلیدهای جهت‌نما نشانگر را می‌برند.',
@@ -2924,6 +2926,13 @@ export const fa: TranslationDictionary = {
   'data.io.show': 'ابزارهای داده',
   'data.table.time': 'زمان (ثانیه)',
   'data.table.noRows': 'هنوز سطری نیست.',
+  'data.stats.n': 'تعداد نقاط (n)',
+  'data.stats.mean': 'میانگین',
+  'data.stats.median': 'میانه',
+  'data.stats.min': 'کمینه',
+  'data.stats.max': 'بیشینه',
+  'data.stats.stddev': 'انحراف معیار (n−1)',
+  'data.stats.rms': 'جذر میانگین مربعات',
   'data.units.base': 'یکاهای SI درون‌ساختار ذخیره می‌شوند؛ پیشوندها فقط نمایشی‌اند.',
   'data.q.bodyX': 'موقعیت x',
   'data.q.bodyY': 'موقعیت y',
