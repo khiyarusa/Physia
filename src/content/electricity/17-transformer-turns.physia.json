@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 818,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-transformer-turns",
+  "name": "Transformer turns — 230 V to 12 V",
+  "meta": {
+    "description": "1000 primary turns to 52 secondary turns steps 230 V AC down to 12 V; switch to DC and the secondary reads 0 V.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "transformer-turns"
+    ],
+    "preset": {
+      "id": "transformer-turns",
+      "source": "Ideal transformer V_s/V_p=N_s/N_p=52/1000=0.052, I_s/I_p=N_p/N_s, P_in=P_out. Lossy option adds winding resistances and a fixed core-loss power with an efficiency readout. DC primary steady state: no changing flux, secondary EMF 0, primary current V/R_winding.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Transformer: turns ratio sets the voltage ratio (230 → 12 V needs 52:1000). With DC in the primary the steady flux never changes, so secondary EMF is zero and the primary is limited only by winding resistance.",
+      "notesFa": "ترانسفورماتور: نسبت دورها نسبت ولتاژ را تعیین می‌کند (۲۳۰ به ۱۲ ولت با نسبت ۵۲ به ۱۰۰۰). با جریان مستقیم در اولیه شار ثابت می‌ماند، پس ولتاژ ثانویه صفر است و جریان اولیه فقط با مقاومت سیم‌پیچ محدود می‌شود."
+    }
+  },
+  "electricity": {
+    "mode": "induction",
+    "induction": {
+      "kind": "transformer",
+      "primaryTurns": 1000,
+      "secondaryTurns": 52,
+      "primaryVoltageV": 230,
+      "loadOhm": 10,
+      "primaryResistanceOhm": 2,
+      "secondaryResistanceOhm": 0.2,
+      "coreLossW": 2,
+      "sourceType": "ac",
+      "frequencyHz": 50,
+      "lossy": false
+    }
+  }
+}

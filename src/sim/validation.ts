@@ -1,3 +1,9 @@
+import {
+  ELECTRICITY_CONFIG,
+  ELECTRICITY_MODES,
+  CIRCUIT_COMPONENT_KINDS,
+  type CircuitComponentKind,
+} from '../config/electricity';
 import { FLUIDS_CONFIG } from '../config/fluids';
 import { GRAVITY_CONFIG } from '../config/gravity';
 import { MECHANICS_CONFIG, MATERIAL_PRESET_IDS } from '../config/mechanics';
@@ -991,6 +997,267 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
             !['sine', 'square', 'sawtooth'].includes(String(w.sound.waveform))
           ) {
             errors.push(issue('wave.sound.waveform', 'invalid-value', 'sim.error.invalidDocument'));
+          }
+        }
+      }
+    }
+  }
+
+  const validateSources = (sources: unknown, path: string): void => {
+    if (!Array.isArray(sources)) {
+      errors.push(issue(path, 'invalid-array', 'sim.error.invalidDocument'));
+      return;
+    }
+    const seen = new Set<string>();
+    sources.forEach((src, i) => {
+      const sp = `${path}[${i}]`;
+      if (!isRecord(src) || typeof src.id !== 'string' || typeof src.kind !== 'string') {
+        errors.push(issue(sp, 'invalid-object', 'sim.error.invalidDocument'));
+        return;
+      }
+      if (seen.has(src.id)) errors.push(issue(`${sp}.id`, 'duplicate-id', 'sim.error.duplicateId'));
+      seen.add(src.id);
+      if (
+        !['pointCharge', 'dipole', 'plates', 'barMagnet', 'solenoid', 'wireCurrent'].includes(
+          src.kind,
+        )
+      ) {
+        errors.push(issue(`${sp}.kind`, 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (!isRecord(src.params) || !Object.values(src.params).every((v) => finiteNumber(v))) {
+        errors.push(issue(`${sp}.params`, 'non-finite', 'sim.error.nonFiniteParam'));
+      }
+      if (!isFiniteVec3(src.position)) {
+        errors.push(issue(`${sp}.position`, 'invalid-vector', 'sim.error.invalidPosition'));
+      }
+      if (!isFiniteVec4(src.orientation)) {
+        errors.push(issue(`${sp}.orientation`, 'invalid-vector', 'sim.error.invalidPosition'));
+      }
+    });
+  };
+
+  if (raw.electricity !== undefined) {
+    if (!isRecord(raw.electricity)) {
+      errors.push(issue('electricity', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const e = raw.electricity;
+      if (!ELECTRICITY_MODES.includes(e.mode as never)) {
+        errors.push(issue('electricity.mode', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (e.circuit !== undefined) {
+        if (!isRecord(e.circuit)) {
+          errors.push(issue('electricity.circuit', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          const c = e.circuit;
+          if (!Array.isArray(c.components)) {
+            errors.push(
+              issue('electricity.circuit.components', 'invalid-array', 'sim.error.invalidDocument'),
+            );
+          } else {
+            if (c.components.length > ELECTRICITY_CONFIG.solver.maxComponents) {
+              errors.push(
+                issue('electricity.circuit.components', 'too-many', 'sim.error.invalidDocument'),
+              );
+            }
+            const compIds = new Map<string, string>();
+            c.components.forEach((comp, i) => {
+              const cp = `electricity.circuit.components[${i}]`;
+              if (
+                !isRecord(comp) ||
+                typeof comp.id !== 'string' ||
+                typeof comp.kind !== 'string' ||
+                !isRecord(comp.params) ||
+                !isFiniteVec3(comp.position) ||
+                !finiteNumber(comp.rotationY)
+              ) {
+                errors.push(issue(cp, 'invalid-object', 'sim.error.invalidDocument'));
+                return;
+              }
+              if (compIds.has(comp.id)) {
+                errors.push(issue(`${cp}.id`, 'duplicate-id', 'sim.error.duplicateId'));
+              }
+              compIds.set(comp.id, comp.kind);
+              if (!(CIRCUIT_COMPONENT_KINDS as readonly string[]).includes(comp.kind)) {
+                errors.push(issue(`${cp}.kind`, 'invalid-value', 'sim.error.invalidDocument'));
+              }
+              for (const [key, value] of Object.entries(comp.params)) {
+                if (!finiteNumber(value)) {
+                  errors.push(
+                    issue(`${cp}.params.${key}`, 'non-finite', 'sim.error.nonFiniteParam'),
+                  );
+                }
+              }
+              void (null as unknown as CircuitComponentKind);
+            });
+            if (Array.isArray(c.wires)) {
+              c.wires.forEach((wire, i) => {
+                const wp = `electricity.circuit.wires[${i}]`;
+                if (
+                  !isRecord(wire) ||
+                  typeof wire.id !== 'string' ||
+                  typeof wire.from !== 'string' ||
+                  typeof wire.to !== 'string' ||
+                  (wire.waypoints !== undefined &&
+                    (!Array.isArray(wire.waypoints) ||
+                      !wire.waypoints.every((p) => isFiniteVec3(p))))
+                ) {
+                  errors.push(issue(wp, 'invalid-object', 'sim.error.invalidDocument'));
+                  return;
+                }
+                for (const end of [wire.from, wire.to]) {
+                  const [cid, term] = end.split(':');
+                  const kind = compIds.get(cid ?? '');
+                  if (!kind) {
+                    errors.push(issue(wp, 'missing-endpoint', 'sim.error.missingEntity'));
+                    continue;
+                  }
+                  const validTerm =
+                    kind === 'ground'
+                      ? term === 'gnd'
+                      : kind === 'battery' || kind === 'acSource'
+                        ? term === 'pos' || term === 'neg'
+                        : term === 'a' || term === 'b';
+                  if (!validTerm) {
+                    errors.push(issue(wp, 'invalid-value', 'sim.error.invalidDocument'));
+                  }
+                }
+              });
+            } else {
+              errors.push(
+                issue('electricity.circuit.wires', 'invalid-array', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+        }
+      }
+      if (e.fields !== undefined) {
+        if (!isRecord(e.fields)) {
+          errors.push(issue('electricity.fields', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          validateSources(e.fields.sources, 'electricity.fields.sources');
+          if (e.fields.probe !== undefined) {
+            if (
+              !isRecord(e.fields.probe) ||
+              !finiteNumber(e.fields.probe.xM) ||
+              !finiteNumber(e.fields.probe.yM)
+            ) {
+              errors.push(
+                issue('electricity.fields.probe', 'invalid-object', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+          if (e.fields.testChargeC !== undefined && !finiteNumber(e.fields.testChargeC)) {
+            errors.push(
+              issue('electricity.fields.testChargeC', 'non-finite', 'sim.error.nonFiniteParam'),
+            );
+          }
+        }
+      }
+      if (e.magnet !== undefined) {
+        if (!isRecord(e.magnet)) {
+          errors.push(issue('electricity.magnet', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          if (e.magnet.sources !== undefined) {
+            validateSources(e.magnet.sources, 'electricity.magnet.sources');
+          }
+          if (e.magnet.lorentz !== undefined) {
+            const l = e.magnet.lorentz;
+            if (
+              !isRecord(l) ||
+              (l.particle !== 'proton' && l.particle !== 'electron') ||
+              !finiteNumber(l.speedMps) ||
+              l.speedMps <= 0 ||
+              (l.angleDeg !== undefined && !finiteNumber(l.angleDeg)) ||
+              (l.electricField !== undefined && !isFiniteVec3(l.electricField)) ||
+              (l.magneticField !== undefined && !isFiniteVec3(l.magneticField))
+            ) {
+              errors.push(
+                issue('electricity.magnet.lorentz', 'invalid-value', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+          if (e.magnet.hall !== undefined) {
+            const h = e.magnet.hall;
+            if (
+              !isRecord(h) ||
+              !finiteNumber(h.currentA) ||
+              !finiteNumber(h.magneticFieldT) ||
+              !finiteNumber(h.density) ||
+              h.density <= 0 ||
+              !finiteNumber(h.thicknessM) ||
+              h.thicknessM <= 0 ||
+              (h.carrierSign !== undefined &&
+                h.carrierSign !== 'negative' &&
+                h.carrierSign !== 'positive')
+            ) {
+              errors.push(
+                issue('electricity.magnet.hall', 'invalid-value', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+        }
+      }
+      if (e.induction !== undefined) {
+        const ind = e.induction;
+        if (
+          !isRecord(ind) ||
+          (ind.kind !== 'coil' && ind.kind !== 'transformer') ||
+          (ind.sourceType !== undefined && ind.sourceType !== 'ac' && ind.sourceType !== 'dc') ||
+          (ind.circuitOpen !== undefined && typeof ind.circuitOpen !== 'boolean') ||
+          (ind.lossy !== undefined && typeof ind.lossy !== 'boolean')
+        ) {
+          errors.push(issue('electricity.induction', 'invalid-value', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of [
+            'turns',
+            'areaM2',
+            'magnetMomentAm2',
+            'speedMps',
+            'magnetOffsetM',
+            'loadOhm',
+            'primaryTurns',
+            'secondaryTurns',
+            'primaryVoltageV',
+            'primaryResistanceOhm',
+            'secondaryResistanceOhm',
+            'coreLossW',
+            'frequencyHz',
+          ] as const) {
+            const v = ind[key];
+            if (v !== undefined && (!finiteNumber(v) || (v as number) < 0)) {
+              errors.push(
+                issue(`electricity.induction.${key}`, 'out-of-range', 'sim.error.invalidDocument'),
+              );
+            }
+          }
+        }
+      }
+      if (e.machine !== undefined) {
+        const m = e.machine;
+        if (!isRecord(m) || (m.kind !== 'motor' && m.kind !== 'generator')) {
+          errors.push(issue('electricity.machine', 'invalid-value', 'sim.error.invalidDocument'));
+        } else {
+          for (const key of [
+            'voltageV',
+            'driveSpeed',
+            'loadTorque',
+            'loadResistanceOhm',
+            'ke',
+            'kt',
+            'armatureResistance',
+            'inertiaKgM2',
+            'damping',
+          ] as const) {
+            const v = m[key];
+            if (
+              v !== undefined &&
+              (!finiteNumber(v) ||
+                ((key === 'armatureResistance' || key === 'inertiaKgM2') && (v as number) <= 0))
+            ) {
+              errors.push(
+                issue(`electricity.machine.${key}`, 'out-of-range', 'sim.error.invalidDocument'),
+              );
+            }
           }
         }
       }

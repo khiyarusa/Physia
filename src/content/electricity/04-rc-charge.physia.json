@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 805,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-rc-charge",
+  "name": "RC charge — reach 63% in one τ",
+  "meta": {
+    "description": "Switch on 8 V through 10 kΩ into 100 µF: τ = RC = 1.0 s; V_C reaches 5.06 V at t=τ and 7.95 V at 5τ.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "rc-charge"
+    ],
+    "preset": {
+      "id": "rc-charge",
+      "source": "MNA trapezoidal companion model (backward-Euler first step after switching) for C=100 µF, R=10 kΩ, source 8 V. Analytic V_C(t)=8(1−e^(−t/τ)), τ=1.0 s; solver accuracy compared against analytic.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "RC charge: 10 kΩ × 100 µF gives τ = 1.0 s. After one time constant the capacitor is at 63.2% (5.06 V); after five, 99.3% (7.95 V). The graph shows measured vs analytic.",
+      "notesFa": "شارژ RC: ۱۰ کیلواهم ضربدر ۱۰۰ میکروفاراد زمان ثابت ۱ ثانیه می‌سازد؛ پس از یک τ ولتاژ خازن ۶۳٫۲٪ (۵٫۰۶ ولت) و پس از پنج τ برابر ۹۹٫۳٪ است."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "params": {
+            "voltage": 8,
+            "internalResistance": 0
+          },
+          "position": [
+            0.7,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "sw",
+          "kind": "switch",
+          "params": {
+            "closed": 1
+          },
+          "position": [
+            1.7,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "resistor",
+          "kind": "resistor",
+          "params": {
+            "resistance": 10000
+          },
+          "position": [
+            2.7,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "capacitor",
+          "kind": "capacitor",
+          "params": {
+            "capacitance": 0.0001,
+            "initialVoltage": 0
+          },
+          "position": [
+            3.65,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "battery:pos",
+          "to": "sw:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "sw:b",
+          "to": "resistor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "resistor:b",
+          "to": "capacitor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w4",
+          "from": "capacitor:b",
+          "to": "battery:neg",
+          "waypoints": []
+        }
+      ]
+    }
+  }
+}

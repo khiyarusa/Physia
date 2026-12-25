@@ -38,6 +38,7 @@ function stateReply(
     gravity: engine.gravityDiagnostics(),
     fluid: engine.fluidDiagnostics(),
     wave: engine.waveDiagnostics(),
+    electricity: engine.electricityDiagnostics(),
     ...(includeEntities ? { entities: engine.document().entities } : {}),
   };
   return { reply, transfer: [buffers.prev.buffer, buffers.curr.buffer] };

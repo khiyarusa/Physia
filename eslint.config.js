@@ -99,6 +99,8 @@ export default tseslint.config(
       'src/app/fluids/**/*.{ts,tsx}',
       'src/app/WavesLab.tsx',
       'src/app/waves/**/*.{ts,tsx}',
+      'src/app/electricity/**/*.{ts,tsx}',
+      'src/app/ElectricityLab.tsx',
       'src/labs/waves/**/*.ts',
       'src/labs/fluids/**/*.ts',
       'src/state/gallery.ts',

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 808,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-ac-capacitor",
+  "name": "AC and capacitor — current leads voltage",
+  "meta": {
+    "description": "A 50 Hz, 10 V AC source drives 100 Ω + 100 µF: X_C = 31.8 Ω, |Z| = 104.9 Ω and capacitor current leads voltage.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "ac-capacitor"
+    ],
+    "preset": {
+      "id": "ac-capacitor",
+      "source": "MNA time-domain integration with AC source substeps so dt ≤ period/100 (42 substeps per 120 Hz frame); compared against phasor X_C=1/(2πfC)=31.83 Ω, |Z|=√(R²+X_C²)=104.94 Ω, I_peak=10/|Z|=95.3 mA.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "AC + capacitor: at 50 Hz a 100 µF capacitor has reactance X_C = 31.8 Ω (1/(2πfC)). Combined with 100 Ω, peak current is 95.3 mA and leads the voltage by about 17.7°.",
+      "notesFa": "جریان متناوب و خازن: در ۵۰ هرتز خازن ۱۰۰ میکروفاراد راکتانس ۳۱٫۸ اهم دارد. همراه مقاومت ۱۰۰ اهم جریان بیشینه ۹۵٫۳ میلی‌آمپر است و از ولتاژ جلو می‌افتد."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "ac",
+          "kind": "acSource",
+          "params": {
+            "amplitude": 10,
+            "frequency": 50,
+            "phase": 0,
+            "internalResistance": 0
+          },
+          "position": [
+            0.8,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "resistor",
+          "kind": "resistor",
+          "params": {
+            "resistance": 100
+          },
+          "position": [
+            2.0,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "capacitor",
+          "kind": "capacitor",
+          "params": {
+            "capacitance": 0.0001,
+            "initialVoltage": 0
+          },
+          "position": [
+            3.1,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "ac:pos",
+          "to": "resistor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "resistor:b",
+          "to": "capacitor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "capacitor:b",
+          "to": "ac:neg",
+          "waypoints": []
+        }
+      ]
+    }
+  }
+}

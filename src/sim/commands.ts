@@ -1,16 +1,40 @@
 import { MECHANICS_CONFIG } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
+import {
+  clampParam,
+  defaultComponentParams,
+  normalizedParams,
+  terminalNamesFor,
+} from './electricity/components';
 import { validateSceneDocument } from './validation';
 import type {
   BodyType,
   ConstraintIR,
   EntityIR,
   EnvironmentIR,
+  FieldSourceIR,
   MaterialRef,
   SceneDocument,
   ValidationIssue,
   Vec3,
 } from './ir';
+
+const ELECTRICITY_DEFAULTS: Record<string, unknown> = {
+  battery: 1,
+  acSource: 1,
+  resistor: 1,
+  capacitor: 1,
+  inductor: 1,
+  switch: 1,
+  led: 1,
+  lamp: 1,
+  fuse: 1,
+  motor: 1,
+  generator: 1,
+  ground: 1,
+  voltmeter: 1,
+  ammeter: 1,
+};
 
 export type SimCommand =
   | { readonly type: 'addEntity'; readonly entity: EntityIR }
@@ -105,6 +129,65 @@ export type SimCommand =
       readonly type: 'waveSetting';
       readonly key: string;
       readonly value: number | boolean | string;
+    }
+  | {
+      readonly type: 'circuitParam';
+      readonly componentId: string;
+      readonly key: string;
+      readonly value: number;
+    }
+  | {
+      readonly type: 'circuitSwitch';
+      readonly componentId: string;
+      readonly closed: boolean;
+    }
+  | {
+      readonly type: 'circuitResetFuse';
+      readonly componentId: string;
+    }
+  | {
+      readonly type: 'circuitAddComponent';
+      readonly component: {
+        readonly id: string;
+        readonly kind: string;
+        readonly params?: Record<string, number>;
+        readonly position: Vec3;
+        readonly rotationY?: number;
+      };
+    }
+  | {
+      readonly type: 'circuitRemoveComponent';
+      readonly componentId: string;
+    }
+  | {
+      readonly type: 'circuitMoveComponent';
+      readonly componentId: string;
+      readonly position: Vec3;
+      readonly rotationY?: number;
+    }
+  | {
+      readonly type: 'circuitAddWire';
+      readonly wire: {
+        readonly id: string;
+        readonly from: string;
+        readonly to: string;
+        readonly waypoints?: Vec3[];
+      };
+    }
+  | {
+      readonly type: 'circuitRemoveWire';
+      readonly wireId: string;
+    }
+  | {
+      readonly type: 'electricSetting';
+      readonly key: string;
+      readonly value: number | boolean | string;
+    }
+  | {
+      readonly type: 'fieldSourceParam';
+      readonly sourceId: string;
+      readonly key: string;
+      readonly value: number;
     }
   | {
       readonly type: 'fluidDrop';
@@ -394,6 +477,583 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
           doc: null,
           error: {
             path: 'fluidPulse',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      break;
+    }
+    case 'circuitParam': {
+      const env = next.electricity;
+      const circuit = env?.circuit;
+      if (!env || !circuit) {
+        return {
+          ok: false,
+          doc: null,
+          error: { path: 'circuitParam', code: 'missing', messageKey: 'sim.error.commandFailed' },
+        };
+      }
+      const comp = circuit.components.find((c) => c.id === command.componentId);
+      if (!comp || !Number.isFinite(command.value)) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitParam',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const value =
+        command.key === 'color'
+          ? Math.max(0, Math.min(2, Math.round(command.value)))
+          : clampParam(comp.kind, command.key, command.value);
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          components: circuit.components.map((c) =>
+            c.id === command.componentId
+              ? { ...c, params: { ...c.params, [command.key]: value } }
+              : c,
+          ),
+        },
+      };
+      break;
+    }
+    case 'circuitSwitch': {
+      const env = next.electricity;
+      const circuit = env?.circuit;
+      const comp = circuit?.components.find((c) => c.id === command.componentId);
+      if (!env || !circuit || !comp || comp.kind !== 'switch') {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitSwitch',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          components: circuit.components.map((c) =>
+            c.id === command.componentId
+              ? { ...c, params: { ...c.params, closed: command.closed ? 1 : 0 } }
+              : c,
+          ),
+        },
+      };
+      break;
+    }
+    case 'circuitResetFuse': {
+      break;
+    }
+    case 'circuitAddComponent': {
+      const env = next.electricity;
+      const circuit = env?.circuit ?? { components: [], wires: [] };
+      if (!env) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitAddComponent',
+            code: 'missing',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const { component } = command;
+      if (
+        circuit.components.length >= 200 ||
+        !component.id ||
+        circuit.components.some((c) => c.id === component.id) ||
+        !Object.prototype.hasOwnProperty.call(ELECTRICITY_DEFAULTS, component.kind) ||
+        !Number.isFinite(component.position[0] + component.position[1] + component.position[2])
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitAddComponent',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      if (component.params && Object.values(component.params).some((v) => !Number.isFinite(v))) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitAddComponent',
+            code: 'non-finite',
+            messageKey: 'sim.error.nonFiniteParam',
+          },
+        };
+      }
+      const params = normalizedParams(
+        component.kind,
+        component.params ?? defaultComponentParams(component.kind),
+      );
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          components: [
+            ...circuit.components,
+            {
+              id: component.id,
+              kind: component.kind,
+              params,
+              position: [...component.position] as Vec3,
+              rotationY: component.rotationY ?? 0,
+            },
+          ],
+        },
+      };
+      break;
+    }
+    case 'circuitRemoveComponent': {
+      const env = next.electricity;
+      const circuit = env?.circuit;
+      if (!env || !circuit || !circuit.components.some((c) => c.id === command.componentId)) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitRemoveComponent',
+            code: 'missing',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const removed = new Set(
+        circuit.components
+          .filter((c) => c.id === command.componentId)
+          .flatMap((c) => terminalNamesFor(c.kind).map((t) => `${c.id}:${t}`)),
+      );
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          components: circuit.components.filter((c) => c.id !== command.componentId),
+          wires: circuit.wires.filter((w) => !removed.has(w.from) && !removed.has(w.to)),
+        },
+      };
+      break;
+    }
+    case 'circuitMoveComponent': {
+      const env = next.electricity;
+      const circuit = env?.circuit;
+      if (
+        !env ||
+        !circuit ||
+        !circuit.components.some((c) => c.id === command.componentId) ||
+        !Number.isFinite(command.position[0] + command.position[1] + command.position[2]) ||
+        (command.rotationY !== undefined && !Number.isFinite(command.rotationY))
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitMoveComponent',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          components: circuit.components.map((c) =>
+            c.id === command.componentId
+              ? {
+                  ...c,
+                  position: [...command.position] as Vec3,
+                  rotationY: command.rotationY ?? c.rotationY,
+                }
+              : c,
+          ),
+        },
+      };
+      break;
+    }
+    case 'circuitAddWire': {
+      const env = next.electricity;
+      const circuit = env?.circuit;
+      if (!env || !circuit) {
+        return {
+          ok: false,
+          doc: null,
+          error: { path: 'circuitAddWire', code: 'missing', messageKey: 'sim.error.commandFailed' },
+        };
+      }
+      const endValid = (end: string): boolean => {
+        const [cid, term] = end.split(':');
+        const comp = circuit.components.find((c) => c.id === cid);
+        if (!comp || !term) return false;
+        return terminalNamesFor(comp.kind).includes(term);
+      };
+      if (
+        !command.wire.id ||
+        circuit.wires.some((w) => w.id === command.wire.id) ||
+        command.wire.from === command.wire.to ||
+        !endValid(command.wire.from) ||
+        !endValid(command.wire.to) ||
+        circuit.wires.length >= 400
+      ) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitAddWire',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          wires: [
+            ...circuit.wires,
+            {
+              id: command.wire.id,
+              from: command.wire.from,
+              to: command.wire.to,
+              waypoints: (command.wire.waypoints ?? []).map((p) => [...p] as Vec3),
+            },
+          ],
+        },
+      };
+      break;
+    }
+    case 'circuitRemoveWire': {
+      const env = next.electricity;
+      const circuit = env?.circuit;
+      if (!env || !circuit || !circuit.wires.some((w) => w.id === command.wireId)) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'circuitRemoveWire',
+            code: 'missing',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      next.electricity = {
+        ...env,
+        circuit: {
+          ...circuit,
+          wires: circuit.wires.filter((w) => w.id !== command.wireId),
+        },
+      };
+      break;
+    }
+    case 'fieldSourceParam': {
+      if (!Number.isFinite(command.value)) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'fieldSourceParam',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const env = next.electricity;
+      if (!env) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'fieldSourceParam',
+            code: 'missing',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const updateSources = (sources: readonly FieldSourceIR[] | undefined) =>
+        sources?.map((src) =>
+          src.id === command.sourceId
+            ? { ...src, params: { ...src.params, [command.key]: command.value } }
+            : src,
+        );
+      if (env.fields) {
+        next.electricity = {
+          ...env,
+          fields: {
+            ...env.fields,
+            sources: updateSources(env.fields.sources) ?? env.fields.sources,
+          },
+        };
+      } else if (env.magnet?.sources) {
+        next.electricity = {
+          ...env,
+          magnet: { ...env.magnet, sources: updateSources(env.magnet.sources) ?? [] },
+        };
+      } else {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'fieldSourceParam',
+            code: 'missing',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      break;
+    }
+    case 'electricSetting': {
+      const env = next.electricity;
+      if (!env) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'electricSetting',
+            code: 'missing',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      const num = typeof command.value === 'number' && Number.isFinite(command.value);
+      const key = command.key;
+      if (key === 'wireResistance' && env.circuit) {
+        next.electricity = {
+          ...env,
+          circuit: {
+            ...env.circuit,
+            wireResistance: command.value === true || command.value === 1,
+          },
+        };
+      } else if (env.fields && (key === 'fieldProbeX' || key === 'fieldProbeY')) {
+        const probe = env.fields.probe ?? { xM: 0.04, yM: 0.03 };
+        next.electricity = {
+          ...env,
+          fields: {
+            ...env.fields,
+            probe: {
+              xM: key === 'fieldProbeX' && num ? (command.value as number) : probe.xM,
+              yM: key === 'fieldProbeY' && num ? (command.value as number) : probe.yM,
+            },
+          },
+        };
+      } else if (env.fields && key === 'fieldTestCharge' && num) {
+        next.electricity = {
+          ...env,
+          fields: { ...env.fields, testChargeC: command.value as number },
+        };
+      } else if (env.fields && key === 'fieldShowEquipotentials') {
+        next.electricity = {
+          ...env,
+          fields: { ...env.fields, showEquipotentials: command.value === true },
+        };
+      } else if (env.fields && key === 'fieldShowLines') {
+        next.electricity = { ...env, fields: { ...env.fields, showLines: command.value === true } };
+      } else if (env.fields && key === 'fieldShowVectors') {
+        next.electricity = {
+          ...env,
+          fields: { ...env.fields, showVectors: command.value === true },
+        };
+      } else if (env.magnet && key.startsWith('lorentz')) {
+        const l = env.magnet.lorentz ?? {
+          particle: 'proton' as const,
+          speedMps: 1e6,
+          magneticField: [0, 0, 0.1] as [number, number, number],
+          electricField: [0, 0, 0] as [number, number, number],
+        };
+        let updated = { ...l };
+        if (
+          key === 'lorentzParticle' &&
+          (command.value === 'proton' || command.value === 'electron')
+        ) {
+          updated = { ...updated, particle: command.value };
+        } else if (
+          key === 'lorentzPreset' &&
+          (command.value === 'cyclotron' ||
+            command.value === 'selector' ||
+            command.value === 'helix')
+        ) {
+          const preset = command.value;
+          updated = {
+            particle: updated.particle,
+            speedMps: updated.speedMps,
+            ...(preset === 'helix' ? { angleDeg: 30 } : { angleDeg: 0 }),
+            ...(preset === 'selector'
+              ? {
+                  magneticField: [0, 0, 0.01] as [number, number, number],
+                  electricField: [0, 10000, 0] as [number, number, number],
+                }
+              : {}),
+            ...(preset === 'helix'
+              ? {
+                  magneticField: [0.1, 0, 0] as [number, number, number],
+                  electricField: [0, 0, 0] as [number, number, number],
+                }
+              : {}),
+            ...(preset === 'cyclotron'
+              ? {
+                  magneticField: [0, 0, 0.1] as [number, number, number],
+                  electricField: [0, 0, 0] as [number, number, number],
+                }
+              : {}),
+            preset,
+          };
+        } else if (key === 'lorentzSpeed' && num) {
+          updated = { ...updated, speedMps: Math.max(1, command.value as number) };
+        } else if (key === 'lorentzAngle' && num) {
+          updated = { ...updated, angleDeg: Math.max(5, Math.min(85, command.value as number)) };
+        } else if (key === 'lorentzMagneticZ' && num) {
+          updated = { ...updated, magneticField: [0, 0, command.value as number] };
+        } else if (key === 'lorentzMagneticX' && num) {
+          updated = { ...updated, magneticField: [command.value as number, 0, 0] };
+        } else if (key === 'lorentzElectricY' && num) {
+          updated = { ...updated, electricField: [0, command.value as number, 0] };
+        } else if (key === 'lorentzMagneticMag' && num) {
+          const mf = updated.magneticField ?? [0, 0, 0.1];
+          const mag = Math.hypot(mf[0], mf[1], mf[2]) || 1;
+          const target = Math.max(0, command.value as number);
+          updated = {
+            ...updated,
+            magneticField: [(mf[0] / mag) * target, (mf[1] / mag) * target, (mf[2] / mag) * target],
+          };
+        } else if (key === 'lorentzElectricMag' && num) {
+          updated = { ...updated, electricField: [0, Math.max(0, command.value as number), 0] };
+        } else {
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: 'electricSetting',
+              code: 'invalid-value',
+              messageKey: 'sim.error.commandFailed',
+            },
+          };
+        }
+        next.electricity = { ...env, magnet: { ...env.magnet, lorentz: updated } };
+      } else if (env.magnet && key.startsWith('hall') && num) {
+        const h = env.magnet.hall ?? {
+          currentA: 1,
+          magneticFieldT: 0.1,
+          density: 8.5e28,
+          thicknessM: 0.0001,
+        };
+        const updated = {
+          ...h,
+          ...(key === 'hallCurrent' ? { currentA: Math.max(0, command.value as number) } : {}),
+          ...(key === 'hallB' ? { magneticFieldT: command.value as number } : {}),
+          ...(key === 'hallDensity' ? { density: Math.max(1e20, command.value as number) } : {}),
+          ...(key === 'hallThickness'
+            ? { thicknessM: Math.max(1e-6, command.value as number) }
+            : {}),
+        };
+        next.electricity = { ...env, magnet: { ...env.magnet, hall: updated } };
+      } else if (env.induction) {
+        const ind = env.induction;
+        let updated = { ...ind };
+        if (key === 'inductionReset') {
+          // handled by solver
+        } else if (key === 'inductionSpeed' && num) {
+          updated = { ...updated, speedMps: Math.max(0, command.value as number) };
+        } else if (key === 'inductionTurns' && num) {
+          updated = { ...updated, turns: Math.max(1, Math.round(command.value as number)) };
+        } else if (key === 'inductionArea' && num) {
+          updated = { ...updated, areaM2: Math.max(1e-5, command.value as number) };
+        } else if (key === 'inductionLoad' && num) {
+          updated = { ...updated, loadOhm: Math.max(0.01, command.value as number) };
+        } else if (key === 'inductionOpen') {
+          updated = { ...updated, circuitOpen: command.value === true };
+        } else if (key === 'transformerPrimaryTurns' && num) {
+          updated = { ...updated, primaryTurns: Math.max(1, Math.round(command.value as number)) };
+        } else if (key === 'transformerSecondaryTurns' && num) {
+          updated = {
+            ...updated,
+            secondaryTurns: Math.max(1, Math.round(command.value as number)),
+          };
+        } else if (key === 'transformerVoltage' && num) {
+          updated = { ...updated, primaryVoltageV: Math.max(0, command.value as number) };
+        } else if (key === 'transformerPrimaryR' && num) {
+          updated = { ...updated, primaryResistanceOhm: Math.max(0.01, command.value as number) };
+        } else if (key === 'transformerSecondaryR' && num) {
+          updated = { ...updated, secondaryResistanceOhm: Math.max(0.01, command.value as number) };
+        } else if (key === 'transformerCoreLoss' && num) {
+          updated = { ...updated, coreLossW: Math.max(0, command.value as number) };
+        } else if (key === 'transformerLossy') {
+          updated = { ...updated, lossy: command.value === true };
+        } else if (
+          key === 'transformerSource' &&
+          (command.value === 'ac' || command.value === 'dc')
+        ) {
+          updated = { ...updated, sourceType: command.value };
+        } else {
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: 'electricSetting',
+              code: 'invalid-value',
+              messageKey: 'sim.error.commandFailed',
+            },
+          };
+        }
+        next.electricity = { ...env, induction: updated };
+      } else if (env.machine && key.startsWith('machine') && (num || key === 'machineReset')) {
+        const m = env.machine;
+        const clampNum = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+        let updated = { ...m };
+        if (key === 'machineVoltage' && num)
+          updated = { ...updated, voltageV: clampNum(command.value as number, -48, 48) };
+        else if (key === 'machineDriveSpeed' && num)
+          updated = { ...updated, driveSpeed: clampNum(command.value as number, -5000, 5000) };
+        else if (key === 'machineLoadTorque' && num)
+          updated = { ...updated, loadTorque: clampNum(command.value as number, -10, 10) };
+        else if (key === 'machineLoadResistance' && num)
+          updated = { ...updated, loadResistanceOhm: Math.max(0.01, command.value as number) };
+        else if (key === 'machineKe' && num)
+          updated = {
+            ...updated,
+            ke: clampNum(command.value as number, 0.001, 2),
+            kt: clampNum(command.value as number, 0.001, 2),
+          };
+        else if (key === 'machineArmatureResistance' && num)
+          updated = {
+            ...updated,
+            armatureResistance: clampNum(command.value as number, 0.05, 100),
+          };
+        else if (key === 'machineInertia' && num)
+          updated = { ...updated, inertiaKgM2: clampNum(command.value as number, 1e-6, 1) };
+        else if (key === 'machineReset') {
+          // handled by solver
+        } else {
+          return {
+            ok: false,
+            doc: null,
+            error: {
+              path: 'electricSetting',
+              code: 'invalid-value',
+              messageKey: 'sim.error.commandFailed',
+            },
+          };
+        }
+        next.electricity = { ...env, machine: updated };
+      } else {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'electricSetting',
             code: 'invalid-value',
             messageKey: 'sim.error.commandFailed',
           },

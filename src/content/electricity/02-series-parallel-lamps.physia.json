@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 803,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-series-parallel-lamps",
+  "name": "Parallel lamps — same voltage, added current",
+  "meta": {
+    "description": "Two rated lamps side by side across a 6 V battery: each gets the full terminal voltage and currents add at the battery.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "series-parallel-lamps"
+    ],
+    "preset": {
+      "id": "series-parallel-lamps",
+      "source": "MNA with battery 6 V Rint 0.3 Ω, two lamps (rated 6 V, 3 W, filament R(T) cold-to-hot thermal model τ=80 ms) in parallel. Both branches share the same source net; total current is the sum of branch currents.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Parallel lamps: each lamp sees the same terminal voltage while total battery current adds. Rewire them in series to see each lamp get half the voltage and glow dimmer.",
+      "notesFa": "دو لامپ موازی: هر لامپ همان ولتاژ پایانه را می‌بیند و جریان کل باتری جمع می‌شود. اگر آن‌ها را سری ببندید هر لامپ نصف ولتاژ می‌گیرد و کم‌نورتر می‌شود."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "params": {
+            "voltage": 6,
+            "internalResistance": 0.3
+          },
+          "position": [
+            0.8,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "sw",
+          "kind": "switch",
+          "params": {
+            "closed": 1
+          },
+          "position": [
+            1.8,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "lamp1",
+          "kind": "lamp",
+          "params": {
+            "ratedVoltage": 6,
+            "ratedPower": 3
+          },
+          "position": [
+            3.0,
+            0.9,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "lamp2",
+          "kind": "lamp",
+          "params": {
+            "ratedVoltage": 6,
+            "ratedPower": 3
+          },
+          "position": [
+            3.0,
+            1.8,
+            0
+          ],
+          "rotationY": 0.0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "battery:pos",
+          "to": "sw:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "sw:b",
+          "to": "lamp1:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "sw:b",
+          "to": "lamp2:a",
+          "waypoints": []
+        },
+        {
+          "id": "w4",
+          "from": "lamp1:b",
+          "to": "battery:neg",
+          "waypoints": []
+        },
+        {
+          "id": "w5",
+          "from": "lamp2:b",
+          "to": "battery:neg",
+          "waypoints": []
+        }
+      ]
+    }
+  }
+}

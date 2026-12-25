@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 804,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-voltage-divider",
+  "name": "Loaded voltage divider — 3.33 V surprise",
+  "meta": {
+    "description": "A 10 V source across two 1 kΩ resistors with a 1 kΩ load: the midpoint is 3.33 V, not 5 V.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "voltage-divider"
+    ],
+    "preset": {
+      "id": "voltage-divider",
+      "source": "MNA DC network: 10 V ideal source, R1=1 kΩ from source to out, R2=1 kΩ from out to ground/negative, RL=1 kΩ from out to negative. Lower leg R2∥RL=500 Ω → V_out=10·500/1500=3.333 V.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Loaded voltage divider: the 1 kΩ load sits in parallel with the lower 1 kΩ resistor (500 Ω), so V_out = 10 × 500 / 1500 = 3.33 V, not 5 V.",
+      "notesFa": "مقسم ولتاژ بارگذاری‌شده: بار ۱ کیلواهمی موازی مقاومت پایینی می‌شود (۵۰۰ اهم)، پس خروجی ۳٫۳۳ ولت است نه ۵ ولت."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "params": {
+            "voltage": 10,
+            "internalResistance": 0
+          },
+          "position": [
+            0.7,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "sw",
+          "kind": "switch",
+          "params": {
+            "closed": 1
+          },
+          "position": [
+            1.6,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "r1",
+          "kind": "resistor",
+          "params": {
+            "resistance": 1000
+          },
+          "position": [
+            2.5,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "r2",
+          "kind": "resistor",
+          "params": {
+            "resistance": 1000
+          },
+          "position": [
+            3.1,
+            0.7,
+            0
+          ],
+          "rotationY": 1.5707963267948966
+        },
+        {
+          "id": "rl",
+          "kind": "resistor",
+          "params": {
+            "resistance": 1000
+          },
+          "position": [
+            3.8,
+            0.7,
+            0
+          ],
+          "rotationY": 1.5707963267948966
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "battery:pos",
+          "to": "sw:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "sw:b",
+          "to": "r1:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "r1:b",
+          "to": "r2:a",
+          "waypoints": []
+        },
+        {
+          "id": "w4",
+          "from": "r1:b",
+          "to": "rl:a",
+          "waypoints": []
+        },
+        {
+          "id": "w5",
+          "from": "r2:b",
+          "to": "battery:neg",
+          "waypoints": []
+        },
+        {
+          "id": "w6",
+          "from": "rl:b",
+          "to": "battery:neg",
+          "waypoints": []
+        }
+      ]
+    }
+  }
+}

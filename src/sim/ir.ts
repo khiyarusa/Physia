@@ -425,6 +425,111 @@ export interface WaveEnvIR {
   readonly notes?: { readonly fa?: string; readonly en?: string };
 }
 
+export interface CircuitComponentIR {
+  readonly id: string;
+  readonly kind: string;
+  params: Record<string, number>;
+  position: Vec3;
+  rotationY: number;
+  readonly name?: string;
+}
+
+export interface CircuitWireIR {
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+  waypoints: Vec3[];
+}
+
+export interface CircuitIR {
+  readonly components: readonly CircuitComponentIR[];
+  readonly wires: readonly CircuitWireIR[];
+  readonly wireResistance?: boolean;
+}
+
+export interface FieldSourceIR {
+  readonly id: string;
+  readonly kind: 'pointCharge' | 'dipole' | 'plates' | 'barMagnet' | 'solenoid' | 'wireCurrent';
+  params: Record<string, number>;
+  position: Vec3;
+  orientation: Vec4;
+}
+
+export interface FieldsIR {
+  readonly sources: readonly FieldSourceIR[];
+  readonly probe?: { readonly xM: number; readonly yM: number };
+  readonly testChargeC?: number;
+  readonly showLines?: boolean;
+  readonly showEquipotentials?: boolean;
+  readonly showVectors?: boolean;
+}
+
+export interface LorentzIR {
+  readonly particle: 'proton' | 'electron';
+  readonly speedMps: number;
+  readonly angleDeg?: number;
+  readonly electricField?: Vec3;
+  readonly magneticField?: Vec3;
+  readonly preset?: string;
+}
+
+export interface HallIR {
+  readonly currentA: number;
+  readonly magneticFieldT: number;
+  readonly density: number;
+  readonly thicknessM: number;
+  readonly carrierSign?: 'negative' | 'positive';
+}
+
+export interface MagnetIR {
+  readonly sources?: readonly FieldSourceIR[];
+  readonly lorentz?: LorentzIR;
+  readonly hall?: HallIR;
+}
+
+export interface InductionIR {
+  readonly kind: 'coil' | 'transformer';
+  readonly turns?: number;
+  readonly areaM2?: number;
+  readonly magnetMomentAm2?: number;
+  readonly speedMps?: number;
+  readonly magnetOffsetM?: number;
+  readonly loadOhm?: number;
+  readonly circuitOpen?: boolean;
+  readonly primaryTurns?: number;
+  readonly secondaryTurns?: number;
+  readonly primaryVoltageV?: number;
+  readonly primaryResistanceOhm?: number;
+  readonly secondaryResistanceOhm?: number;
+  readonly coreLossW?: number;
+  readonly sourceType?: 'ac' | 'dc';
+  readonly frequencyHz?: number;
+  readonly lossy?: boolean;
+}
+
+export interface MachineIR {
+  readonly kind: 'motor' | 'generator';
+  readonly voltageV?: number;
+  readonly driveSpeed?: number;
+  readonly loadTorque?: number;
+  readonly loadResistanceOhm?: number;
+  readonly ke?: number;
+  readonly kt?: number;
+  readonly armatureResistance?: number;
+  readonly inertiaKgM2?: number;
+  readonly damping?: number;
+}
+
+export interface ElectricityEnvIR {
+  readonly mode: 'circuit' | 'fields' | 'magnet' | 'induction' | 'machine';
+  readonly circuit?: CircuitIR;
+  readonly fields?: FieldsIR;
+  readonly magnet?: MagnetIR;
+  readonly induction?: InductionIR;
+  readonly machine?: MachineIR;
+  readonly notes?: { readonly fa?: string; readonly en?: string };
+}
+
 export interface CameraIR {
   target: Vec3;
   distance: number;
@@ -494,6 +599,7 @@ export interface SceneDocument {
   gravity?: GravityEnvIR;
   fluid?: FluidEnvIR;
   wave?: WaveEnvIR;
+  electricity?: ElectricityEnvIR;
   groups?: GroupIR[];
   logic?: LogicNodeIR[];
   wires?: WireIR[];

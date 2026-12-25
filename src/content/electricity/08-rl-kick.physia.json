@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 809,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-rl-kick",
+  "name": "RL rise & inductor kick — current lags",
+  "meta": {
+    "description": "A 10 V source through 10 Ω into 0.5 H: τ = L/R = 50 ms, current reaches 0.632 A in one τ and stores 0.25 J.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "rl-kick"
+    ],
+    "preset": {
+      "id": "rl-kick",
+      "source": "MNA trapezoidal companion model for L=0.5 H, R=10 Ω, source 10 V. Analytic I(t)=1−e^(−t/τ) with τ=50 ms, final I=1 A and energy ½LI²=0.25 J.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "RL rise: τ = L/R = 50 ms for 0.5 H and 10 Ω. At t=τ current is 63.2% (0.632 A); at steady state it is 1 A and the coil stores ½LI² = 0.25 J.",
+      "notesFa": "صعود RL: زمان ثابت L/R برای ۰٫۵ هانری و ۱۰ اهم ۵۰ میلی‌ثانیه است. در یک τ جریان ۶۳٫۲٪ (۰٫۶۳۲ آمپر) و در حالت پایدار ۱ آمپر با انرژی ۰٫۲۵ ژول است."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "params": {
+            "voltage": 10,
+            "internalResistance": 0
+          },
+          "position": [
+            0.7,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "sw",
+          "kind": "switch",
+          "params": {
+            "closed": 1
+          },
+          "position": [
+            1.65,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "resistor",
+          "kind": "resistor",
+          "params": {
+            "resistance": 10
+          },
+          "position": [
+            2.55,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "inductor",
+          "kind": "inductor",
+          "params": {
+            "inductance": 0.5,
+            "initialCurrent": 0
+          },
+          "position": [
+            3.45,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "battery:pos",
+          "to": "sw:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "sw:b",
+          "to": "resistor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "resistor:b",
+          "to": "inductor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w4",
+          "from": "inductor:b",
+          "to": "battery:neg",
+          "waypoints": []
+        }
+      ]
+    }
+  }
+}

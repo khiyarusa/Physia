@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 807,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-internal-resistance",
+  "name": "Internal resistance — terminal voltage sags",
+  "meta": {
+    "description": "A 9 V battery with 0.5 Ω internal resistance drives 8.5 Ω: 1.0 A flows, terminal voltage reads 8.5 V and 0.5 W heats the battery.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "internal-resistance"
+    ],
+    "preset": {
+      "id": "internal-resistance",
+      "source": "MNA battery ideal source + series Rint=0.5 Ω, ammeter 0.01 Ω in series, voltmeter 10 MΩ across terminals, load 8.5 Ω. I=9/(0.5+8.5+0.01)=0.999 A; V_terminal=9−I·0.5≈8.50 V; internal heat I²Rint≈0.50 W.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Internal resistance: the 0.5 Ω inside the battery drops 0.5 V at 1 A. The terminal voltmeter reads 8.5 V, not 9 V; meters load the circuit honestly (ammeter 0.01 Ω, voltmeter 10 MΩ).",
+      "notesFa": "مقاومت داخلی: مقاومت ۰٫۵ اهمی درون باتری در جریان ۱ آمپر نیم ولت می‌افتد؛ ولت‌متر پایانه ۸٫۵ ولت می‌خواند نه ۹ ولت. آمپرمتر و ولت‌متر نیز بار واقعی خود را دارند."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "params": {
+            "voltage": 9,
+            "internalResistance": 0.5
+          },
+          "position": [
+            0.7,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "sw",
+          "kind": "switch",
+          "params": {
+            "closed": 1
+          },
+          "position": [
+            1.65,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "ammeter",
+          "kind": "ammeter",
+          "params": {},
+          "position": [
+            2.5,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "load",
+          "kind": "resistor",
+          "params": {
+            "resistance": 8.5
+          },
+          "position": [
+            3.3,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "voltmeter",
+          "kind": "voltmeter",
+          "params": {},
+          "position": [
+            0.7,
+            0.55,
+            0
+          ],
+          "rotationY": 1.5707963267948966
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "battery:pos",
+          "to": "sw:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "sw:b",
+          "to": "ammeter:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "ammeter:b",
+          "to": "load:a",
+          "waypoints": []
+        },
+        {
+          "id": "w4",
+          "from": "load:b",
+          "to": "battery:neg",
+          "waypoints": []
+        },
+        {
+          "id": "w5",
+          "from": "battery:pos",
+          "to": "voltmeter:a",
+          "waypoints": []
+        },
+        {
+          "id": "w6",
+          "from": "battery:neg",
+          "to": "voltmeter:b",
+          "waypoints": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 812,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-plates-test-charge",
+  "name": "Parallel plates & test charge",
+  "meta": {
+    "description": "Two plates 1 mm apart at 100 V create E = 1.0×10⁵ V/m; a small test charge feels a uniform force inside.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "plates-test-charge"
+    ],
+    "preset": {
+      "id": "plates-test-charge",
+      "source": "Parallel-plate approximation: uniform E=V/d=100/0.001=1.0e5 V/m between plates, C=ε₀A/d=88.5 pF, Q=CV=8.85 nC, U=½CV²=0.443 µJ; fringe falloff outside the footprint is a documented approximate blend labelled on the card.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Plates: between the plates E = V/d = 1.0×10⁵ V/m is uniform; drag the probe outside to see the approximate fringe falloff flagged as capped/approximate.",
+      "notesFa": "صفحه‌های موازی: بین دو صفحه میدان یکنواخت E=V/d برابر ۱٫۰×۱۰⁵ ولت بر متر است؛ بیرون از محدودهٔ صفحه افت حاشیه‌ای تقریبی است و در کارت مدل علامت‌گذاری شده."
+    }
+  },
+  "electricity": {
+    "mode": "fields",
+    "fields": {
+      "sources": [
+        {
+          "id": "plates",
+          "kind": "plates",
+          "params": {
+            "voltageV": 100,
+            "gapM": 0.001,
+            "areaM2": 0.01,
+            "plateHeightM": 0.012,
+            "dielectric": 1
+          },
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "probe": {
+        "xM": 0,
+        "yM": 0
+      },
+      "testChargeC": 1e-09,
+      "showLines": true,
+      "showEquipotentials": true,
+      "showVectors": true
+    }
+  }
+}

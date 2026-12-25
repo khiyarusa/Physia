@@ -3,6 +3,7 @@ import { MECHANICS_CONFIG } from '../config/mechanics';
 import { SANDBOX_CONFIG } from '../config/sandbox';
 import { SIM_CONFIG } from '../config/sim';
 import { applyCommand, type SimCommand } from './commands';
+import { ElectricitySolver } from './electricity/solver';
 import { FluidSolver } from './fluids/solver';
 import { GravitySolver } from './gravity/solver';
 import { interpolateTransforms, type SimTransform } from './interpolation';
@@ -13,6 +14,7 @@ import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
 import { WaveSolver } from './waves/solver';
+import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { WaveDiagnostics } from './waves/solver';
@@ -48,16 +50,22 @@ export function documentUsesFluids(doc: SceneDocument): boolean {
   );
 }
 
+export function documentUsesElectricity(doc: SceneDocument): boolean {
+  return doc.lab === 'electricity' || doc.electricity !== undefined;
+}
+
 export function documentUsesRapier(doc: SceneDocument): boolean {
   return (
     !documentUsesGravity(doc) &&
     !documentUsesFluids(doc) &&
     !documentUsesWaves(doc) &&
+    !documentUsesElectricity(doc) &&
     doc.entities.some((entity) => entity.kind === 'rigid-body')
   );
 }
 
 function createSolverFor(doc: SceneDocument): Solver {
+  if (documentUsesElectricity(doc)) return new ElectricitySolver();
   if (documentUsesWaves(doc)) return new WaveSolver();
   if (documentUsesFluids(doc)) return new FluidSolver();
   if (documentUsesGravity(doc)) return new GravitySolver();
@@ -719,6 +727,10 @@ export class SimulationEngine {
 
   waveDiagnostics(): WaveDiagnostics | null {
     return this.solver.readWaveDiagnostics?.() ?? null;
+  }
+
+  electricityDiagnostics(): ElectricityDiagnostics | null {
+    return this.solver.readElectricityDiagnostics?.() ?? null;
   }
 
   raycast(

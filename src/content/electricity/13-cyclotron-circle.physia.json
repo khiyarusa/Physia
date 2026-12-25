@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 814,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-cyclotron-circle",
+  "name": "Cyclotron circle — proton in a magnetic field",
+  "meta": {
+    "description": "A proton at 1.0×10⁶ m/s perpendicular to 0.10 T circles with r = 0.104 m and period 6.56×10⁻⁷ s while its energy stays constant.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "cyclotron-circle"
+    ],
+    "preset": {
+      "id": "cyclotron-circle",
+      "source": "Boris pusher for Lorentz force F=q(E+v×B) with substeps when ω_c·dt>0.2. Proton v=1e6 m/s, B=0.10 T: r=mv/(qB)=0.104 m, T=2πm/(qB)=6.56e-7 s; kinetic energy should stay constant (pure B does no work). Display time is slowed by the labelled factor.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Cyclotron: the magnetic force bends the proton into a circle at constant speed and energy. Radius r=mv/(qB); the time-warp factor explains why the tiny real period can be watched.",
+      "notesFa": "سیکلوترون: نیروی مغناطیسی پروتون را با سرعت و انرژی ثابت در دایره می‌چرخاند. شعاع r=mv/(qB) و ضریب کندشدن زمان برای دیدن دورهٔ بسیار کوتاه در نوار وضعیت آمده است."
+    }
+  },
+  "electricity": {
+    "mode": "magnet",
+    "magnet": {
+      "lorentz": {
+        "particle": "proton",
+        "speedMps": 1000000.0,
+        "angleDeg": 0,
+        "magneticField": [
+          0,
+          0,
+          0.1
+        ],
+        "electricField": [
+          0,
+          0,
+          0
+        ],
+        "preset": "cyclotron"
+      }
+    }
+  }
+}

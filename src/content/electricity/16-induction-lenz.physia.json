@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 817,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-induction-lenz",
+  "name": "Induction & Lenz — moving magnet, coil and load",
+  "meta": {
+    "description": "A magnet slides through a 200-turn, 0.010 m² coil: EMF = −N dΦ/dt flips sign as it passes; closed load resists the motion.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "induction-lenz"
+    ],
+    "preset": {
+      "id": "induction-lenz",
+      "source": "Flux Φ=B(x)·A from the on-axis softened dipole model B=μ0m/(2π(x²+r0²)^(3/2)); EMF is the analytic derivative −N dΦ/dx·v (not a noisy finite difference). N=200, A=0.010 m², m=1.25 A·m², v=0.35 m/s, load 10 Ω. Open coil: EMF shown, zero current/force.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "Induction and Lenz: as the magnet passes the coil, the flux rises then falls, so EMF changes sign; a closed load draws current whose force opposes the motion. Open the circuit: EMF remains, current is zero.",
+      "notesFa": "القای الکترومغناطیسی و قانون لنز: با عبور آهن‌ربا از سیم‌پیچ شار زیاد و سپس کم می‌شود پس نیروی محرکه علامت عوض می‌کند؛ در مدار بسته جریان ایجاد می‌شود و نیروی مخالف حرکت است."
+    }
+  },
+  "electricity": {
+    "mode": "induction",
+    "induction": {
+      "kind": "coil",
+      "turns": 200,
+      "areaM2": 0.01,
+      "magnetMomentAm2": 1.25,
+      "speedMps": 0.35,
+      "magnetOffsetM": 0.12,
+      "loadOhm": 10,
+      "circuitOpen": false
+    }
+  }
+}

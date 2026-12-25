@@ -2,6 +2,7 @@ import { SIM_CONFIG, type IntegratorId } from '../config/sim';
 import { hashState } from './hash';
 import { createSimRng, type SimRng } from './rng';
 import type { SimCommand } from './commands';
+import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, SceneDocument } from './ir';
@@ -66,6 +67,8 @@ export interface Solver {
   readFluidDiagnostics?(): FluidDiagnostics;
   /** Optional wave/optics diagnostics. */
   readWaveDiagnostics?(): WaveDiagnostics;
+  /** Optional electricity diagnostics (circuit snapshot, fields, Lorentz, machine). */
+  readElectricityDiagnostics?(): ElectricityDiagnostics | null;
   setWaveToolEnabled?(id: string, enabled: boolean): boolean;
   setFluidToolEnabled?(id: string, enabled: boolean): boolean;
   setFluidToolRate?(id: string, ratePerSec: number): boolean;

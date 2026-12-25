@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "electricity",
+  "environment": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 802,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "id": "electricity-first-light",
+  "name": "First light — battery, resistor and LED",
+  "meta": {
+    "description": "Battery, resistor and LED in one loop; close the switch and watch current light the LED with Kirchhoff readouts.",
+    "tags": [
+      "electricity",
+      "experiment",
+      "first-light"
+    ],
+    "preset": {
+      "id": "first-light",
+      "source": "Modified nodal analysis (MNA) with ideal 9 V source, 0.5 Ω internal resistance, 220 Ω resistor and piecewise LED (Vf=2 V, Rs=5 Ω): I=(9-2)/(0.5+220+5)≈31.0 mA, LED drop ≈2.07 V, resistor drop ≈6.83 V.",
+      "epoch": "bench-scale lumped / non-relativistic",
+      "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+      "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+      "massScale": "kg (SI)",
+      "notesEn": "First light: a 9 V battery with 0.5 Ω internal resistance drives 220 Ω and a simplified piecewise LED (2 V forward, 5 Ω series). Current ≈31 mA; read V=IR and KVL around the loop live.",
+      "notesFa": "نخستین روشنایی: باتری ۹ ولتی با مقاومت داخلی ۰٫۵ اهم، مقاومت ۲۲۰ اهم و یک LED با مدل تکه‌ای (۲ ولت آستانه و ۵ اهم سری). جریان حدود ۳۱ میلی‌آمپر است و V=IR و قانون کیرشهف را زنده بخوان."
+    }
+  },
+  "electricity": {
+    "mode": "circuit",
+    "circuit": {
+      "components": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "params": {
+            "voltage": 9,
+            "internalResistance": 0.5
+          },
+          "position": [
+            0.75,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "sw",
+          "kind": "switch",
+          "params": {
+            "closed": 1
+          },
+          "position": [
+            1.9,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "resistor",
+          "kind": "resistor",
+          "params": {
+            "resistance": 220
+          },
+          "position": [
+            2.95,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        },
+        {
+          "id": "led",
+          "kind": "led",
+          "params": {
+            "forwardVoltage": 2.0,
+            "seriesResistance": 5,
+            "color": 0
+          },
+          "position": [
+            3.75,
+            1.35,
+            0
+          ],
+          "rotationY": 0.0
+        }
+      ],
+      "wires": [
+        {
+          "id": "w1",
+          "from": "battery:pos",
+          "to": "sw:a",
+          "waypoints": []
+        },
+        {
+          "id": "w2",
+          "from": "sw:b",
+          "to": "resistor:a",
+          "waypoints": []
+        },
+        {
+          "id": "w3",
+          "from": "resistor:b",
+          "to": "led:a",
+          "waypoints": []
+        },
+        {
+          "id": "w4",
+          "from": "led:b",
+          "to": "battery:neg",
+          "waypoints": []
+        }
+      ]
+    },
+    "notes": {
+      "en": "MNA solver with piecewise LED model; not exponential semiconductor physics. Readouts: V, I, P per component.",
+      "fa": "حل‌کنندهٔ MNA با مدل تکه‌ای LED؛ فیزیک نمایی نیمه‌رسانا مدل نشده است. خوانش‌ها: ولتاژ، جریان و توان هر قطعه."
+    }
+  }
+}
