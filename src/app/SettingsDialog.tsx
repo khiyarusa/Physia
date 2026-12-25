@@ -1,11 +1,14 @@
 import { useId } from 'react';
 import { UI_SCALE_VALUES, type UiScale } from '../config/app';
 import { QUALITY_TIERS, type QualitySetting } from '../config/quality';
-import { Dialog, SegmentedControl, Slider, Tooltip, cx } from '../design/components';
+import { Button, Dialog, SegmentedControl, Slider, Tooltip, cx } from '../design/components';
 import { useI18n } from '../i18n';
 import { useSettingsStore } from '../state/settings';
+import { useToastStore } from '../state/toasts';
 import { qualityLabelKey } from './qualityLabels';
+import type { AppMode, DensitySetting } from '../config/ui';
 import type { ThemeSetting } from '../design/themes';
+import type { TranslationKey } from '../i18n';
 import type { LocaleLanguage } from '../i18n/format';
 
 interface SettingsDialogProps {
@@ -50,7 +53,18 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const { t, language, percent } = useI18n();
   const settings = useSettingsStore((state) => state.settings);
   const updateSettings = useSettingsStore((state) => state.updateSettings);
+  const pushToast = useToastStore((state) => state.pushToast);
   const qualityId = useId();
+  const labs: readonly { id: string; labelKey: TranslationKey }[] = [
+    { id: 'mechanics', labelKey: 'lab.mechanics' },
+    { id: 'gravity', labelKey: 'lab.gravity' },
+    { id: 'fluids', labelKey: 'lab.fluids' },
+    { id: 'waves', labelKey: 'lab.waves' },
+    { id: 'electricity', labelKey: 'lab.electricity' },
+    { id: 'thermo', labelKey: 'lab.thermo' },
+    { id: 'rq', labelKey: 'lab.rq' },
+    { id: 'sandbox', labelKey: 'lab.sandbox' },
+  ];
 
   const scaleIndex = Math.max(
     0,
@@ -124,6 +138,116 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               ))}
             </select>
           </Tooltip>
+        </div>
+
+        <div className="setting-block" data-testid="settings-mode">
+          <span className="field-label">{t('settings.mode')}</span>
+          <p className="field-description">{t('settings.modeDesc')}</p>
+          <SegmentedControl<AppMode>
+            label={t('settings.mode')}
+            value={settings.mode}
+            onChange={(value) => {
+              void updateSettings({ mode: value });
+              pushToast('mode.switched', {
+                mode: t(value === 'advanced' ? 'mode.advanced' : 'mode.beginner'),
+              });
+            }}
+            options={[
+              {
+                value: 'beginner',
+                label: t('mode.beginner'),
+                tooltip: t('settings.modeDesc'),
+              },
+              {
+                value: 'advanced',
+                label: t('mode.advanced'),
+                tooltip: t('settings.modeDesc'),
+              },
+            ]}
+          />
+          <details className="settings-labs">
+            <summary>{t('mode.perLab')}</summary>
+            <div className="settings-labs__grid">
+              {labs.map((lab) => (
+                <label key={lab.id} className="data-field data-field--inline">
+                  <span>{t(lab.labelKey)}</span>
+                  <select
+                    value={settings.modePerLab[lab.id] ?? ''}
+                    onChange={(event) => {
+                      const next = { ...settings.modePerLab };
+                      const value = event.target.value;
+                      if (value === 'beginner' || value === 'advanced') next[lab.id] = value;
+                      else delete next[lab.id];
+                      void updateSettings({ modePerLab: next });
+                    }}
+                    data-testid={`settings-lab-mode-${lab.id}`}
+                  >
+                    <option value="">
+                      {t(settings.mode === 'advanced' ? 'mode.advanced' : 'mode.beginner')}
+                    </option>
+                    <option value="beginner">{t('mode.beginner')}</option>
+                    <option value="advanced">{t('mode.advanced')}</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+          </details>
+        </div>
+
+        <div className="setting-block" data-testid="settings-density">
+          <span className="field-label">{t('settings.density')}</span>
+          <p className="field-description">{t('settings.densityDesc')}</p>
+          <SegmentedControl<DensitySetting>
+            label={t('settings.density')}
+            value={settings.density}
+            onChange={(value) => void updateSettings({ density: value })}
+            options={[
+              {
+                value: 'comfortable',
+                label: t('density.comfortable'),
+                tooltip: t('settings.densityDesc'),
+              },
+              {
+                value: 'compact',
+                label: t('density.compact'),
+                tooltip: t('settings.densityDesc'),
+              },
+            ]}
+          />
+        </div>
+
+        <div data-testid="settings-attract">
+          <SettingToggle
+            label={t('settings.attract')}
+            description={t('settings.attractDesc')}
+            checked={settings.attractEnabled}
+            onChange={(checked) => void updateSettings({ attractEnabled: checked })}
+          />
+        </div>
+
+        <div data-testid="settings-photosensitivity">
+          <SettingToggle
+            label={t('settings.photosensitivity')}
+            description={t('settings.photosensitivityDesc')}
+            checked={settings.photosensitivitySafe}
+            onChange={(checked) => void updateSettings({ photosensitivitySafe: checked })}
+          />
+        </div>
+
+        <div className="setting-block">
+          <span className="field-label">{t('settings.tour')}</span>
+          <p className="field-description">{t('settings.tourDesc')}</p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void updateSettings({ onboardingDone: [], onboardingDismissed: false });
+              window.dispatchEvent(new Event('physia:restart-tour'));
+              pushToast('coach.progress', { index: 1, total: 3 });
+            }}
+            data-testid="settings-restart-tour"
+          >
+            {t('settings.restartTour')}
+          </Button>
         </div>
 
         <SettingToggle

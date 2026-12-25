@@ -20,6 +20,9 @@ export function useApplySettings(): void {
     applyDocumentLanguage(settings.language);
     root.dataset.colorblind = String(settings.colorBlindPalette);
     root.dataset.reducedMotion = String(settings.reducedMotion);
+    root.dataset.density = settings.density;
+    root.dataset.mode = settings.mode;
+    root.dataset.photosensitivity = String(settings.photosensitivitySafe);
     root.style.setProperty(CSS_VAR_UI_SCALE, String(settings.uiScale));
 
     const media =

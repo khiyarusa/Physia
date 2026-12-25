@@ -24,7 +24,7 @@ export const RENDER_CONFIG = {
   time: {
     msPerSecond: 1_000,
     demoPeriodSec: 8,
-    attractStartDelaySec: 20,
+    attractStartDelaySec: 45,
   },
   geometry: {
     sphereRadius: 0.5,
@@ -107,7 +107,7 @@ export const RENDER_CONFIG = {
     focusTweenMs: 600,
     focusMargin: 1.4,
     reducedMotionTweenMs: 150,
-    attractIdleMs: 20_000,
+    attractIdleMs: 45_000,
     attractOmegaRadPerSec: 0.05,
     targetClampM: 25,
     default: {

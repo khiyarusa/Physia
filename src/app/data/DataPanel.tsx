@@ -12,9 +12,11 @@ import { buildFreeFallFixture } from '../../data/demo';
 import { autoView } from '../../data/graph-view';
 import { getQuantity } from '../../data/quantities';
 import { Button } from '../../design/components';
+import { tokens } from '../../design/tokens';
 import { useI18n, type TranslationKey } from '../../i18n';
 import { hashState } from '../../sim/hash';
 import { exportSceneJson } from '../../sim/persistence';
+import { acquireAttractBlock } from '../../state/activity';
 import {
   bindDataClient,
   getClient,
@@ -23,7 +25,7 @@ import {
   useDataStore,
   type DataSource,
 } from '../../state/data';
-import { useSettingsStore } from '../../state/settings';
+import { modeForLab, useSettingsStore } from '../../state/settings';
 import { useToastStore } from '../../state/toasts';
 import { readScreenshotParams } from '../screenshot-mode';
 import { installDataBridge } from './bench-bridge';
@@ -88,24 +90,26 @@ function safeFilename(name: string): string {
 }
 
 function pngColors(mode: PngBg): PlotColors {
+  const light = tokens.color.themes.light;
+  const dark = tokens.color.themes.dark;
   if (mode === 'white') {
     return {
-      bg: '#ffffff',
-      surface: '#ffffff',
-      text: '#0f172a',
-      muted: '#475569',
-      grid: '#e2e8f0',
-      axis: '#0f172a',
+      bg: light.surface,
+      surface: light.surface,
+      text: light.text,
+      muted: light.textMuted,
+      grid: light.border,
+      axis: light.text,
     };
   }
   if (mode === 'dark') {
     return {
-      bg: '#0b0f1a',
-      surface: '#111827',
-      text: '#edf1fa',
-      muted: '#9aa8c7',
-      grid: '#2a3552',
-      axis: '#edf1fa',
+      bg: dark.bg,
+      surface: dark.surface,
+      text: dark.text,
+      muted: dark.textMuted,
+      grid: dark.border,
+      axis: dark.text,
     };
   }
   const style = typeof document !== 'undefined' ? getComputedStyle(document.documentElement) : null;
@@ -113,10 +117,10 @@ function pngColors(mode: PngBg): PlotColors {
   return {
     bg: 'rgba(0,0,0,0)',
     surface: 'rgba(0,0,0,0)',
-    text: read('--color-text', '#14213d'),
-    muted: read('--color-text-muted', '#5a6b8c'),
-    grid: read('--color-border', '#d7deee'),
-    axis: read('--color-text', '#14213d'),
+    text: read('--color-text', light.text),
+    muted: read('--color-text-muted', light.textMuted),
+    grid: read('--color-border', light.border),
+    axis: read('--color-text', light.text),
   };
 }
 
@@ -238,6 +242,7 @@ export function DataPanel() {
   const activeProbe = probes.find((p) => p.id === activeProbeId) ?? probes[0] ?? null;
   const pushToast = useToastStore((state) => state.pushToast);
   const colorBlind = useSettingsStore((state) => state.settings.colorBlindPalette);
+  const mode = useSettingsStore((state) => modeForLab(state.settings, scene?.lab ?? 'mechanics'));
 
   const [open, setOpen] = useState<boolean>(() => hasDataParam);
   const [tab, setTab] = useState<PanelTab>(() => {
@@ -256,6 +261,14 @@ export function DataPanel() {
   const [selectionRange, setSelectionRange] = useState<readonly [number, number] | null>(null);
   const [selectedSeriesId, setSelectedSeriesId] = useState<string>('');
   const [fitModel, setFitModel] = useState<FitModelId>('quadratic');
+  const fitModels = useMemo<readonly FitModelId[]>(
+    () =>
+      mode === 'advanced'
+        ? ['linear', 'quadratic', 'exponential', 'power', 'sine']
+        : ['linear', 'quadratic'],
+    [mode],
+  );
+  const effectiveFitModel: FitModelId = fitModels.includes(fitModel) ? fitModel : 'quadratic';
   const [derivedMethod, setDerivedMethod] = useState<
     'derivative' | 'integral' | 'movingAverage' | 'savgol'
   >('derivative');
@@ -263,6 +276,7 @@ export function DataPanel() {
   const [smoothWindow, setSmoothWindow] = useState('7');
   const [thresholdText, setThresholdText] = useState('');
   const [probeOpen, setProbeOpen] = useState(false);
+  const [probeInitialQuantity, setProbeInitialQuantity] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [recordChoice, setRecordChoice] = useState(false);
@@ -320,6 +334,30 @@ export function DataPanel() {
     if (dataParam === 'probes') setProbeOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const dataStatus = session?.status ?? 'idle';
+  useEffect(() => {
+    if (dataStatus !== 'recording' && dataStatus !== 'paused') return;
+    return acquireAttractBlock('recording');
+  }, [dataStatus]);
+
+  useEffect(() => {
+    if (hiddenForScreenshot) return;
+    const onOpenData = () => setOpen(true);
+    const onAddProbe = (event: Event) => {
+      const detail = (event as CustomEvent<{ quantityId?: string }>).detail;
+      setProbeInitialQuantity(detail?.quantityId ?? null);
+      setOpen(true);
+      setTab('graph');
+      setProbeOpen(true);
+    };
+    window.addEventListener('physia:data-open', onOpenData);
+    window.addEventListener('physia:add-probe', onAddProbe);
+    return () => {
+      window.removeEventListener('physia:data-open', onOpenData);
+      window.removeEventListener('physia:add-probe', onAddProbe);
+    };
+  }, [hiddenForScreenshot]);
 
   useEffect(() => {
     if (hiddenForScreenshot) return;
@@ -1263,7 +1301,7 @@ export function DataPanel() {
                         <label className="data-field data-field--inline">
                           <span>{t('data.analysis.model')}</span>
                           <select
-                            value={fitModel}
+                            value={effectiveFitModel}
                             onChange={(event) => setFitModel(event.target.value as FitModelId)}
                             data-testid="analysis-model"
                           >
@@ -1275,11 +1313,13 @@ export function DataPanel() {
                                 ['power', 'data.fit.power'],
                                 ['sine', 'data.fit.sine'],
                               ] as readonly [FitModelId, TranslationKey][]
-                            ).map(([id, key]) => (
-                              <option key={id} value={id}>
-                                {t(key)}
-                              </option>
-                            ))}
+                            )
+                              .filter(([id]) => fitModels.includes(id))
+                              .map(([id, key]) => (
+                                <option key={id} value={id}>
+                                  {t(key)}
+                                </option>
+                              ))}
                           </select>
                         </label>
                         <button
@@ -1289,7 +1329,7 @@ export function DataPanel() {
                           onClick={() => {
                             if (!selectedSeries) return;
                             setSelectedSeriesId(selectedSeries.id);
-                            useDataStore.getState().setFit(selectedSeries.id, fitModel);
+                            useDataStore.getState().setFit(selectedSeries.id, effectiveFitModel);
                           }}
                           data-testid="analysis-fit"
                         >
@@ -1449,13 +1489,25 @@ export function DataPanel() {
                     <Button variant="primary" onClick={doExportCsv} data-testid="export-csv">
                       {t('data.io.csv')}
                     </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => setImportOpen(true)}
-                      data-testid="open-import"
-                    >
-                      {t('data.io.importCsv')}
-                    </Button>
+                    {mode === 'advanced' ? (
+                      <Button
+                        variant="secondary"
+                        onClick={() => setImportOpen(true)}
+                        data-testid="open-import"
+                      >
+                        {t('data.io.importCsv')}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          void useSettingsStore.getState().updateSettings({ mode: 'advanced' })
+                        }
+                        data-testid="switch-mode-advanced"
+                      >
+                        {t('mode.switch', { mode: t('mode.advanced') })}
+                      </Button>
+                    )}
                     <Button
                       variant="secondary"
                       onClick={() => setReportOpen(true)}
@@ -1598,7 +1650,14 @@ export function DataPanel() {
         </section>
       ) : null}
 
-      <ProbeDialog open={probeOpen} onClose={() => setProbeOpen(false)} />
+      <ProbeDialog
+        open={probeOpen}
+        initialQuantityId={probeInitialQuantity}
+        onClose={() => {
+          setProbeOpen(false);
+          setProbeInitialQuantity(null);
+        }}
+      />
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
       <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
     </>

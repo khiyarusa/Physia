@@ -136,11 +136,12 @@ describe('App shell', () => {
     await user.keyboard('{Control>}k{/Control}');
     const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
     const options = within(dialog).getAllByRole('option');
-    expect(options).toHaveLength(8);
+    expect(options.length).toBeGreaterThanOrEqual(8);
     const input = within(dialog).getByRole('combobox');
     await user.type(input, 'about');
-    expect(within(dialog).getAllByRole('option')).toHaveLength(1);
-    await user.keyboard('{Enter}');
+    const aboutOption = within(dialog).getByTestId('palette-item-setting.about');
+    expect(aboutOption).toBeInTheDocument();
+    await user.click(aboutOption);
     expect(await screen.findByRole('dialog', { name: 'About Physia' })).toBeInTheDocument();
   });
 

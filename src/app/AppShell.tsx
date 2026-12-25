@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { COMMAND_PALETTE_SHORTCUT, type AppRoute } from '../config/app';
 import { guessInitialTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
@@ -12,17 +12,23 @@ import {
 } from '../design/components';
 import { useI18n, type TranslationKey } from '../i18n';
 import { toTierProbe, type Capabilities } from '../platform/capabilities';
+import { setAttractSettingsBlocked } from '../state/activity';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { shortcutForId } from '../ui/shortcuts';
 import { AboutDialog } from './AboutDialog';
 import { AppBackground } from './AppBackground';
+import { CoachMarks } from './CoachMarks';
 import { CommandPalette } from './CommandPalette';
+import { HelpDialog } from './HelpDialog';
 import { HomeScreen } from './HomeScreen';
 import { LanguageChooser } from './LanguageChooser';
 import { qualityLabelKey } from './qualityLabels';
 import { navigateToRoute, parseRoute } from './routes';
 import { readScreenshotParams } from './screenshot-mode';
 import { SettingsDialog } from './SettingsDialog';
+import type { AppMode } from '../config/ui';
+import type { CommandHost } from '../ui/command-index';
 
 const LazyPlayLab = lazy(async () => {
   const module = await import('./PlayLab');
@@ -104,6 +110,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const hydrated = useSettingsStore((state) => state.hydrated);
   const confirmed = useSettingsStore((state) => state.confirmed);
   const updateSettings = useSettingsStore((state) => state.updateSettings);
+  const settings = useSettingsStore((state) => state.settings);
   const pushToast = useToastStore((state) => state.pushToast);
   const [route, setRoute] = useState<AppRoute>(() =>
     parseRoute(typeof window === 'undefined' ? '' : window.location.hash),
@@ -111,6 +118,9 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpTermId, setHelpTermId] = useState<string | null>(null);
+  const [helpQuery, setHelpQuery] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     if (route === 'home') {
@@ -136,18 +146,91 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   }, []);
 
   useEffect(() => {
+    setAttractSettingsBlocked(
+      settings.reducedMotion || settings.photosensitivitySafe || !settings.attractEnabled,
+    );
+  }, [settings.reducedMotion, settings.photosensitivitySafe, settings.attractEnabled]);
+
+  const openHelp = useCallback((termId?: string, query?: string) => {
+    setHelpTermId(termId ?? null);
+    setHelpQuery(query ?? null);
+    setHelpOpen(true);
+  }, []);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+
+  const toggleMode = useCallback(() => {
+    const current = useSettingsStore.getState().settings.mode;
+    const next: AppMode = current === 'beginner' ? 'advanced' : 'beginner';
+    void updateSettings({ mode: next });
+    pushToast('mode.switched', {
+      mode: t(next === 'advanced' ? 'mode.advanced' : 'mode.beginner'),
+    });
+  }, [pushToast, t, updateSettings]);
+
+  const toggleReducedMotion = useCallback(() => {
+    void updateSettings({ reducedMotion: !useSettingsStore.getState().settings.reducedMotion });
+  }, [updateSettings]);
+  const toggleAttract = useCallback(() => {
+    void updateSettings({ attractEnabled: !useSettingsStore.getState().settings.attractEnabled });
+  }, [updateSettings]);
+  const toggleDensity = useCallback(() => {
+    const current = useSettingsStore.getState().settings.density;
+    void updateSettings({ density: current === 'comfortable' ? 'compact' : 'comfortable' });
+  }, [updateSettings]);
+  const restartTour = useCallback(() => {
+    void updateSettings({ onboardingDone: [], onboardingDismissed: false });
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('physia:restart-tour'));
+    }
+  }, [updateSettings]);
+  const openData = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('physia:data-open'));
+    }
+  }, []);
+  const addProbeFromPalette = useCallback((quantityId: string) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('physia:add-probe', { detail: { quantityId } }));
+    }
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      const paletteKey = shortcutForId('palette');
       if (
         (event.ctrlKey || event.metaKey) &&
         event.key.toLowerCase() === COMMAND_PALETTE_SHORTCUT
       ) {
         event.preventDefault();
+        if (typeof window !== 'undefined') {
+          (window as Window & { __physiaPaletteOpenStart?: number }).__physiaPaletteOpenStart =
+            performance.now();
+        }
         setPaletteOpen((open) => !open);
+        return;
+      }
+      void paletteKey;
+      const target = event.target as HTMLElement | null;
+      const editable =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (editable || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((event.key === '?' || event.key === 'F1') && !event.repeat) {
+        event.preventDefault();
+        openHelp();
+        return;
+      }
+      if (event.key.toLowerCase() === 'm' && !event.shiftKey && !event.repeat) {
+        event.preventDefault();
+        toggleMode();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [openHelp, toggleMode]);
 
   const openExternalSafe = useCallback(
     (url: string) => {
@@ -167,7 +250,13 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     navigateToRoute(next);
     setRoute(next);
   }, []);
-  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const openPalette = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      (window as Window & { __physiaPaletteOpenStart?: number }).__physiaPaletteOpenStart =
+        performance.now();
+    }
+    setPaletteOpen(true);
+  }, []);
   const toggleTheme = useCallback(() => {
     const current = document.documentElement.dataset.theme;
     void updateSettings({ theme: current === 'dark' ? 'light' : 'dark' });
@@ -176,6 +265,79 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     const next = language === 'fa' ? 'en' : 'fa';
     void updateSettings({ language: next });
   }, [language, updateSettings]);
+
+  const navigateLab = useCallback((lab: string) => {
+    if (typeof window === 'undefined') return;
+    if (lab === 'sandbox') {
+      navigateToRoute('build');
+      setRoute('build');
+      return;
+    }
+    if (lab === 'mechanics') {
+      window.location.href = `${window.location.pathname}#/play`;
+      return;
+    }
+    const params = new URLSearchParams();
+    params.set('lab', lab);
+    params.set('mission', '');
+    params.delete('mission');
+    window.location.href = `${window.location.pathname}?${params.toString()}#/play`;
+  }, []);
+  const navigateMission = useCallback((lab: string, missionId: string) => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    params.set('lab', lab);
+    params.set('mission', missionId);
+    window.location.href = `${window.location.pathname}?${params.toString()}#/play`;
+  }, []);
+  const paletteHost = useMemo<CommandHost>(
+    () => ({
+      navigate,
+      navigateLab,
+      navigateMission,
+      openSettings,
+      openAbout,
+      openHelp,
+      toggleTheme,
+      switchLanguage,
+      toggleMode,
+      toggleReducedMotion,
+      toggleAttract,
+      toggleDensity,
+      openData,
+      addProbe: addProbeFromPalette,
+      restartTour,
+      mode: settings.mode,
+      theme: settings.theme,
+      reducedMotion: settings.reducedMotion,
+      attractEnabled: settings.attractEnabled,
+      density: settings.density,
+      language: settings.language,
+    }),
+    [
+      navigate,
+      navigateLab,
+      navigateMission,
+      openSettings,
+      openAbout,
+      openHelp,
+      toggleTheme,
+      switchLanguage,
+      toggleMode,
+      toggleReducedMotion,
+      toggleAttract,
+      toggleDensity,
+      openData,
+      addProbeFromPalette,
+      restartTour,
+      settings.mode,
+      settings.theme,
+      settings.reducedMotion,
+      settings.attractEnabled,
+      settings.density,
+      settings.language,
+    ],
+  );
 
   const isFirstRun = hydrated && !confirmed;
   const simScene =
@@ -207,6 +369,11 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     simScene === 'bench-instancing' ||
     new URLSearchParams(window.location.search).get('demo') === 'hero';
   const suggestedTier = guessInitialTier(toTierProbe(capabilities));
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const tier = settings.quality !== 'auto' ? settings.quality : (suggestedTier ?? 'low');
+    document.documentElement.dataset.uiTier = tier;
+  }, [settings.quality, suggestedTier]);
   const nextLanguageLabel = language === 'fa' ? t('language.switchToEn') : t('language.switchToFa');
 
   return (
@@ -357,15 +524,15 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         appVersion={appVersion}
         onOpenExternal={openExternalSafe}
       />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={closePalette}
-        onNavigate={navigate}
-        onOpenSettings={openSettings}
-        onOpenAbout={openAbout}
-        onToggleTheme={toggleTheme}
-        onSwitchLanguage={switchLanguage}
+      <CommandPalette open={paletteOpen} onClose={closePalette} host={paletteHost} />
+      <HelpDialog
+        open={helpOpen}
+        onClose={closeHelp}
+        initialTermId={helpTermId}
+        initialQuery={helpQuery}
+        onRestartTour={restartTour}
       />
+      {route !== 'home' && route !== 'learn' ? <CoachMarks /> : null}
       <LanguageChooser open={isFirstRun} />
     </div>
   );

@@ -20,6 +20,14 @@ const validSettings: SettingsV1 = {
   persianDigits: false,
   colorBlindPalette: true,
   showPerfMeter: true,
+  density: 'comfortable',
+  mode: 'beginner',
+  modePerLab: {},
+  attractEnabled: true,
+  attractDelaySec: 45,
+  photosensitivitySafe: false,
+  onboardingDone: [],
+  onboardingDismissed: false,
 };
 
 beforeEach(() => {

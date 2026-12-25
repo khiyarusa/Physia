@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n';
+import { acquireAttractBlock } from '../../state/activity';
 import { cx } from './cx';
 import { IconButton } from './IconButton';
 import { IconClose } from './Icons';
@@ -45,6 +46,7 @@ export function Dialog({
     if (!open) {
       return;
     }
+    const releaseAttract = acquireAttractBlock('dialog');
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const dialog = dialogRef.current;
@@ -80,6 +82,7 @@ export function Dialog({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      releaseAttract();
       document.removeEventListener('keydown', handleKeyDown);
       previousFocusRef.current?.focus();
     };

@@ -452,6 +452,13 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
   const [impulseOpen, setImpulseOpen] = useState(false);
   const [impulseFields, setImpulseFields] = useState({ x: '0', y: '1', z: '0' });
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const globalMode = settings.mode;
+  useEffect(() => {
+    if (globalMode === 'advanced') {
+      setAdvancedOpen(true);
+      setAdvancedTools(true);
+    }
+  }, [globalMode]);
   const [fieldValues, setFieldValues] = useState<FieldValues>(() =>
     fieldsForEntity(undefined, initialSetup.doc, null),
   );

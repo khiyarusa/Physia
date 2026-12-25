@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DATA_CONFIG } from '../../config/data';
 import { QUANTITIES, getQuantity, type TargetKind } from '../../data/quantities';
 import { Button, Dialog, useDialogLabels } from '../../design/components';
@@ -7,6 +7,7 @@ import { useDataStore } from '../../state/data';
 
 interface ProbeDialogProps {
   readonly open: boolean;
+  readonly initialQuantityId?: string | null;
   readonly onClose: () => void;
 }
 
@@ -24,7 +25,7 @@ function kindLabel(kind: string, t: (key: TranslationKey) => string): string {
   return key ? t(key) : kind;
 }
 
-export function ProbeDialog({ open, onClose }: ProbeDialogProps) {
+export function ProbeDialog({ open, initialQuantityId, onClose }: ProbeDialogProps) {
   const { t } = useI18n();
   const dialogLabels = useDialogLabels();
   const targets = useDataStore((state) => state.targets);
@@ -36,6 +37,18 @@ export function ProbeDialog({ open, onClose }: ProbeDialogProps) {
   const [label, setLabel] = useState('');
   const [colorToken, setColorToken] = useState<string>(DATA_CONFIG.graph.palette[0]!);
   const [uncertainty, setUncertainty] = useState('');
+
+  useEffect(() => {
+    if (!open || !initialQuantityId) return;
+    const def = getQuantity(initialQuantityId);
+    if (!def) return;
+    setQuantityId(def.id);
+    setSearch('');
+    setLabel('');
+    setUncertainty('');
+    const target = targets.find((cand) => def.targets.includes(cand.kind as TargetKind));
+    if (target) setTargetId(target.id);
+  }, [open, initialQuantityId, targets]);
 
   const selectedTarget = targets.find((target) => target.id === targetId) ?? targets[0] ?? null;
   const targetKind = (selectedTarget?.kind ?? 'body') as TargetKind;

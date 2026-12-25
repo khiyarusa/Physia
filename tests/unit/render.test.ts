@@ -151,12 +151,12 @@ describe('camera rig', () => {
     expect(rig.isTweening()).toBe(false);
   });
 
-  it('attract auto-orbit starts after 20 s idle and is disabled by reduced motion', () => {
+  it('attract auto-orbit starts after 45 s idle and is disabled by reduced motion', () => {
     const rig = new CameraRig({ reducedMotion: false });
     rig.setView({ azimuthRad: 0, polarRad: 1, distanceM: 15, target: [0, 0, 0] });
     const before = rig.desiredState().azimuthRad;
     let now = 0;
-    for (let i = 0; i < 210; i += 1) {
+    for (let i = 0; i < 470; i += 1) {
       now += 100;
       rig.advance(100, now, true);
     }

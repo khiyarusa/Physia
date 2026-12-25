@@ -17,6 +17,7 @@ import {
 import { ADAPTIVE_QUALITY, TIER_CONFIG, type QualityTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
 import { clearActiveRenderer, setActiveRenderer } from '../state/active-lab';
+import { isAttractBlocked } from '../state/activity';
 import { AdaptiveQualityController } from './adaptive-quality';
 import { BodyManager } from './body-manager';
 import { CameraRig, type CameraPreset, type CameraState } from './camera-rig';
@@ -490,7 +491,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
 
     const frameStart = performance.now();
     options.onBeforeFrame?.(elapsed, dtSeconds);
-    updateCameraAndLod(dtMs, nowMs, !screenshotMode);
+    updateCameraAndLod(dtMs, nowMs, !screenshotMode && !isAttractBlocked());
     renderFrame(dtSeconds);
     const frameMs = performance.now() - frameStart;
     pushFrameTime(frameMs);
@@ -906,7 +907,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       return controller.decisionLog();
     },
     isAttractIdle() {
-      return !screenshotMode && rig.idleTimeMs() >= CAM.attractIdleMs;
+      return !screenshotMode && !isAttractBlocked() && rig.idleTimeMs() >= CAM.attractIdleMs;
     },
     setSelectedForDof(id) {
       selectedForDof = id;

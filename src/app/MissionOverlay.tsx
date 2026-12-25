@@ -14,6 +14,7 @@ import { getMission } from '../missions/catalog';
 import { MissionRunner, type MissionRunnerEvents } from '../missions/engine';
 import { recommendedNext, pathForMission } from '../missions/graph';
 import { fnvHash, makeSessionSave, validateSession } from '../missions/progress';
+import { acquireAttractBlock } from '../state/activity';
 import {
   getMissionAdapter,
   setMissionInputLocked,
@@ -337,6 +338,11 @@ export function MissionOverlay({ lab }: { readonly lab: MissionLabId }) {
   });
   const mission = missionId ? getMission(missionId) : null;
   const active = Boolean(mission && mission.lab === lab);
+
+  useEffect(() => {
+    if (!active) return;
+    return acquireAttractBlock('mission');
+  }, [active]);
   const screenshotPreview = screenshot.active && (screenshot.scene ?? '').startsWith('mission-');
 
   useEffect(() => {

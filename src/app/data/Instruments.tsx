@@ -645,7 +645,7 @@ export function Instruments({ renderer, source }: InstrumentsProps) {
                   cy={point.y}
                   r="5"
                   fill="var(--color-accent)"
-                  stroke="#fff"
+                  stroke="var(--color-surface)"
                   strokeWidth="1.5"
                 />
                 <text x={point.x + 8} y={point.y - 8} className="data-scene-overlay__label">

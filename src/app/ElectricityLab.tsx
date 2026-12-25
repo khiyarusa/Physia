@@ -169,6 +169,9 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
   const [selectedId, setSelectedIdState] = useState<string | null>(null);
   const selectedRef = useRef<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
+  useEffect(() => {
+    if (settings.mode === 'advanced') setAdvanced(true);
+  }, [settings.mode]);
   const [placeKind, setPlaceKind] = useState<CircuitComponentKind | null>(null);
   const placeKindRef = useRef<CircuitComponentKind | null>(null);
   const [wireFrom, setWireFrom] = useState<string | null>(null);

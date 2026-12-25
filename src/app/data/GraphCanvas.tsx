@@ -11,6 +11,7 @@ import {
 import { DATA_CONFIG } from '../../config/data';
 import { prefixForUnit, type FitResult } from '../../data/analysis';
 import { cursorValues, graphSummary, invertAxis, type GraphSummary } from '../../data/graph-view';
+import { tokens } from '../../design/tokens';
 import { useI18n, type TranslationKey } from '../../i18n';
 import { useSettingsStore } from '../../state/settings';
 import {
@@ -56,13 +57,14 @@ function resolveColors(element: HTMLElement): PlotColors {
     const value = style.getPropertyValue(name).trim();
     return value.length > 0 ? value : fallback;
   };
+  const light = tokens.color.themes.light;
   return {
-    bg: read('--color-bg', '#f4f6fb'),
-    surface: read('--color-surface', '#ffffff'),
-    text: read('--color-text', '#14213d'),
-    muted: read('--color-text-muted', '#5a6b8c'),
-    grid: read('--color-border', '#d7deee'),
-    axis: read('--color-text', '#14213d'),
+    bg: read('--color-bg', light.bg),
+    surface: read('--color-surface', light.surface),
+    text: read('--color-text', light.text),
+    muted: read('--color-text-muted', light.textMuted),
+    grid: read('--color-border', light.border),
+    axis: read('--color-text', light.text),
   };
 }
 

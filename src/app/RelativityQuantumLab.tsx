@@ -152,6 +152,9 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
   const [tick, setTick] = useState(0);
   const tickRef = useRef(0);
   const [advanced, setAdvanced] = useState(false);
+  useEffect(() => {
+    if (settings.mode === 'advanced') setAdvanced(true);
+  }, [settings.mode]);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [presetLoading, setPresetLoading] = useState(true);
   const [presetError, setPresetError] = useState<string | null>(null);

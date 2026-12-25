@@ -6,6 +6,7 @@ import {
   type UiScale,
 } from '../config/app';
 import { QUALITY_TIERS, type QualitySetting, type QualityTier } from '../config/quality';
+import { UI_CONFIG, type AppMode, type DensitySetting } from '../config/ui';
 import { detectFirstRunLanguage } from '../i18n/guess';
 import { useToastStore } from './toasts';
 import type { ThemeSetting } from '../design/themes';
@@ -22,6 +23,14 @@ export interface SettingsV1 {
   persianDigits: boolean;
   colorBlindPalette: boolean;
   showPerfMeter: boolean;
+  density: DensitySetting;
+  mode: AppMode;
+  modePerLab: Readonly<Record<string, AppMode>>;
+  attractEnabled: boolean;
+  attractDelaySec: number;
+  photosensitivitySafe: boolean;
+  onboardingDone: readonly string[];
+  onboardingDismissed: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsV1 = {
@@ -34,6 +43,14 @@ export const DEFAULT_SETTINGS: SettingsV1 = {
   persianDigits: true,
   colorBlindPalette: false,
   showPerfMeter: false,
+  density: 'comfortable',
+  mode: 'beginner',
+  modePerLab: {},
+  attractEnabled: true,
+  attractDelaySec: UI_CONFIG.attract.defaultDelaySec,
+  photosensitivitySafe: false,
+  onboardingDone: [],
+  onboardingDismissed: false,
 };
 
 export type SettingsNotice = 'corrupt' | 'oversized' | null;
@@ -66,6 +83,42 @@ function isQualitySetting(value: unknown): value is QualitySetting {
 
 function isUiScale(value: unknown): value is UiScale {
   return typeof value === 'number' && (UI_SCALE_VALUES as readonly number[]).includes(value);
+}
+
+function isDensity(value: unknown): value is DensitySetting {
+  return value === 'comfortable' || value === 'compact';
+}
+
+function isMode(value: unknown): value is AppMode {
+  return value === 'beginner' || value === 'advanced';
+}
+
+function parseModePerLab(value: unknown): Record<string, AppMode> {
+  if (!isRecord(value)) return {};
+  const out: Record<string, AppMode> = {};
+  for (const [key, mode] of Object.entries(value)) {
+    if (isMode(mode) && key.length <= 40) out[key] = mode;
+  }
+  return out;
+}
+
+function parseOnboardingDone(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is string => typeof entry === 'string').slice(0, 64);
+}
+
+function parseAttractDelay(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return UI_CONFIG.attract.defaultDelaySec;
+  }
+  return Math.min(
+    UI_CONFIG.attract.maxDelaySec,
+    Math.max(UI_CONFIG.attract.minDelaySec, Math.round(value)),
+  );
+}
+
+export function modeForLab(settings: SettingsV1, lab: string): AppMode {
+  return settings.modePerLab[lab] ?? settings.mode;
 }
 
 export function parseSettingsJson(raw: string | null): ParsedSettings {
@@ -108,6 +161,23 @@ export function parseSettingsJson(raw: string | null): ParsedSettings {
       typeof parsed.showPerfMeter === 'boolean'
         ? parsed.showPerfMeter
         : DEFAULT_SETTINGS.showPerfMeter,
+    density: isDensity(parsed.density) ? parsed.density : DEFAULT_SETTINGS.density,
+    mode: isMode(parsed.mode) ? parsed.mode : DEFAULT_SETTINGS.mode,
+    modePerLab: parseModePerLab(parsed.modePerLab),
+    attractEnabled:
+      typeof parsed.attractEnabled === 'boolean'
+        ? parsed.attractEnabled
+        : DEFAULT_SETTINGS.attractEnabled,
+    attractDelaySec: parseAttractDelay(parsed.attractDelaySec),
+    photosensitivitySafe:
+      typeof parsed.photosensitivitySafe === 'boolean'
+        ? parsed.photosensitivitySafe
+        : DEFAULT_SETTINGS.photosensitivitySafe,
+    onboardingDone: parseOnboardingDone(parsed.onboardingDone),
+    onboardingDismissed:
+      typeof parsed.onboardingDismissed === 'boolean'
+        ? parsed.onboardingDismissed
+        : DEFAULT_SETTINGS.onboardingDismissed,
   };
   return { settings, notice: null, hasStored: true };
 }
@@ -123,6 +193,14 @@ export function serializeSettings(settings: SettingsV1): string {
     persianDigits: settings.persianDigits,
     colorBlindPalette: settings.colorBlindPalette,
     showPerfMeter: settings.showPerfMeter,
+    density: settings.density,
+    mode: settings.mode,
+    modePerLab: { ...settings.modePerLab },
+    attractEnabled: settings.attractEnabled,
+    attractDelaySec: settings.attractDelaySec,
+    photosensitivitySafe: settings.photosensitivitySafe,
+    onboardingDone: [...settings.onboardingDone],
+    onboardingDismissed: settings.onboardingDismissed,
   });
 }
 
@@ -173,6 +251,30 @@ function sanitizePatch(patch: SettingsPatch): SettingsPatch {
   }
   if (typeof patch.showPerfMeter === 'boolean') {
     clean.showPerfMeter = patch.showPerfMeter;
+  }
+  if (patch.density !== undefined && isDensity(patch.density)) {
+    clean.density = patch.density;
+  }
+  if (patch.mode !== undefined && isMode(patch.mode)) {
+    clean.mode = patch.mode;
+  }
+  if (patch.modePerLab !== undefined && isRecord(patch.modePerLab)) {
+    clean.modePerLab = parseModePerLab(patch.modePerLab);
+  }
+  if (typeof patch.attractEnabled === 'boolean') {
+    clean.attractEnabled = patch.attractEnabled;
+  }
+  if (patch.attractDelaySec !== undefined) {
+    clean.attractDelaySec = parseAttractDelay(patch.attractDelaySec);
+  }
+  if (typeof patch.photosensitivitySafe === 'boolean') {
+    clean.photosensitivitySafe = patch.photosensitivitySafe;
+  }
+  if (patch.onboardingDone !== undefined) {
+    clean.onboardingDone = parseOnboardingDone(patch.onboardingDone);
+  }
+  if (typeof patch.onboardingDismissed === 'boolean') {
+    clean.onboardingDismissed = patch.onboardingDismissed;
   }
   return clean;
 }

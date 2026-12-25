@@ -1,0 +1,6 @@
+{
+  "paletteOpenMs": 45,
+  "paletteQueryMs": 7,
+  "panelOpenMs": 45,
+  "note": "Measured on headless Chromium SwiftShader (palette open p50 26.2 ms, query p50 3.8 ms, panel DOM open 4.6 ms); baselines carry host-jitter headroom while absolute stage-13 budgets (palette open 50 ms, query 8 ms, panel open 50 ms CI-software ceiling; Medium target 32 ms documented in PROGRESS) remain gates."
+}

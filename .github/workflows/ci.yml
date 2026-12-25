@@ -43,6 +43,8 @@ jobs:
         run: pnpm format:check
       - name: i18n completeness
         run: pnpm check:i18n
+      - name: Token audit (no raw hex/px/ms outside documented allowlist)
+        run: node scripts/check-token-audit.mjs
       - name: Token freshness
         run: pnpm check:tokens
       - name: Unit tests
@@ -78,7 +80,7 @@ jobs:
 
   screenshots:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -100,6 +102,8 @@ jobs:
         run: node scripts/check-render-bench.mjs
       - name: Data graph budget gate
         run: node scripts/check-data-bench.mjs
+      - name: UI polish benchmark gate
+        run: node scripts/check-ui-bench.mjs
       - name: Upload screenshots and Playwright report
         if: always()
         uses: actions/upload-artifact@v4

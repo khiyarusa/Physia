@@ -337,6 +337,10 @@ export function SimLab({ capabilities }: SimLabProps) {
   const [showTable, setShowTable] = useState(false);
   const [vectorsEnabled, setVectorsEnabled] = useState(vectorsParam);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const globalMode = settings.mode;
+  useEffect(() => {
+    if (globalMode === 'advanced') setAdvancedOpen(true);
+  }, [globalMode]);
   const [selectedEntityId, setSelectedEntityId] = useState(initialDoc.entities[0]?.id ?? '');
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() =>
     fieldValuesFor(initialDoc, initialDoc.entities[0]?.id ?? ''),

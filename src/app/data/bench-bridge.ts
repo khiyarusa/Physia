@@ -1,5 +1,6 @@
 import { DATA_CONFIG } from '../../config/data';
 import { exportCsv } from '../../data/analysis';
+import { tokens } from '../../design/tokens';
 import { useDataStore } from '../../state/data';
 import { renderPlot } from './graph-render';
 import type { SeriesData } from '../../data/recorder';
@@ -63,13 +64,14 @@ export function installDataBridge(): () => void {
       for (let i = 0; i < points; i += 1) baseT[i] = (i / (points - 1)) * 60;
       const times: number[] = [];
       if (ctx) {
+        const theme = tokens.color.themes.light;
         const colors = {
-          bg: '#ffffff',
-          surface: '#ffffff',
-          text: '#0f172a',
-          muted: '#475569',
-          grid: '#e2e8f0',
-          axis: '#0f172a',
+          bg: theme.surface,
+          surface: theme.surface,
+          text: theme.text,
+          muted: theme.textMuted,
+          grid: theme.border,
+          axis: theme.text,
         };
         for (let run = 0; run < runs; run += 1) {
           const series: SeriesData[] = Array.from({ length: count }, (_, idx) => {
@@ -171,13 +173,14 @@ export function installDataBridge(): () => void {
       });
       const times: number[] = [];
       if (ctx) {
+        const theme = tokens.color.themes.light;
         const colors = {
-          bg: '#ffffff',
-          surface: '#ffffff',
-          text: '#0f172a',
-          muted: '#475569',
-          grid: '#e2e8f0',
-          axis: '#0f172a',
+          bg: theme.surface,
+          surface: theme.surface,
+          text: theme.text,
+          muted: theme.textMuted,
+          grid: theme.border,
+          axis: theme.text,
         };
         for (let run = 0; run < runs + 2; run += 1) {
           const start = performance.now();
