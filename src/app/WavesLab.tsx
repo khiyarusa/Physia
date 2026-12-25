@@ -486,7 +486,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
       }
     }
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (force || now - lastUiRef.current >= 40) {
+    if (force || pausedRef.current || now - lastUiRef.current >= 40) {
       lastUiRef.current = now;
       setDiag(d);
       setReady(true);
@@ -1999,7 +1999,10 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
                     min={0.04}
                     max={0.42}
                     step={0.005}
-                    value={lens.lensX}
+                    value={
+                      docState.wave?.optics?.components.find((c) => c.id === lens.lensId)?.xM ??
+                      lens.lensX
+                    }
                     data-testid="wave-lens-x"
                     onChange={(event) =>
                       applyCmd({

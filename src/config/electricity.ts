@@ -214,7 +214,7 @@ export const ELECTRICITY_CONFIG = {
       '19-generator-braking.physia.json',
     ] as readonly string[],
   },
-  guided: { steps: 5 },
+  guided: { steps: 4 },
   probes: { csvHistory: 240, graphSamples: 160 },
   render: {
     sparkMaxCount: 48,

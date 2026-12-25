@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Helix motion — pitch = v∥·T",
   "meta": {
     "description": "A proton at 1.0×10⁶ m/s pitched 30° to B = 0.10 T spirals; pitch = v∥·T and parallel speed stay constant.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "helix-pitch"
-    ],
+    "tags": ["electricity", "experiment", "helix-pitch"],
     "preset": {
       "id": "helix-pitch",
       "source": "Boris pusher with B along x and velocity split into v∥=v cosθ and v⊥=v sinθ. r⊥=mv⊥/(qB)=0.052 m, T=2πm/(qB)=6.56e-7 s, pitch=v∥T≈0.568 m; non-relativistic.",
@@ -58,16 +46,8 @@
         "particle": "proton",
         "speedMps": 1000000.0,
         "angleDeg": 30,
-        "magneticField": [
-          0.1,
-          0,
-          0
-        ],
-        "electricField": [
-          0,
-          0,
-          0
-        ],
+        "magneticField": [0.1, 0, 0],
+        "electricField": [0, 0, 0],
         "preset": "helix"
       }
     }

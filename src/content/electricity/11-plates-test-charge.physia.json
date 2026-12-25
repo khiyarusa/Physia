@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Parallel plates & test charge",
   "meta": {
     "description": "Two plates 1 mm apart at 100 V create E = 1.0×10⁵ V/m; a small test charge feels a uniform force inside.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "plates-test-charge"
-    ],
+    "tags": ["electricity", "experiment", "plates-test-charge"],
     "preset": {
       "id": "plates-test-charge",
       "source": "Parallel-plate approximation: uniform E=V/d=100/0.001=1.0e5 V/m between plates, C=ε₀A/d=88.5 pF, Q=CV=8.85 nC, U=½CV²=0.443 µJ; fringe falloff outside the footprint is a documented approximate blend labelled on the card.",
@@ -65,24 +53,15 @@
             "plateHeightM": 0.012,
             "dielectric": 1
           },
-          "position": [
-            0,
-            0,
-            0
-          ],
-          "orientation": [
-            0,
-            0,
-            0,
-            1
-          ]
+          "position": [0, 0, 0],
+          "orientation": [0, 0, 0, 1]
         }
       ],
       "probe": {
         "xM": 0,
         "yM": 0
       },
-      "testChargeC": 1e-09,
+      "testChargeC": 1e-9,
       "showLines": true,
       "showEquipotentials": true,
       "showVectors": true

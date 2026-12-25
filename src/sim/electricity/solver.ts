@@ -679,8 +679,7 @@ export class ElectricitySolver implements Solver {
     const timeSec =
       circuitSnap?.timeSec ??
       this.inductionDiag?.timeSec ??
-      this.lorentzSimTime ??
-      this.stepIndex / 120;
+      (this.mode === 'magnet' ? this.lorentzSimTime : this.stepIndex / 120);
     return {
       mode: this.mode,
       stepIndex: this.stepIndex,

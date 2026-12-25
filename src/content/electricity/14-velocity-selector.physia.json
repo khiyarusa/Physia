@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Velocity selector — E/B balance",
   "meta": {
     "description": "Crossed E = 1.0×10⁴ V/m and B = 0.010 T let 1.0×10⁶ m/s particles pass straight; ±20% speed curve away.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "velocity-selector"
-    ],
+    "tags": ["electricity", "experiment", "velocity-selector"],
     "preset": {
       "id": "velocity-selector",
       "source": "Crossed fields E⊥B; selected speed v=E/B=1.0e4/0.010=1.0e6 m/s. Boris pusher shows zero net force only at that speed; ±20% speeds curve in opposite directions. Non-relativistic.",
@@ -58,16 +46,8 @@
         "particle": "proton",
         "speedMps": 1000000.0,
         "angleDeg": 0,
-        "electricField": [
-          0,
-          10000.0,
-          0
-        ],
-        "magneticField": [
-          0,
-          0,
-          0.01
-        ],
+        "electricField": [0, 10000.0, 0],
+        "magneticField": [0, 0, 0.01],
         "preset": "selector"
       }
     }

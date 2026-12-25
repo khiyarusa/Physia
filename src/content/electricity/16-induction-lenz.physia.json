@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Induction & Lenz — moving magnet, coil and load",
   "meta": {
     "description": "A magnet slides through a 200-turn, 0.010 m² coil: EMF = −N dΦ/dt flips sign as it passes; closed load resists the motion.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "induction-lenz"
-    ],
+    "tags": ["electricity", "experiment", "induction-lenz"],
     "preset": {
       "id": "induction-lenz",
       "source": "Flux Φ=B(x)·A from the on-axis softened dipole model B=μ0m/(2π(x²+r0²)^(3/2)); EMF is the analytic derivative −N dΦ/dx·v (not a noisy finite difference). N=200, A=0.010 m², m=1.25 A·m², v=0.35 m/s, load 10 Ω. Open coil: EMF shown, zero current/force.",

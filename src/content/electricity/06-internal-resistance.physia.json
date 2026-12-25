@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Internal resistance — terminal voltage sags",
   "meta": {
     "description": "A 9 V battery with 0.5 Ω internal resistance drives 8.5 Ω: 1.0 A flows, terminal voltage reads 8.5 V and 0.5 W heats the battery.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "internal-resistance"
-    ],
+    "tags": ["electricity", "experiment", "internal-resistance"],
     "preset": {
       "id": "internal-resistance",
       "source": "MNA battery ideal source + series Rint=0.5 Ω, ammeter 0.01 Ω in series, voltmeter 10 MΩ across terminals, load 8.5 Ω. I=9/(0.5+8.5+0.01)=0.999 A; V_terminal=9−I·0.5≈8.50 V; internal heat I²Rint≈0.50 W.",
@@ -62,11 +50,7 @@
             "voltage": 9,
             "internalResistance": 0.5
           },
-          "position": [
-            0.7,
-            1.35,
-            0
-          ],
+          "position": [0.7, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -75,22 +59,14 @@
           "params": {
             "closed": 1
           },
-          "position": [
-            1.65,
-            1.35,
-            0
-          ],
+          "position": [1.65, 1.35, 0],
           "rotationY": 0.0
         },
         {
           "id": "ammeter",
           "kind": "ammeter",
           "params": {},
-          "position": [
-            2.5,
-            1.35,
-            0
-          ],
+          "position": [2.5, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -99,22 +75,14 @@
           "params": {
             "resistance": 8.5
           },
-          "position": [
-            3.3,
-            1.35,
-            0
-          ],
+          "position": [3.3, 1.35, 0],
           "rotationY": 0.0
         },
         {
           "id": "voltmeter",
           "kind": "voltmeter",
           "params": {},
-          "position": [
-            0.7,
-            0.55,
-            0
-          ],
+          "position": [0.7, 0.55, 0],
           "rotationY": 1.5707963267948966
         }
       ],

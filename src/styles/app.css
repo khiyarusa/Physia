@@ -4363,3 +4363,109 @@ html[data-lab-glass='opaque'] .glass {
   inset-block-start: 12.3rem;
   max-height: calc(100dvh - 28.5rem);
 }
+
+/* ── Stage 08 Electricity lab ─────────────────────────────────────────── */
+.elec-stage {
+  --lab-gravity: var(--lab-electricity, #eab308);
+}
+
+.elec-inspector {
+  inset-block-start: 12.3rem;
+  max-height: calc(100dvh - 28.5rem);
+  overflow-y: auto;
+}
+
+.elec-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.elec-part-btn {
+  min-height: 1.55rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.66rem;
+}
+
+.elec-comp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.elec-comp-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.28rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  text-align: start;
+}
+
+.elec-comp-btn--selected {
+  border-color: var(--lab-electricity, #eab308);
+  box-shadow: 0 0 0 1px var(--lab-electricity, #eab308);
+}
+
+.elec-source-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-block-start: 0.3rem;
+  border-block-start: 1px dashed var(--color-border);
+}
+
+.elec-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.elec-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.elec-slider-row .fluid-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.elec-num {
+  width: 4.4rem;
+  min-width: 0;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.68rem;
+}
+
+.elec-stage .grav-chips {
+  max-height: 3.4rem;
+}
+
+.elec-alert {
+  border-color: rgba(244, 63, 94, 0.5);
+}
+.elec-row--selected {
+  background: rgba(34, 211, 238, 0.12);
+}
+.elec-dock .mech-dock__row {
+  flex-wrap: wrap;
+}
+.elec-badge {
+  z-index: 4;
+}
+.elec-chips {
+  z-index: 4;
+}

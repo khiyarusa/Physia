@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Generator braking — mechanical in, electrical out",
   "meta": {
     "description": "Spin the machine at 104 rad/s into a 10 Ω load: terminal V = k_eω − IR_a, load current brakes the rotor.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "generator-braking"
-    ],
+    "tags": ["electricity", "experiment", "generator-braking"],
     "preset": {
       "id": "generator-braking",
       "source": "Generator mode: fixed drive ω=104 rad/s, e=k_eω=5.2 V, R_a=2 Ω, load 10 Ω → I=5.2/12=0.433 A, terminal V=4.33 V, braking torque τ=k_tI=0.0217 N·m. Energy audit: τω = V·I + I²R_a (residual <1%).",

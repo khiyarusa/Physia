@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "RL rise & inductor kick — current lags",
   "meta": {
     "description": "A 10 V source through 10 Ω into 0.5 H: τ = L/R = 50 ms, current reaches 0.632 A in one τ and stores 0.25 J.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "rl-kick"
-    ],
+    "tags": ["electricity", "experiment", "rl-kick"],
     "preset": {
       "id": "rl-kick",
       "source": "MNA trapezoidal companion model for L=0.5 H, R=10 Ω, source 10 V. Analytic I(t)=1−e^(−t/τ) with τ=50 ms, final I=1 A and energy ½LI²=0.25 J.",
@@ -62,11 +50,7 @@
             "voltage": 10,
             "internalResistance": 0
           },
-          "position": [
-            0.7,
-            1.35,
-            0
-          ],
+          "position": [0.7, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -75,11 +59,7 @@
           "params": {
             "closed": 1
           },
-          "position": [
-            1.65,
-            1.35,
-            0
-          ],
+          "position": [1.65, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -88,11 +68,7 @@
           "params": {
             "resistance": 10
           },
-          "position": [
-            2.55,
-            1.35,
-            0
-          ],
+          "position": [2.55, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -102,11 +78,7 @@
             "inductance": 0.5,
             "initialCurrent": 0
           },
-          "position": [
-            3.45,
-            1.35,
-            0
-          ],
+          "position": [3.45, 1.35, 0],
           "rotationY": 0.0
         }
       ],

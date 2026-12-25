@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Short circuit & fuse — 18 A then safe open",
   "meta": {
     "description": "A fuse rated 1 A protects a 9 V battery with 0.5 Ω internal resistance; the short current ≈18 A melts it and the loop opens safely.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "short-circuit-fuse"
-    ],
+    "tags": ["electricity", "experiment", "short-circuit-fuse"],
     "preset": {
       "id": "short-circuit-fuse",
       "source": "MNA with battery 9 V Rint 0.5 Ω, fuse rating 1 A with I²t threshold and 1 mΩ on-resistance: initial I=9/(0.5+0.001)≈17.96 A; ∫I²dt exceeds threshold in one step, fuse opens (0 S), current falls to 0 and terminal voltage returns to 9 V.",
@@ -62,11 +50,7 @@
             "voltage": 9,
             "internalResistance": 0.5
           },
-          "position": [
-            0.8,
-            1.35,
-            0
-          ],
+          "position": [0.8, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -75,11 +59,7 @@
           "params": {
             "closed": 1
           },
-          "position": [
-            1.85,
-            1.35,
-            0
-          ],
+          "position": [1.85, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -89,11 +69,7 @@
             "ratingCurrent": 1,
             "i2t": 0.5
           },
-          "position": [
-            2.9,
-            1.35,
-            0
-          ],
+          "position": [2.9, 1.35, 0],
           "rotationY": 0.0
         }
       ],

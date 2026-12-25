@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Parallel lamps — same voltage, added current",
   "meta": {
     "description": "Two rated lamps side by side across a 6 V battery: each gets the full terminal voltage and currents add at the battery.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "series-parallel-lamps"
-    ],
+    "tags": ["electricity", "experiment", "series-parallel-lamps"],
     "preset": {
       "id": "series-parallel-lamps",
       "source": "MNA with battery 6 V Rint 0.3 Ω, two lamps (rated 6 V, 3 W, filament R(T) cold-to-hot thermal model τ=80 ms) in parallel. Both branches share the same source net; total current is the sum of branch currents.",
@@ -62,11 +50,7 @@
             "voltage": 6,
             "internalResistance": 0.3
           },
-          "position": [
-            0.8,
-            1.35,
-            0
-          ],
+          "position": [0.8, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -75,11 +59,7 @@
           "params": {
             "closed": 1
           },
-          "position": [
-            1.8,
-            1.35,
-            0
-          ],
+          "position": [1.8, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -89,11 +69,7 @@
             "ratedVoltage": 6,
             "ratedPower": 3
           },
-          "position": [
-            3.0,
-            0.9,
-            0
-          ],
+          "position": [3.0, 0.9, 0],
           "rotationY": 0.0
         },
         {
@@ -103,11 +79,7 @@
             "ratedVoltage": 6,
             "ratedPower": 3
           },
-          "position": [
-            3.0,
-            1.8,
-            0
-          ],
+          "position": [3.0, 1.8, 0],
           "rotationY": 0.0
         }
       ],

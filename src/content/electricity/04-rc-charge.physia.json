@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "RC charge — reach 63% in one τ",
   "meta": {
     "description": "Switch on 8 V through 10 kΩ into 100 µF: τ = RC = 1.0 s; V_C reaches 5.06 V at t=τ and 7.95 V at 5τ.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "rc-charge"
-    ],
+    "tags": ["electricity", "experiment", "rc-charge"],
     "preset": {
       "id": "rc-charge",
       "source": "MNA trapezoidal companion model (backward-Euler first step after switching) for C=100 µF, R=10 kΩ, source 8 V. Analytic V_C(t)=8(1−e^(−t/τ)), τ=1.0 s; solver accuracy compared against analytic.",
@@ -62,11 +50,7 @@
             "voltage": 8,
             "internalResistance": 0
           },
-          "position": [
-            0.7,
-            1.35,
-            0
-          ],
+          "position": [0.7, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -75,11 +59,7 @@
           "params": {
             "closed": 1
           },
-          "position": [
-            1.7,
-            1.35,
-            0
-          ],
+          "position": [1.7, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -88,11 +68,7 @@
           "params": {
             "resistance": 10000
           },
-          "position": [
-            2.7,
-            1.35,
-            0
-          ],
+          "position": [2.7, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -102,11 +78,7 @@
             "capacitance": 0.0001,
             "initialVoltage": 0
           },
-          "position": [
-            3.65,
-            1.35,
-            0
-          ],
+          "position": [3.65, 1.35, 0],
           "rotationY": 0.0
         }
       ],

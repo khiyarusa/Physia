@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Transformer turns — 230 V to 12 V",
   "meta": {
     "description": "1000 primary turns to 52 secondary turns steps 230 V AC down to 12 V; switch to DC and the secondary reads 0 V.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "transformer-turns"
-    ],
+    "tags": ["electricity", "experiment", "transformer-turns"],
     "preset": {
       "id": "transformer-turns",
       "source": "Ideal transformer V_s/V_p=N_s/N_p=52/1000=0.052, I_s/I_p=N_p/N_s, P_in=P_out. Lossy option adds winding resistances and a fixed core-loss power with an efficiency readout. DC primary steady state: no changing flux, secondary EMF 0, primary current V/R_winding.",

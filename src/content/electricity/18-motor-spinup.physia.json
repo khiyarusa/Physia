@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "DC motor spin-up — 6 V, 1150 rpm no-load",
   "meta": {
     "description": "A DC motor with ke=kt=0.05, R_a=2 Ω, J=1×10⁻⁴ spools up toward 120 rad/s (≈1150 rpm); add 0.02 N·m load to see it slow.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "motor-spinup"
-    ],
+    "tags": ["electricity", "experiment", "motor-spinup"],
     "preset": {
       "id": "motor-spinup",
       "source": "DC machine model V=IR_a+e, e=k_eω, τ=k_tI, J dω/dt=τ−τ_load−bω with k_e=k_t=0.05 V·s/rad, R_a=2 Ω, J=1e-4 kg·m². Stall current 3 A; no-load ω=V/k_e=120 rad/s; with τ_load=0.02 N·m: I=0.40 A, e=5.2 V, ω=104 rad/s. Energy audit residual tracked.",

@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Two charges — attract or repel",
   "meta": {
     "description": "Two 1 µC charges 0.10 m apart: F = 0.899 N repulsive; at the midpoint E = 0 but V = 3.60×10⁵ V.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "two-charges"
-    ],
+    "tags": ["electricity", "experiment", "two-charges"],
     "preset": {
       "id": "two-charges",
       "source": "Exact Coulomb superposition: E=kq r̂/r², V=kq/r with k=8.9875517923e9 N·m²/C² and softening radius 5 mm (capped near a charge, disclosed in UI). F=kq²/r²=0.899 N; midpoint V=2kq/0.05=3.60e5 V.",
@@ -59,44 +47,26 @@
           "id": "q1",
           "kind": "pointCharge",
           "params": {
-            "q": 1e-06
+            "q": 1e-6
           },
-          "position": [
-            -0.05,
-            0,
-            0
-          ],
-          "orientation": [
-            0,
-            0,
-            0,
-            1
-          ]
+          "position": [-0.05, 0, 0],
+          "orientation": [0, 0, 0, 1]
         },
         {
           "id": "q2",
           "kind": "pointCharge",
           "params": {
-            "q": 1e-06
+            "q": 1e-6
           },
-          "position": [
-            0.05,
-            0,
-            0
-          ],
-          "orientation": [
-            0,
-            0,
-            0,
-            1
-          ]
+          "position": [0.05, 0, 0],
+          "orientation": [0, 0, 0, 1]
         }
       ],
       "probe": {
         "xM": 0,
         "yM": 0
       },
-      "testChargeC": 1e-06,
+      "testChargeC": 1e-6,
       "showLines": true,
       "showEquipotentials": false,
       "showVectors": true

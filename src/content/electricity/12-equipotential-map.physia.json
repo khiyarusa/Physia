@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "Equipotential mapping",
   "meta": {
     "description": "Contour lines of constant potential around a dipole; compare spacing near charges with field strength.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "equipotential-map"
-    ],
+    "tags": ["electricity", "experiment", "equipotential-map"],
     "preset": {
       "id": "equipotential-map",
       "source": "Potential V(x,y)=Σkq/r sampled on a tier-sized grid and extracted with marching squares at exact iso-levels; geometry between grid points is linear interpolation, values are exact superposition.",
@@ -59,27 +47,18 @@
           "id": "dipole",
           "kind": "dipole",
           "params": {
-            "q": 1e-06,
+            "q": 1e-6,
             "separationM": 0.1
           },
-          "position": [
-            0,
-            0,
-            0
-          ],
-          "orientation": [
-            0,
-            0,
-            0,
-            1
-          ]
+          "position": [0, 0, 0],
+          "orientation": [0, 0, 0, 1]
         }
       ],
       "probe": {
         "xM": 0.03,
         "yM": 0.02
       },
-      "testChargeC": 1e-06,
+      "testChargeC": 1e-6,
       "showLines": true,
       "showEquipotentials": true,
       "showVectors": false

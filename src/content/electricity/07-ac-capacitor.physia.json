@@ -4,11 +4,7 @@
   "modifiedAt": "2026-01-01T00:00:00.000Z",
   "lab": "electricity",
   "environment": {
-    "gravity": [
-      0,
-      -9.81,
-      0
-    ],
+    "gravity": [0, -9.81, 0],
     "airDensity": 1.225,
     "dtHz": 120,
     "integrator": "semi-implicit-euler",
@@ -19,11 +15,7 @@
   "constraints": [],
   "probes": [],
   "camera": {
-    "target": [
-      0,
-      0,
-      0
-    ],
+    "target": [0, 0, 0],
     "distance": 10,
     "azimuth": 0,
     "polar": 1.2
@@ -35,11 +27,7 @@
   "name": "AC and capacitor — current leads voltage",
   "meta": {
     "description": "A 50 Hz, 10 V AC source drives 100 Ω + 100 µF: X_C = 31.8 Ω, |Z| = 104.9 Ω and capacitor current leads voltage.",
-    "tags": [
-      "electricity",
-      "experiment",
-      "ac-capacitor"
-    ],
+    "tags": ["electricity", "experiment", "ac-capacitor"],
     "preset": {
       "id": "ac-capacitor",
       "source": "MNA time-domain integration with AC source substeps so dt ≤ period/100 (42 substeps per 120 Hz frame); compared against phasor X_C=1/(2πfC)=31.83 Ω, |Z|=√(R²+X_C²)=104.94 Ω, I_peak=10/|Z|=95.3 mA.",
@@ -64,11 +52,7 @@
             "phase": 0,
             "internalResistance": 0
           },
-          "position": [
-            0.8,
-            1.35,
-            0
-          ],
+          "position": [0.8, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -77,11 +61,7 @@
           "params": {
             "resistance": 100
           },
-          "position": [
-            2.0,
-            1.35,
-            0
-          ],
+          "position": [2.0, 1.35, 0],
           "rotationY": 0.0
         },
         {
@@ -91,11 +71,7 @@
             "capacitance": 0.0001,
             "initialVoltage": 0
           },
-          "position": [
-            3.1,
-            1.35,
-            0
-          ],
+          "position": [3.1, 1.35, 0],
           "rotationY": 0.0
         }
       ],
