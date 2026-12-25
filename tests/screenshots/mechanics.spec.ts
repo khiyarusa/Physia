@@ -143,23 +143,30 @@ test.describe('stage 03 mechanics screenshots', () => {
     { tier: 'low' as const, locale: 'en' as const, theme: 'light' as const },
     { tier: 'high' as const, locale: 'fa' as const, theme: 'dark' as const },
   ]) {
-    test(`mech-learn-${fixture.tier}-${fixture.locale}-${fixture.theme}`, async ({ page }) => {
-      test.setTimeout(180_000);
+    test(`learn-paths-${fixture.tier}-${fixture.locale}-${fixture.theme}`, async ({ page }) => {
+      test.setTimeout(120_000);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      const errors = await openMechanics(page, {
-        scene: 'mechanics-starter',
-        route: 'learn',
-        tier: fixture.tier,
-        locale: fixture.locale,
-        theme: fixture.theme,
-        t: 0.4,
+      const params = new URLSearchParams();
+      params.set('screenshot', 'learn-paths');
+      params.set('tier', fixture.tier);
+      params.set('locale', fixture.locale);
+      params.set('theme', fixture.theme);
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(`console: ${message.text()}`);
       });
+      await page.goto(`/?${params.toString()}#/learn`);
+      await page.waitForSelector('[data-testid="learn-stage"]', { timeout: 60_000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(250);
       expect(errors).toEqual([]);
-      await expect(page.locator('[data-testid="mech-overview"]')).toBeVisible();
-      await expect(page.locator('[data-experiment-id="projectile-range"]')).toBeVisible();
-      await expect(page.locator('[data-testid="time-cluster"]')).toBeHidden();
+      await expect(page.locator('[data-testid="learn-paths"]')).toBeVisible();
+      await expect(page.locator('[data-testid="learn-path-school"]')).toBeVisible();
+      await expect(page.locator('[data-testid="learn-path-university"]')).toBeVisible();
+      await expect(page.locator('[data-testid="learn-path-curious"]')).toBeVisible();
       await expect(page).toHaveScreenshot(
-        `mech-learn-${fixture.tier}-${fixture.locale}-${fixture.theme}.png`,
+        `learn-paths-${fixture.tier}-${fixture.locale}-${fixture.theme}.png`,
         { fullPage: false },
       );
     });
@@ -225,7 +232,7 @@ test.describe('stage 03 mechanics interactions', () => {
       })
       .toBe('starter-ball-0');
 
-    await page.getByRole('button', { name: 'Learn', exact: true }).click();
+    await page.locator('[data-testid="mech-open-experiments"]').click();
     await expect(page.locator('[data-testid="mech-overview"]')).toBeVisible();
     await page.locator('[data-experiment-id="projectile-range"]').click();
     await expect(page.locator('[data-testid="mech-experiment-card"]')).toBeVisible();

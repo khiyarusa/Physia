@@ -3051,6 +3051,16 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
           <button
             type="button"
             className="sim-chip-btn mech-gravity-entry"
+            data-testid="mech-open-experiments"
+            onClick={() => setOverviewOpen(true)}
+          >
+            {t('mech.tool.experiments')}
+          </button>
+        ) : null}
+        {!screenshot.active ? (
+          <button
+            type="button"
+            className="sim-chip-btn mech-gravity-entry"
             data-testid="open-gravity-lab"
             onClick={() => {
               const params = new URLSearchParams(window.location.search);

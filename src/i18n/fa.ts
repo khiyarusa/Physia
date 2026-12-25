@@ -293,6 +293,7 @@ export const fa: TranslationDictionary = {
   'sim.field.seedValue': '{label} ← {value}',
   'sim.time.speedOption': '{speed} برابر',
 
+  'mech.tool.experiments': 'آزمایش‌ها',
   'mech.lab': 'آزمایشگاه مکانیک',
   'mech.badge.honest': 'اجسام صلب Rapier · یکاهای SI · خطای اندازه‌گیری نمایان است',
   'mech.mode.play': 'بازی آزاد',

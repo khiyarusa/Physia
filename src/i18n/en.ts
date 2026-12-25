@@ -287,6 +287,7 @@ export const en = {
   'sim.field.seedValue': '{label}: {value}',
   'sim.time.speedOption': '{speed}×',
 
+  'mech.tool.experiments': 'Experiments',
   'mech.lab': 'Mechanics lab',
   'mech.badge.honest': 'Rapier rigid bodies · SI units · measured errors shown',
   'mech.mode.play': 'Free play',
