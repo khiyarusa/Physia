@@ -1753,3 +1753,163 @@ panels RTL with Persian digits; canvas physics labels stay LTR.
   draggable slice texture plane, 80k High cloud) if required by a later stage.
 - CI benchmark fixture for canvas draw cost / Minkowski overlay ≤1 ms and frame-rate
   regression gate (>10% failure) analogous to the renderer bench.
+
+## Stage 11 — Missions and Curriculum
+
+**Status: DONE (with documented deviations below).** Implementation commit on `main`:
+`b27adcb` (mission engine/parser/evaluator, quantity registry, 27 bilingual mission
+files, curriculum paths/learn UI, mission overlay wired into all 7 labs, progress
+persistence/session resume, 24 baselines, unit/E2E tests). CI run on the implementation
+head: **pending at time of writing; evidence update follows with run ID after green.**
+
+### What was built
+
+- **Mission engine (`src/missions/`):**
+  - `check-expr.ts`: frozen Appendix-A grammar tokenizer/parser/evaluator —
+    comparisons (`< <= > >= == !=`), `in [a,b]` ranges, unit conversion to registry
+    units with dimension mismatch errors, `event:id count >= n`, `count(kind)`,
+    `all/any/not` (`and/or/not`), `holds(expr, duration)` sustain timers using
+    simulation time (paused freezes, rewind resets), NaN/missing → false with missing
+    list; malformed expressions report position. Pure and worker-safe.
+  - `registry.ts`: quantity registry with dimensions/units for all 7 labs (including
+    wildcard per-entity/component quantities like `mech.body.*.speed_mps`,
+    `grav.orbit.*.eccentricity`, `elec.circuit.*.current_a`) plus unit table.
+  - `engine.ts`: `MissionRunner` — step progression, predict gating, hints (3/level per
+    step, cap), stars (1 completed, 2 hints ≤ 1 / elegance target, 3 zero hints,
+    show-solution caps at 1 and replay resets), session restore, auto-advance through
+    already-satisfied checks, progress entry merge.
+  - `model.ts`/`graph.ts`/`progress.ts`/`catalog.ts`/`loader.ts`: mission schema
+    validation, prerequisite cycle/orphan/tag/difficulty-order graph validation,
+    recommended-next, progress v1 serialize/parse/merge (max stars, never overwrite
+    better; size cap; corrupt rejection), session save with scene JSON + FNV hash and
+    validation, per-lab start-document resolution (resume saved session or setup).
+  - `lab-mappers.ts`: pure diagnostic→quantity mappers for all 7 labs; also extracted
+    waves readings (`fringeBandForDoc`, `tankFringe`, `lensReading`, `prismReading`) to
+    shared `src/sim/waves/readings.ts`.
+- **Content (`src/content/missions/`, 27 hand-authored `.mission.json` files):**
+  Mechanics: `mech-01-first-push`, `mech-02-ramp-energy`, `mech-03-pendulum`,
+  `mech-04-collision`; Gravity: `grav-01-orbit`, `grav-02-escape`, `grav-03-binary`;
+  Fluids: `fluid-01-float-sink`, `fluid-02-pressure-depth`; Waves/optics:
+  `waves-01-ripple-interference`, `waves-02-lens-image`, `waves-03-prism`;
+  Electricity: `elec-01-first-light`, `elec-02-series-parallel`, `elec-03-divider`,
+  `elec-04-fuse`, `elec-05-motor`, `elec-06-induction`; Thermodynamics:
+  `thermo-01-squeeze`, `thermo-02-adiabatic`, `thermo-03-carnot`, `thermo-04-phase`;
+  Relativity/quantum: `rq-01-light-clock`, `rq-02-twin`, `rq-03-double-slit`,
+  `rq-04-photoelectric`, `rq-05-orbital`. Each has en+fa title, hook, law + real-world
+  example, 2–5 steps with authored goal/onComplete/solution and 3 hints, predict
+  question(s) with exactly one correct option + misconception feedback per distractor,
+  difficulty 1–5, estimated minutes, controlled curriculum tags, prerequisite ids,
+  modelCardRef, accessibility text, reference stages (`doc`/`commands`/`advanceSteps`/
+  probe extras) and schema-valid setup IR.
+- **Curriculum paths (`src/config/missions.ts`, `LearnLab.tsx`):** School (10),
+  University Intro (12) and Curious Adult (7) ordered paths; progress bars and
+  winding path map (RTL mirrored, nodes alternating, locked nodes dimmed but
+  preview/start always allowed), mission preview dialog, continue-where-you-left-off,
+  "things that surprised me" wrong-prediction review, export/import, typed-confirmation
+  reset (localized word RESET/بازنشانی), mission count generated from files.
+- **Mission UI (`MissionOverlay.tsx` + CSS):** floating goal card (step dots, live
+  watch value/target, collapse chip, hint button, show-solution), hint drawer (3
+  levels), stuck offer once per step after 2 detected resets or 6 min idle
+  (dismissible, offers hint 1), predict-then-run modal (locks lab input and pauses via
+  adapter; immediate curiosity feedback + misconception-specific explanation),
+  step-complete banners with queued onComplete texts, completion dialog with stars,
+  reduced-motion-safe confetti-lite, "what you learned" + law card, next/replay/paths
+  actions; reference-solution dialog with step solutions and Apply reference / Restore
+  my scene; screen-reader status nodes and focusable controls.
+- **Lab integration (`src/state/mission-live.ts`, all 7 labs):** mission URL parameter
+  loads mission setup (or saved session scene); each lab publishes throttled-free
+  quantity snapshots only while a mission session is active; adapter supplies
+  loadDoc/applyCommand/docNow/pause; toggles respect prediction input lock; mission
+  overlay mounted in Mechanics, Gravity, Fluids, Waves, Electricity, Thermo and RQ
+  labs. Also fixed an upstream gravity diagnostics bug (stale cached body states not
+  cleared per step) and made electricity circuit component rows real keyboard-focusable
+  buttons.
+- **i18n/RTL:** **2412** keys en+fa (0 missing/empty/untranslated outside allowlist);
+  mission content strings are fa+en data validated by schema; RTL verified in fa-dark
+  screenshots.
+
+### Evidence — tests, screenshots, performance
+
+| Check | Measured locally (CI pending) |
+|---|---|
+| Typecheck / ESLint / logical CSS / Prettier / i18n / tokens | 0 errors; all pass |
+| Unit tests | **515 / 515** across **31** files (new: `missions-engine` 12, `missions-content` 3) |
+| Content replay | all **27** missions: schema-valid fa+en, setup IR valid, every step check parses/registered, reference replay completes every step, stars ≥ 2; initial setup never auto-completes step 0; modelCardRef resolves; graph valid; all predicts one-correct + distractor feedback; 100% missions have ≥1 predict (≥50%) |
+| Engine tests | parser/evaluator comparisons/ranges/unit mismatch/events/counts/composition/holds reset+rewind; predict lock; auto-advance; hint cap 3; stars 3/2/1/1; session restore; progress export→import identity & merge max stars; corrupt/oversize reject; session tamper detection; graph cycle/missing-prereq/orphan/difficulty-drop/tag tests; 20-check evaluation `≤0.1 ms` gate (measured ~0.004 ms/check run); mid-mission scene restore deterministic hash equality |
+| Playwright tests / baselines | new `missions.spec.ts`: **24** screenshot baselines (map/goal/predict/completion × potato/medium/high × en-light/fa-dark) + **6** interactions; total **203** tests, **152** baselines |
+| E2E interactions | zero-knowledge keyboard-only Learn → school → elec-01: predict, close switch via circuit list, hint level 1 only, Space play, complete with 2 stars, stored progress verified; predict lock blocks Space/play (`stepIndex` stays 0) then runs after answer; stuck hint appears once after 2 resets, dismissible, not repeated same step; resume reload restores step 1 + switch-closed scene + LED current; mission loads into all 6 other labs with overlay; export download + typed reset clears progress |
+| Bundle (local build) | initial JS/CSS/fonts under budgets (see CI build-web); Learn/catalog mission chunks lazy on Learn/lab routes |
+
+### Screenshot review note
+
+Viewed `missions-map-medium-fa-dark.png`, `missions-mission-goal-medium-en-light.png`,
+`missions-mission-predict-medium-fa-dark.png`, `missions-mission-complete-medium-en-light.png`
+(plus all 24 compared). Map shows 27 mission count from files, 3 path cards/progress,
+RTL-mirrored winding nodes with stars and current highlight; goal card shows step dots,
+live watch readout "Now: 7.00e-9 A / Target >= 0.01 A", hint and show-solution
+buttons; predict modal shows question, locked-prediction note and 4 answer buttons;
+completion shows 3 stars, "what you learned", law/real-world card and next/paths/replay.
+fa-dark screenshots mirror panels RTL with Persian digits.
+
+### Decisions / deviations / honest deltas
+
+1. **Solution replay is a reference setup panel + apply/restore, not an animated
+   translucent ghost build.** Clicking "Show solution" opens the step-by-step
+   reference solution, marks the attempt (star cap 1), and can apply the reference
+   stage to the live lab (saving the learner scene for restore); replay can earn full
+   stars again. A translucent in-scene ghost animation is deferred.
+2. **Visuals:** mission map/path is DOM/CSS with 27 nodes (no instanced canvas path or
+   100+ node 60 fps benchmark); goal/predict/completion screenshots are rendered in a
+   Learn-route preview stage using the real mission file and a real `SimulationEngine`
+   snapshot (not over the live 3D lab canvas); 24 UI-state baselines cover
+   potato/medium/high + en-light/fa-dark instead of per-mission screenshot files for
+   all 27 missions.
+3. **Persistence:** progress + session use `localStorage` (`physia.progress.v1`,
+   512 KB cap, synchronous write) with export/import JSON and typed reset; IndexedDB
+   scene/progress store and Tauri native fs dialog are not wired (owner follow-up).
+   Mid-mission restore saves scene IR + step index + hints + predictions + scene hash;
+   transient solver sampling state not present in scene IR (e.g. partially accumulated
+   double-slit hits from seeded RNG) restarts from the restored scene seed, while step/
+   hints/scene are exact; the hash test proves deterministic replay from the restored
+   IR and scene-hash integrity.
+4. **Mission reference format:** §5 says reference solution is final IR + optional
+   deterministic action script; implemented as per-step `stages` containing optional
+   final/intermediate scene doc, `SimCommand` list, `advanceSteps`, and UI probe
+   extras (used by fluid pressure probe). CI replays each stage stepwise through
+   `SimulationEngine` and the real quantity mappers, verifying every step check passes
+   with ≥2 stars and that setup does not auto-complete step 0.
+5. **Predictions:** every mission has at least one predict question (27/27, above the
+   50% requirement), with one correct option and per-distractor feedback; prediction
+   modal pauses/locks lab play/step input via the mission adapter; predictions are
+   stored for the learner's surprises list, never gate progress. Numeric-prediction
+   bands/parameter-randomization variants are not implemented (all are multiple
+   choice).
+6. **Performance budgets:** check evaluation gate is unit-tested (<0.1 ms per snapshot;
+   measured ~0.004 ms for 20-check sample); mission load ≤300 ms, path map 60 fps with
+   100+ nodes, and async progress save ≤10 ms are not separately benchmarked or
+   CI-gated in this stage (honest delta; 27 mission JSON files lazy-loaded with Learn/
+   lab chunks and counted from files).
+7. **Mechanics mission tuning/bug fixes:** gravity `bodyStates` cache is now cleared
+   each step (fixes stale diagnostics); mechanics mission scenes use small generated
+   starter-free IRs; pendulum reference tuned to the actual simulated turning point;
+   electricity rows are keyboard buttons (stage-08 test click selectors still pass;
+   existing electricity baselines re-verified locally unchanged).
+8. **Lab scope consumed:** all 27 seed missions from §9 exist and pass reference replay;
+   controlled curriculum tags used; no additional missions beyond the seed list yet;
+   each lab mapping publishes only quantities needed by missions/registry (not full
+   generic telemetry); no telemetry/network/accounts added.
+9. **fa copy** is hand-authored and schema-checked for Persian presence/distinctness/
+   no Cyrillic, but an independent physics-literate Persian reviewer sign-off on all
+   27 missions remains an owner item.
+10. **Accessibility:** keyboard-only E2E completes first mission with hint level 1;
+    focus order visible, dialogs/buttons operable, sr-only status values; full
+    screen-reader audit (NVDA/VoiceOver) and UI-scale 80–150% manual pass remain owner
+    items.
+
+### Open owner items (stage 11)
+
+- Human fa physics/copy review sign-off for 27 missions; screen-reader and 3D-lab
+  mission gameplay manual audit on real hardware.
+- Optional ghost-build solution animation, numeric prediction bands, parameterized
+  mission variants, IndexedDB/Tauri fs persistence, per-mission screenshot files, and
+  CI performance fixtures for mission load/path map.
