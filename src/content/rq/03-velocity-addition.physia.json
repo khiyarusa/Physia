@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-velocity-addition",
+  "name": "Probe launch: velocity addition",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 363,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "A moving ship fires a probe forward: 0.50c + 0.50c is measured as 0.80c in the lab, never 1.00c.",
+    "tags": ["rq", "experiment", "velocity-addition"],
+    "preset": {
+      "id": "velocity-addition",
+      "source": "Special relativity: u = (u′ + v)/(1 + u′v/c²). Computed; light stays at c in every frame.",
+      "epoch": "inertial frames, flat spacetime",
+      "lengthScale": "speed arrows schematic",
+      "timeScale": "animation factor shown in corner",
+      "massScale": "not used",
+      "notesEn": "Stack any two sub-light speeds and the lab result stays below c. A light pulse is always measured at c regardless of the ship speed.",
+      "notesFa": "هر دو سرعت کمتر از نور را ترکیب کن؛ نتیجهٔ آزمایشگاه همیشه کمتر از c می‌ماند. تپ نور در هر سرعتِ کشتی، در آزمایشگاه باز هم c اندازه‌گیری می‌شود."
+    }
+  },
+  "relativity": {
+    "mode": "relativity",
+    "topic": "velocity",
+    "beta": 0.5,
+    "probeBeta": 0.5,
+    "approach": true,
+    "distanceLy": 4,
+    "massKg": 9.1093837e-31,
+    "seed": 363
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Try to exceed the speed of light by adding ship speed and probe speed in the same direction.",
+      "fa": "با جمع کردن سرعت کشتی و کاوه در یک راستا تلاش کن از سرعت نور بیشتر شوی."
+    },
+    "setup": {
+      "en": "A ship moves at β_ship and fires a probe forward at β_probe measured in the ship's frame. The lab readout applies the relativistic velocity-addition formula.",
+      "fa": "کشتی با β_ship حرکت می‌کند و کاوه‌ای را با β_probe در چارچوب خودش به جلو می‌فرستد. خوانش آزمایشگاه فرمول جمع سرعت نسبیتی را به کار می‌برد."
+    },
+    "expected": {
+      "en": "0.50c + 0.50c → 0.800c; 0.90c + 0.90c → 0.994c. Light (u′ = c) → c for every ship speed.",
+      "fa": "۰٫۵۰c + ۰٫۵۰c ← ۰٫۸۰۰c؛ ۰٫۹۰c + ۰٫۹۰c ← ۰٫۹۹۴c. نور (u′ = c) در هر سرعت کشتی ← c."
+    },
+    "law": {
+      "en": "u = (u′ + v)/(1 + u′v/c²), and c is invariant in every inertial frame.",
+      "fa": "u = (u′ + v)/(۱ + u′v/c²)، و c در هر چارچوب لخت ناورداست."
+    },
+    "limits": {
+      "en": "Collinear speeds only; no acceleration or gravity. Arrows are schematic.",
+      "fa": "فقط سرعت‌های هم‌راستا؛ بدون شتاب یا گرانش. پیکان‌ها شماتیک‌اند."
+    },
+    "hints": [
+      {
+        "en": "Set both sliders to 0.50 and read the lab speed row.",
+        "fa": "هر دو لغزنده را روی ۰٫۵۰ بگذار و سطر سرعت آزمایشگاه را بخوان."
+      },
+      {
+        "en": "The formula has 1 + u′v/c² in the denominator, so the sum never reaches c.",
+        "fa": "فرمول در مخرج ۱ + u′v/c² دارد، پس جمع هرگز به c نمی‌رسد."
+      },
+      {
+        "en": "Check the clamp: β cannot be set to 1 or more in the scene IR.",
+        "fa": "محدودیت را ببین: β در IR صحنه نمی‌تواند ۱ یا بیشتر شود."
+      }
+    ],
+    "solution": {
+      "en": "With ship 0.50c and probe 0.50c the lab measures (0.5 + 0.5)/(1 + 0.25) = 0.800c.",
+      "fa": "با کشتی ۰٫۵۰c و کاوهٔ ۰٫۵۰c آزمایشگاه (۰٫۵ + ۰٫۵)/(۱ + ۰٫۲۵) = ۰٫۸۰۰c می‌سنجد."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed lab-frame speed from the addition formula and a schematic ship/probe diagram.",
+        "fa": "محاسبهٔ دقیق سرعت آزمایشگاه با فرمول جمع و نمودار شماتیک کشتی و کاوه."
+      },
+      "doesNotShow": {
+        "en": "No faster-than-light result is possible; speeds simply do not add at high speed.",
+        "fa": "هیچ نتیجهٔ سریع‌تر از نور ممکن نیست؛ سرعت‌ها در سرعت بالا ساده جمع نمی‌شوند."
+      },
+      "formula": "u = (u′ + v)/(1 + u′v/c²)",
+      "scale": {
+        "en": "Speed bars share one scale from 0 to c; the c marker is always the right edge.",
+        "fa": "نوارهای سرعت یک مقیاس ۰ تا c دارند؛ نشانگر c همیشه لبهٔ راست است."
+      },
+      "tryThis": {
+        "en": "Set probe to 0.99c and sweep ship speed: the lab speed stays below 1c.",
+        "fa": "کاوه را روی ۰٫۹۹c بگذار و سرعت کشتی را بچرخان: سرعت آزمایشگاه زیر ۱c می‌ماند."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §9, V37; docs/deep/06-relativity-quantum-missions.md §5"
+  }
+}

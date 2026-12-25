@@ -11,6 +11,7 @@ import {
   massEnergyJules,
   momentumEnergy,
   smoothTwinJourney,
+  smoothTwinProperAtFraction,
   timeDilation,
   twinJourney,
   velocityAddScaled,
@@ -556,10 +557,13 @@ export class RqSolver implements Solver {
     const labElapsed = phase * twin.labYears;
     const smoothPhase = Math.max(0, Math.min(1, phase));
     const smoothElapsed = smoothPhase * smooth.labYears;
-    const smoothTraveler =
-      smoothPhase <= 0.5
-        ? (smoothElapsed / smooth.labYears) * smooth.travelerYears
-        : smooth.travelerYears * (1 - (smoothPhase - 0.5) * 2 * 0.5);
+    const smoothTraveler = smoothTwinProperAtFraction(
+      starLy,
+      beta,
+      RQ_CONFIG.relativity.smoothTurnFraction,
+      smoothPhase,
+      RQ_CONFIG.relativity.smoothSteps,
+    );
     const twinSimY =
       phase <= 0.5
         ? twin.turnaroundEarthSimultaneousOutboundY
@@ -601,7 +605,7 @@ export class RqSolver implements Solver {
       twinEarthSimultaneousY: twinSimY,
       twinSimJumpYears: twin.simultaneousJumpYears,
       twinSmoothTravelerYears: smoothTraveler,
-      twinSmoothLabYears: smooth.labYears,
+      twinSmoothLabYears: smoothElapsed,
       twinLabTotalYears: twin.labYears,
       twinStarLy: starLy,
     };

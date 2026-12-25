@@ -21,7 +21,11 @@ import {
   tunnelingApprox,
   tunnelingExact,
 } from '../../src/sim/quantum/wave';
-import { smoothTwinJourney, twinJourney } from '../../src/sim/relativity/sr';
+import {
+  smoothTwinJourney,
+  smoothTwinProperAtFraction,
+  twinJourney,
+} from '../../src/sim/relativity/sr';
 import { createSimRng } from '../../src/sim/rng';
 import { validateSceneDocument } from '../../src/sim/validation';
 import { createWorkerHandler } from '../../src/sim/worker-handler';
@@ -199,6 +203,33 @@ describe('stage 10 sampling & solver integration', () => {
     expect(Math.abs(small.travelerYears - 6)).toBeLessThan(0.05);
     expect(s4.travelerYears).toBeLessThan(6.7);
     expect(s4.labYears).toBeGreaterThan(10);
+  });
+
+  it('smooth twin proper-time fraction is monotonic and matches total at phase 1', () => {
+    const smooth = smoothTwinJourney(4, 0.8, 0.06, 2000);
+    const p0 = smoothTwinProperAtFraction(4, 0.8, 0.06, 0, 2000);
+    const pMid = smoothTwinProperAtFraction(4, 0.8, 0.06, 0.5, 2000);
+    const p1 = smoothTwinProperAtFraction(4, 0.8, 0.06, 1, 2000);
+    expect(p0).toBe(0);
+    expect(p1).toBeCloseTo(smooth.travelerYears, 8);
+    expect(pMid).toBeCloseTo(p1 / 2, 6);
+    expect(p1).toBeGreaterThan(6);
+    expect(p1).toBeLessThan(6.8);
+    const engine = new SimulationEngine(
+      rqDoc({
+        mode: 'relativity',
+        topic: 'twin',
+        beta: 0.8,
+        distanceLy: 4,
+        smoothTurnaround: true,
+        phase: 1,
+      }),
+    );
+    const rel = engine.rqDiagnostics()!.rel!;
+    expect(rel.twinEarthYears).toBeCloseTo(10, 6);
+    expect(rel.twinTravelerYears).toBeCloseTo(6, 6);
+    expect(rel.twinSmoothTravelerYears).toBeGreaterThan(6);
+    expect(rel.twinSmoothLabYears).toBeCloseTo(smooth.labYears, 2);
   });
 
   it('validation rejects β≥1, NaN, bad orbital (n,l,m) and bad photoelectric metal', () => {

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-double-slit-buildup",
+  "name": "Double-slit buildup",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 367,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Single particles land one at a time on a screen, sampled from the computed double-slit intensity; fringes build dot by dot.",
+    "tags": ["rq", "experiment", "double-slit-buildup"],
+    "preset": {
+      "id": "double-slit-buildup",
+      "source": "Fraunhofer double-slit intensity I(y) ∝ cos²(πdy/λL)·sinc²(πay/λL); each dot is inverse-CDF sampled from I(y). Sampled from a computed distribution.",
+      "epoch": "lab bench, non-relativistic",
+      "lengthScale": "slit spacing and screen distance in mm/m; drawing not to scale",
+      "timeScale": "emission rate configured in Hz; no simulated propagation delay",
+      "massScale": "photon/electron wavelength controls; mass does not enter the Fraunhofer formula",
+      "notesEn": "λ = 500 nm, d = 0.25 mm, L = 1.0 m gives fringe spacing Δy = 2.0 mm. Each dot is one detection event sampled from I(y); the pattern emerges from statistics, not from a wave drawn hitting the screen.",
+      "notesFa": "λ = ۵۰۰ نانومتر، d = ۰٫۲۵ میلی‌متر و L = ۱٫۰ متر فاصلهٔ نوار Δy = ۲٫۰ میلی‌متر می‌دهد. هر نقطه یک رویداد آشکارسازی است که از I(y) نمونه‌برداری می‌شود؛ الگو از آمار پدید می‌آید نه از موجی که به پرده می‌خورد."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "slit",
+    "slit": {
+      "lambdaNm": 500,
+      "dMm": 0.25,
+      "Lm": 1,
+      "slitWidthUm": 60,
+      "detector": false,
+      "visibility": 1,
+      "speedHz": 180,
+      "seed": 7
+    }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Accumulate at least 2000 detections and compare the measured fringe spacing with λL/d within 1%.",
+      "fa": "دست‌کم ۲۰۰۰ آشکارسازی جمع کن و فاصلهٔ نوار اندازه‌گیری‌شده را با λL/d در محدودهٔ ۱٪ مقایسه کن."
+    },
+    "setup": {
+      "en": "A source fires single particles at two slits of spacing d and width a; a screen at distance L records each hit. Sliders set λ, d, L, slit width and firing rate; each dot is one event.",
+      "fa": "چشمه ذرات را یکی‌یکی به دو شکاف با فاصلهٔ d و پهنای a می‌فرستد؛ پرده در فاصلهٔ L هر برخورد را ثبت می‌کند. لغزنده‌ها λ، d، L، پهنای شکاف و آهنگ را تعیین می‌کنند؛ هر نقطه یک رویداد است."
+    },
+    "expected": {
+      "en": "λ = 500 nm, d = 0.25 mm, L = 1.0 m → Δy = 2.0 mm. Dots first look random, then form parallel fringes with single-slit envelope modulation.",
+      "fa": "λ = ۵۰۰ نانومتر، d = ۰٫۲۵ میلی‌متر و L = ۱٫۰ متر ← Δy = ۲٫۰ میلی‌متر. نقطه‌ها ابتدا تصادفی به نظر می‌رسند، سپس نوارهای موازی با پوش تک‌شکاف شکل می‌گیرد."
+    },
+    "law": {
+      "en": "I(y) ∝ cos²(π d sinθ/λ)·sinc²(π a sinθ/λ), sinθ = y/√(y²+L²); fringe spacing Δy = λL/d.",
+      "fa": "I(y) ∝ cos²(π d sinθ/λ)·sinc²(π a sinθ/λ)، sinθ = y/√(y²+L²)؛ فاصلهٔ نوار Δy = λL/d."
+    },
+    "limits": {
+      "en": "Fraunhofer far-field scalar diffraction model with sampled detection; no detector dynamics, no many-body physics, no wave hitting the screen as a ball. If d ≤ 2λ there is no resolved fringe and the UI says so.",
+      "fa": "مدل پراش فرانهوفرِ دور در تقریب اسکالر با آشکارسازی نمونه‌گیری‌شده؛ بدون دینامیک آشکارساز، فیزیک چندجسمی یا موجِ برخوردی به‌شکل گلوله. اگر d ≤ ۲λ نوار تفکیک‌پذیر وجود ندارد و رابط کاربری اعلام می‌کند."
+    },
+    "hints": [
+      {
+        "en": "Open the formula panel: Δy = λL/d. Plug in 500 nm, 1.0 m and 0.25 mm.",
+        "fa": "پنل فرمول را باز کن: Δy = λL/d. مقادیر ۵۰۰ نانومتر، ۱٫۰ متر و ۰٫۲۵ میلی‌متر را بگذار."
+      },
+      {
+        "en": "Press play or step and watch the histogram meter converge; 2000+ dots make fringes clear.",
+        "fa": "پخش یا گام را بزن و همگرایی سنجهٔ هیستوگرام را ببین؛ بیش از ۲۰۰۰ نقطه نوارها را واضح می‌کند."
+      },
+      {
+        "en": "Halve d to widen the fringes by ×2; double λ to widen them again.",
+        "fa": "d را نصف کن تا نوارها ۲ برابر پهن‌تر شوند؛ λ را دو برابر کن تا باز هم پهن‌تر شوند."
+      }
+    ],
+    "solution": {
+      "en": "Δy = (500e−9 × 1.0)/(0.25e−3) = 2.0 mm; the sampled hit histogram and measured spacing agree within statistics and 1%.",
+      "fa": "Δy = (۵۰۰×۱۰⁻⁹ × ۱٫۰)/(۰٫۲۵×۱۰⁻³) = ۲٫۰ میلی‌متر؛ هیستوگرام نمونه‌ها و فاصلهٔ اندازه‌گیری‌شده در حد آمار و ۱٪ توافق دارند."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Sampled single-particle detections from the computed interference probability, live histogram and measured visibility/spacing.",
+        "fa": "آشکارسازی‌های تک‌ذره‌ای نمونه‌گیری‌شده از احتمال تداخل محاسبه‌شده، هیستوگرام زنده و دیدپذیری/فاصلهٔ اندازه‌گیری‌شده."
+      },
+      "doesNotShow": {
+        "en": "It does not show an electron traveling through both slits as a tiny ball, nor a physical wave collapsing; it does not simulate detector quantum dynamics.",
+        "fa": "الکترونی را که مثل توپ کوچک از هر دو شکاف می‌گذرد یا فروریزش موج فیزیکی نشان نمی‌دهد و دینامیک کوانتومی آشکارساز را شبیه‌سازی نمی‌کند."
+      },
+      "formula": "I(y) ∝ cos²(πdy/λL)·sinc²(πay/λL), Δy = λL/d",
+      "scale": {
+        "en": "Slit spacing 0.25 mm and screen 1 m compressed into one bench drawing; the scale card states the compression.",
+        "fa": "فاصلهٔ شکاف ۰٫۲۵ میلی‌متر و پرده ۱ متر در یک ترسیم فشرده شده‌اند؛ کارت مقیاس این فشردگی را اعلام می‌کند."
+      },
+      "tryThis": {
+        "en": "Set d = 0.05 mm and watch fringes spread out, then narrow the slits to see the envelope change.",
+        "fa": "d = ۰٫۰۵ میلی‌متر را بگذار و پهن شدن نوارها را ببین، سپس شکاف‌ها را باریک کن تا تغییر پوش را ببینی."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10, V21; docs/deep/06-relativity-quantum-missions.md §9"
+  }
+}

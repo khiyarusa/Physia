@@ -68,6 +68,11 @@ const LazyThermoLab = lazy(async () => {
   return { default: module.ThermoLab };
 });
 
+const LazyRqLab = lazy(async () => {
+  const module = await import('./RelativityQuantumLab');
+  return { default: module.RelativityQuantumLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -184,6 +189,9 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const isThermoLab =
     new URLSearchParams(window.location.search).get('lab') === 'thermo' ||
     (simScene ?? '').startsWith('thermo');
+  const isRqLab =
+    new URLSearchParams(window.location.search).get('lab') === 'rq' ||
+    (simScene ?? '').startsWith('rq-');
   const isRenderDemo =
     simScene === 'hero' ||
     simScene === 'bench-instancing' ||
@@ -297,6 +305,8 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
             <LazyElectricityLab capabilities={capabilities} />
           ) : isThermoLab ? (
             <LazyThermoLab capabilities={capabilities} />
+          ) : isRqLab ? (
+            <LazyRqLab capabilities={capabilities} />
           ) : route === 'play' ? (
             isRenderDemo ? (
               <LazyPlayLab capabilities={capabilities} />

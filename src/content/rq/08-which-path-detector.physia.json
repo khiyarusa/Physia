@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-which-path-detector",
+  "name": "Which-path detector kills fringes",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 368,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Turn on a which-path detector and the interference fringes vanish: the distribution becomes the sum of two single-slit envelopes.",
+    "tags": ["rq", "experiment", "which-path-detector"],
+    "preset": {
+      "id": "which-path-detector",
+      "source": "Complementarity: marking the path sets visibility V = 0 (distribution = sum of single-slit envelopes), with V² + D² ≤ 1 for partial distinguishability. Sampled from a computed distribution; model, not detector dynamics.",
+      "epoch": "lab bench, non-relativistic",
+      "lengthScale": "bench drawing not to scale",
+      "timeScale": "emission rate configured in Hz",
+      "massScale": "particle wavelength parameter",
+      "notesEn": "With path information D = 1 the standard complementarity relation gives V = 0: no cos² term, only the single-slit envelope. The switch models a physical interaction that records path information; it does not simulate quantum decoherence dynamics or consciousness.",
+      "notesFa": "با اطلاعات مسیر D = ۱ رابطهٔ استاندارد مکملیت V = ۰ می‌دهد: بدون جملهٔ cos² و فقط پوش تک‌شکاف. این کلید یک برهم‌کنش فیزیکی را که اطلاعات مسیر را ثبت می‌کند مدل می‌کند؛ دینامیک واهمدوسی کوانتومی یا آگاهی را شبیه‌سازی نمی‌کند."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "slit",
+    "slit": {
+      "lambdaNm": 500,
+      "dMm": 0.25,
+      "Lm": 1,
+      "slitWidthUm": 60,
+      "detector": true,
+      "visibility": 0,
+      "speedHz": 180,
+      "seed": 11
+    }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Compare the detector-off pattern with detector-on at the same slits: visibility should fall from near 1 to about 0 within statistics.",
+      "fa": "الگوی آشکارساز خاموش را با آشکارساز روشن در همان شکاف‌ها مقایسه کن: دیدپذیری باید در حد آمار از نزدیک ۱ به حدود ۰ برسد."
+    },
+    "setup": {
+      "en": "Same double slit as the buildup experiment (λ = 500 nm, d = 0.25 mm, L = 1.0 m, a = 60 µm). Toggle the which-path detector; in Advanced set partial distinguishability D to interpolate visibility V = √(1−D²).",
+      "fa": "همان دو شکاف آزمایش ساخت الگو (λ = ۵۰۰ نانومتر، d = ۰٫۲۵ میلی‌متر، L = ۱٫۰ متر، a = ۶۰ میکرومتر). آشکارساز مسیر را روشن/خاموش کن؛ در پیشرفته تمایزپذیری جزیی D را بگذار تا دیدپذیری V = √(۱−D²) درون‌یابی شود."
+    },
+    "expected": {
+      "en": "Detector off: clear fringes with measured visibility ≈ 1. Detector on (D = 1): two smooth single-slit humps, measured visibility ≈ 0 (within ~1/√N). Partial D = 0.6: V = 0.80 fringes with reduced contrast.",
+      "fa": "آشکارساز خاموش: نوارهای واضح با دیدپذیری ≈ ۱. آشکارساز روشن (D = ۱): دو قلهٔ نرم تک‌شکاف با دیدپذیری ≈ ۰ (در حد ~۱/√N). D = ۰٫۶: نوارهای V = ۰٫۸۰ با کنتراست کمتر."
+    },
+    "law": {
+      "en": "I = ½(1 + V cos(2πdy/λL))·sinc²(πay/λL) with V² + D² ≤ 1; D = 1 gives V = 0.",
+      "fa": "I = ½(۱ + V cos(۲πdy/λL))·sinc²(πay/λL) با V² + D² ≤ ۱؛ D = ۱ می‌دهد V = ۰."
+    },
+    "limits": {
+      "en": "Complementarity interpolation V = √(1−D²) is a model; the detector is a distribution switch, not a simulated quantum measurement apparatus. No retrocausality or interpretation claims.",
+      "fa": "درون‌یابی مکملیت V = √(۱−D²) یک مدل است؛ آشکارساز یک کلید تغییر توزیع است نه دستگاه اندازه‌گیری کوانتومی شبیه‌سازی‌شده. هیچ ادعای علیت معکوس یا تفسیری مطرح نیست."
+    },
+    "hints": [
+      {
+        "en": "Reset the dots after toggling so the new distribution builds cleanly.",
+        "fa": "پس از تغییر کلید نقطه‌ها را پاک کن تا توزیع جدید تمیز ساخته شود."
+      },
+      {
+        "en": "Look at the visibility readout next to the histogram: with the detector on it stays near zero as hits grow.",
+        "fa": "دیدپذیری کنار هیستوگرام را ببین: با آشکارساز روشن با بیشتر شدن برخوردها نزدیک صفر می‌ماند."
+      },
+      {
+        "en": "In Advanced, drag D from 0 to 1 and confirm V² + D² = 1 is displayed.",
+        "fa": "در پیشرفته D را از ۰ تا ۱ بکش و ببین V² + D² = ۱ نمایش داده می‌شود."
+      }
+    ],
+    "solution": {
+      "en": "Detector off: cos² fringes, V ≈ 1. Detector on: cos² term disappears, histogram matches the single-slit sinc² envelope, V ≈ 0. Partial: V = √(1−D²).",
+      "fa": "آشکارساز خاموش: نوارهای cos² با V ≈ ۱. روشن: جملهٔ cos² حذف می‌شود، هیستوگرام با پوش sinc² تک‌شکاف جور می‌شود و V ≈ ۰. جزیی: V = √(۱−D²)."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Sampled detections from the visible-information distribution, histogram, visibility meter and V² + D² ≤ 1 check.",
+        "fa": "آشکارسازی‌های نمونه‌گیری‌شده از توزیع با اطلاعات دیدنی، هیستوگرام، سنجهٔ دیدپذیری و بررسی V² + D² ≤ ۱."
+      },
+      "doesNotShow": {
+        "en": "The detector does not 'look' or create reality; it is a physical interaction that changes the distribution. No particle path is drawn.",
+        "fa": "آشکارساز «نگاه نمی‌کند» و واقعیت نمی‌سازد؛ برهم‌کنش فیزیکی است که توزیع را عوض می‌کند. مسیر ذره ترسیم نمی‌شود."
+      },
+      "formula": "V = √(1−D²), I = ½(1 + V cos(2πdy/λL))·sinc²(πay/λL)",
+      "scale": {
+        "en": "Bench compressed; fringe spacing 2.0 mm is marked on the histogram axis in mm.",
+        "fa": "میز فشرده شده؛ فاصلهٔ نوار ۲٫۰ میلی‌متر روی محور هیستوگرام بر حسب میلی‌متر مشخص است."
+      },
+      "tryThis": {
+        "en": "Turn the detector on, reset, run 500 hits, then switch partial D = 0.5 and watch contrast return halfway (V = 0.866).",
+        "fa": "آشکارساز را روشن کن، پاک کن، ۵۰۰ برخورد بگیر، سپس D = ۰٫۵ را بگذار و ببین کنتراست تا V = ۰٫۸۶۶ برمی‌گردد."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10; docs/deep/06-relativity-quantum-missions.md §9"
+  }
+}

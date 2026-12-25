@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-orbital-shapes",
+  "name": "Hydrogen orbital shapes",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 371,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Real hydrogen |ψ_nlm|² clouds sampled by rejection: 1s spherical, 2p dumbbell with nodal plane, 3d clover; radial probability P(r) peaks at a₀ for 1s.",
+    "tags": ["rq", "experiment", "orbital-shapes"],
+    "preset": {
+      "id": "orbital-shapes",
+      "source": "Hydrogenic states ψ_nlm = R_nl(r)Y_lm(θ,φ); points rejection-sampled from |ψ|²; P(r) = r²|R_nl|² computed. Sampled from computed probability; nucleus drawn not to scale.",
+      "epoch": "non-relativistic hydrogen atom",
+      "lengthScale": "radii in Bohr radii a₀ = 52.9 pm; nucleus exaggerated for visibility",
+      "timeScale": "static probability cloud; phase coloring shows phase, not motion",
+      "massScale": "electron reduced-mass constant embedded in Rydberg energy",
+      "notesEn": "1s: peak of P(r) at 1.0 a₀, ⟨r⟩ = 1.5 a₀, 32.3% inside a₀. 2p_z: two lobes along z with a nodal plane at the nucleus. 3d_z²: clover/dumbbell with two angular nodes. Density ∝ |ψ|²; no electron orbit exists in the model.",
+      "notesFa": "۱s: قلهٔ P(r) در ۱٫۰ a₀، میانگین ⟨r⟩ = ۱٫۵ a₀ و ۳۲٫۳٪ درون a₀. ۲p_z: دو لوب در راستای z با صفحهٔ گرهی روی هسته. ۳d_z²: شکل شبدری/دمبلی با دو گرهٔ زاویه‌ای. چگالی ∝ |ψ|²؛ هیچ مدار الکترونی در مدل وجود ندارد."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "orbital",
+    "orbital": {
+      "n": 2,
+      "l": 1,
+      "m": 0,
+      "seed": 1010
+    }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Inspect 1s, 2p_z and 3d_z² clouds, then check that the radial graph marks both the most-probable radius and the mean radius.",
+      "fa": "ابرهای ۱s، ۲p_z و ۳d_z² را ببین، سپس بررسی کن که نمودار شعاعی هم شعاع محتمل‌ترین و هم شعاع میانگین را نشان می‌دهد."
+    },
+    "setup": {
+      "en": "Pick a valid (n, l, m) hydrogen state. Points are rejection-sampled from |ψ_nlm|² in the worker and cached; the panel shows the cloud, radial probability P(r), sampled histogram and energy E_n.",
+      "fa": "حالت معتبر هیدروژن (n, l, m) را انتخاب کن. نقطه‌ها با نمونه‌گیری رد از |ψ_nlm|² در ورکر ساخته و ذخیره می‌شوند؛ پنل ابر، احتمال شعاعی P(r)، هیستوگرام نمونه‌ها و انرژی E_n را نشان می‌دهد."
+    },
+    "expected": {
+      "en": "1s: P(r) peak at a₀, ⟨r⟩ = 1.5 a₀, sampled ≈ 32% inside a₀. 2p_z: density vanishes in the z = 0 plane. 3d_z² and 3d_xy show two angular nodes. E_n = −13.606 eV/n².",
+      "fa": "۱s: قلهٔ P(r) در a₀، ⟨r⟩ = ۱٫۵ a₀ و حدود ۳۲٪ نمونه‌ها درون a₀. ۲p_z: چگالی در صفحهٔ z = ۰ صفر است. ۳d_z² و ۳d_xy دو گرهٔ زاویه‌ای دارند. E_n = −۱۳٫۶۰۶/n² الکترون‌ولت."
+    },
+    "law": {
+      "en": "ψ_nlm = R_nl(r)·Y_lm(θ,φ); density ∝ |ψ|²; P(r) = r²|R_nl(r)|²; E_n = −13.606 eV/n².",
+      "fa": "ψ_nlm = R_nl(r)·Y_lm(θ,φ)؛ چگالی ∝ |ψ|²؛ P(r) = r²|R_nl(r)|²؛ E_n = −۱۳٫۶۰۶/n² الکترون‌ولت."
+    },
+    "limits": {
+      "en": "Single-electron hydrogenic states only; no fine structure, spins, multi-electron atoms or relativistic Dirac orbitals. The cloud predicts where a detection may occur; the electron is not smeared matter and has no orbit.",
+      "fa": "فقط حالت‌های تک‌الکترونی هیدروژن‌مانند؛ بدون ساختار ریز، اسپین، اتم‌های چندالکترونی یا اوربیتال‌های نسبیتی دیراک. ابر پیش‌بینی می‌کند آشکارسازی کجا ممکن است رخ دهد؛ الکترون مادهٔ پخش‌شده نیست و مداری ندارد."
+    },
+    "hints": [
+      {
+        "en": "Choose 1s and compare the peak marker a₀ with the mean marker 1.5 a₀ on the radial plot.",
+        "fa": "۱s را انتخاب کن و نشانگر قله a₀ را با نشانگر میانگین ۱٫۵ a₀ روی نمودار شعاعی مقایسه کن."
+      },
+      {
+        "en": "Choose 2p_z and look at the density near the nucleus from the side: there is a clear nodal plane.",
+        "fa": "۲p_z را انتخاب کن و چگالی نزدیک هسته را از پهلو ببین: صفحهٔ گرهی آشکار است."
+      },
+      {
+        "en": "Turn on the slice heatmap in Advanced: the plane through the nucleus is computed from the analytic |ψ|².",
+        "fa": "نقشهٔ حرارتی برش را در پیشرفته روشن کن: صفحهٔ گذرنده از هسته از |ψ|² تحلیلی محاسبه می‌شود."
+      }
+    ],
+    "solution": {
+      "en": "1s has zero angular nodes and peak at a₀ (most probable) vs mean 1.5 a₀; 2p has one angular node (plane); 3d has two angular nodes. Every state has n−l−1 radial nodes.",
+      "fa": "۱s گره زاویه‌ای ندارد و قله‌اش در a₀ (محتمل‌ترین) در برابر میانگین ۱٫۵ a₀ است؛ ۲p یک گره زاویه‌ای (صفحه) و ۳d دو گره زاویه‌ای دارد. هر حالت n−l−۱ گره شعاعی دارد."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Sampled point cloud from computed |ψ_nlm|², computed radial probability P(r), sampled histogram, slice heatmap and E_n; schematic nucleus.",
+        "fa": "ابر نقطه‌ای نمونه‌گیری‌شده از |ψ_nlm|² محاسبه‌شده، احتمال شعاعی P(r)، هیستوگرام نمونه‌ها، نقشهٔ برش و E_n؛ هسته شماتیک است."
+      },
+      "doesNotShow": {
+        "en": "No electron orbiting like a planet; phase color (Advanced) means sign/phase of ψ, not charge or temperature. The nucleus is drawn far larger than the real ratio a₀/r_p ≈ 63000.",
+        "fa": "هیچ الکترونی مثل سیاره به دور هسته نمی‌چرخد؛ رنگ فاز (پیشرفته) به معنی علامت/فاز ψ است نه بار یا دما. هسته بسیار بزرگ‌تر از نسبت واقعی a₀/r_p ≈ ۶۳۰۰۰ ترسیم شده است."
+      },
+      "formula": "ψ_nlm = R_nl(r)Y_lm(θ,φ), P(r) = r²|R_nl|²",
+      "scale": {
+        "en": "Positions in Bohr radii; cloud point count follows quality tier (Potato 8k, Low 16k, Medium 30k; High draws the 30k cloud with richer glow).",
+        "fa": "مکان‌ها بر حسب شعاع بور؛ تعداد نقاط ابر از کیفیت گرافیک پیروی می‌کند (سیب‌زمینی ۸ هزار، پایین ۱۶ هزار، متوسط ۳۰ هزار؛ بالا همان ۳۰ هزار را با درخشش بیشتر می‌کشد)."
+      },
+      "tryThis": {
+        "en": "Toggle the phase color in Advanced: for 3d_xy the lobes differ in phase by π; the legend states phase, not charge.",
+        "fa": "رنگ فاز را در پیشرفته روشن کن: برای ۳d_xy لوب‌ها π اختلاف فاز دارند؛ راهنما می‌گوید فاز نه بار."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10; docs/deep/06-relativity-quantum-missions.md §12; stage-10 Appendix B"
+  }
+}

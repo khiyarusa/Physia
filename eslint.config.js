@@ -105,6 +105,8 @@ export default tseslint.config(
       'src/app/ElectricityLab.tsx',
       'src/app/thermo/**/*.{ts,tsx}',
       'src/app/ThermoLab.tsx',
+      'src/app/rq/**/*.{ts,tsx}',
+      'src/app/RelativityQuantumLab.tsx',
       'src/labs/waves/**/*.ts',
       'src/labs/fluids/**/*.ts',
       'src/state/gallery.ts',

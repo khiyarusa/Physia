@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-energy-cost",
+  "name": "Energy cost of speed",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 366,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Kinetic energy rises as (γ−1)mc² and diverges as β→1: an electron at 0.99c has KE 3.11 MeV. Also 1.0 g ↔ 8.99e13 J mass–energy bookkeeping.",
+    "tags": ["rq", "experiment", "energy-cost"],
+    "preset": {
+      "id": "energy-cost",
+      "source": "Special relativity: p = γmv, E = γmc², KE = (γ−1)mc²; E² = (pc)² + (mc²)². Computed.",
+      "epoch": "inertial frames, flat spacetime",
+      "lengthScale": "not applicable",
+      "timeScale": "static curve",
+      "massScale": "electron 511 keV/c² preset; 1.0 g mass–energy scale card",
+      "notesEn": "At β = 0.99 the electron γ = 7.09 and KE = 3.11 MeV against a 0.511 MeV rest energy. Doubling kinetic energy never doubles speed near c. The 1.0 g card is energy bookkeeping (8.99e13 J), not a weapon instruction.",
+      "notesFa": "در β = ۰٫۹۹ برای الکترون γ = ۷٫۰۹ و انرژی جنبشی ۳٫۱۱ مگاالکترون‌ولت در برابر انرژی سکون ۰٫۵۱۱ مگاالکترون‌ولت است. نزدیک c دو برابر کردن انرژی جنبشی سرعت را دو برابر نمی‌کند. کارت ۱٫۰ گرم فقط حسابداری انرژی است (۸٫۹۹×۱۰¹³ ژول) نه دستورالعمل."
+    }
+  },
+  "relativity": {
+    "mode": "relativity",
+    "topic": "energy",
+    "beta": 0.99,
+    "probeBeta": 0.5,
+    "approach": true,
+    "distanceLy": 4,
+    "massKg": 9.1093837e-31,
+    "seed": 366
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Reach β = 0.99 on the log curve and read how little speed is gained for a large energy cost.",
+      "fa": "روی نمودار لگاریتمی به β = ۰٫۹۹ برس و ببین با هزینهٔ انرژی زیاد چه مقدار سرعت کم به دست می‌آید."
+    },
+    "setup": {
+      "en": "An electron (m c² = 511 keV) moves at β. The panel shows γ, p, total E, KE = (γ−1)mc², a KE-vs-β log plot and the 1.0 g mass–energy equivalence card.",
+      "fa": "الکترونی (m c² = ۵۱۱ کیلوالکترون‌ولت) با β حرکت می‌کند. پنل γ، تکانه، انرژی کل، KE = (γ−۱)mc²، نمودار لگاریتمی KE بر حسب β و کارت هم‌ارزی جرم‌انرژی ۱٫۰ گرم را نشان می‌دهد."
+    },
+    "expected": {
+      "en": "β = 0.99 → γ = 7.09, KE = 3.11 MeV, p c = 3.61 MeV; 0.90 → 2.29, 0.67 MeV; 0.999 → 22.4, 11.0 MeV. 1.0 g ↔ 8.99×10¹³ J ≈ 21 kt TNT in energy bookkeeping.",
+      "fa": "β = ۰٫۹۹ ← γ = ۷٫۰۹، KE = ۳٫۱۱ مگاالکترون‌ولت، p c = ۳٫۶۱ مگاالکترون‌ولت؛ ۰٫۹۰ ← ۲٫۲۹ و ۰٫۶۷؛ ۰٫۹۹۹ ← ۲۲٫۴ و ۱۱٫۰. ۱٫۰ گرم ↔ ۸٫۹۹×۱۰¹³ ژول ≈ ۲۱ کیلوتن TNT در حسابداری انرژی."
+    },
+    "law": {
+      "en": "p = γmv, E = γmc², KE = (γ−1)mc², E² = (pc)² + (mc²)².",
+      "fa": "p = γmv، E = γmc²، KE = (γ−۱)mc²، E² = (pc)² + (mc²)²."
+    },
+    "limits": {
+      "en": "Single-particle relativistic dynamics in flat spacetime; no radiation, no accelerator losses, no general relativity. Mass–energy card is sober bookkeeping only.",
+      "fa": "دینامیک نسبیتی تک‌ذره در فضازمان تخت؛ بدون تابش، تلفات شتاب‌دهنده یا نسبیت عام. کارت جرم‌انرژی فقط حسابداری خنثی است."
+    },
+    "hints": [
+      {
+        "en": "Move the γ slider or β slider: the curve shows KE rising without bound near β = 1.",
+        "fa": "لغزندهٔ γ یا β را حرکت بده: منحنی نشان می‌دهد KE نزدیک β = ۱ بی‌کران بالا می‌رود."
+      },
+      {
+        "en": "Try β = 0.99 and compare KE with the rest energy 0.511 MeV.",
+        "fa": "β = ۰٫۹۹ را امتحان کن و KE را با انرژی سکون ۰٫۵۱۱ مقایسه کن."
+      },
+      {
+        "en": "Why is c a limit? For massive objects KE = (γ−1)mc² → ∞ as β → 1.",
+        "fa": "چرا c حد است؟ برای اجسام جرم‌دار با β → ۱ انرژی جنبشی به بی‌نهایت میل می‌کند."
+      }
+    ],
+    "solution": {
+      "en": "β = 0.99 gives γ = 1/√(1−0.9801) = 7.089 and KE = 6.089×511 keV = 3.11 MeV.",
+      "fa": "β = ۰٫۹۹ می‌دهد γ = ۷٫۰۸۹ و KE = ۶٫۰۸۹×۵۱۱ کیلوالکترون‌ولت = ۳٫۱۱ مگاالکترون‌ولت."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed γ, momentum, total/kinetic/rest energy and KE curve; the 1 g card evaluates E = mc² only.",
+        "fa": "محاسبهٔ γ، تکانه، انرژی کل/جنبشی/سکون و منحنی KE؛ کارت ۱ گرم فقط E = mc² را حساب می‌کند."
+      },
+      "doesNotShow": {
+        "en": "Copy never says 'mass increases'; relativistic mass language is avoided. No weapon framing or instructions.",
+        "fa": "متن هرگز نمی‌گوید «جرم زیاد می‌شود»؛ از زبان جرم نسبیتی پرهیز شده و هیچ چارچوب یا دستور نظامی وجود ندارد."
+      },
+      "formula": "KE = (γ−1)mc², E² = (pc)² + (mc²)²",
+      "scale": {
+        "en": "KE axis logarithmic in MeV; β mapped to a γ slider 1→50 so control stays usable near c.",
+        "fa": "محور KE لگاریتمی بر حسب مگاالکترون‌ولت است؛ β به لغزندهٔ γ از ۱ تا ۵۰ نگاشت می‌شود تا نزدیک c قابل استفاده بماند."
+      },
+      "tryThis": {
+        "en": "Set β = 0.90 then 0.99: speed rises 10% but kinetic energy rises 4.6×.",
+        "fa": "β را ۰٫۹۰ سپس ۰٫۹۹ بگذار: سرعت ۱۰٪ بالا می‌رود ولی انرژی جنبشی ۴٫۶ برابر می‌شود."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §9; docs/deep/06-relativity-quantum-missions.md §7"
+  }
+}

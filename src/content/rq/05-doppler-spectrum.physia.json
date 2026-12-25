@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-doppler-spectrum",
+  "name": "Doppler spectrum shift",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 365,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Approaching at 0.60c doubles the frequency (×2.0); receding halves it (×0.50). The spectrum strip moves computed Balmer lines exactly.",
+    "tags": ["rq", "experiment", "doppler-spectrum"],
+    "preset": {
+      "id": "doppler-spectrum",
+      "source": "Relativistic Doppler: f′ = f√((1+β)/(1−β)) approaching, reciprocal receding. Computed line positions; star tint schematic.",
+      "epoch": "inertial frames, flat spacetime",
+      "lengthScale": "spectrum strip 380–750 nm linear",
+      "timeScale": "static",
+      "massScale": "not used",
+      "notesEn": "At β = 0.60 approaching, every wavelength divides by 2.0 (Hα 656.3 nm → 328 nm, far UV); receding multiplies by 2.0 (1312.6 nm, infrared). The star's tint is only a schematic cue; the numeric line positions are computed.",
+      "notesFa": "در β = ۰٫۶۰ و حالت نزدیک‌شونده هر طول موج بر ۲٫۰ تقسیم می‌شود (Hα از ۶۵۶٫۳ به ۳۲۸ نانومتر، فرابنفش دور)؛ در حالت دورشونده در ۲٫۰ ضرب می‌شود (۱۳۱۲٫۶ نانومتر، فروسرخ). رنگ ستاره فقط نشانهٔ شماتیک است؛ جای خطوط عددی محاسبه می‌شود."
+    }
+  },
+  "relativity": {
+    "mode": "relativity",
+    "topic": "doppler",
+    "beta": 0.6,
+    "probeBeta": 0.5,
+    "approach": true,
+    "distanceLy": 4,
+    "massKg": 9.1093837e-31,
+    "seed": 365
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Make the Doppler factor reach exactly 2.0 approaching, then switch to receding and read 0.50 without changing β.",
+      "fa": "ضریب دوپلر را در حالت نزدیک‌شونده دقیقاً به ۲٫۰ برسان، سپس بدون تغییر β به حالت دورشونده برو و ۰٫۵۰ را بخوان."
+    },
+    "setup": {
+      "en": "A source moves along the line of sight at β. Set β and approach/recede; the strip shows Balmer lines shifted by the computed wavelength factor and the factor readout.",
+      "fa": "چشمه‌ای با β در راستای خط دید حرکت می‌کند. β و حالت نزدیک/دور را تنظیم کن؛ نوار خطوط بالمر را با ضریب محاسبه‌شدهٔ طول موج جابه‌جا نشان می‌دهد."
+    },
+    "expected": {
+      "en": "β = 0.60: approaching factor 2.0 (blue), receding 0.50 (red); β = 0.80: 3.0 and 0.333. Line positions scale exactly by the same factor.",
+      "fa": "β = ۰٫۶۰: ضریب نزدیک‌شونده ۲٫۰ (آبی) و دورشونده ۰٫۵۰ (سرخ)؛ β = ۰٫۸۰: ۳٫۰ و ۰٫۳۳۳. جای خطوط دقیقاً با همان ضریب مقیاس می‌شود."
+    },
+    "law": {
+      "en": "f′ = f√((1+β)/(1−β)) approaching; reciprocal for receding. Transverse Doppler 1/γ is noted in Advanced.",
+      "fa": "f′ = f√((۱+β)/(۱−β)) برای نزدیک‌شونده و معکوس آن برای دورشونده. دوپلر عرضی ۱/γ در بخش پیشرفته آمده است."
+    },
+    "limits": {
+      "en": "Special-relativistic line-of-sight Doppler only. The star tint is schematic; no spectral simulation beyond computed line shifts.",
+      "fa": "فقط دوپلر نسبیت خاص در راستای دید. رنگ ستاره شماتیک است؛ شبیه‌سازی طیفی فراتر از جابه‌جایی محاسبه‌شدهٔ خطوط انجام نمی‌شود."
+    },
+    "hints": [
+      {
+        "en": "Set β = 0.60 and read the factor row: it shows 2.00 approaching.",
+        "fa": "β = ۰٫۶۰ را بگذار و سطر ضریب را بخوان: در نزدیک‌شونده ۲٫۰۰ نشان می‌دهد."
+      },
+      {
+        "en": "Flip to receding: the factor becomes the reciprocal, 0.500.",
+        "fa": "به دورشونده سوییچ کن: ضریب معکوس یعنی ۰٫۵۰۰ می‌شود."
+      },
+      {
+        "en": "Multiply Hα 656.3 nm by 0.500 to get 1312.6 nm beyond the visible strip edge — that is why the line leaves the strip.",
+        "fa": "Hα یعنی ۶۵۶٫۳ نانومتر را در ۰٫۵۰۰ ضرب کن تا ۱۳۱۲٫۶ نانومتر بیرون نوار مرئی به دست آید — به همین دلیل خط از نوار بیرون می‌زند."
+      }
+    ],
+    "solution": {
+      "en": "At β = 0.60, √((1+0.6)/(1−0.6)) = √4 = 2.0 approaching and 0.50 receding.",
+      "fa": "در β = ۰٫۶۰، √((۱+۰٫۶)/(۱−۰٫۶)) = √۴ = ۲٫۰ برای نزدیک‌شونده و ۰٫۵۰ برای دورشونده است."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed Doppler factor, shifted wavelengths for four Balmer lines and a linear 380–750 nm strip; schematic star.",
+        "fa": "محاسبهٔ دقیق ضریب دوپلر، طول موج جابه‌جاشدهٔ چهار خط بالمر و نوار خطی ۳۸۰ تا ۷۵۰ نانومتر؛ ستاره شماتیک است."
+      },
+      "doesNotShow": {
+        "en": "The star's color is not a measurement; a receding visible line really shifts out of the visible band rather than merely turning red.",
+        "fa": "رنگ ستاره اندازه‌گیری نیست؛ خط مرئیِ دورشونده واقعاً از باند مرئی خارج می‌شود نه اینکه فقط سرخ‌تر شود."
+      },
+      "formula": "f′/f = √((1+β)/(1−β)), λ′ = λ/factor",
+      "scale": {
+        "en": "Visible spectrum 380–750 nm linear; lines outside the strip are drawn clamped at the edge with an arrow and exact value in the table.",
+        "fa": "طیف مرئی ۳۸۰ تا ۷۵۰ نانومتر خطی است؛ خطوط بیرون نوار در لبه با پیکان و مقدار دقیق در جدول نمایش داده می‌شوند."
+      },
+      "tryThis": {
+        "en": "Compare 656.3 nm approaching at 0.60 vs receding at 0.60: one goes deep UV, the other deep IR.",
+        "fa": "۶۵۶٫۳ نانومتر را در نزدیک‌شوندهٔ ۰٫۶۰ با دورشوندهٔ ۰٫۶۰ مقایسه کن: یکی فرابنفش و دیگری فروسرخ دور می‌شود."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §9; docs/deep/06-relativity-quantum-missions.md §5"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-light-clock",
+  "name": "Light clock ticks",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 361,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "A photon bounces between two mirrors on a moving ship; the lab frame measures a longer tick because light still travels at c.",
+    "tags": ["rq", "experiment", "light-clock"],
+    "preset": {
+      "id": "light-clock",
+      "source": "Special relativity: T = γ·2d/c, γ = 1/√(1−β²). Computed formula; ship drawing is schematic.",
+      "epoch": "inertial frames, flat spacetime",
+      "lengthScale": "ship and mirrors not to scale; path geometry illustrative",
+      "timeScale": "clock period slowed for viewing; factor shown on screen",
+      "massScale": "not used",
+      "notesEn": "At β = 0.80 the lab measures each tick 1.667× longer than the ship's proper tick. Both frames measure the other's clock slow; the light pulse always travels at c in both frames.",
+      "notesFa": "در β = ۰٫۸۰ آزمایشگاه هر تیک را ۱٫۶۶۷ برابر طولانی‌تر از تیک ساکنِ کشتی می‌سنجد. هر دو چارچوب ساعت دیگری را کندتر می‌سنجند؛ اما نور در هر دو چارچوب همیشه با سرعت c حرکت می‌کند."
+    }
+  },
+  "relativity": {
+    "mode": "relativity",
+    "topic": "light-clock",
+    "beta": 0.8,
+    "probeBeta": 0.5,
+    "approach": true,
+    "distanceLy": 4,
+    "massKg": 9.1093837e-31,
+    "seed": 361
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Find the speed at which the moving light clock ticks at half the rate of the rest clock.",
+      "fa": "سرعتی را پیدا کن که ساعت نوریِ متحرک با نصف سرعت ساعت ساکن تیک بزند."
+    },
+    "setup": {
+      "en": "A light pulse bounces vertically between two mirrors separated by d. In the lab frame the ship moves sideways while the pulse travels, so the lab sees a diagonal path.",
+      "fa": "تپ نور میان دو آینه به فاصلهٔ d به‌طور عمودی بالا و پایین می‌رود. در چارچوب آزمایشگاه کشتی کنار می‌رود، پس آزمایشگاه مسیر مورب می‌بیند."
+    },
+    "expected": {
+      "en": "The lab period is T = γ·2d/c. At β = 0.80, γ = 1.667 and the moving clock ticks 0.600× as fast as measured from the lab frame.",
+      "fa": "دورهٔ آزمایشگاه T = γ·2d/c است. در β = ۰٫۸۰ مقدار γ = ۱٫۶۶۷ و ساعت متحرک ۰٫۶۰۰ برابر آهسته‌تر از دید آزمایشگاه تیک می‌زند."
+    },
+    "law": {
+      "en": "T = γ·2d/c with γ = 1/√(1−β²), derived from Pythagoras plus the invariant speed of light c.",
+      "fa": "T = γ·2d/c با γ = ۱/√(۱−β²)، که از قضیهٔ فیثاغورس و ناوردایی سرعت نور c به دست می‌آید."
+    },
+    "limits": {
+      "en": "Special relativity only: flat spacetime, no gravity. The diagonal path and mirrors are schematic; the period ratio is computed exactly.",
+      "fa": "فقط نسبیت خاص: فضازمان تخت و بدون گرانش. مسیر مورب و آینه‌ها شماتیک‌اند؛ نسبت دوره‌ها دقیق محاسبه می‌شود."
+    },
+    "hints": [
+      {
+        "en": "Look at the ratio shown on the readout: it is 1/γ, the clock rate.",
+        "fa": "به نسبت نمایش‌داده‌شده نگاه کن: این ۱/γ یعنی آهنگ ساعت است."
+      },
+      {
+        "en": "Set β so that 1/√(1−β²) equals 2.",
+        "fa": "β را طوری تنظیم کن که ۱/√(۱−β²) برابر ۲ شود."
+      },
+      {
+        "en": "γ = 2 gives β = √(3)/2 ≈ 0.866.",
+        "fa": "γ = ۲ می‌دهد β = √۳/۲ ≈ ۰٫۸۶۶."
+      }
+    ],
+    "solution": {
+      "en": "Set β = √3/2 ≈ 0.866; the lab period doubles and the clock rate becomes 0.500.",
+      "fa": "β = √۳/۲ ≈ ۰٫۸۶۶ را بگذار؛ دورهٔ آزمایشگاه دو برابر و آهنگ ساعت ۰٫۵۰۰ می‌شود."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed γ, dilated tick period and clock rate for the entered speed; schematic light path and ship.",
+        "fa": "محاسبهٔ دقیق γ، دورهٔ کشیده‌شده و آهنگ ساعت برای سرعت داده‌شده؛ مسیر نور و کشتی شماتیک است."
+      },
+      "doesNotShow": {
+        "en": "No gravity, no acceleration, no optical illusion; the clock does not break — it is a frame-dependent measurement.",
+        "fa": "گرانش، شتاب یا خطای دید نشان نمی‌دهد؛ ساعت خراب نمی‌شود — این یک اندازه‌گیری وابسته به چارچوب است."
+      },
+      "formula": "T = γ·2d/c, γ = 1/√(1−β²)",
+      "scale": {
+        "en": "Mirror separation and ship are not to scale; the animation slows time by a fixed factor shown in the corner.",
+        "fa": "فاصلهٔ آینه‌ها و کشتی هم‌مقیاس نیستند؛ انیمیشن زمان را با ضریب ثابتِ نمایش‌داده‌شده کند می‌کند."
+      },
+      "tryThis": {
+        "en": "Drag β from 0 to 0.99 and watch 1/γ shrink while the diagonal path stretches toward c.",
+        "fa": "β را از ۰ تا ۰٫۹۹ بکش و ببین ۱/γ کوچک می‌شود و مسیر مورب به سمت c کشیده می‌شود."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §9, V36; docs/deep/06-relativity-quantum-missions.md §4"
+  }
+}

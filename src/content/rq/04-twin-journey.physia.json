@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-twin-journey",
+  "name": "Twin journey and spacetime diagram",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 364,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "A twin flies 4.0 ly to a star and back at 0.80c: the Earth twin ages 10.0 years, the traveler 6.0 years, with a Minkowski diagram showing why.",
+    "tags": ["rq", "experiment", "twin-journey"],
+    "preset": {
+      "id": "twin-journey",
+      "source": "Special relativity: proper time ∫√(1−β²)dt; ideal instant turn and smooth-turn integral. Computed; rocket and stars schematic.",
+      "epoch": "inertial legs + turnaround, flat spacetime",
+      "lengthScale": "spacetime axes in light-years with equal ct/x scale",
+      "timeScale": "journey phase 0→1 mapped to 12 s viewing time",
+      "massScale": "not used",
+      "notesEn": "Earth clock reads 10.0 y; traveler ages 6.0 y. The asymmetry comes from the frame change at the star, not from magic: the traveler's simultaneity lines sweep from 1.8 y to 8.2 y on Earth while Earth's clock physically does not jump.",
+      "notesFa": "ساعت زمین ۱۰٫۰ سال و مسافر ۶٫۰ سال پیر می‌شود. نامتقارنی از تغییر چارچوب در ستاره می‌آید نه جادو: خطوط هم‌زمانی مسافر روی زمین از ۱٫۸ تا ۸٫۲ سال می‌چرخند، در حالی که ساعت زمین واقعاً جهش نمی‌کند."
+    }
+  },
+  "relativity": {
+    "mode": "relativity",
+    "topic": "twin",
+    "beta": 0.8,
+    "probeBeta": 0.5,
+    "approach": true,
+    "distanceLy": 4,
+    "massKg": 9.1093837e-31,
+    "smoothTurnaround": true,
+    "seed": 364
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Run the round trip and confirm lab 10.0 y vs traveler 6.0 y, then inspect the simultaneity jump at turnaround.",
+      "fa": "سفر رفت و برگشت را اجرا کن و ۱۰٫۰ سال آزمایشگاه در برابر ۶٫۰ سال مسافر را ببین، سپس جهش هم‌زمانی در بازگشت را بررسی کن."
+    },
+    "setup": {
+      "en": "Star at x = 4.0 ly in Earth's frame. Traveler moves at β on both legs; scrub the journey phase to watch both clocks and the Minkowski diagram.",
+      "fa": "ستاره در x = ۴٫۰ سال نوری در چارچوب زمین. مسافر در هر دو پا با β حرکت می‌کند؛ فاز سفر را بکش تا هر دو ساعت و نمودار مینکوفسکی را ببینی."
+    },
+    "expected": {
+      "en": "At β = 0.80: Earth 10.0 y, traveler 6.0 y; the smooth-turnaround integral approaches 6.0 y as the turn gets shorter. Simultaneity lines sweep from 1.8 y to 8.2 y at the turn.",
+      "fa": "در β = ۰٫۸۰: زمین ۱۰٫۰ سال، مسافر ۶٫۰ سال؛ انتگرال بازگشت نرم با کوتاه‌تر شدن بازگشت به ۶٫۰ سال نزدیک می‌شود. خطوط هم‌زمانی هنگام چرخش از ۱٫۸ تا ۸٫۲ سال می‌روند."
+    },
+    "law": {
+      "en": "Δτ = ∫√(1−β²)dt along the worldline; Δs² = c²Δt² − Δx² is invariant.",
+      "fa": "Δτ = ∫√(۱−β²)dt در طول خط جهان؛ Δs² = c²Δt² − Δx² ناورداست."
+    },
+    "limits": {
+      "en": "Instant turnaround is an idealization; the smooth variant integrates a finite turn. No general relativity and no gravitational time dilation.",
+      "fa": "بازگشت لحظه‌ای آرمانی‌سازی است؛ حالت نرم یک چرخش محدود را انتگرال می‌گیرد. گرانش یا نسبیت عام در کار نیست."
+    },
+    "hints": [
+      {
+        "en": "Scrub the journey phase to 1.0 and read the two age rows.",
+        "fa": "فاز سفر را تا ۱٫۰ بکش و دو سطر سن را بخوان."
+      },
+      {
+        "en": "Watch the Earth reading at the dashed simultaneity line: it jumps from 1.8 y to 8.2 y at the turn only because the traveler changes frame.",
+        "fa": "خوانش زمین را روی خط چین هم‌زمانی ببین: جهش از ۱٫۸ به ۸٫۲ سال هنگام چرخش فقط به‌خاطر تغییر چارچوب مسافر است."
+      },
+      {
+        "en": "Enable the smooth turnaround in Advanced and compare its proper time with 6.0 y.",
+        "fa": "در بخش پیشرفته بازگشت نرم را روشن کن و زمان ذاتی‌اش را با ۶٫۰ سال بسنج."
+      }
+    ],
+    "solution": {
+      "en": "β = 0.80, γ = 1.667: lab time 2×4/0.8 = 10.0 y, proper time 10/1.667 = 6.0 y. The turn is the asymmetry.",
+      "fa": "β = ۰٫۸۰ و γ = ۱٫۶۶۷: زمان آزمایشگاه ۲×۴/۰٫۸ = ۱۰٫۰ سال و زمان ذاتی ۱۰/۱٫۶۶۷ = ۶٫۰ سال. چرخش همان نامتقارنی است."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed proper and lab times, positions, simultaneity intersections and invariant interval; schematic rocket and starfield.",
+        "fa": "محاسبهٔ زمان ذاتی و آزمایشگاه، مکان‌ها، تقاطع‌های هم‌زمانی و بازهٔ ناوردا؛ موشک و آسمان شماتیک‌اند."
+      },
+      "doesNotShow": {
+        "en": "No biological aging claim beyond clocks; Earth's clock never physically jumps. No gravity.",
+        "fa": "هیچ ادعای زیستی فراتر از ساعت‌ها نیست؛ ساعت زمین واقعاً جهش نمی‌کند و گرانشی وجود ندارد."
+      },
+      "formula": "Δτ = Δt/γ, Δs² = c²Δt² − Δx²",
+      "scale": {
+        "en": "Minkowski axes use equal scales so light travels at 45°; the overlay stays under 40% of the canvas.",
+        "fa": "محورهای مینکوفسکی هم‌مقیاس‌اند تا نور با ۴۵ درجه برود؛ پنل روی هم کمتر از ۴۰٪ بوم را می‌گیرد."
+      },
+      "tryThis": {
+        "en": "Scrub to the midpoint; both clocks read 5.0 y and 3.0 y. Cross the midpoint and watch the simultaneity line rotate.",
+        "fa": "تا نیمه بکش؛ ساعت‌ها ۵٫۰ و ۳٫۰ سال را نشان می‌دهند. از نیمه بگذر و چرخش خط هم‌زمانی را ببین."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §9; docs/deep/06-relativity-quantum-missions.md §6; stage-10 Appendix A"
+  }
+}

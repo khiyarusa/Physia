@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-uncertainty-squeeze",
+  "name": "Uncertainty squeeze",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 374,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "A Gaussian wave packet has Δx·Δp ≥ ħ/2; squeezing Δx widens the momentum distribution while the product stays at or above the bound.",
+    "tags": ["rq", "experiment", "uncertainty-squeeze"],
+    "preset": {
+      "id": "uncertainty-squeeze",
+      "source": "Gaussian minimum-uncertainty packet: Δx = σ_x, Δp = ħ/(2σ_x), product = ħ/2; momentum histogram Gaussian-sampled from computed Δp. Computed and sampled.",
+      "epoch": "non-relativistic 1D quantum mechanics",
+      "lengthScale": "Δx in pm; momentum in kg·m/s",
+      "timeScale": "static",
+      "massScale": "ħ from CODATA h/2π",
+      "notesEn": "For a Gaussian packet with position spread σ_x, the momentum spread is ħ/(2σ_x): at σ_x = 100 pm, Δp = 5.27×10⁻²⁵ kg·m/s and Δx·Δp = ħ/2 exactly. Narrowing Δx to 20 pm increases Δp ×5; the product never drops below ħ/2.",
+      "notesFa": "برای بستهٔ گاوسی با پهنای مکان σ_x، پهنای تکانه ħ/(۲σ_x) است: در σ_x = ۱۰۰ پیکومتر، Δp = ۵٫۲۷×۱۰⁻۲۵ کیلوگرم‌متر بر ثانیه و Δx·Δp دقیقاً ħ/۲ است. باریک کردن Δx به ۲۰ پیکومتر Δp را ۵ برابر می‌کند؛ حاصل‌ضرب هرگز زیر ħ/۲ نمی‌رود."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "uncertainty",
+    "uncertainty": { "sigmaXPm": 100, "seed": 374 }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Squeeze Δx from 100 pm to 20 pm and verify the momentum histogram spreads 5× while Δx·Δp remains ≥ ħ/2.",
+      "fa": "Δx را از ۱۰۰ به ۲۰ پیکومتر باریک کن و ببین هیستوگرام تکانه ۵ برابر پهن می‌شود در حالی که Δx·Δp ≥ ħ/۲ می‌ماند."
+    },
+    "setup": {
+      "en": "A Gaussian wave packet has position spread Δx = σ_x. The panel samples 4000 momenta from the computed Gaussian distribution Δp = ħ/(2σ_x), draws the histogram alongside the analytic curve and displays the product against ħ/2.",
+      "fa": "بستهٔ موج گاوسی پهنای مکانی Δx = σ_x دارد. پنل ۴۰۰۰ تکانه را از توزیع گاوسی محاسبه‌شدهٔ Δp = ħ/(۲σ_x) نمونه‌برداری می‌کند، هیستوگرام را کنار منحنی تحلیلی می‌کشد و حاصل‌ضرب را در برابر ħ/۲ نشان می‌دهد."
+    },
+    "expected": {
+      "en": "Δx = 100 pm → Δp = 5.27×10⁻²⁵ kg·m/s, product = ħ/2 (minimum packet). Δx = 20 pm → Δp = 2.64×10⁻²⁴, product still ħ/2. Sampled width agrees with analytic within ~10% at 4000 draws.",
+      "fa": "Δx = ۱۰۰ پیکومتر ← Δp = ۵٫۲۷×۱۰⁻۲۵ و حاصل‌ضرب = ħ/۲ (بستهٔ کمینه). Δx = ۲۰ پیکومتر ← Δp = ۲٫۶۴×۱۰⁻۲۴ و حاصل‌ضرب هنوز ħ/۲ است. پهنای نمونه‌گیری‌شده با ۴۰۰۰ نمونه در حدود ۱۰٪ با تحلیلی توافق دارد."
+    },
+    "law": {
+      "en": "Δx·Δp ≥ ħ/2; for a minimum Gaussian packet Δx = σ_x and Δp = ħ/(2σ_x).",
+      "fa": "Δx·Δp ≥ ħ/۲؛ برای بستهٔ گاوسی کمینه Δx = σ_x و Δp = ħ/(۲σ_x)."
+    },
+    "limits": {
+      "en": "Single Gaussian packet in 1D; the energy–time form is not computed. Uncertainty is a property of the quantum state, not a clumsy measurement or missing information about a hidden classical value.",
+      "fa": "یک بستهٔ گاوسی در یک‌بعد؛ شکل انرژی-زمان محاسبه نمی‌شود. عدم‌قطعیت خاصیت حالت کوانتومی است نه اندازه‌گیری ناشیانه یا نبود اطلاعات دربارهٔ مقدار کلاسیک پنهان."
+    },
+    "hints": [
+      {
+        "en": "Look at the product row: for every slider position it equals ħ/2 or more.",
+        "fa": "سطر حاصل‌ضرب را ببین: در هر جای لغزنده برابر ħ/۲ یا بیشتر است."
+      },
+      {
+        "en": "Halve Δx and watch the momentum histogram double in width.",
+        "fa": "Δx را نصف کن و ببین پهنای هیستوگرام تکانه دو برابر می‌شود."
+      },
+      {
+        "en": "ħ = 1.0546×10⁻³⁴ J·s and ħ/2 = 5.273×10⁻³⁵ J·s.",
+        "fa": "ħ = ۱٫۰۵۴۶×۱۰⁻۳۴ ژول‌ثانیه و ħ/۲ = ۵٫۲۷۳×۱۰⁻۳۵ ژول‌ثانیه."
+      }
+    ],
+    "solution": {
+      "en": "The packet is minimum-uncertainty, so Δx·Δp = ħ/2 for every σ_x. Changing Δx redistributes width between position and momentum; the floor is fixed by ħ.",
+      "fa": "بسته کمینه‌عدم‌قطعیت است، پس Δx·Δp برای هر σ_x برابر ħ/۲ است. تغییر Δx پهنا را میان مکان و تکانه جابه‌جا می‌کند و کف توسط ħ ثابت است."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed Δx, Δp and product vs ħ/2, plus a momentum histogram sampled from the Gaussian momentum distribution.",
+        "fa": "محاسبهٔ دقیق Δx، Δp و حاصل‌ضرب در برابر ħ/۲، به‌همراه هیستوگرام تکانهٔ نمونه‌گیری‌شده از توزیع گاوسی."
+      },
+      "doesNotShow": {
+        "en": "It does not show a hidden particle with an exact position and momentum that we failed to measure; no dynamics, no electromagnetic field.",
+        "fa": "ذرهٔ پنهانی با مکان و تکانهٔ دقیق که اندازه‌گیری‌اش را خراب کرده باشیم نشان نمی‌دهد؛ بدون دینامیک یا میدان الکترومغناطیسی."
+      },
+      "formula": "Δx·Δp ≥ ħ/2, Δp = ħ/(2Δx) for Gaussian",
+      "scale": {
+        "en": "Δx in pm on a log slider from 20 to 2000 pm; momentum axis auto-scales in kg·m/s.",
+        "fa": "Δx بر حسب پیکومتر روی لغزندهٔ لگاریتمی از ۲۰ تا ۲۰۰۰ پیکومتر؛ محور تکانه به‌طور خودکار بر حسب کیلوگرم‌متر بر ثانیه مقیاس می‌شود."
+      },
+      "tryThis": {
+        "en": "Compare 50 pm and 200 pm: the momentum width changes by exactly 4× while the product stays at 5.27×10⁻³⁵ J·s.",
+        "fa": "۵۰ و ۲۰۰ پیکومتر را مقایسه کن: پهنای تکانه دقیقاً ۴ برابر عوض می‌شود و حاصل‌ضرب ۵٫۲۷×۱۰⁻۳۵ ژول‌ثانیه می‌ماند."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10; docs/deep/06-relativity-quantum-missions.md §13"
+  }
+}

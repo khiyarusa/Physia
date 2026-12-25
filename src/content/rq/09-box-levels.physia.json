@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-box-levels",
+  "name": "Particle in a box: levels and nodes",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 369,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Eigenstates ψ_n = √(2/L)sin(nπx/L) with E_n = n²h²/8mL²; n−1 interior nodes; two-state superposition sloshes with period h/(E₂−E₁).",
+    "tags": ["rq", "experiment", "box-levels"],
+    "preset": {
+      "id": "box-levels",
+      "source": "Infinite square well: E_n = n²h²/(8mL²), ψ_n = √(2/L)·sin(nπx/L), two-state beat period h/(E₂−E₁). Computed; time slowed by stated factor.",
+      "epoch": "non-relativistic 1D quantum model",
+      "lengthScale": "box length L in nm (electron, L = 1.0 nm default)",
+      "timeScale": "superposition motion slowed by ×1e15 factor displayed on screen",
+      "massScale": "electron mass 9.1093837e-31 kg",
+      "notesEn": "Electron in L = 1.0 nm: E₁ = 0.376 eV, E₂ = 1.504 eV, E₃ = 3.384 eV; the 2→1 photon is 1.128 eV (1099 nm, infrared). Two-state beat period h/(E₂−E₁) = 3.67 fs, displayed slowed by 1e15.",
+      "notesFa": "الکترون در L = ۱٫۰ نانومتر: E₁ = ۰٫۳۷۶، E₂ = ۱٫۵۰۴ و E₃ = ۳٫۳۸۴ الکترون‌ولت؛ فوتون ۲←۱ برابر ۱٫۱۲۸ الکترون‌ولت (۱۰۹۹ نانومتر، فروسرخ) است. دورهٔ تپ دوحالتی h/(E₂−E₁) = ۳٫۶۷ فمتوثانیه است که با ضریب ۱۰¹⁵ کند نمایش داده می‌شود."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "box",
+    "box": {
+      "lengthNm": 1,
+      "n": 2,
+      "superpose": true,
+      "phase": 0,
+      "seed": 369
+    }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Check that the n = 3 state has two interior nodes and E₃ = 9·E₁, then find the box length that gives E₁ ≈ 1.0 eV.",
+      "fa": "بررسی کن حالت n = ۳ دو گرهٔ درونی دارد و E₃ = ۹·E₁ است، سپس طول جعبه‌ای را پیدا کن که E₁ ≈ ۱٫۰ الکترون‌ولت بدهد."
+    },
+    "setup": {
+      "en": "An electron is confined to a 1D box of length L. Choose n to see ψ_n and |ψ_n|² with E_n levels and nodes; enable superposition to slosh ψ₁+ψ₂ with a phase control.",
+      "fa": "الکترونی در جعبهٔ یک‌بعدی به طول L محدود شده است. n را انتخاب کن تا ψ_n و |ψ_n|² با ترازهای E_n و گره‌ها را ببینی؛ ترکیب دوحالتی را روشن کن تا ψ₁+ψ₂ با کنترل فاز بچرخد."
+    },
+    "expected": {
+      "en": "L = 1.0 nm: E₁ = 0.376 eV, E₂ = 1.504 eV, E₃ = 3.384 eV. Nodes = n−1 interior (n = 3 → two nodes at L/3 and 2L/3). Beat period 3.67 fs slowed ×1e15. E₁ ∝ 1/L², so E₁ = 1.0 eV needs L = 0.613 nm.",
+      "fa": "L = ۱٫۰ نانومتر: E₁ = ۰٫۳۷۶، E₂ = ۱٫۵۰۴ و E₃ = ۳٫۳۸۴ الکترون‌ولت. گره‌های درونی n−۱ (برای n = ۳ دو گره در L/۳ و ۲L/۳). دورهٔ تپ ۳٫۶۷ فمتوثانیه با ضریب ۱۰¹⁵ کند شده. E₁ ∝ ۱/L² پس E₁ = ۱٫۰ الکترون‌ولت نیازمند L = ۰٫۶۱۳ نانومتر است."
+    },
+    "law": {
+      "en": "E_n = n²h²/(8mL²), ψ_n = √(2/L)·sin(nπx/L), T_beat = h/(E₂−E₁).",
+      "fa": "E_n = n²h²/(۸mL²)، ψ_n = √(۲/L)·sin(nπx/L)، T_beat = h/(E₂−E₁)."
+    },
+    "limits": {
+      "en": "Infinite-well analytic eigenstates only; no finite well, no interactions, no relativistic correction. Time evolution is exact analytic phase, not a grid PDE solve.",
+      "fa": "فقط حالت‌های ویژهٔ تحلیلی چاه بینهایت؛ بدون چاه متناهی، برهم‌کنش یا تصحیح نسبیتی. تحول زمانی فاز تحلیلی دقیق است نه حل معادلهٔ دیفرانسیلی روی شبکه."
+    },
+    "hints": [
+      {
+        "en": "Select n = 3 and count the interior zeros of the ψ curve: there are two.",
+        "fa": "n = ۳ را انتخاب کن و صفرهای درونی منحنی ψ را بشمار: دو تا هستند."
+      },
+      {
+        "en": "E_n scales as n² and as 1/L². E₁ at 1 nm is 0.376 eV.",
+        "fa": "E_n با n² و با ۱/L² مقیاس می‌شود. E₁ در ۱ نانومتر ۰٫۳۷۶ الکترون‌ولت است."
+      },
+      {
+        "en": "For E₁ = 1.0 eV, L = 1.0 nm × √(0.376/1.0) = 0.613 nm.",
+        "fa": "برای E₁ = ۱٫۰ الکترون‌ولت، L = ۱٫۰ نانومتر × √(۰٫۳۷۶/۱٫۰) = ۰٫۶۱۳ نانومتر."
+      }
+    ],
+    "solution": {
+      "en": "E_n = n²·0.376 eV at L = 1 nm; n = 3 gives 3.384 eV and 2 nodes; L = 0.613 nm scales E₁ to 1.0 eV. Beat period 3.670 fs is exact for the 1↔2 gap 1.128 eV.",
+      "fa": "در L = ۱ نانومتر E_n = n²·۰٫۳۷۶ الکترون‌ولت؛ n = ۳ مقدار ۳٫۳۸۴ و ۲ گره می‌دهد؛ L = ۰٫۶۱۳ نانومتر E₁ را به ۱٫۰ الکترون‌ولت می‌رساند. دورهٔ تپ ۳٫۶۷۰ فمتوثانیه برای شکاف ۱٫۱۲۸ الکترون‌ولت دقیق است."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed eigenfunctions, probability densities, energy-level ladder, nodes and two-state sloshing phase; schematic box walls.",
+        "fa": "محاسبهٔ دقیق توابع ویژه، چگالی احتمال، نردبان ترازها، گره‌ها و فاز چرخش دوحالتی؛ دیواره‌های جعبه شماتیک‌اند."
+      },
+      "doesNotShow": {
+        "en": "No electron trajectory: |ψ|² is a probability density, not a smeared particle. No finite-well or 3D box.",
+        "fa": "هیچ مسیر الکترونی نیست: |ψ|² چگالی احتمال است نه ذرهٔ پخش‌شده. چاه متناهی یا جعبهٔ سه‌بعدی ندارد."
+      },
+      "formula": "E_n = n²h²/(8mL²), ψ_n = √(2/L) sin(nπx/L)",
+      "scale": {
+        "en": "Box length in nm; energies in eV; superposition animation slowed ×1e15 (factor shown) so 3.67 fs is viewable.",
+        "fa": "طول جعبه بر حسب نانومتر و انرژی بر حسب الکترون‌ولت؛ انیمیشن ترکیب با ضریب ۱۰¹⁵ کند شده تا ۳٫۶۷ فمتوثانیه قابل مشاهده باشد."
+      },
+      "tryThis": {
+        "en": "Set n = 4 and predict 3 interior nodes before looking; then enable superposition and drag phase from 0 to 2π.",
+        "fa": "n = ۴ را بگذار و پیش از نگاه کردن ۳ گرهٔ درونی را پیش‌بینی کن؛ سپس ترکیب را روشن و فاز را از ۰ تا ۲π بکش."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10, V39; docs/deep/06-relativity-quantum-missions.md §10"
+  }
+}

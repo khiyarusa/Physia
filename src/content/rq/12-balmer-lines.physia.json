@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-balmer-lines",
+  "name": "Balmer lines and hydrogen levels",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 372,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Hydrogen Balmer lines computed from E_n = −13.606 eV/n²: Hα 656.3 nm (1.89 eV), Hβ 486.1 nm, Hγ 434.0 nm, Hδ 410.2 nm.",
+    "tags": ["rq", "experiment", "balmer-lines"],
+    "preset": {
+      "id": "balmer-lines",
+      "source": "Rydberg formula 1/λ = R_H(1/n₁²−1/n₂²), R_H = 1.0967758×10⁷ m⁻¹; lines computed from hydrogen energy levels. Computed positions; glow and discharge schematic.",
+      "epoch": "non-relativistic hydrogen atom",
+      "lengthScale": "spectrum strip linear 380–750 nm",
+      "timeScale": "static",
+      "massScale": "electron mass; reduced-mass Rydberg constant",
+      "notesEn": "Hα (3→2) 656.3 nm / 1.889 eV; Hβ (4→2) 486.1 nm; Hγ (5→2) 434.0 nm; Hδ (6→2) 410.2 nm. Lyman-α 2→1 is 121.6 nm (10.20 eV) far UV. Selection rule Δl = ±1 is named in Advanced.",
+      "notesFa": "Hα (۳←۲) ۶۵۶٫۳ نانومتر / ۱٫۸۸۹ الکترون‌ولت؛ Hβ (۴←۲) ۴۸۶٫۱؛ Hγ (۵←۲) ۴۳۴٫۰؛ Hδ (۶←۲) ۴۱۰٫۲ نانومتر. لیمان-آلفا ۲←۱ برابر ۱۲۱٫۶ نانومتر (۱۰٫۲۰ الکترون‌ولت) در فرابنفش دور است. قاعدهٔ انتخاب Δl = ±۱ در پیشرفته ذکر شده."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "balmer",
+    "balmer": { "nUpper": 3, "nLower": 2, "seed": 372 }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Read Hα = 656.3 nm and its photon energy 1.889 eV, then pick Hβ and Hγ on the strip.",
+      "fa": "Hα = ۶۵۶٫۳ نانومتر و انرژی فوتون ۱٫۸۸۹ الکترون‌ولت را بخوان، سپس Hβ و Hγ را روی نوار انتخاب کن."
+    },
+    "setup": {
+      "en": "Choose an upper level n and lower level n′; the panel computes the transition wavelength, photon energy, hydrogen energy levels and places the visible Balmer lines on a linear spectrum strip.",
+      "fa": "تراز بالایی n و پایینی n′ را انتخاب کن؛ پنل طول موج گذار، انرژی فوتون، ترازهای انرژی هیدروژن را حساب و خطوط مرئی بالمر را روی نوار طیف خطی می‌چیند."
+    },
+    "expected": {
+      "en": "3→2 = 656.3 nm (1.89 eV, red), 4→2 = 486.1 nm, 5→2 = 434.0 nm, 6→2 = 410.2 nm. Levels converge to 0 eV at the ionization limit; E_n = −13.606 eV/n².",
+      "fa": "۳←۲ = ۶۵۶٫۳ نانومتر (۱٫۸۹ الکترون‌ولت، سرخ)، ۴←۲ = ۴۸۶٫۱، ۵←۲ = ۴۳۴٫۰، ۶←۲ = ۴۱۰٫۲ نانومتر. ترازها به ۰ الکترون‌ولت در حد یونش نزدیک می‌شوند؛ E_n = −۱۳٫۶۰۶/n²."
+    },
+    "law": {
+      "en": "E = hc/λ = E_n − E_n′; E_n = −13.606 eV/n²; 1/λ = R_H(1/n′² − 1/n²).",
+      "fa": "E = hc/λ = E_n − E_n′؛ E_n = −۱۳٫۶۰۶/n²؛ 1/λ = R_H(۱/n′² − ۱/n²)."
+    },
+    "limits": {
+      "en": "Hydrogen only; no fine structure or Doppler broadening, no other gases (He/Na presets are not in this lab). Glow is schematic; line positions are computed.",
+      "fa": "فقط هیدروژن؛ بدون ساختار ریز یا پهن‌شدگی دوپلری و بدون گازهای دیگر (پیش‌تنظیم‌های هلیم/سدیم در این بخش نیست). درخشش شماتیک است و جای خطوط محاسبه می‌شود."
+    },
+    "hints": [
+      {
+        "en": "Select n = 3 and n′ = 2: the selected line row shows 656.3 nm and 1.889 eV.",
+        "fa": "n = ۳ و n′ = ۲ را انتخاب کن: سطر خط انتخاب‌شده ۶۵۶٫۳ نانومتر و ۱٫۸۸۹ الکترون‌ولت را نشان می‌دهد."
+      },
+      {
+        "en": "Energy gap = 13.606 × (1/2² − 1/3²) eV = 1.889 eV.",
+        "fa": "شکاف انرژی = ۱۳٫۶۰۶ × (۱/۲² − ۱/۳²) الکترون‌ولت = ۱٫۸۸۹."
+      },
+      {
+        "en": "Wavelength is hc/E with hc = 1239.84 eV·nm: 1239.84/1.889 = 656.3 nm.",
+        "fa": "طول موج hc/E است با hc = ۱۲۳۹٫۸۴ الکترون‌ولت‌نانومتر: ۱۲۳۹٫۸۴/۱٫۸۸۹ = ۶۵۶٫۳."
+      }
+    ],
+    "solution": {
+      "en": "3→2 gives ΔE = 13.606(1/4 − 1/9) = 1.889 eV and λ = 1239.84/1.889 = 656.3 nm; 4→2 gives 486.1 nm; 5→2 gives 434.0 nm; 6→2 gives 410.2 nm.",
+      "fa": "۳←۲ می‌دهد ΔE = ۱۳٫۶۰۶(۱/۴ − ۱/۹) = ۱٫۸۸۹ الکترون‌ولت و λ = ۱۲۳۹٫۸۴/۱٫۸۸۹ = ۶۵۶٫۳ نانومتر؛ ۴←۲ برابر ۴۸۶٫۱؛ ۵←۲ برابر ۴۳۴٫۰ و ۶←۲ برابر ۴۱۰٫۲ نانومتر است."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed level ladder, transition wavelength and energy, Balmer line positions on the visible strip; schematic glow.",
+        "fa": "محاسبهٔ دقیق نردبان ترازها، طول موج و انرژی گذار و جای خطوط بالمر روی نوار مرئی؛ درخشش شماتیک است."
+      },
+      "doesNotShow": {
+        "en": "No time-dependent decay dynamics or line intensities; glow is decorative. Lines outside 380–750 nm are clamped to the strip edge and labeled with exact values.",
+        "fa": "دینامیک واپاشی زمان‌مند یا شدت خطوط را نشان نمی‌دهد؛ درخشش تزئینی است. خطوط بیرون ۳۸۰ تا ۷۵۰ نانومتر به لبهٔ نوار چسبیده‌اند و مقدار دقیق‌شان نوشته شده است."
+      },
+      "formula": "E = hc/λ = 13.606 eV·(1/n′² − 1/n²)",
+      "scale": {
+        "en": "Wavelength strip linear from 380 to 750 nm; level ladder schematic spacing with energies in eV.",
+        "fa": "نوار طول موج خطی از ۳۸۰ تا ۷۵۰ نانومتر؛ فاصلهٔ نردبان ترازها شماتیک است و انرژی‌ها بر حسب الکترون‌ولت‌اند."
+      },
+      "tryThis": {
+        "en": "Set n = 2 and n′ = 1: the transition jumps to 121.6 nm, outside the visible strip (Lyman-α, far UV).",
+        "fa": "n = ۲ و n′ = ۱ را بگذار: گذار به ۱۲۱٫۶ نانومتر بیرون نوار مرئی می‌رود (لیمان-آلفا، فرابنفش دور)."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10, V41; docs/deep/06-relativity-quantum-missions.md §12"
+  }
+}

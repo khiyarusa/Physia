@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-tunneling-stm",
+  "name": "Tunneling and STM sensitivity",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 370,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Transmission through a rectangular barrier T ≈ e^(−2κa): doubling the width from 0.50 to 1.0 nm drops T from 0.60% to 3.6e−5.",
+    "tags": ["rq", "experiment", "tunneling-stm"],
+    "preset": {
+      "id": "tunneling-stm",
+      "source": "Rectangular barrier: κ = √(2m(V₀−E))/ħ, thick-barrier T ≈ exp(−2κa), exact T = [1 + V₀²sinh²(κa)/(4E(V₀−E))]⁻¹. Computed; wave sketch schematic.",
+      "epoch": "non-relativistic 1D quantum model",
+      "lengthScale": "barrier width in nm",
+      "timeScale": "static",
+      "massScale": "electron mass 9.1093837e-31 kg",
+      "notesEn": "Electron E = 1 eV, V₀ = 2 eV, a = 0.50 nm: κ = 5.12×10⁹ m⁻¹ and T ≈ 0.60%. At a = 1.0 nm, T ≈ 3.6×10⁻⁵ — a factor 160 smaller for twice the width. STM preset ties current ∝ T to 0.1 nm tip steps.",
+      "notesFa": "الکترون با E = ۱ و V₀ = ۲ الکترون‌ولت و a = ۰٫۵۰ نانومتر: κ = ۵٫۱۲×۱۰⁹ بر متر و T ≈ ۰٫۶۰٪. در a = ۱٫۰ نانومتر، T ≈ ۳٫۶×۱۰⁻⁵ — با دو برابر پهنایسد ۱۶۰ برابر کمتر. پیش‌تنظیم STM جریان را متناسب با T به گام‌های ۰٫۱ نانومتری نوک گره می‌زند."
+    }
+  },
+  "quantum": {
+    "mode": "quantum",
+    "topic": "tunneling",
+    "tunneling": {
+      "energyEv": 1,
+      "barrierEv": 2,
+      "widthNm": 0.5,
+      "seed": 370
+    }
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Double the barrier width from 0.50 to 1.00 nm and observe the transmission collapse by roughly 160×.",
+      "fa": "پهنای سد را از ۰٫۵۰ به ۱٫۰۰ نانومتر دو برابر کن و ببین عبور حدود ۱۶۰ برابر سقوط می‌کند."
+    },
+    "setup": {
+      "en": "An electron of energy E approaches a rectangular barrier of height V₀ > E and width a. Sliders set E, V₀ and a; the panel compares the thick-barrier approximation with the exact sinh formula and sketches the decaying amplitude.",
+      "fa": "الکترونی با انرژی E به سد مستطیلی به ارتفاع V₀ > E و پهنای a می‌رسد. لغزنده‌ها E، V₀ و a را تعیین می‌کنند؛ پنل تقریب سد ضخیم را با فرمول دقیق sinh مقایسه و افت دامنه را ترسیم می‌کند."
+    },
+    "expected": {
+      "en": "E = 1 eV, V₀ = 2 eV, a = 0.50 nm → κ = 5.12×10⁹ m⁻¹, T ≈ 6.0×10⁻³. a → 1.0 nm → T ≈ 3.6×10⁻⁵. T falls monotonically with a and with V₀−E; E ≥ V₀ gives T = 1 (over-barrier).",
+      "fa": "E = ۱، V₀ = ۲ الکترون‌ولت و a = ۰٫۵۰ نانومتر ← κ = ۵٫۱۲×۱۰⁹ بر متر و T ≈ ۶٫۰×۱۰⁻۳. با a = ۱٫۰ نانومتر T ≈ ۳٫۶×۱۰⁻۵. T با a و با V₀−E یکنوا کم می‌شود؛ E ≥ V₀ مقدار T = ۱ (عبور از بالای سد) می‌دهد."
+    },
+    "law": {
+      "en": "κ = √(2m(V₀−E))/ħ; T ≈ exp(−2κa); exact T = [1 + V₀²sinh²(κa)/(4E(V₀−E))]⁻¹.",
+      "fa": "κ = √(۲m(V₀−E))/ħ؛ T ≈ exp(−۲κa)؛ دقیق T = [۱ + V₀²sinh²(κa)/(۴E(V₀−E))]⁻¹."
+    },
+    "limits": {
+      "en": "1D rectangular barrier, static energy eigenstate transmission; no time-dependent wave-packet PDE. The wave sketch is schematic (decaying exponential inside, smaller transmitted amplitude, same wavelength both sides). Tunneling does not borrow energy or dig a hole.",
+      "fa": "سد مستطیلی یک‌بعدی و عبور حالت ویژهٔ ایستا؛ بدون حل PDE بستهٔ موجی زمان‌مند. ترسیم موج شماتیک است (نمایی کاهنده درون سد، دامنهٔ عبوری کوچک‌تر و طول موج یکسان در دو طرف). تونل‌زنی انرژی قرض نمی‌گیرد یا سوراخ نمی‌کند."
+    },
+    "hints": [
+      {
+        "en": "Set E = 1 eV, V₀ = 2 eV and read κ and T at a = 0.50 nm.",
+        "fa": "E = ۱ و V₀ = ۲ الکترون‌ولت را بگذار و κ و T را در a = ۰٫۵۰ نانومتر بخوان."
+      },
+      {
+        "en": "T depends exponentially on a: increasing a by 0.1 nm multiplies T by about e^(−2κ×0.1 nm) ≈ 0.36.",
+        "fa": "T به‌صورت نمایی به a وابسته است: افزایش ۰٫۱ نانومتری a مقدار T را حدود e^(−۲κ×۰٫۱nm) ≈ ۰٫۳۶ برابر می‌کند."
+      },
+      {
+        "en": "For the STM lesson: 0.1 nm closer tip means current ×~2.8; use the decade-per-nm readout.",
+        "fa": "برای درس STM: نزدیک‌تر شدن نوک به اندازهٔ ۰٫۱ نانومتر یعنی جریان ×~۲٫۸؛ خوانش دهه‌برنانومتر را ببین."
+      }
+    ],
+    "solution": {
+      "en": "κ = 5.12×10⁹ m⁻¹; at a = 0.50 nm, 2κa = 5.123 so T ≈ e^(−5.123) = 0.00596 ≈ 0.60% (exact 0.599%). At a = 1.0 nm, 2κa = 10.25 → T ≈ 3.55×10⁻⁵.",
+      "fa": "κ = ۵٫۱۲×۱۰⁹ بر متر؛ در a = ۰٫۵۰ نانومتر ۲κa = ۵٫۱۲۳ پس T ≈ e^(−۵٫۱۲۳) = ۰٫۰۰۵۹۶ ≈ ۰٫۶۰٪ (دقیق ۰٫۵۹۹٪). در a = ۱٫۰ نانومتر ۲κa = ۱۰٫۲۵ ← T ≈ ۳٫۵۵×۱۰⁻⁵."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed κ, thick-barrier and exact transmission, STM current ratio and schematic amplitude decay.",
+        "fa": "محاسبهٔ دقیق κ، عبور تقریبی و دقیق، نسبت جریان STM و افت شماتیک دامنه."
+      },
+      "doesNotShow": {
+        "en": "No particle 'tunneling through' as a ball and no energy borrowing; alpha decay and tunnel diodes are named context only, not computed.",
+        "fa": "عبور ذره به‌شکل توپ و قرض‌گیری انرژی نشان داده نمی‌شود؛ واپاشی آلفا و دیود تونلی فقط زمینهٔ نام‌برده‌شده‌اند و محاسبه نمی‌شوند."
+      },
+      "formula": "T = [1 + V₀²sinh²(κa)/(4E(V₀−E))]⁻¹, κ = √(2m(V₀−E))/ħ",
+      "scale": {
+        "en": "Barrier width in nm; wave sketch has no physical axis, T is the computed number.",
+        "fa": "پهنای سد بر حسب نانومتر؛ ترسیم موج محور فیزیکی ندارد و T عدد محاسبه‌شده است."
+      },
+      "tryThis": {
+        "en": "Set a = 0.1 nm and watch T jump to 0.36; then lower V₀ to 1.1 eV and see how sharply T rises.",
+        "fa": "a = ۰٫۱ نانومتر را بگذار و جهش T به ۰٫۳۶ را ببین؛ سپس V₀ را به ۱٫۱ الکترون‌ولت کم کن تا افزایش تند T را ببینی."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §10, V42; docs/deep/06-relativity-quantum-missions.md §11"
+  }
+}

@@ -1308,6 +1308,10 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
           nextRel = { ...nextRel, smoothTurnaround: val === true };
         } else if (key === 'relPhase' && num) {
           nextRel = { ...nextRel, phase: Math.max(0, Math.min(1, val as number)) };
+        } else if (key === 'relPhaseAuto') {
+          const { phase: _phase, ...rest } = nextRel;
+          void _phase;
+          nextRel = rest;
         } else {
           return bad();
         }

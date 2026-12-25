@@ -185,6 +185,33 @@ export function smoothTwinJourney(
   return { labYears: labYearsLy, travelerYears, steps: n, turnFraction: d };
 }
 
+/**
+ * Proper time accumulated by the traveler up to lab-time fraction f in [0,1]
+ * for the smooth-turnaround journey (midpoint integration of dτ = dt·sqrt(1-β²g²)).
+ */
+export function smoothTwinProperAtFraction(
+  starLy: number = RQ_CONFIG.relativity.twinStarLy,
+  beta: number = RQ_CONFIG.relativity.twinBeta,
+  turnFraction: number = RQ_CONFIG.relativity.smoothTurnFraction,
+  fraction: number = 0,
+  steps: number = RQ_CONFIG.relativity.smoothSteps,
+): number {
+  const journey = smoothTwinJourney(starLy, beta, turnFraction, steps);
+  const f = Math.max(0, Math.min(1, fraction));
+  const b = Math.max(0, Math.min(RQ_CONFIG.relativity.maxBeta, beta));
+  const d = Math.max(1e-9, Math.min(0.25, turnFraction));
+  const n = Math.max(10, Math.round(steps));
+  let integral = 0;
+  for (let i = 0; i < n; i += 1) {
+    const x0 = (f * i) / n;
+    const x1 = (f * (i + 1)) / n;
+    const xm = (x0 + x1) / 2;
+    const g = smoothTurnProfile(xm, d);
+    integral += Math.sqrt(Math.max(0, 1 - b * b * g * g)) * (x1 - x0);
+  }
+  return journey.labYears * integral;
+}
+
 export interface TwinJourney {
   readonly starLy: number;
   readonly beta: number;

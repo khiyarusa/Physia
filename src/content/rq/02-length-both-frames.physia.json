@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "id": "rq-length-both-frames",
+  "name": "Ship length in both frames",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "rq",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 362,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "A 100 m ship is measured shorter along its motion in the lab frame, while its height is unchanged.",
+    "tags": ["rq", "experiment", "length-both-frames"],
+    "preset": {
+      "id": "length-both-frames",
+      "source": "Special relativity: L = L₀/γ along motion only; transverse dimensions unchanged. Computed.",
+      "epoch": "inertial frames, flat spacetime",
+      "lengthScale": "ship length shown in metres; drawing not to scale",
+      "timeScale": "static comparison",
+      "massScale": "not used",
+      "notesEn": "At β = 0.80 a 100 m ship is measured as 60 m in the lab frame and keeps its full transverse height. Each frame measures the other's ruler contracted; this is a measurement, not squeezing or an illusion.",
+      "notesFa": "در β = ۰٫۸۰ کشتی ۱۰۰ متری در چارچوب آزمایشگاه ۶۰ متر اندازه‌گیری می‌شود و ارتفاع عرضی‌اش کامل می‌ماند. هر چارچوب خط‌کش دیگری را منقبض می‌سنجد؛ این اندازه‌گیری است نه فشردگی یا خطای دید."
+    }
+  },
+  "relativity": {
+    "mode": "relativity",
+    "topic": "length",
+    "beta": 0.8,
+    "probeBeta": 0.5,
+    "approach": true,
+    "distanceLy": 4,
+    "massKg": 9.1093837e-31,
+    "seed": 362
+  },
+  "rqContent": {
+    "goal": {
+      "en": "Observe how the ship's length along motion shrinks with β while its height stays 100%.",
+      "fa": "ببین طول کشتی در راستای حرکت با β کوتاه می‌شود در حالی که ارتفاعش ۱۰۰٪ می‌ماند."
+    },
+    "setup": {
+      "en": "A ship of proper length L₀ = 100 m flies past the lab. Compare its rest-frame ruler with the lab-frame ruler drawn beside the same ship.",
+      "fa": "کشتی با طول ذاتی L₀ = ۱۰۰ متر از کنار آزمایشگاه می‌گذرد. خط‌کش چارچوب سکون و خط‌کش چارچوب آزمایشگاه را کنار همان کشتی مقایسه کن."
+    },
+    "expected": {
+      "en": "At β = 0.80 the lab measures 60.0 m along motion and 100.0% transverse height. At β = 0.99 the length is 14.1 m while the height stays unchanged.",
+      "fa": "در β = ۰٫۸۰ آزمایشگاه ۶۰٫۰ متر در راستای حرکت و ۱۰۰٫۰٪ ارتفاع عرضی می‌سنجد. در β = ۰٫۹۹ طول ۱۴٫۱ متر می‌شود ولی ارتفاع تغییر نمی‌کند."
+    },
+    "law": {
+      "en": "L = L₀/γ along the direction of motion; L⊥ = L₀.",
+      "fa": "L = L₀/γ در راستای حرکت؛ L⊥ = L₀."
+    },
+    "limits": {
+      "en": "Flat spacetime, constant speed. The drawing is schematic and never shows a physical squeeze.",
+      "fa": "فضازمان تخت و سرعت ثابت. ترسیم شماتیک است و فشردگی فیزیکی نشان نمی‌دهد."
+    },
+    "hints": [
+      {
+        "en": "Read the lab length row: it is L₀ divided by γ.",
+        "fa": "سطر طول آزمایشگاه را بخوان: برابر L₀ تقسیم بر γ است."
+      },
+      {
+        "en": "For 100 m to measure as 60 m, γ must be 100/60 = 1.667.",
+        "fa": "برای اینکه ۱۰۰ متر به ۶۰ متر برسد، γ باید ۱۰۰/۶۰ = ۱٫۶۶۷ باشد."
+      },
+      {
+        "en": "Set β = 0.80 to get γ = 1.667.",
+        "fa": "β = ۰٫۸۰ را بگذار تا γ = ۱٫۶۶۷ شود."
+      }
+    ],
+    "solution": {
+      "en": "β = 0.80 gives γ = 1.667, so L = 100/1.667 = 60.0 m and the transverse height stays 100%.",
+      "fa": "β = ۰٫۸۰ می‌دهد γ = ۱٫۶۶۷، پس L = ۱۰۰/۱٫۶۶۷ = ۶۰٫۰ متر و ارتفاع عرضی ۱۰۰٪ می‌ماند."
+    },
+    "modelCard": {
+      "shows": {
+        "en": "Computed rest and lab lengths, contraction ratio and transverse check; schematic ship and rulers.",
+        "fa": "محاسبهٔ طول سکون و آزمایشگاه، نسبت انقباض و بررسی عرضی؛ کشتی و خط‌کش‌ها شماتیک‌اند."
+      },
+      "doesNotShow": {
+        "en": "Length contraction is not a visual perspective effect and does not crush the ship; no acceleration or gravity.",
+        "fa": "انقباض طول اثر دیداریِ پرسپکتیو نیست و کشتی را له نمی‌کند؛ شتاب یا گرانش در کار نیست."
+      },
+      "formula": "L = L₀/γ, L⊥ = L₀",
+      "scale": {
+        "en": "Ship drawn at a fixed pixel length proportional to the lab length; transverse axis scaled independently for readability.",
+        "fa": "کشتی با طول پیکسلی متناسب با طول آزمایشگاه رسم می‌شود؛ محور عرضی برای خوانایی جدا مقیاس شده است."
+      },
+      "tryThis": {
+        "en": "Push β to 0.99 and check that the height percentage never changes.",
+        "fa": "β را تا ۰٫۹۹ ببر و ببین درصد ارتفاع هرگز تغییر نمی‌کند."
+      }
+    },
+    "validationRef": "docs/deep/12-formulas-units-reference.md §9; docs/deep/06-relativity-quantum-missions.md §4"
+  }
+}
