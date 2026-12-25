@@ -1603,8 +1603,10 @@ pairs are byte-identical (2D canvas has no tier post path).
 sampling, IR/validation/commands/worker wiring + integration tests), `2bbdaec` (lab UI,
 2D canvas renderer, 14 bilingual content files, i18n, routing/switcher), followed by
 fix commits for smooth-turnaround proper time, Fourier fringe-spacing estimator,
-tunneling/model honesty, and screenshot baseline review. CI run on final implementation
-head: **pending at the time of writing; evidence update follows with run ID after green.**
+tunneling/model honesty, and screenshot baseline review. Green CI run **`51765828517`** on `e687a54` (all jobs success: docs, quality, build-web,
+screenshots 173/173, tauri ubuntu/macos/windows; earlier run `51762091619` failed on one
+flaky local `rq-light-clock-high-fa-dark` baseline, replaced with the CI-rendered
+baseline, plus a macOS `hdiutil` disk-busy flake that passed on the rerun).
 
 ### What was built
 
