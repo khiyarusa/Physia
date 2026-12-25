@@ -1595,3 +1595,55 @@ pairs are byte-identical (2D canvas has no tier post path).
 - Touch drag piston/particles, full a11y/screen-reader/UI-scale audit and three-tier RTL
   screenshots; Tauri CSV save dialog; Stage 19 graph/probe integration and `thermo.*`
   sandbox tools/logic hooks.
+
+## Stage 10 — Relativity & Quantum Visuals (IN PROGRESS — partial foundation only)
+
+**Status: NOT DONE — WIP foundation pushed for continuity; UI/content/solver wiring, the
+14 hand-authored experiment files, screenshots and e2e for this stage remain to be built.**
+No stage-10 claims are made in README/labs; the app still has no Relativity/Quantum lab UI.
+
+### WIP commit (pushed before stage completion)
+
+- `WIP` — stage 10 foundation:
+  - `src/config/relativity-quantum.ts`: typed CODATA constants/config (relativity limits,
+    twin/light-clock parameters, quantum double-slit/box/tunneling/hydrogen/photoelectric/
+    uncertainty tables, tier cloud counts, planned content file list, benchmark limits).
+  - `src/sim/relativity/sr.ts`: pure special-relativity formulas — β↔γ/velocity clamp,
+    time dilation, length contraction (transverse unchanged), relativistic velocity
+    addition (light invariant), Doppler approach/recede factor, invariant interval,
+    Lorentz/inverse transform (ct-metre convention), momentum/energy/rest energy/E=mc²
+    with TNT-equivalent bookkeeping, light-clock period, aberration, twin journey worldline
+    and simultaneity-turnaround values.
+  - `src/sim/quantum/wave.ts`: pure introductory quantum functions — electron de Broglie
+    wavelength, Fraunhofer double-slit intensity (single-slit envelope), fringe spacing,
+    which-path single-slit intensity, partial-visibility `V²+D²≤1`, precomputed inverse-CDF
+    slit sampling, particle-in-a-box energies/ψ/nodes/normalization/two-state beat period,
+    rectangular-barrier tunneling (κ, exponential approx and exact sinh formula),
+    hydrogen E_n/Balmer wavelengths/real radial+angular wavefunctions/density/radial
+    probability, photoelectric K_max/stopping potential/threshold wavelength, Gaussian
+    packet ΔxΔp uncertainty product.
+  - `tests/unit/relativity-quantum-core.test.ts` (13 tests): γ grid, β=0.8 worked example
+    (γ 1.667, 6↔10 y, 100→60 m), 0.5c+0.5c=0.8c and light invariance, Doppler 2.0/0.5,
+    Lorentz roundtrip/interval, electron β=0.99 (γ 7.09, KE 3.11 MeV), 1 g↔9e13 J, twin
+    lab 10 y/traveler 6 y/simultaneity 1.8→8.2 y, double-slit Δy=2 mm and 100 eV electron
+    λ=0.123 nm, seeded slit sampling + which-path, box E_n/nodes/period, tunneling examples,
+    Balmer 656.3/486.1 nm, 1s radial peak a₀, Zn photoelectric 0.66 eV/400 nm no emission,
+    uncertainty bound.
+
+### Still required for Stage 10 done
+
+- Solver/IR/commands/worker wiring + deterministic snapshot/hash for sampled content;
+  seeded rejection sampling for orbitals/slit hits with cached CDF/cloud per tier; twin
+  proper-time smooth-turnaround integration.
+- `RelativityQuantumLab` UI + 2D canvas/Minkowski/spectrum/orbital/slit-buildup/box/tunneling
+  visuals, five/six mode panels, model cards with Computed/Sampled/Schematic labels and
+  exact equations, glossary, keyboard/reduced-motion, fa/en RTL i18n, app routing/switcher.
+- 14 hand-authored content files (6 relativity + 8 quantum) with fa/en notes/hints/solution
+  and schema validation; 2 model-card copy review; screenshots (light clock, twin+diagram,
+  slit buildup, orbital) × low/high × en-light/fa-dark; interaction E2E; perf measurements.
+
+### Next agent handoff
+
+- HEAD at stage-10 WIP commit; stage 09 green CI `51728023460` (evidence commit `4a922ad`).
+- Resume Stage 10 by wiring these pure modules into IR/solver and building the lab UI;
+  keep small commits and fix-first discipline (see stage-08/09 patterns in this file).

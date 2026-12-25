@@ -12,7 +12,7 @@ Previous — **Stage 07 (waves & optics) built.** Adds a Waves & Optics lab: CPU
 
 - Catalog experiments shipped: **10 / 128** (mechanics catalog entries); Stage 06 adds **10 hand-authored fluid lab experiment files**, Stage 07 adds **10 hand-authored wave/optics experiment files**, Stage 08 adds **19 hand-authored electricity experiment files** and Stage 09 adds **12 hand-authored thermodynamics experiment files** on disk mapped to deep/11 FLU/WAV/ELE/THERMO entries and stage scene lists (not counted as full catalog mission completion; deferred entries are listed in `PROGRESS.md`).
 - Build stages complete: **10 / 20** (stages 00–09; stages 10–19 pending).
-- Unit tests: **474**; Playwright tests: **154** (112 committed screenshot baselines); sandbox palette **61 parts** (23 mechanics + 9 gravity + 12 fluid + 17 wave/optics/sound tools).
+- Unit tests: **487** (incl. Stage 10 relativity/quantum pure-formula core WIP); Playwright tests: **154** (112 committed screenshot baselines); sandbox palette **61 parts** (23 mechanics + 9 gravity + 12 fluid + 17 wave/optics/sound tools).
 - Full plan: `docs/` (26 documents), stages 00–19 in `docs/stages/`, deep specs in `docs/deep/`, skills in `.opencode/skills/`.
 
 ## Development
