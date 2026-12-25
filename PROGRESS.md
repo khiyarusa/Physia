@@ -1756,11 +1756,14 @@ panels RTL with Persian digits; canvas physics labels stay LTR.
 
 ## Stage 11 — Missions and Curriculum
 
-**Status: DONE (with documented deviations below).** Implementation commit on `main`:
-`b27adcb` (mission engine/parser/evaluator, quantity registry, 27 bilingual mission
-files, curriculum paths/learn UI, mission overlay wired into all 7 labs, progress
-persistence/session resume, 24 baselines, unit/E2E tests). CI run on the implementation
-head: **pending at time of writing; evidence update follows with run ID after green.**
+**Status: DONE (with documented deviations below).** Implementation commits on `main`: `b27adcb` (mission engine/parser/evaluator, quantity
+registry, 27 bilingual mission files, curriculum paths/learn UI, mission overlay wired
+into all 7 labs, progress persistence/session resume, 24 baselines, unit/E2E tests) and
+`374a45d` (fix-first after CI run `51798978106` failed on stale gravity/electricity
+baselines from the gravity diagnostics fix and keyboard circuit-row change, plus
+mechanics experiments entry button and repointed Learn screenshots). Green CI run
+**`51809609749`** on `374a45d` — all jobs success: docs, quality, build-web,
+screenshots (203 tests), tauri ubuntu/macos/windows.
 
 ### What was built
 
