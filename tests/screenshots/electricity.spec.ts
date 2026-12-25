@@ -305,8 +305,17 @@ test.describe('stage 08 electricity interactions', () => {
     await waitElecReady(page, 'cyclotron-circle');
     await page.locator('[data-testid="elec-play-pause"]').click();
     await expect
-      .poll(async () => (await bridge(page))?.stepIndex ?? 0, { timeout: 30_000 })
-      .toBeGreaterThan(40);
+      .poll(
+        async () => {
+          const current = await bridge(page);
+          const err =
+            Math.abs((current?.radiusMeasured ?? 0) - (current?.radiusAnalytic ?? 0)) /
+            (current?.radiusAnalytic ?? 1);
+          return (current?.stepIndex ?? 0) > 100 && err < 0.08;
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
     await page.locator('[data-testid="elec-play-pause"]').click();
     const b = await bridge(page);
     expect(b?.radiusAnalytic ?? 0).toBeGreaterThan(0.05);
