@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { ADAPTIVE_QUALITY, TIER_CONFIG, type QualityTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
+import { clearActiveRenderer, setActiveRenderer } from '../state/active-lab';
 import { AdaptiveQualityController } from './adaptive-quality';
 import { BodyManager } from './body-manager';
 import { CameraRig, type CameraPreset, type CameraState } from './camera-rig';
@@ -814,6 +815,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       }
       disposed = true;
       unregisterDiagnostics();
+      clearActiveRenderer(handle);
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -954,7 +956,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
   };
 
   void buildPost;
-
+  setActiveRenderer(handle);
   return handle;
 }
 

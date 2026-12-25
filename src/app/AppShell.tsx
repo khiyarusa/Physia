@@ -78,6 +78,11 @@ const LazyLearnLab = lazy(async () => {
   return { default: module.LearnLab };
 });
 
+const LazyDataPanel = lazy(async () => {
+  const module = await import('./data/DataPanel');
+  return { default: module.DataPanel };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -325,6 +330,12 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
           )}
         </Suspense>
       )}
+
+      {route !== 'home' && route !== 'learn' ? (
+        <Suspense fallback={null}>
+          <LazyDataPanel />
+        </Suspense>
+      ) : null}
 
       <footer className="dock glass" data-testid="bottom-dock">
         <span className="dock__dot" aria-hidden="true" />

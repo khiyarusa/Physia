@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "scene-v2-fixture",
+  "name": "Legacy v2 probe scene",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 42,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "legacy-ball",
+      "kind": "projectile",
+      "name": "Ball",
+      "position": [0, 1, 0],
+      "velocity": [2, 0, 0],
+      "params": { "mass": 1, "dragK": 0 },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F97316",
+        "materialId": "glossy"
+      }
+    }
+  ],
+  "constraints": [],
+  "probes": [{ "id": "legacy-1", "entityId": "legacy-ball", "quantities": ["y", "speed"] }],
+  "camera": { "target": [0, 1.5, 0], "distance": 15, "azimuth": 0.62, "polar": 1.04 },
+  "lab": "mechanics",
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": { "tags": [] }
+}

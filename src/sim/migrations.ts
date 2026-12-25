@@ -76,6 +76,24 @@ export function migrateSceneDocument(input: unknown): unknown {
       meta: isRecord(doc.meta) ? doc.meta : { tags: [] },
     };
   }
+  if (doc.schemaVersion === 2) {
+    const legacyGraph = isRecord(doc.dataGraph) ? doc.dataGraph : null;
+    const dock = legacyGraph?.dock;
+    const graph = legacyGraph
+      ? {
+          ...legacyGraph,
+          dock: dock === 'bottom' || dock === 'side' ? dock : 'floating',
+          collapsed: typeof legacyGraph.collapsed === 'boolean' ? legacyGraph.collapsed : false,
+          xMode: legacyGraph.xMode === 'xy' ? 'xy' : 'time',
+        }
+      : { dock: 'floating', collapsed: false, xMode: 'time' };
+    doc = {
+      ...doc,
+      schemaVersion: 3,
+      dataGraph: graph,
+      dataRecordings: Array.isArray(doc.dataRecordings) ? doc.dataRecordings : [],
+    };
+  }
   return doc;
 }
 
@@ -90,6 +108,6 @@ export function migrateAndReport(input: unknown): {
   return {
     doc: migratedDoc,
     migrated: before !== after,
-    newerVersion: typeof after === 'number' && after > 2,
+    newerVersion: typeof after === 'number' && after > 3,
   };
 }

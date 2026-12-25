@@ -506,8 +506,10 @@ export function fitEquationText(fit: FitResult, xLabel = 't'): string {
       return `y(${xLabel}) = ${n(p[0]!)}·exp(${n(p[1]!)}·${xLabel})`;
     case 'power':
       return `y(${xLabel}) = ${n(p[0]!)}·${xLabel}^${n(p[1]!)}`;
-    case 'sine':
-      return `y(${xLabel}) = ${n(p[0]!)} + ${n(p[1]!)}·sin(${n(p[2]!)}·${xLabel} + ${n(p[3]!)})`;
+    case 'sine': {
+      const freq = p[2]! / (2 * Math.PI);
+      return `y(${xLabel}) = ${n(p[0]!)} + ${n(p[1]!)}·sin(2π·${n(freq)}·${xLabel} + ${n(p[3]!)})`;
+    }
   }
 }
 
@@ -817,6 +819,7 @@ export function exportCsv(
     readonly samplePeriodSec: number;
     readonly exportedIso: string;
     readonly appVersion?: string;
+    readonly partial?: boolean;
   },
 ): string {
   const digits = DATA_CONFIG.csv.significantDigits;
@@ -839,6 +842,7 @@ export function exportCsv(
   );
   lines.push(`# columns: t_s, ${uniqueNames.join(', ')}`);
   lines.push(`# session: ${session?.id ?? 'none'}  series: ${seriesList.length}`);
+  if (meta.partial) lines.push('# partial: true  (recording was still running when exported)');
   lines.push(`# note: ${DATA_CONFIG.docs.sampleRatesNote} ${DATA_CONFIG.docs.modelLimitsNote}`);
   lines.push(['t_s', ...uniqueNames].join(','));
   const first = seriesList[0];

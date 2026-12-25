@@ -37,3 +37,18 @@ export function hashState(state: ArrayLike<number>, stepIndex: number): string {
   mixNumber(stepIndex);
   return hash.toString(16).padStart(HEX_WIDTH, '0');
 }
+
+/** FNV-1a 64-bit over UTF-16 code units of a string (stable scene fingerprint). */
+export function hashText(text: string): string {
+  let hash: bigint = SIM_CONFIG.hash.fnvOffset;
+  const prime: bigint = SIM_CONFIG.hash.fnvPrime;
+  const mask = 0xffffffffffffffffn;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    hash ^= BigInt(code & 0xff);
+    hash = (hash * prime) & mask;
+    hash ^= BigInt((code >> 8) & 0xff);
+    hash = (hash * prime) & mask;
+  }
+  return hash.toString(16).padStart(HEX_WIDTH, '0');
+}

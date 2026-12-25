@@ -113,6 +113,15 @@ export interface BranchMarker {
   readonly truncatedFromStep: number;
 }
 
+/** Read-only observer called after each completed fixed simulation step. */
+export type StepObserver = (
+  stepIndex: number,
+  simTime: number,
+  dt: number,
+  prev: Float64Array,
+  curr: Float64Array,
+) => void;
+
 interface PreBranchTip {
   readonly bytes: Uint8Array;
   readonly stepIndex: number;
@@ -141,6 +150,7 @@ export class SimulationEngine {
   private logicRuntime: LogicRuntime | null = null;
   private spawnedCount = 0;
   private lastSpawnTick = -100;
+  private stepObserver: StepObserver | null = null;
 
   constructor(doc: SceneDocument) {
     this.doc = doc;
@@ -450,6 +460,10 @@ export class SimulationEngine {
     }
   }
 
+  setStepObserver(observer: StepObserver | null): void {
+    this.stepObserver = observer;
+  }
+
   private doStep(dt: number): void {
     this.commitBranchIfNeeded();
     const events = this.solver.step(dt);
@@ -458,6 +472,11 @@ export class SimulationEngine {
     this._stepIndex += 1;
     this.lastHash = this.solver.hash();
     this.sampleProbes();
+    if (this.stepObserver) {
+      this.solver.readState(this.currScratch);
+      this.solver.readPreviousState(this.prevScratch);
+      this.stepObserver(this._stepIndex, this.simTime(), dt, this.prevScratch, this.currScratch);
+    }
     if (this._stepIndex % this.snapshotIntervalSteps === 0) {
       this.captureSnapshot();
     }

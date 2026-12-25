@@ -6,6 +6,7 @@ import './styles/reset.css';
 import './styles/tokens.css';
 import './styles/utilities.css';
 import './styles/app.css';
+import './styles/data.css';
 
 const container = document.getElementById('root');
 if (!container) {

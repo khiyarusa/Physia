@@ -1,8 +1,11 @@
 import { SIM_CONFIG } from '../config/sim';
+import { clearActiveClient, setActiveClient } from '../state/active-lab';
 import { createWorkerHandler } from './worker-handler';
 import type { SimCommand } from './commands';
 import type { SceneDocument } from './ir';
 import type {
+  DataProbePayload,
+  WorkerDataPayload,
   WorkerErrorReply,
   WorkerPickReply,
   WorkerReply,
@@ -37,6 +40,16 @@ export class SimulationClient {
   private disposed = false;
   private pendingSnapshot: ((reply: WorkerSnapshotReply) => void) | null = null;
   private pendingPick: ((reply: WorkerPickReply) => void) | null = null;
+  private pendingDocument: ((doc: SceneDocument) => void) | null = null;
+  private dataListener: ((payload: WorkerDataPayload) => void) | null = null;
+  private dataProbes: readonly DataProbePayload[] = [];
+  private dataOptions: {
+    readonly samplePeriodSec?: number;
+    readonly capSamples?: number;
+    readonly ringOverwrite?: boolean;
+    readonly thresholds?: Readonly<Record<string, number>>;
+  } = {};
+  private dataStatus: WorkerDataPayload['session']['status'] = 'idle';
   private readonly options: SimulationClientOptions;
 
   constructor(doc: SceneDocument, options?: SimulationClientOptions) {
@@ -81,6 +94,7 @@ export class SimulationClient {
     if (this.options.pingMs && this.options.pingMs > 0 && this.mode === 'worker') {
       this.startWatchdog(this.options.pingMs);
     }
+    setActiveClient(this);
   }
 
   private isTestWithoutWorker(): boolean {
@@ -122,9 +136,23 @@ export class SimulationClient {
       this.options.onError?.(reply);
       return;
     }
+    if (reply.type === 'data') {
+      this.dataStatus = reply.payload.session.status;
+      this.dataListener?.(reply.payload);
+      return;
+    }
+    if (reply.type === 'document') {
+      this.pendingDocument?.(reply.doc);
+      this.pendingDocument = null;
+      return;
+    }
     this.inFlight = false;
     this.lastStep = reply.stepIndex;
     this.options.onState?.(reply);
+    if (reply.data) {
+      this.dataStatus = reply.data.session.status;
+      this.dataListener?.(reply.data);
+    }
     if (this.pendingRealDtMs > 0) {
       const dt = this.pendingRealDtMs;
       const scale = this.pendingTimeScale;
@@ -253,6 +281,24 @@ export class SimulationClient {
         doc: this.doc,
         fastForwardStep: this.lastStep,
       } satisfies WorkerRequest);
+      if (this.dataProbes.length > 0) {
+        this.worker.postMessage({
+          type: 'dataConfigure',
+          probes: this.dataProbes,
+          ...this.dataOptions,
+        } satisfies WorkerRequest);
+        if (this.dataStatus === 'recording' || this.dataStatus === 'paused') {
+          this.worker.postMessage({ type: 'dataStart' } satisfies WorkerRequest);
+          this.worker.postMessage({
+            type: 'dataMark',
+            kind: 'worker-restart',
+            label: 'Simulation worker restarted — recording resumed from snapshot',
+          } satisfies WorkerRequest);
+          if (this.dataStatus === 'paused') {
+            this.worker.postMessage({ type: 'dataPause' } satisfies WorkerRequest);
+          }
+        }
+      }
       this.options.onWorkerRestart?.();
     } catch {
       this.fallbackToMain();
@@ -271,6 +317,63 @@ export class SimulationClient {
     this.options.onFallback?.();
   }
 
+  setDataListener(listener: ((payload: WorkerDataPayload) => void) | null): void {
+    this.dataListener = listener;
+  }
+
+  configureData(
+    probes: readonly DataProbePayload[],
+    options: {
+      readonly samplePeriodSec?: number;
+      readonly capSamples?: number;
+      readonly ringOverwrite?: boolean;
+      readonly thresholds?: Readonly<Record<string, number>>;
+    } = {},
+  ): void {
+    this.dataProbes = probes;
+    this.dataOptions = options;
+    this.send({ type: 'dataConfigure', probes, ...options });
+  }
+
+  startData(): void {
+    this.send({ type: 'dataStart' });
+  }
+
+  pauseData(): void {
+    this.send({ type: 'dataPause' });
+  }
+
+  resumeData(): void {
+    this.send({ type: 'dataResume' });
+  }
+
+  stopData(reason?: string): void {
+    this.send({ type: 'dataStop', ...(reason ? { reason } : {}) });
+  }
+
+  markData(kind: string, label: string): void {
+    this.send({ type: 'dataMark', kind, label });
+  }
+
+  requestData(): void {
+    this.send({ type: 'dataRequest' });
+  }
+
+  requestInstrument(targetId: string | null): void {
+    this.send({ type: 'dataInstrument', targetId });
+  }
+
+  getDocument(): Promise<SceneDocument | null> {
+    return new Promise((resolve) => {
+      if (this.disposed) {
+        resolve(null);
+        return;
+      }
+      this.pendingDocument = resolve;
+      this.send({ type: 'getDocument' });
+    });
+  }
+
   dispose(): void {
     this.disposed = true;
     if (this.pingTimer) {
@@ -279,5 +382,6 @@ export class SimulationClient {
     }
     this.worker?.terminate();
     this.worker = null;
+    clearActiveClient(this);
   }
 }

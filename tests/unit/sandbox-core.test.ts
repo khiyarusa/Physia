@@ -141,7 +141,7 @@ describe('stage 04 IR v2, migration and starter files', () => {
       lab: 'mechanics',
     };
     const migrated = migrateSceneDocument(v1) as SceneDocument;
-    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.schemaVersion).toBe(3);
     expect(migrated.groups).toEqual([]);
     expect(migrated.logic).toEqual([]);
     expect(migrated.wires).toEqual([]);

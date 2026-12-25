@@ -370,19 +370,43 @@ export class AnalyticSolver implements Solver {
     this.integrator = doc.environment.integrator;
     this.gravity = [...doc.environment.gravity] as [number, number, number];
     const entities = [...doc.entities].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    if (entities.length !== this.slots.length) {
+    const sameOrder =
+      entities.length === this.slots.length &&
+      entities.every((entity, i) => this.slots[i]?.entity.id === entity.id);
+    if (sameOrder) {
+      for (let i = 0; i < this.slots.length; i += 1) {
+        const slot = this.slots[i];
+        const entity = entities[i];
+        if (!slot || !entity) continue;
+        const kind =
+          entity.kind === 'projectile' || entity.kind === 'spring-mass' ? entity.kind : 'inert';
+        this.slots[i] = {
+          ...slot,
+          entity,
+          kind,
+          mass: clampFinite(entity.params.mass ?? 1, 1),
+          dragK: Math.max(0, clampFinite(entity.params.dragK ?? 0, 0)),
+          springK: Math.max(0, clampFinite(entity.params.springK ?? 10, 10)),
+          damping: Math.max(0, clampFinite(entity.params.damping ?? 0, 0)),
+          restX: clampFinite(entity.params.restX ?? 0, 0),
+        };
+      }
       return;
     }
+    const oldById = new Map<string, { slot: Slot; state: Float64Array }>();
     for (let i = 0; i < this.slots.length; i += 1) {
       const slot = this.slots[i];
-      const entity = entities[i];
-      if (!slot || !entity || slot.entity.id !== entity.id) {
-        return;
-      }
+      if (!slot) continue;
+      oldById.set(slot.entity.id, {
+        slot,
+        state: this.current.slice(i * STATE_STRIDE, (i + 1) * STATE_STRIDE),
+      });
+    }
+    const nextCurrent = new Float64Array(entities.length * STATE_STRIDE);
+    this.slots = entities.map((entity, i) => {
       const kind =
         entity.kind === 'projectile' || entity.kind === 'spring-mass' ? entity.kind : 'inert';
-      this.slots[i] = {
-        ...slot,
+      const slot: Slot = {
         entity,
         kind,
         mass: clampFinite(entity.params.mass ?? 1, 1),
@@ -391,7 +415,24 @@ export class AnalyticSolver implements Solver {
         damping: Math.max(0, clampFinite(entity.params.damping ?? 0, 0)),
         restX: clampFinite(entity.params.restX ?? 0, 0),
       };
-    }
+      const base = i * STATE_STRIDE;
+      const previous = oldById.get(entity.id);
+      if (previous) {
+        nextCurrent.set(previous.state, base);
+        return { ...previous.slot, ...slot };
+      }
+      nextCurrent[base] = entity.position[0];
+      nextCurrent[base + 1] = entity.position[1];
+      nextCurrent[base + 2] = entity.position[2];
+      nextCurrent[base + 6] = 1;
+      nextCurrent[base + 7] = entity.velocity[0];
+      nextCurrent[base + 8] = entity.velocity[1];
+      nextCurrent[base + 9] = entity.velocity[2];
+      return slot;
+    });
+    this.current = nextCurrent;
+    this.previous = nextCurrent.slice();
+    this.frozen.clear();
   }
 
   step(dt: number): StepEvents {

@@ -99,7 +99,7 @@ describe('Scene IR: canonical serialization, migrations, validation', () => {
       entities: [createProjectileEntity('P1')],
     };
     const migrated = migrateSceneDocument(legacy) as SceneDocument;
-    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.schemaVersion).toBe(3);
     expect(migrated.environment.gravity).toEqual([0, -1.62, 0]);
     expect(migrated.environment.dtHz).toBe(120);
     expect(migrated.entities).toHaveLength(1);
@@ -663,7 +663,7 @@ describe('Persistence: import guards, backup rotation, recovery', () => {
     expect(recovered?.recoveredFrom).toBe('autosave.2');
     expect(recovered?.doc.name).toBe(doc1.name);
 
-    const newer = importSceneJson(JSON.stringify({ ...doc2, schemaVersion: 3 }));
+    const newer = importSceneJson(JSON.stringify({ ...doc2, schemaVersion: 4 }));
     expect(newer.ok).toBe(true);
     expect(newer.newerVersion).toBe(true);
     expect(newer.warnings.some((w) => w.code === 'newer-version')).toBe(true);

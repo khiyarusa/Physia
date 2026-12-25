@@ -122,6 +122,8 @@ export interface ReportInput {
   readonly series: readonly SeriesData[];
   readonly fits: readonly { readonly seriesId: string; readonly fit: FitResult }[];
   readonly methodNote: string;
+  readonly question?: string;
+  readonly sceneSummary?: string;
   readonly modelLimitsNote?: string;
   readonly conclusion: string;
   readonly appVersion: string;
@@ -187,7 +189,11 @@ export function buildReportHtml(input: ReportInput): string {
                 return `${p.toPrecision(5)}${se !== undefined && Number.isFinite(se) ? ` ± ${se.toPrecision(3)}` : ''}`;
               })
               .join(', ');
-            return `<div class="fit"><strong>${esc(seriesId)}</strong> — ${esc(fit.model)}: <code dir="ltr">${esc(fitEquationText(fit))}</code> · R² = ${fit.r2.toFixed(5)} · RMSE = ${fit.rmse.toPrecision(4)} · n = ${fit.n} · ${esc(t.verdict[verdict])}<br/><span class="muted">params: ${esc(params)}</span></div>`;
+            const freq =
+              fit.model === 'sine' && fit.params[2] !== undefined
+                ? ` · f = ${(fit.params[2]! / (2 * Math.PI)).toPrecision(4)} Hz`
+                : '';
+            return `<div class="fit"><strong>${esc(seriesId)}</strong> — ${esc(fit.model)}: <code dir="ltr">${esc(fitEquationText(fit))}</code> · R² = ${fit.r2.toFixed(5)} · RMSE = ${fit.rmse.toPrecision(4)} · n = ${fit.n}${freq} · ${esc(t.verdict[verdict])}<br/><span class="muted">params: ${esc(params)}</span></div>`;
           })
           .join('');
   const html: string[] = [];

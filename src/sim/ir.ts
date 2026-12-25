@@ -760,13 +760,24 @@ export interface SceneMetaIR {
 }
 
 export interface DataGraphLayoutIR {
-  readonly dock: 'bottom' | 'side';
+  readonly dock: 'floating' | 'bottom' | 'side';
   readonly collapsed: boolean;
   readonly xMode: 'time' | 'xy';
   readonly xSeriesId?: string;
   readonly ySeriesId?: string;
   readonly logX?: boolean;
   readonly logY?: boolean;
+}
+
+export interface EmbeddedSeriesIR {
+  readonly probeId: string;
+  readonly label: string;
+  readonly quantity: string;
+  readonly targetId: string;
+  readonly unit: string;
+  readonly dimension: readonly number[];
+  readonly t: readonly number[];
+  readonly v: readonly number[];
 }
 
 export interface DataRecordingRefIR {
@@ -776,10 +787,11 @@ export interface DataRecordingRefIR {
   readonly samplePeriodSec: number;
   readonly seriesCount: number;
   readonly checksum: string;
+  readonly embedded?: { readonly series: readonly EmbeddedSeriesIR[] };
 }
 
 export interface SceneDocument {
-  readonly schemaVersion: 1 | 2;
+  readonly schemaVersion: 1 | 2 | 3;
   readonly id: string;
   name: string;
   readonly createdAt: string;
@@ -832,7 +844,7 @@ export function createDefaultSceneDocument(options?: {
   const seed = options?.seed ?? SIM_CONFIG.defaults.seed;
   const now = options?.nowIso ?? '1970-01-01T00:00:00.000Z';
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     id: `scene-${seed}-${options?.idSequence ?? 0}`,
     name: options?.name ?? 'Untitled scene',
     createdAt: now,
@@ -848,6 +860,8 @@ export function createDefaultSceneDocument(options?: {
     entities: [],
     constraints: [],
     probes: [],
+    dataGraph: { dock: 'floating', collapsed: false, xMode: 'time' },
+    dataRecordings: [],
     camera: { target: [0, 1.5, 0], distance: 15, azimuth: 0.62, polar: 1.04 },
     lab: options?.lab ?? 'mechanics',
     groups: [],

@@ -490,10 +490,10 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
     errors.push(issue('', 'invalid-document', 'sim.error.invalidDocument'));
     return { valid: false, errors, warnings, doc: null, inertEntityIds };
   }
-  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) {
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3) {
     errors.push(issue('schemaVersion', 'unsupported-version', 'sim.error.unsupportedVersion'));
   }
-  if (raw.schemaVersion === 2) {
+  if (raw.schemaVersion === 2 || raw.schemaVersion === 3) {
     if (!Array.isArray(raw.groups))
       errors.push(issue('groups', 'invalid-array', 'sim.error.invalidEntities'));
     if (!Array.isArray(raw.logic))
@@ -725,7 +725,9 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
   if (raw.dataGraph !== undefined) {
     if (
       !isRecord(raw.dataGraph) ||
-      (raw.dataGraph.dock !== 'bottom' && raw.dataGraph.dock !== 'side') ||
+      (raw.dataGraph.dock !== 'floating' &&
+        raw.dataGraph.dock !== 'bottom' &&
+        raw.dataGraph.dock !== 'side') ||
       typeof raw.dataGraph.collapsed !== 'boolean' ||
       (raw.dataGraph.xMode !== 'time' && raw.dataGraph.xMode !== 'xy')
     ) {
