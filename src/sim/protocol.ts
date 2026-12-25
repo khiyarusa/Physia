@@ -3,6 +3,7 @@ import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, ProbeIR, SceneDocument } from './ir';
+import type { RqDiagnostics } from './quantum/solver';
 import type { MechanicsDiagnostics, StepEvents } from './solvers';
 import type { ThermoDiagnostics } from './thermo/solver';
 import type { WaveDiagnostics } from './waves/solver';
@@ -52,6 +53,7 @@ export interface WorkerStateReply {
   readonly wave?: WaveDiagnostics | null;
   readonly electricity?: ElectricityDiagnostics | null;
   readonly thermo?: ThermoDiagnostics | null;
+  readonly rq?: RqDiagnostics | null;
   readonly entities?: readonly EntityIR[];
 }
 

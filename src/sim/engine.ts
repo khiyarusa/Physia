@@ -10,6 +10,7 @@ import { interpolateTransforms, type SimTransform } from './interpolation';
 import { createRigidBodyEntity, type SceneDocument } from './ir';
 import { LogicRuntime } from './logic';
 import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
+import { RqSolver } from './quantum/solver';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
@@ -18,6 +19,7 @@ import { WaveSolver } from './waves/solver';
 import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
+import type { RqDiagnostics } from './quantum/solver';
 import type { ThermoDiagnostics } from './thermo/solver';
 import type { WaveDiagnostics } from './waves/solver';
 
@@ -60,8 +62,13 @@ export function documentUsesThermo(doc: SceneDocument): boolean {
   return doc.lab === 'thermo' || doc.thermo !== undefined;
 }
 
+export function documentUsesRq(doc: SceneDocument): boolean {
+  return doc.lab === 'rq' || doc.relativity !== undefined || doc.quantum !== undefined;
+}
+
 export function documentUsesRapier(doc: SceneDocument): boolean {
   return (
+    !documentUsesRq(doc) &&
     !documentUsesGravity(doc) &&
     !documentUsesFluids(doc) &&
     !documentUsesWaves(doc) &&
@@ -72,6 +79,7 @@ export function documentUsesRapier(doc: SceneDocument): boolean {
 }
 
 function createSolverFor(doc: SceneDocument): Solver {
+  if (documentUsesRq(doc)) return new RqSolver();
   if (documentUsesThermo(doc)) return new ThermoSolver();
   if (documentUsesElectricity(doc)) return new ElectricitySolver();
   if (documentUsesWaves(doc)) return new WaveSolver();
@@ -743,6 +751,10 @@ export class SimulationEngine {
 
   thermoDiagnostics(): ThermoDiagnostics | null {
     return this.solver.readThermoDiagnostics?.() ?? null;
+  }
+
+  rqDiagnostics(): RqDiagnostics | null {
+    return this.solver.readRqDiagnostics?.() ?? null;
   }
 
   raycast(

@@ -24,6 +24,19 @@ export const RQ_CONFIG = {
     dopplerDefaultBeta: 0.6,
     approachGammaSteps: 200,
     smoothTurnaroundSteps: 200,
+    probeBetaDefault: 0.5,
+    energyMassG: 1,
+    lightClockTickNm: 1,
+    spectrumLineNms: [656.3, 486.1, 434.0, 410.2] as readonly number[],
+    phaseCycleSec: 12,
+    smoothTurnFraction: 0.06,
+    smoothSteps: 2000,
+    halvingSteps: [500, 1000, 2000] as readonly number[],
+  },
+  sampling: {
+    gaussianSampleCount: 4000,
+    orbitalCacheMax: 64,
+    orbitalSeed: 1010,
   },
   quantum: {
     doubleSlit: {
@@ -36,6 +49,18 @@ export const RQ_CONFIG = {
       speedDefaultHz: 120,
       maxDots: 20000,
       visibilityDefault: 1,
+      yMaxFringes: 6,
+      histogramBins: 160,
+      screenBins: 240,
+      visibilityHits: 20000,
+      minDmm: 0.02,
+      maxDmm: 2,
+      minLambdaNm: 300,
+      maxLambdaNm: 800,
+      minLm: 0.2,
+      maxLm: 4,
+      minSlitUm: 2,
+      maxSlitUm: 300,
     },
     box: {
       defaultLnm: 1,
@@ -44,6 +69,9 @@ export const RQ_CONFIG = {
       minN: 1,
       maxN: 8,
       superpositionDefault: [1, 2] as const,
+      minLnm: 0.3,
+      maxLnm: 5,
+      timeSlowFactor: 1e15,
     },
     tunneling: {
       defaultEev: 1,
@@ -51,6 +79,14 @@ export const RQ_CONFIG = {
       defaultAnm: 0.5,
       defaultWorkEv: 4.5,
       stmDefaultGapNm: 0.6,
+      minAnm: 0.05,
+      maxAnm: 2,
+      minEev: 0.1,
+      maxEev: 4,
+      minV0ev: 0.5,
+      maxV0ev: 6,
+      stmGapNm: 0.6,
+      stmDecadePerNm: 10,
     },
     hydrogen: {
       defaultN: 2,
@@ -66,6 +102,24 @@ export const RQ_CONFIG = {
       } as const,
       radialMaxA0: 30,
       sliceGrid: 96,
+      seed: 1010,
+      orbitalCacheMax: 64,
+      radialHistogramBins: 48,
+      states: [
+        { n: 1, l: 0, m: 0, label: '1s' },
+        { n: 2, l: 0, m: 0, label: '2s' },
+        { n: 2, l: 1, m: 0, label: '2p_z' },
+        { n: 2, l: 1, m: 1, label: '2p_x' },
+        { n: 3, l: 0, m: 0, label: '3s' },
+        { n: 3, l: 1, m: 0, label: '3p_z' },
+        { n: 3, l: 2, m: 0, label: '3d_z2' },
+        { n: 3, l: 2, m: 2, label: '3d_xy' },
+      ] as readonly {
+        readonly n: number;
+        readonly l: number;
+        readonly m: number;
+        readonly label: string;
+      }[],
     },
     photoelectric: {
       metals: { Cs: 2.1, Na: 2.3, Zn: 4.3 } as const,
@@ -74,6 +128,7 @@ export const RQ_CONFIG = {
       minLambdaNm: 150,
       maxLambdaNm: 700,
       defaultIntensity: 0.5,
+      intensityToCountScale: 120,
     },
     uncertainty: {
       defaultSigmaXM: 1e-10,
@@ -81,6 +136,8 @@ export const RQ_CONFIG = {
       maxSigmaXM: 2e-9,
       gridSamples: 512,
       momentumBins: 40,
+      gaussianSamples: 4000,
+      defaultSigmaPm: 100,
     },
     gaussian: { packetDefaultSigmaM: 5e-10 },
     experiments: {
@@ -102,21 +159,41 @@ export const RQ_CONFIG = {
         '14-uncertainty-squeeze.physia.json',
       ] as readonly string[],
     },
-    render: { dotRadiusPx: 1.4, spectrumMinNm: 380, spectrumMaxNm: 750, minkowskiMaxFraction: 0.4 },
+    render: {
+      dotRadiusPx: 1.4,
+      spectrumMinNm: 380,
+      spectrumMaxNm: 750,
+      minkowskiMaxFraction: 0.4,
+      dopplerLineNm: 656.3,
+      photonSymbolNm: 500,
+      photonColorNmMin: 380,
+      photonColorNmMax: 750,
+    },
   },
 } as const;
+
+export const RQ_REL_TOPICS = [
+  'light-clock',
+  'length',
+  'velocity',
+  'twin',
+  'doppler',
+  'energy',
+] as const;
+export const RQ_QUANTUM_TOPICS = [
+  'slit',
+  'box',
+  'tunneling',
+  'orbital',
+  'balmer',
+  'photoelectric',
+  'uncertainty',
+] as const;
+export const RQ_TIERS = ['potato', 'low', 'medium', 'high', 'ultra'] as const;
+export const RQ_METALS = ['Cs', 'Na', 'Zn'] as const;
+export type RQMetal = (typeof RQ_METALS)[number];
 export type RQMode = 'relativity' | 'quantum';
-export type RQTopic =
-  | 'light-clock'
-  | 'length'
-  | 'velocity'
-  | 'twin'
-  | 'doppler'
-  | 'energy'
-  | 'slit'
-  | 'box'
-  | 'tunneling'
-  | 'orbital'
-  | 'balmer'
-  | 'photoelectric'
-  | 'uncertainty';
+export type RQRelTopic = (typeof RQ_REL_TOPICS)[number];
+export type RQQuantumTopic = (typeof RQ_QUANTUM_TOPICS)[number];
+export type RQTopic = RQRelTopic | RQQuantumTopic;
+export type RQTier = (typeof RQ_TIERS)[number];

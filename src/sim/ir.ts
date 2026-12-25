@@ -592,6 +592,114 @@ export interface ThermoEnvIR {
   readonly notes?: { readonly fa?: string; readonly en?: string };
 }
 
+export interface RelativityIR {
+  readonly mode: 'relativity';
+  readonly topic: 'light-clock' | 'length' | 'velocity' | 'twin' | 'doppler' | 'energy';
+  readonly beta?: number;
+  readonly probeBeta?: number;
+  readonly distanceLy?: number;
+  readonly approach?: boolean;
+  readonly massKg?: number;
+  readonly smoothTurnaround?: boolean;
+  readonly phase?: number;
+  readonly seed?: number;
+}
+
+export interface SlitIR {
+  readonly lambdaNm?: number;
+  readonly dMm?: number;
+  readonly Lm?: number;
+  readonly slitWidthUm?: number;
+  readonly detector?: boolean;
+  readonly visibility?: number;
+  readonly speedHz?: number;
+  readonly seed?: number;
+}
+
+export interface BoxIR {
+  readonly lengthNm?: number;
+  readonly n?: number;
+  readonly superpose?: boolean;
+  readonly phase?: number;
+  readonly seed?: number;
+}
+
+export interface TunnelingIR {
+  readonly energyEv?: number;
+  readonly barrierEv?: number;
+  readonly widthNm?: number;
+  readonly seed?: number;
+}
+
+export interface OrbitalIR {
+  readonly n?: number;
+  readonly l?: number;
+  readonly m?: number;
+  readonly seed?: number;
+}
+
+export interface PhotoelectricIR {
+  readonly metal?: 'Cs' | 'Na' | 'Zn';
+  readonly lambdaNm?: number;
+  readonly intensity?: number;
+  readonly seed?: number;
+}
+
+export interface UncertaintyIR {
+  readonly sigmaXPm?: number;
+  readonly seed?: number;
+}
+
+export interface BalmerIR {
+  readonly nUpper?: number;
+  readonly nLower?: number;
+  readonly seed?: number;
+}
+
+export interface QuantumIR {
+  readonly mode: 'quantum';
+  readonly topic:
+    | 'slit'
+    | 'box'
+    | 'tunneling'
+    | 'orbital'
+    | 'balmer'
+    | 'photoelectric'
+    | 'uncertainty';
+  readonly slit?: SlitIR;
+  readonly box?: BoxIR;
+  readonly tunneling?: TunnelingIR;
+  readonly orbital?: OrbitalIR;
+  readonly balmer?: BalmerIR;
+  readonly photoelectric?: PhotoelectricIR;
+  readonly uncertainty?: UncertaintyIR;
+}
+
+export interface RqLocalized {
+  readonly en: string;
+  readonly fa: string;
+}
+
+export interface RqModelCardIR {
+  readonly shows: RqLocalized;
+  readonly doesNotShow: RqLocalized;
+  readonly formula: string;
+  readonly scale: RqLocalized;
+  readonly tryThis: RqLocalized;
+}
+
+export interface RqContentIR {
+  readonly goal: RqLocalized;
+  readonly setup: RqLocalized;
+  readonly expected: RqLocalized;
+  readonly law: RqLocalized;
+  readonly limits: RqLocalized;
+  readonly hints: readonly [RqLocalized, RqLocalized, RqLocalized];
+  readonly solution: RqLocalized;
+  readonly modelCard: RqModelCardIR;
+  readonly validationRef: string;
+}
+
 export interface CameraIR {
   target: Vec3;
   distance: number;
@@ -663,6 +771,9 @@ export interface SceneDocument {
   wave?: WaveEnvIR;
   electricity?: ElectricityEnvIR;
   thermo?: ThermoEnvIR;
+  relativity?: RelativityIR;
+  quantum?: QuantumIR;
+  rqContent?: RqContentIR;
   groups?: GroupIR[];
   logic?: LogicNodeIR[];
   wires?: WireIR[];

@@ -147,10 +147,9 @@ export function tunnelingExact(
   if (energyEv <= 0) return 0;
   if (energyEv >= barrierEv) return 1;
   const kappa = tunnelingKappaPerM(barrierEv, energyEv, massKg);
-  const k = Math.sqrt(2 * massKg * energyEv * e) / hbar;
   const sinh = Math.sinh(kappa * widthM);
   const denom = 1 + (barrierEv * barrierEv * sinh * sinh) / (4 * energyEv * (barrierEv - energyEv));
-  return 1 / denom + 0 * k;
+  return 1 / denom;
 }
 export function hydrogenEnergyEv(n: number): number {
   return -rydbergEv / (Math.max(1, n) * n);

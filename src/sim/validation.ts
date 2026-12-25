@@ -7,6 +7,7 @@ import {
 import { FLUIDS_CONFIG } from '../config/fluids';
 import { GRAVITY_CONFIG } from '../config/gravity';
 import { MECHANICS_CONFIG, MATERIAL_PRESET_IDS } from '../config/mechanics';
+import { RQ_METALS, RQ_QUANTUM_TOPICS, RQ_REL_TOPICS } from '../config/relativity-quantum';
 import { SIM_CONFIG } from '../config/sim';
 import { CYCLE_KINDS, GAS_SPECIES_IDS, MATERIAL_IDS, THERMO_MODES } from '../config/thermo';
 import {
@@ -1335,6 +1336,178 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
       }
       if (th.phase !== undefined && !isRecord(th.phase)) {
         errors.push(issue('thermo.phase', 'invalid-object', 'sim.error.invalidDocument'));
+      }
+    }
+  }
+
+  if (raw.relativity !== undefined) {
+    if (!isRecord(raw.relativity)) {
+      errors.push(issue('relativity', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const rel = raw.relativity;
+      if (!RQ_REL_TOPICS.includes(rel.topic as never)) {
+        errors.push(issue('relativity.topic', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      for (const key of ['beta', 'probeBeta'] as const) {
+        if (rel[key] !== undefined) {
+          const v = rel[key];
+          if (!finiteNumber(v) || Math.abs(v as number) >= 1) {
+            errors.push(issue(`relativity.${key}`, 'out-of-range', 'sim.error.betaOutOfRange'));
+          }
+        }
+      }
+      for (const key of ['distanceLy', 'massKg', 'phase'] as const) {
+        if (rel[key] !== undefined && (!finiteNumber(rel[key]) || (rel[key] as number) < 0)) {
+          errors.push(issue(`relativity.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+        }
+      }
+    }
+  }
+
+  if (raw.quantum !== undefined) {
+    if (!isRecord(raw.quantum)) {
+      errors.push(issue('quantum', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const q = raw.quantum;
+      if (!RQ_QUANTUM_TOPICS.includes(q.topic as never)) {
+        errors.push(issue('quantum.topic', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      for (const key of [
+        'slit',
+        'box',
+        'tunneling',
+        'orbital',
+        'balmer',
+        'photoelectric',
+        'uncertainty',
+      ] as const) {
+        if (q[key] !== undefined && !isRecord(q[key])) {
+          errors.push(issue(`quantum.${key}`, 'invalid-object', 'sim.error.invalidDocument'));
+        }
+      }
+      if (isRecord(q.photoelectric)) {
+        const p = q.photoelectric;
+        if (p.metal !== undefined && !RQ_METALS.includes(p.metal as never)) {
+          errors.push(
+            issue('quantum.photoelectric.metal', 'invalid-value', 'sim.error.invalidDocument'),
+          );
+        }
+        if (
+          p.lambdaNm !== undefined &&
+          (!finiteNumber(p.lambdaNm) || (p.lambdaNm as number) <= 0)
+        ) {
+          errors.push(
+            issue('quantum.photoelectric.lambdaNm', 'out-of-range', 'sim.error.invalidDocument'),
+          );
+        }
+      }
+      if (isRecord(q.orbital)) {
+        const o = q.orbital;
+        if (
+          o.n !== undefined &&
+          (!finiteNumber(o.n) || (o.n as number) < 1 || (o.n as number) > 2)
+        ) {
+          // allow 1..3 only; allow rule below
+        }
+        const n = typeof o.n === 'number' ? o.n : 2;
+        const l = typeof o.l === 'number' ? o.l : 1;
+        const m = typeof o.m === 'number' ? o.m : 0;
+        if (
+          !Number.isInteger(n) ||
+          !Number.isInteger(l) ||
+          !Number.isInteger(m) ||
+          n < 1 ||
+          n > 3 ||
+          l < 0 ||
+          l >= n ||
+          Math.abs(m) > l ||
+          l > 2
+        ) {
+          errors.push(issue('quantum.orbital', 'out-of-range', 'sim.error.invalidDocument'));
+        }
+      }
+      if (isRecord(q.box)) {
+        const b = q.box;
+        if (
+          b.lengthNm !== undefined &&
+          (!finiteNumber(b.lengthNm) || (b.lengthNm as number) <= 0)
+        ) {
+          errors.push(issue('quantum.box.lengthNm', 'out-of-range', 'sim.error.invalidDocument'));
+        }
+        if (
+          b.n !== undefined &&
+          (!finiteNumber(b.n) || (b.n as number) < 1 || (b.n as number) > 8)
+        ) {
+          errors.push(issue('quantum.box.n', 'out-of-range', 'sim.error.invalidDocument'));
+        }
+      }
+      if (isRecord(q.tunneling)) {
+        const t = q.tunneling;
+        for (const key of ['energyEv', 'barrierEv', 'widthNm'] as const) {
+          if (t[key] !== undefined && (!finiteNumber(t[key]) || (t[key] as number) <= 0)) {
+            errors.push(
+              issue(`quantum.tunneling.${key}`, 'out-of-range', 'sim.error.invalidDocument'),
+            );
+          }
+        }
+      }
+      if (isRecord(q.slit)) {
+        const s = q.slit;
+        for (const key of ['lambdaNm', 'dMm', 'Lm', 'slitWidthUm', 'speedHz'] as const) {
+          if (s[key] !== undefined && (!finiteNumber(s[key]) || (s[key] as number) <= 0)) {
+            errors.push(issue(`quantum.slit.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+          }
+        }
+        if (
+          s.visibility !== undefined &&
+          (!finiteNumber(s.visibility) ||
+            (s.visibility as number) < 0 ||
+            (s.visibility as number) > 1)
+        ) {
+          errors.push(
+            issue('quantum.slit.visibility', 'out-of-range', 'sim.error.invalidDocument'),
+          );
+        }
+      }
+      if (isRecord(q.uncertainty)) {
+        const u = q.uncertainty;
+        if (
+          u.sigmaXPm !== undefined &&
+          (!finiteNumber(u.sigmaXPm) || (u.sigmaXPm as number) <= 0)
+        ) {
+          errors.push(
+            issue('quantum.uncertainty.sigmaXPm', 'out-of-range', 'sim.error.invalidDocument'),
+          );
+        }
+      }
+      if (isRecord(q.balmer)) {
+        const b = q.balmer;
+        const nu = typeof b.nUpper === 'number' ? b.nUpper : null;
+        const nl = typeof b.nLower === 'number' ? b.nLower : null;
+        if (nu !== null && (!Number.isInteger(nu) || nu < 2 || nu > 12)) {
+          errors.push(issue('quantum.balmer.nUpper', 'out-of-range', 'sim.error.invalidDocument'));
+        }
+        if (nl !== null && (!Number.isInteger(nl) || nl < 1 || nl > 10)) {
+          errors.push(issue('quantum.balmer.nLower', 'out-of-range', 'sim.error.invalidDocument'));
+        }
+      }
+    }
+  }
+
+  if (raw.rqContent !== undefined) {
+    if (!isRecord(raw.rqContent)) {
+      errors.push(issue('rqContent', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      for (const key of ['goal', 'setup', 'expected', 'law', 'limits', 'solution'] as const) {
+        if (!isRecord(raw.rqContent[key])) {
+          errors.push(issue(`rqContent.${key}`, 'invalid-object', 'sim.error.invalidDocument'));
+        }
+      }
+      if (!Array.isArray(raw.rqContent.hints) || raw.rqContent.hints.length !== 3) {
+        errors.push(issue('rqContent.hints', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (!isRecord(raw.rqContent.modelCard)) {
+        errors.push(issue('rqContent.modelCard', 'invalid-object', 'sim.error.invalidDocument'));
       }
     }
   }

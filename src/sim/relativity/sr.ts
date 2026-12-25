@@ -111,6 +111,80 @@ export function aberrationCosTheta(cosTheta: number, beta: number): number {
   return Math.max(-1, Math.min(1, (cosTheta - b) / (1 - b * cosTheta)));
 }
 
+export function transverseDopplerFactor(beta: number): number {
+  return 1 / gammaFromBeta(beta);
+}
+export function kineticEnergyLowSpeedCheck(
+  massKg: number,
+  beta: number,
+): {
+  readonly relativisticJ: number;
+  readonly newtonianJ: number;
+  readonly ratio: number;
+} {
+  const relativisticJ = momentumEnergy(massKg, beta).kineticEnergyJ;
+  const newtonianJ = 0.5 * massKg * (beta * c) ** 2;
+  return { relativisticJ, newtonianJ, ratio: relativisticJ / newtonianJ };
+}
+export function velocityAddScaled(uBeta: number, vBeta: number): number {
+  const w = velocityAdd(uBeta * c, vBeta * c);
+  return w / c;
+}
+export function dopplerWavelengthNm(restNm: number, beta: number, approaching: boolean): number {
+  return restNm / dopplerFactor(beta, approaching);
+}
+
+/** Smooth-turnaround profile g(x) on x in [0,1] (unit-less sign * speed fraction). */
+export function smoothTurnProfile(x: number, turnFraction: number): number {
+  const d = Math.max(1e-9, Math.min(0.25, turnFraction));
+  if (x <= 0.5 - d) return 1;
+  if (x >= 0.5 + d) return -1;
+  const u = (x - (0.5 - d)) / (2 * d);
+  return Math.cos(Math.PI * u);
+}
+
+/**
+ * Finite-acceleration twin journey: symmetric smooth turnaround of lab-time
+ * half-width turnFraction around the midpoint. Cruise speed is scaled so the
+ * total path is 2*starLy; trapezoidal integration of dtau = dt*sqrt(1-beta^2).
+ */
+export function smoothTwinJourney(
+  starLy: number = RQ_CONFIG.relativity.twinStarLy,
+  beta: number = RQ_CONFIG.relativity.twinBeta,
+  turnFraction: number = RQ_CONFIG.relativity.smoothTurnFraction,
+  steps: number = RQ_CONFIG.relativity.smoothSteps,
+): {
+  readonly labYears: number;
+  readonly travelerYears: number;
+  readonly steps: number;
+  readonly turnFraction: number;
+} {
+  const b = Math.max(0, Math.min(RQ_CONFIG.relativity.maxBeta, beta));
+  const d = Math.max(1e-9, Math.min(0.25, turnFraction));
+  const n = Math.max(10, Math.round(steps));
+  let legIntegral = 0;
+  let speedIntegral = 0;
+  // integrate over first half [0, 0.5] (symmetric)
+  for (let i = 0; i < n; i += 1) {
+    const x0 = (0.5 * i) / n;
+    const x1 = (0.5 * (i + 1)) / n;
+    const xm = (x0 + x1) / 2;
+    const g = smoothTurnProfile(xm, d);
+    const h = x1 - x0;
+    legIntegral += g * h;
+    speedIntegral += Math.sqrt(Math.max(0, 1 - b * b * g * g)) * h;
+  }
+  // each leg distance = starLy = b*c * A * T_half where T_half = T/2
+  // total displacement fraction legIntegral measured over x in [0,0.5] of total T:
+  // distance = b * c * T * legIntegral => T = starLy / (b*c*legIntegral)
+  const labYears = b > 0 ? starLy / (b * c * legIntegral) / c : Number.POSITIVE_INFINITY;
+  // Convert: starLy is in light-years, c in ly/year = 1 => T(years) = starLy/(b*legIntegral)
+  const labYearsLy = b > 0 ? starLy / (b * legIntegral) : 0;
+  const travelerYears = 2 * labYearsLy * speedIntegral;
+  void labYears;
+  return { labYears: labYearsLy, travelerYears, steps: n, turnFraction: d };
+}
+
 export interface TwinJourney {
   readonly starLy: number;
   readonly beta: number;
@@ -127,8 +201,8 @@ export interface TwinJourney {
 }
 
 export function twinJourney(
-  starLy = RQ_CONFIG.relativity.twinStarLy,
-  beta = RQ_CONFIG.relativity.twinBeta,
+  starLy: number = RQ_CONFIG.relativity.twinStarLy,
+  beta: number = RQ_CONFIG.relativity.twinBeta,
 ): TwinJourney {
   const gamma = gammaFromBeta(beta);
   const outboundLab = starLy / beta;

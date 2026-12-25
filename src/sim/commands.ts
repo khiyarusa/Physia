@@ -1,4 +1,5 @@
 import { MECHANICS_CONFIG } from '../config/mechanics';
+import { RQ_CONFIG, RQ_METALS, type RQMetal } from '../config/relativity-quantum';
 import { SIM_CONFIG } from '../config/sim';
 import {
   CYCLE_KINDS,
@@ -200,6 +201,11 @@ export type SimCommand =
     }
   | {
       readonly type: 'thermoSetting';
+      readonly key: string;
+      readonly value: number | boolean | string;
+    }
+  | {
+      readonly type: 'rqSetting';
       readonly key: string;
       readonly value: number | boolean | string;
     }
@@ -1263,6 +1269,140 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
         return bad();
       }
       break;
+    }
+    case 'rqSetting': {
+      const key = command.key;
+      const val = command.value;
+      const num = typeof val === 'number' && Number.isFinite(val);
+      const bad = (): CommandOutcome => ({
+        ok: false,
+        doc: null,
+        error: {
+          path: 'rqSetting',
+          code: 'invalid-value',
+          messageKey: 'sim.error.commandFailed',
+        },
+      });
+      if (next.relativity) {
+        const rel = { ...next.relativity };
+        let nextRel = rel;
+        if (key === 'relBeta' && num) {
+          const b = Math.max(
+            -RQ_CONFIG.relativity.maxBeta,
+            Math.min(RQ_CONFIG.relativity.maxBeta, val as number),
+          );
+          nextRel = { ...nextRel, beta: b };
+        } else if (key === 'relProbeBeta' && num) {
+          const b = Math.max(
+            -RQ_CONFIG.relativity.maxBeta,
+            Math.min(RQ_CONFIG.relativity.maxBeta, val as number),
+          );
+          nextRel = { ...nextRel, probeBeta: b };
+        } else if (key === 'relDistanceLy' && num) {
+          nextRel = { ...nextRel, distanceLy: Math.max(0.1, Math.min(40, val as number)) };
+        } else if (key === 'relApproach') {
+          nextRel = { ...nextRel, approach: val === true };
+        } else if (key === 'relMassKg' && num) {
+          nextRel = { ...nextRel, massKg: Math.max(1e-31, Math.min(1000, val as number)) };
+        } else if (key === 'relSmoothTurn') {
+          nextRel = { ...nextRel, smoothTurnaround: val === true };
+        } else if (key === 'relPhase' && num) {
+          nextRel = { ...nextRel, phase: Math.max(0, Math.min(1, val as number)) };
+        } else {
+          return bad();
+        }
+        next.relativity = nextRel;
+        break;
+      }
+      if (next.quantum) {
+        const q = { ...next.quantum };
+        if (key.startsWith('slit')) {
+          const sl = { ...(q.slit ?? {}) };
+          if (key === 'slitLambdaNm' && num)
+            sl.lambdaNm = Math.max(300, Math.min(800, val as number));
+          else if (key === 'slitDmm' && num) sl.dMm = Math.max(0.02, Math.min(2, val as number));
+          else if (key === 'slitLm' && num) sl.Lm = Math.max(0.2, Math.min(4, val as number));
+          else if (key === 'slitWidthUm' && num)
+            sl.slitWidthUm = Math.max(2, Math.min(300, val as number));
+          else if (key === 'slitDetector') sl.detector = val === true;
+          else if (key === 'slitVisibility' && num)
+            sl.visibility = Math.max(0, Math.min(1, val as number));
+          else if (key === 'slitSpeedHz' && num)
+            sl.speedHz = Math.max(1, Math.min(2000, val as number));
+          else if (key === 'slitSeed' && num) sl.seed = Math.round(val as number);
+          else if (key === 'slitReset' || key === 'slitClear') {
+            // handled by solver
+          } else return bad();
+          next.quantum = { ...q, slit: sl };
+        } else if (key.startsWith('box')) {
+          const b = { ...(q.box ?? {}) };
+          if (key === 'boxLengthNm' && num) b.lengthNm = Math.max(0.3, Math.min(5, val as number));
+          else if (key === 'boxN' && num) b.n = Math.max(1, Math.min(8, Math.round(val as number)));
+          else if (key === 'boxSuperpose') b.superpose = val === true;
+          else if (key === 'boxPhase' && num)
+            b.phase = Math.max(0, Math.min(Math.PI * 2, val as number));
+          else return bad();
+          next.quantum = { ...q, box: b };
+        } else if (key.startsWith('tunnel')) {
+          const t = { ...(q.tunneling ?? {}) };
+          if (key === 'tunnelEnergyEv' && num)
+            t.energyEv = Math.max(0.1, Math.min(4, val as number));
+          else if (key === 'tunnelBarrierEv' && num)
+            t.barrierEv = Math.max(0.5, Math.min(6, val as number));
+          else if (key === 'tunnelWidthNm' && num)
+            t.widthNm = Math.max(0.05, Math.min(2, val as number));
+          else return bad();
+          next.quantum = { ...q, tunneling: t };
+        } else if (key.startsWith('orbital')) {
+          const o = { ...(q.orbital ?? {}) };
+          if (key === 'orbitalState' && typeof val === 'string') {
+            const [nS, lS, mS] = val.split(':');
+            const n = Number(nS);
+            const l = Number(lS);
+            const m = Number(mS);
+            if (
+              ![n, l, m].every(Number.isInteger) ||
+              n < 1 ||
+              n > 3 ||
+              l < 0 ||
+              l >= n ||
+              Math.abs(m) > l
+            )
+              return bad();
+            next.quantum = { ...q, orbital: { ...o, n, l, m } };
+            break;
+          } else if (key === 'orbitalSeed' && num) o.seed = Math.round(val as number);
+          else return bad();
+          next.quantum = { ...q, orbital: o };
+        } else if (key.startsWith('photo')) {
+          const ph = { ...(q.photoelectric ?? {}) };
+          if (key === 'photoMetal' && typeof val === 'string') {
+            if (!RQ_METALS.includes(val as RQMetal)) return bad();
+            ph.metal = val as RQMetal;
+          } else if (key === 'photoLambdaNm' && num)
+            ph.lambdaNm = Math.max(150, Math.min(700, val as number));
+          else if (key === 'photoIntensity' && num)
+            ph.intensity = Math.max(0, Math.min(1, val as number));
+          else return bad();
+          next.quantum = { ...q, photoelectric: ph };
+        } else if (key === 'uncSigmaXPm' && num) {
+          const u = { ...(q.uncertainty ?? {}) };
+          u.sigmaXPm = Math.max(20, Math.min(2000, val as number));
+          next.quantum = { ...q, uncertainty: u };
+        } else if (key.startsWith('balmer')) {
+          const b = { ...(q.balmer ?? {}) };
+          if (key === 'balmerUpper' && num)
+            b.nUpper = Math.max(3, Math.min(12, Math.round(val as number)));
+          else if (key === 'balmerLower' && num)
+            b.nLower = Math.max(1, Math.min(2, Math.round(val as number)));
+          else return bad();
+          next.quantum = { ...q, balmer: b };
+        } else {
+          return bad();
+        }
+        break;
+      }
+      return bad();
     }
     case 'fluidDrop': {
       if (
