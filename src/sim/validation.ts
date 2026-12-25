@@ -668,7 +668,38 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
   } else {
     raw.probes.forEach((probe, index) => {
       const path = `probes[${index}]`;
-      if (!isRecord(probe) || typeof probe.id !== 'string' || typeof probe.entityId !== 'string') {
+      if (!isRecord(probe) || typeof probe.id !== 'string') {
+        errors.push(issue(path, 'invalid-probe', 'sim.error.invalidProbe'));
+        return;
+      }
+      // Stage 12 data-bus probe form: {id, targetId, quantity, ...}
+      if (typeof probe.quantity === 'string' && typeof probe.targetId === 'string') {
+        if (!probe.quantity) {
+          errors.push(issue(`${path}.quantity`, 'invalid-quantity', 'sim.error.probeQuantity'));
+          return;
+        }
+        if (
+          probe.uncertainty !== undefined &&
+          (!finiteNumber(probe.uncertainty) || (probe.uncertainty as number) < 0)
+        ) {
+          errors.push(issue(`${path}.uncertainty`, 'out-of-range', 'sim.error.invalidProbe'));
+          return;
+        }
+        probes.push({
+          id: probe.id,
+          entityId: typeof probe.entityId === 'string' ? probe.entityId : probe.targetId,
+          quantities: Array.isArray(probe.quantities)
+            ? (probe.quantities.filter((q) => typeof q === 'string') as string[])
+            : [],
+          targetId: probe.targetId,
+          quantity: probe.quantity,
+          ...(typeof probe.label === 'string' ? { label: probe.label } : {}),
+          ...(typeof probe.colorToken === 'string' ? { colorToken: probe.colorToken } : {}),
+          ...(typeof probe.uncertainty === 'number' ? { uncertainty: probe.uncertainty } : {}),
+        });
+        return;
+      }
+      if (typeof probe.entityId !== 'string') {
         errors.push(issue(path, 'invalid-probe', 'sim.error.invalidProbe'));
         return;
       }
@@ -689,6 +720,24 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
       }
       probes.push(probe as unknown as ProbeIR);
     });
+  }
+
+  if (raw.dataGraph !== undefined) {
+    if (
+      !isRecord(raw.dataGraph) ||
+      (raw.dataGraph.dock !== 'bottom' && raw.dataGraph.dock !== 'side') ||
+      typeof raw.dataGraph.collapsed !== 'boolean' ||
+      (raw.dataGraph.xMode !== 'time' && raw.dataGraph.xMode !== 'xy')
+    ) {
+      errors.push(issue('dataGraph', 'invalid-object', 'sim.error.invalidDocument'));
+    }
+  }
+  if (raw.dataRecordings !== undefined) {
+    if (!Array.isArray(raw.dataRecordings)) {
+      errors.push(issue('dataRecordings', 'invalid-array', 'sim.error.invalidDocument'));
+    } else if (raw.dataRecordings.length > 64) {
+      errors.push(issue('dataRecordings', 'out-of-range', 'sim.error.invalidDocument'));
+    }
   }
 
   if (raw.gravity !== undefined) {

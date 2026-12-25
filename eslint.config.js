@@ -117,6 +117,7 @@ export default tseslint.config(
       'src/state/gallery.ts',
       'src/labs/mechanics/**/*.ts',
       'src/state/missions.ts',
+      'src/data/**/*.ts',
       'src/design/tokens.ts',
       'tests/**/*.{ts,tsx}',
       'vite.config.ts',

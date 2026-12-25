@@ -109,6 +109,11 @@ export interface ProbeIR {
   readonly id: string;
   readonly entityId: string;
   quantities: string[];
+  readonly targetId?: string;
+  readonly quantity?: string;
+  readonly label?: string;
+  readonly colorToken?: string;
+  readonly uncertainty?: number;
 }
 
 export interface EnvironmentIR {
@@ -754,6 +759,25 @@ export interface SceneMetaIR {
   };
 }
 
+export interface DataGraphLayoutIR {
+  readonly dock: 'bottom' | 'side';
+  readonly collapsed: boolean;
+  readonly xMode: 'time' | 'xy';
+  readonly xSeriesId?: string;
+  readonly ySeriesId?: string;
+  readonly logX?: boolean;
+  readonly logY?: boolean;
+}
+
+export interface DataRecordingRefIR {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly sceneHash: string;
+  readonly samplePeriodSec: number;
+  readonly seriesCount: number;
+  readonly checksum: string;
+}
+
 export interface SceneDocument {
   readonly schemaVersion: 1 | 2;
   readonly id: string;
@@ -764,6 +788,8 @@ export interface SceneDocument {
   entities: EntityIR[];
   constraints: ConstraintIR[];
   probes: ProbeIR[];
+  dataGraph?: DataGraphLayoutIR;
+  dataRecordings?: DataRecordingRefIR[];
   camera: CameraIR;
   lab: string;
   gravity?: GravityEnvIR;
