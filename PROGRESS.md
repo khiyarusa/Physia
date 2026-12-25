@@ -1604,7 +1604,7 @@ No stage-10 claims are made in README/labs; the app still has no Relativity/Quan
 
 ### WIP commit (pushed before stage completion)
 
-- `WIP` — stage 10 foundation:
+- `a5b00c1` — stage 10 foundation:
   - `src/config/relativity-quantum.ts`: typed CODATA constants/config (relativity limits,
     twin/light-clock parameters, quantum double-slit/box/tunneling/hydrogen/photoelectric/
     uncertainty tables, tier cloud counts, planned content file list, benchmark limits).
