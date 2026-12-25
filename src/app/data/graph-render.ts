@@ -1,5 +1,5 @@
 import { DATA_CONFIG } from '../../config/data';
-import { decimateMinMax, niceTicks, type FitResult } from '../../data/analysis';
+import { niceTicks, type FitResult } from '../../data/analysis';
 import { logTicks, scaleAxis } from '../../data/graph-view';
 import type { SeriesData } from '../../data/recorder';
 
@@ -60,10 +60,11 @@ export function plotLayout(
   const padL = 58;
   const padR = padRight;
   const padT = 14;
-  const padB = 32;
+  const residualH = residuals ? 36 : 0;
+  const padB = residuals ? 58 : 32;
   const plotW = Math.max(10, width - padL - padR);
-  const plotH = Math.max(10, height - padT - padB - (residuals ? 54 : 0));
-  return { padL, padR, padT, padB, plotW, plotH, residualH: residuals ? 50 : 0 };
+  const plotH = Math.max(10, height - padT - padB);
+  return { padL, padR, padT, padB, plotW, plotH, residualH };
 }
 
 function getPalette(colorBlind: boolean): readonly string[] {
@@ -80,6 +81,392 @@ function seriesDash(index: number): readonly number[] {
   return DATA_CONFIG.graph.dashPatterns[index % DATA_CONFIG.graph.dashPatterns.length]!;
 }
 
+interface SeriesDomain {
+  readonly xMin: number;
+  readonly xMax: number;
+  readonly yMin: number;
+  readonly yMax: number;
+  readonly clippedX: number;
+  readonly clippedY: number;
+}
+
+const seriesDomainCache = new WeakMap<
+  Float64Array,
+  WeakMap<Float64Array, Map<string, SeriesDomain>>
+>();
+
+function cachedSeriesDomain(series: SeriesData, logX: boolean, logY: boolean): SeriesDomain {
+  let byV = seriesDomainCache.get(series.t);
+  if (!byV) {
+    byV = new WeakMap();
+    seriesDomainCache.set(series.t, byV);
+  }
+  let map = byV.get(series.v);
+  if (!map) {
+    map = new Map();
+    byV.set(series.v, map);
+  }
+  const key = `${logX ? 1 : 0}:${logY ? 1 : 0}`;
+  const hit = map.get(key);
+  if (hit) return hit;
+  let xMin = Infinity;
+  let xMax = -Infinity;
+  let yMin = Infinity;
+  let yMax = -Infinity;
+  let clippedX = 0;
+  let clippedY = 0;
+  const n = Math.min(series.t.length, series.v.length);
+  for (let i = 0; i < n; i += 1) {
+    const x = series.t[i]!;
+    const y = series.v[i]!;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    if (logX && x <= 0) clippedX += 1;
+    else {
+      if (x < xMin) xMin = x;
+      if (x > xMax) xMax = x;
+    }
+    if (logY && y <= 0) clippedY += 1;
+    else {
+      if (y < yMin) yMin = y;
+      if (y > yMax) yMax = y;
+    }
+  }
+  const result: SeriesDomain = { xMin, xMax, yMin, yMax, clippedX, clippedY };
+  map.set(key, result);
+  return result;
+}
+
+interface RasterBucket {
+  readonly x: number;
+  readonly minY: number;
+  readonly maxY: number;
+  readonly mid: number;
+  readonly breakBefore: boolean;
+}
+
+const bucketCache = new WeakMap<Float64Array, WeakMap<Float64Array, Map<string, RasterBucket[]>>>();
+
+interface RasterScratch {
+  readonly canvas: HTMLCanvasElement;
+  readonly ctx: CanvasRenderingContext2D;
+  readonly image: ImageData;
+  readonly buf: Uint32Array;
+  readonly width: number;
+  readonly height: number;
+}
+
+let rasterScratch: RasterScratch | null = null;
+
+interface RasterStampEntry {
+  readonly series: SeriesData;
+  readonly t: Float64Array;
+  readonly v: Float64Array;
+  readonly tLen: number;
+  readonly vLen: number;
+  readonly min: number;
+  readonly max: number;
+  readonly log: boolean;
+  readonly color: string;
+  readonly dash: readonly number[];
+}
+
+interface RasterStamp {
+  readonly width: number;
+  readonly height: number;
+  readonly scale: number;
+  readonly xMin: number;
+  readonly xMax: number;
+  readonly logX: boolean;
+  readonly logY: boolean;
+  readonly padL: number;
+  readonly padT: number;
+  readonly plotW: number;
+  readonly plotH: number;
+  readonly entries: readonly RasterStampEntry[];
+}
+
+let lastRasterStamp: RasterStamp | null = null;
+
+function sameRasterStamp(a: RasterStamp | null, b: RasterStamp): boolean {
+  if (!a) return false;
+  if (
+    a.width !== b.width ||
+    a.height !== b.height ||
+    a.scale !== b.scale ||
+    a.xMin !== b.xMin ||
+    a.xMax !== b.xMax ||
+    a.logX !== b.logX ||
+    a.logY !== b.logY ||
+    a.padL !== b.padL ||
+    a.padT !== b.padT ||
+    a.plotW !== b.plotW ||
+    a.plotH !== b.plotH ||
+    a.entries.length !== b.entries.length
+  ) {
+    return false;
+  }
+  for (let i = 0; i < a.entries.length; i += 1) {
+    const x = a.entries[i]!;
+    const y = b.entries[i]!;
+    if (
+      x.series !== y.series ||
+      x.t !== y.t ||
+      x.v !== y.v ||
+      x.tLen !== y.tLen ||
+      x.vLen !== y.vLen ||
+      x.min !== y.min ||
+      x.max !== y.max ||
+      x.log !== y.log ||
+      x.color !== y.color ||
+      x.dash !== y.dash
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function getRasterScratch(width: number, height: number): RasterScratch | null {
+  if (typeof document === 'undefined' || width <= 0 || height <= 0) return null;
+  if (rasterScratch && rasterScratch.width === width && rasterScratch.height === height) {
+    return rasterScratch;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const image = ctx.createImageData(width, height);
+  rasterScratch = {
+    canvas,
+    ctx,
+    image,
+    buf: new Uint32Array(image.data.buffer),
+    width,
+    height,
+  };
+  return rasterScratch;
+}
+
+function colorToUint32(color: string): number | null {
+  const hex = color.trim();
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (m) {
+    const value = parseInt(m[1]!, 16);
+    const r = (value >> 16) & 0xff;
+    const g = (value >> 8) & 0xff;
+    const b = value & 0xff;
+    return (0xff << 24) | (b << 16) | (g << 8) | r;
+  }
+  const short = /^#([0-9a-f]{3})$/i.exec(hex);
+  if (short) {
+    const v = short[1]!;
+    const r = parseInt(v[0]! + v[0]!, 16);
+    const g = parseInt(v[1]! + v[1]!, 16);
+    const b = parseInt(v[2]! + v[2]!, 16);
+    return (0xff << 24) | (b << 16) | (g << 8) | r;
+  }
+  return null;
+}
+
+function rasterStrokeSeries(
+  scratch: RasterScratch,
+  scale: number,
+  series: SeriesData,
+  xMin: number,
+  xMax: number,
+  logX: boolean,
+  logY: boolean,
+  yMin: number,
+  yMax: number,
+  yLog: boolean,
+  padL: number,
+  padT: number,
+  plotW: number,
+  plotH: number,
+  color: string,
+  dash: readonly number[],
+): void {
+  const packed = colorToUint32(color);
+  if (packed === null) return;
+  const { buf, width, height } = scratch;
+  const padLDev = Math.round(padL * scale);
+  const padTDev = Math.round(padT * scale);
+  const plotWDev = Math.max(1, Math.round(plotW * scale));
+  const plotHDev = Math.max(1, Math.round(plotH * scale));
+  const left = padLDev;
+  const right = Math.min(width - 1, padLDev + plotWDev - 1);
+  const top = padTDev;
+  const bottom = Math.min(height - 1, padTDev + plotHDev - 1);
+  if (right < left || bottom < top) return;
+  const lineWidth = scale <= 1 ? 2 : Math.max(2, Math.round(1.5 * scale));
+  let dashMask: Uint8Array | null = null;
+  if (dash.length > 0) {
+    dashMask = new Uint8Array(width);
+    let pos = 0;
+    let idx = 0;
+    let on = true;
+    const pattern = dash.map((d) => Math.max(1, Math.round(d * scale)));
+    for (let x = left; x <= right; x += 1) {
+      dashMask[x] = on ? 1 : 0;
+      pos += 1;
+      if (pos >= (pattern[idx] ?? 1)) {
+        pos = 0;
+        idx = (idx + 1) % pattern.length;
+        on = idx % 2 === 0;
+      }
+    }
+  }
+  const setPixel = (x: number, y: number) => {
+    if (x < left || x > right || y < top || y > bottom) return;
+    if (dashMask && dashMask[x] === 0) return;
+    buf[y * width + x] = packed;
+  };
+  const drawVLine = (x: number, y0: number, y1: number) => {
+    if (dashMask && dashMask[x] === 0) return;
+    const a = Math.max(top, Math.min(y0, y1));
+    const b = Math.min(bottom, Math.max(y0, y1));
+    for (let k = 0; k < lineWidth; k += 1) {
+      const xx = x + k;
+      if (xx > right) break;
+      if (dashMask && dashMask[xx] === 0) continue;
+      let row = a * width + xx;
+      for (let y = a; y <= b; y += 1) {
+        buf[row] = packed;
+        row += width;
+      }
+    }
+  };
+  const drawLine = (x0: number, y0: number, x1: number, y1: number) => {
+    let x = x0;
+    let y = y0;
+    const dx = Math.abs(x1 - x0);
+    const dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    let guard = dx + dy + 2;
+    for (;;) {
+      setPixel(x, y);
+      if (x === x1 && y === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) {
+        err -= dy;
+        x += sx;
+      }
+      if (e2 < dx) {
+        err += dx;
+        y += sy;
+      }
+      guard -= 1;
+      if (guard <= 0) break;
+    }
+  };
+
+  const key = `${xMin}|${xMax}|${logX ? 1 : 0}|${yMin}|${yMax}|${yLog ? 1 : 0}|${plotWDev}|${plotHDev}|${padLDev}|${padTDev}`;
+  let byV = bucketCache.get(series.t);
+  if (!byV) {
+    byV = new WeakMap();
+    bucketCache.set(series.t, byV);
+  }
+  let map = byV.get(series.v);
+  if (!map) {
+    map = new Map();
+    byV.set(series.v, map);
+  }
+  let buckets = map.get(key);
+  if (!buckets) {
+    const list: RasterBucket[] = [];
+    const n = Math.min(series.t.length, series.v.length);
+    const linearXSpan = xMax - xMin;
+    const invLinearX = linearXSpan > 0 ? 1 / linearXSpan : 0;
+    const logXMin = Math.log10(Math.max(xMin, 1e-300));
+    const logXSpan = Math.max(1e-12, Math.log10(Math.max(xMax, 1e-300)) - logXMin);
+    const invLogX = 1 / logXSpan;
+    const linearYSpan = yMax - yMin;
+    const invLinearY = linearYSpan > 0 ? 1 / linearYSpan : 0;
+    const logYMin = Math.log10(Math.max(yMin, 1e-300));
+    const logYSpan = Math.max(1e-12, Math.log10(Math.max(yMax, 1e-300)) - logYMin);
+    const invLogY = 1 / logYSpan;
+    const maxStep = Math.max(series.effectivePeriod, series.samplePeriod) * 2.5 + 1e-9;
+    let lastT = Number.NaN;
+    let curX = -1;
+    let curMin = 0;
+    let curMax = 0;
+    let pendingBreak = true;
+    const flush = () => {
+      if (curX < 0) return;
+      list.push({
+        x: curX,
+        minY: curMin,
+        maxY: curMax,
+        mid: (curMin + curMax) / 2,
+        breakBefore: pendingBreak,
+      });
+      pendingBreak = false;
+      curX = -1;
+    };
+    for (let i = 0; i < n; i += 1) {
+      const t = series.t[i]!;
+      const v = series.v[i]!;
+      const valid =
+        Number.isFinite(t) && Number.isFinite(v) && (!logX || t > 0) && (!logY || v > 0);
+      if (!valid) {
+        flush();
+        pendingBreak = true;
+        lastT = Number.NaN;
+        continue;
+      }
+      const xf = logX ? (Math.log10(t) - logXMin) * invLogX : (t - xMin) * invLinearX;
+      if (xf < 0 || xf > 1) {
+        flush();
+        pendingBreak = true;
+        lastT = t;
+        continue;
+      }
+      const yf = logY ? (Math.log10(v) - logYMin) * invLogY : (v - yMin) * invLinearY;
+      const xDev = left + Math.round(xf * plotWDev);
+      const yDev = top + Math.round((1 - yf) * plotHDev);
+      const gapJump = Number.isFinite(lastT) && t - lastT > maxStep;
+      if (gapJump) {
+        flush();
+        pendingBreak = true;
+      }
+      if (xDev !== curX) {
+        flush();
+        curX = xDev;
+        curMin = yDev;
+        curMax = yDev;
+      } else {
+        if (yDev < curMin) curMin = yDev;
+        if (yDev > curMax) curMax = yDev;
+      }
+      lastT = t;
+    }
+    flush();
+    buckets = list;
+    map.set(key, buckets);
+  }
+
+  const spikeThreshold = Math.max(
+    6,
+    Math.round(plotHDev * DATA_CONFIG.graph.spikeEnvelopeFraction),
+  );
+  let prevX: number | null = null;
+  let prevY = 0;
+  for (const bucket of buckets) {
+    if (bucket.breakBefore) prevX = null;
+    if (bucket.maxY - bucket.minY >= spikeThreshold) {
+      drawVLine(bucket.x, bucket.minY, bucket.maxY);
+    } else {
+      drawVLine(bucket.x, bucket.mid, bucket.mid);
+    }
+    if (prevX !== null) drawLine(prevX, prevY, bucket.x, bucket.mid);
+    prevX = bucket.x;
+    prevY = bucket.mid;
+  }
+}
+
 function unitKey(s: SeriesData): string {
   return `${s.unit}|${s.dimension.join(',')}`;
 }
@@ -92,63 +479,6 @@ interface AxisGroup {
   max: number;
   clipped: number;
   log: boolean;
-}
-
-function domainForGroup(
-  group: AxisGroup,
-  seriesList: readonly SeriesData[],
-  xyMode: boolean,
-  xSeriesId: string | null,
-  log: boolean,
-  logX: boolean,
-): { min: number; max: number; clipped: number; clippedX: number } {
-  const xSeries = xyMode && xSeriesId ? (seriesList.find((s) => s.id === xSeriesId) ?? null) : null;
-  let min = Infinity;
-  let max = -Infinity;
-  let clipped = 0;
-  let clippedX = 0;
-  for (const s of group.series) {
-    const nextra = group.series.length > 1 ? 1 : 0;
-    void nextra;
-    const n = Math.min(s.t.length, s.v.length);
-    for (let i = 0; i < n; i += 1) {
-      const xv = xyMode ? (xSeries ? (xSeries.v[i] ?? Number.NaN) : s.t[i]!) : s.t[i]!;
-      const yv = s.v[i]!;
-      if (!Number.isFinite(yv) || !Number.isFinite(xv)) continue;
-      if (log && yv <= 0) {
-        clipped += 1;
-        continue;
-      }
-      if (logX && xv <= 0) {
-        clippedX += 1;
-        continue;
-      }
-      if (yv < min) min = yv;
-      if (yv > max) max = yv;
-    }
-  }
-  if (!Number.isFinite(min) || !Number.isFinite(max)) {
-    min = log ? 0.1 : 0;
-    max = log ? 10 : 1;
-  }
-  if (max === min) {
-    if (log) {
-      min = Math.max(min * 0.8, min / 1.2);
-      max = max * 1.2;
-    } else {
-      const pad = Math.abs(min) * 0.1 || 1;
-      min -= pad;
-      max += pad;
-    }
-  } else if (log) {
-    min = Math.max(min * 0.92, min / 1.08);
-    max = max * 1.08;
-  } else {
-    const pad = (max - min) * DATA_CONFIG.graph.axisPadFraction;
-    min -= pad;
-    max += pad;
-  }
-  return { min, max, clipped, clippedX };
 }
 
 function buildSegments(
@@ -255,43 +585,6 @@ export interface PlotRenderResult {
   readonly plottedSeriesIds: readonly string[];
 }
 
-function autoXDomain(
-  seriesList: readonly SeriesData[],
-  xyMode: boolean,
-  xSeries: SeriesData | null,
-  logX: boolean,
-  clippedX: number,
-): { min: number; max: number; clippedX: number } {
-  let min = Infinity;
-  let max = -Infinity;
-  let clipped = clippedX;
-  const xs = xyMode && xSeries ? xSeries.v : null;
-  for (const s of seriesList) {
-    const source = xs ?? s.t;
-    const n = Math.min(source.length, s.v.length);
-    for (let i = 0; i < n; i += 1) {
-      const x = source[i]!;
-      if (!Number.isFinite(x) || !Number.isFinite(s.v[i]!)) continue;
-      if (logX && x <= 0) {
-        clipped += 1;
-        continue;
-      }
-      if (x < min) min = x;
-      if (x > max) max = x;
-    }
-  }
-  if (!Number.isFinite(min) || !Number.isFinite(max)) {
-    return { min: 0, max: 1, clippedX: clipped };
-  }
-  if (min === max) {
-    if (logX) return { min: min * 0.9, max: max * 1.1, clippedX: clipped };
-    return { min: min - 1, max: max + 1, clippedX: clipped };
-  }
-  if (logX) return { min: min * 0.95, max: max * 1.05, clippedX: clipped };
-  const pad = (max - min) * DATA_CONFIG.graph.axisPadFraction;
-  return { min: min - pad, max: max + pad, clippedX: clipped };
-}
-
 export function renderPlot(ctx: CanvasRenderingContext2D, options: PlotOptions): PlotRenderResult {
   const { width, height, colors } = options;
   const layout = plotLayout(width, height, options.showResiduals, options.dualAxis ? 46 : 16);
@@ -335,38 +628,94 @@ export function renderPlot(ctx: CanvasRenderingContext2D, options: PlotOptions):
 
   let clippedX = 0;
   let clippedY = 0;
-  if (selectedGroup) {
-    const dom = domainForGroup(
-      selectedGroup,
-      options.series,
-      xyMode,
-      options.xSeriesId,
-      options.logY,
-      options.logX,
-    );
-    selectedGroup.min = options.selectedAxisRange ? options.selectedAxisRange[0] : dom.min;
-    selectedGroup.max = options.selectedAxisRange ? options.selectedAxisRange[1] : dom.max;
-    clippedY += dom.clipped;
-    clippedX += dom.clippedX;
+  let xMin = Infinity;
+  let xMax = -Infinity;
+  const xSource = xyMode && xSeries ? xSeries.v : null;
+  const scanGroup = (group: AxisGroup, isPrimary: boolean) => {
+    let mn = Infinity;
+    let mx = -Infinity;
+    let clipped = 0;
+    for (const s of group.series) {
+      if (!xyMode) {
+        const dom = cachedSeriesDomain(s, options.logX, options.logY);
+        if (Number.isFinite(dom.xMin) && dom.xMin < xMin) xMin = dom.xMin;
+        if (Number.isFinite(dom.xMax) && dom.xMax > xMax) xMax = dom.xMax;
+        if (Number.isFinite(dom.yMin) && dom.yMin < mn) mn = dom.yMin;
+        if (Number.isFinite(dom.yMax) && dom.yMax > mx) mx = dom.yMax;
+        clippedX += dom.clippedX;
+        clipped += dom.clippedY;
+        continue;
+      }
+      const n = Math.min(s.t.length, s.v.length);
+      for (let i = 0; i < n; i += 1) {
+        const yv = s.v[i]!;
+        const xv = xSource ? (xSource[i] ?? Number.NaN) : s.t[i]!;
+        if (!Number.isFinite(yv) || !Number.isFinite(xv)) continue;
+        if (options.logX && xv <= 0) {
+          clippedX += 1;
+        } else if (!xSource || s === group.series[0]) {
+          if (xv < xMin) xMin = xv;
+          if (xv > xMax) xMax = xv;
+        }
+        if (options.logY && yv <= 0) {
+          clipped += 1;
+          continue;
+        }
+        if (yv < mn) mn = yv;
+        if (yv > mx) mx = yv;
+      }
+    }
+    if (!Number.isFinite(mn) || !Number.isFinite(mx)) {
+      mn = options.logY ? 0.1 : 0;
+      mx = options.logY ? 10 : 1;
+    }
+    if (mx === mn) {
+      if (options.logY) {
+        mn = Math.max(mn * 0.8, mn / 1.2);
+        mx = mx * 1.2;
+      } else {
+        const pad = Math.abs(mn) * 0.1 || 1;
+        mn -= pad;
+        mx += pad;
+      }
+    } else if (options.logY) {
+      mn = Math.max(mn * 0.92, mn / 1.08);
+      mx = mx * 1.08;
+    } else {
+      const pad = (mx - mn) * DATA_CONFIG.graph.axisPadFraction;
+      mn -= pad;
+      mx += pad;
+    }
+    group.min = isPrimary && options.selectedAxisRange ? options.selectedAxisRange[0] : mn;
+    group.max = isPrimary && options.selectedAxisRange ? options.selectedAxisRange[1] : mx;
+    clippedY += clipped;
+  };
+  if (selectedGroup) scanGroup(selectedGroup, true);
+  if (secondaryGroup) scanGroup(secondaryGroup, false);
+  let autoXMin: number;
+  let autoXMax: number;
+  if (!Number.isFinite(xMin) || !Number.isFinite(xMax)) {
+    autoXMin = 0;
+    autoXMax = 1;
+  } else if (xMin === xMax) {
+    if (options.logX) {
+      autoXMin = xMin * 0.9;
+      autoXMax = xMax * 1.1;
+    } else {
+      autoXMin = xMin - 1;
+      autoXMax = xMax + 1;
+    }
+  } else if (options.logX) {
+    autoXMin = xMin * 0.95;
+    autoXMax = xMax * 1.05;
+  } else {
+    const pad = (xMax - xMin) * DATA_CONFIG.graph.axisPadFraction;
+    autoXMin = xMin - pad;
+    autoXMax = xMax + pad;
   }
-  if (secondaryGroup) {
-    const dom = domainForGroup(
-      secondaryGroup,
-      options.series,
-      xyMode,
-      options.xSeriesId,
-      options.logY,
-      options.logX,
-    );
-    secondaryGroup.min = dom.min;
-    secondaryGroup.max = dom.max;
-    clippedY += dom.clipped;
-  }
-  const autoX = autoXDomain(options.series, xyMode, xSeries, options.logX, clippedX);
-  clippedX = autoX.clippedX;
   const xDom = options.xRange
     ? { min: options.xRange[0], max: options.xRange[1] }
-    : { min: autoX.min, max: autoX.max };
+    : { min: autoXMin, max: autoXMax };
 
   const xOf = (x: number): number | null => {
     const frac = scaleAxis(x, xDom.min, xDom.max, options.logX);
@@ -480,50 +829,99 @@ export function renderPlot(ctx: CanvasRenderingContext2D, options: PlotOptions):
 
   const seriesIndex = new Map<string, number>();
   options.series.forEach((s, i) => seriesIndex.set(s.id, i));
+  if (!xyMode) {
+    const scale = ctx.canvas.width > 0 ? ctx.canvas.width / width : 1;
+    const scratch = getRasterScratch(ctx.canvas.width, ctx.canvas.height);
+    if (scratch) {
+      const stampEntries: RasterStampEntry[] = [];
+      for (const group of [selectedGroup, secondaryGroup]) {
+        if (!group) continue;
+        for (const s of group.series) {
+          const idx = seriesIndex.get(s.id) ?? 0;
+          const color = palette[idx % palette.length]!;
+          const dash = seriesDash(idx);
+          stampEntries.push({
+            series: s,
+            t: s.t,
+            v: s.v,
+            tLen: s.t.length,
+            vLen: s.v.length,
+            min: group.min,
+            max: group.max,
+            log: group.log,
+            color,
+            dash,
+          });
+        }
+      }
+      const stamp: RasterStamp = {
+        width: scratch.width,
+        height: scratch.height,
+        scale,
+        xMin: xDom.min,
+        xMax: xDom.max,
+        logX: options.logX,
+        logY: options.logY,
+        padL,
+        padT,
+        plotW,
+        plotH,
+        entries: stampEntries,
+      };
+      if (!sameRasterStamp(lastRasterStamp, stamp)) {
+        scratch.buf.fill(0);
+        for (const entry of stampEntries) {
+          rasterStrokeSeries(
+            scratch,
+            scale,
+            entry.series,
+            xDom.min,
+            xDom.max,
+            options.logX,
+            options.logY,
+            entry.min,
+            entry.max,
+            entry.log,
+            padL,
+            padT,
+            plotW,
+            plotH,
+            entry.color,
+            entry.dash,
+          );
+        }
+        scratch.ctx.putImageData(scratch.image, 0, 0);
+        lastRasterStamp = stamp;
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(scratch.canvas, 0, 0);
+      ctx.restore();
+    }
+  }
   const drawGroup = (group: AxisGroup | null) => {
     if (!group) return;
     for (const s of group.series) {
       const idx = seriesIndex.get(s.id) ?? 0;
       const color = palette[idx % palette.length]!;
       const dash = seriesDash(idx);
-      const segments = buildSegments(s, xyMode, xSeries, options.logX, options.logY);
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.lineWidth = DATA_CONFIG.graph.lineWidthPx;
       ctx.setLineDash([...dash]);
-      for (const seg of segments) {
-        let px: number[];
-        let py: number[];
-        if (xyMode) {
-          const dec = decimateXySegment(seg.xs, seg.ys, plotW, [xDom.min, xDom.max]);
-          px = dec.xs;
-          py = dec.ys;
-        } else {
-          const tArr = Float64Array.from(seg.xs);
-          const vArr = Float64Array.from(seg.ys);
-          const dec = decimateMinMax(tArr, vArr, plotW, [xDom.min, xDom.max]);
-          px = dec.t;
-          py = dec.v;
-        }
-        ctx.beginPath();
-        let started = false;
-        for (let i = 0; i < px.length; i += 1) {
-          const x = xOf(px[i]!);
-          const y = yOf(py[i]!, group);
-          if (x === null || y === null) continue;
-          if (!started) {
-            ctx.moveTo(x, y);
-            started = true;
-          } else {
-            ctx.lineTo(x, y);
-          }
-        }
-        if (started) ctx.stroke();
+      if (!xyMode) {
         if (s.source === 'imported') {
+          const n = Math.min(s.t.length, s.v.length);
+          const stride = Math.max(1, Math.floor(n / 600));
           ctx.setLineDash([]);
-          for (let i = 0; i < px.length; i += 1) {
-            const x = xOf(px[i]!);
-            const y = yOf(py[i]!, group);
+          for (let i = 0; i < n; i += stride) {
+            const t = s.t[i]!;
+            const v = s.v[i]!;
+            if (!Number.isFinite(t) || !Number.isFinite(v)) continue;
+            if (options.logX && t <= 0) continue;
+            if (options.logY && v <= 0) continue;
+            const x = xOf(t);
+            const y = yOf(v, group);
             if (x === null || y === null) continue;
             ctx.beginPath();
             ctx.arc(x, y, DATA_CONFIG.graph.importedMarkerRadiusPx, 0, Math.PI * 2);
@@ -535,7 +933,43 @@ export function renderPlot(ctx: CanvasRenderingContext2D, options: PlotOptions):
           }
           ctx.fillStyle = color;
           ctx.lineWidth = DATA_CONFIG.graph.lineWidthPx;
-          ctx.setLineDash([...dash]);
+        }
+      } else {
+        const segments = buildSegments(s, xyMode, xSeries, options.logX, options.logY);
+        for (const seg of segments) {
+          const dec = decimateXySegment(seg.xs, seg.ys, plotW, [xDom.min, xDom.max]);
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < dec.xs.length; i += 1) {
+            const x = xOf(dec.xs[i]!);
+            const y = yOf(dec.ys[i]!, group);
+            if (x === null || y === null) continue;
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          if (started) ctx.stroke();
+          if (s.source === 'imported') {
+            ctx.setLineDash([]);
+            for (let i = 0; i < dec.xs.length; i += 1) {
+              const x = xOf(dec.xs[i]!);
+              const y = yOf(dec.ys[i]!, group);
+              if (x === null || y === null) continue;
+              ctx.beginPath();
+              ctx.arc(x, y, DATA_CONFIG.graph.importedMarkerRadiusPx, 0, Math.PI * 2);
+              ctx.fillStyle = colors.surface;
+              ctx.fill();
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+            ctx.fillStyle = color;
+            ctx.lineWidth = DATA_CONFIG.graph.lineWidthPx;
+            ctx.setLineDash([...dash]);
+          }
         }
       }
       ctx.setLineDash([]);
@@ -621,12 +1055,13 @@ export function renderPlot(ctx: CanvasRenderingContext2D, options: PlotOptions):
     const s = options.series.find((cand) => cand.id === options.fitSeriesId);
     const fit = options.fits[options.fitSeriesId];
     if (s && fit && fit.ok && fit.predict) {
-      const stripTop = padT + plotH + 10;
+      const stripTop = padT + plotH + 22;
+      const stripH = Math.max(10, residualH - 4);
       ctx.fillStyle = colors.surface;
-      ctx.fillRect(padL, stripTop, plotW, residualH - 8);
+      ctx.fillRect(padL, stripTop, plotW, stripH);
       ctx.strokeStyle = colors.grid;
-      ctx.strokeRect(padL, stripTop, plotW, residualH - 8);
-      const mid = stripTop + (residualH - 8) / 2;
+      ctx.strokeRect(padL, stripTop, plotW, stripH);
+      const mid = stripTop + stripH / 2;
       ctx.beginPath();
       ctx.moveTo(padL, mid);
       ctx.lineTo(padL + plotW, mid);
@@ -656,7 +1091,7 @@ export function renderPlot(ctx: CanvasRenderingContext2D, options: PlotOptions):
           started = false;
           continue;
         }
-        const y = mid - (r / maxAbs) * ((residualH - 14) / 2);
+        const y = mid - (r / maxAbs) * ((stripH - 8) / 2);
         if (!started) {
           ctx.moveTo(x, y);
           started = true;

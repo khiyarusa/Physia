@@ -38,7 +38,7 @@ export function ReportDialog({ open, onClose }: ReportDialogProps) {
   const html = useMemo(() => {
     if (!open) return '';
     return buildReportHtml({
-      title: title.trim() || t('data.io.reportTitle'),
+      title: title.trim() || t('data.io.defaultReportTitle'),
       author: author.trim(),
       dateIso,
       locale: language,
@@ -161,12 +161,7 @@ export function ReportDialog({ open, onClose }: ReportDialogProps) {
         <div className="data-report-preview">
           <h4>{t('data.io.reportPreview')}</h4>
           {open ? (
-            <iframe
-              title={t('data.io.reportPreview')}
-              srcDoc={html}
-              sandbox=""
-              data-testid="report-preview"
-            />
+            <iframe title={t('data.io.reportPreview')} srcDoc={html} data-testid="report-preview" />
           ) : null}
           <div className="data-dialog__actions">
             <Button variant="primary" onClick={printReport} data-testid="report-print">

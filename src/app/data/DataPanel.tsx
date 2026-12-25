@@ -26,6 +26,7 @@ import {
 import { useSettingsStore } from '../../state/settings';
 import { useToastStore } from '../../state/toasts';
 import { readScreenshotParams } from '../screenshot-mode';
+import { installDataBridge } from './bench-bridge';
 import { downloadBlob, downloadText } from './download';
 import { renderPlot, type PlotColors } from './graph-render';
 import { GraphCanvas } from './GraphCanvas';
@@ -211,7 +212,9 @@ function FitCard({
       </table>
       <p className="data-hint">{t('data.analysis.uncertaintyNote')}</p>
       <p className="data-hint">{t('data.analysis.extrapolation')}</p>
-      <p className="data-hint">model: {model}</p>
+      <p className="data-hint">
+        {t('data.analysis.model')}: {model}
+      </p>
     </div>
   );
 }
@@ -317,6 +320,14 @@ export function DataPanel() {
     if (dataParam === 'probes') setProbeOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (hiddenForScreenshot) return;
+    if (typeof window === 'undefined') return;
+    const debug = new URLSearchParams(window.location.search).get('debug') === '1';
+    if (!debug && !(screenshot.active && hasDataParam)) return;
+    return installDataBridge();
+  }, [hiddenForScreenshot, screenshot.active, hasDataParam]);
 
   useEffect(() => {
     setThresholdText(
@@ -773,6 +784,16 @@ export function DataPanel() {
                 </button>
               </>
             ) : null}
+            {probes.length > 0 ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--small"
+                onClick={() => setProbeOpen(true)}
+                data-testid="data-add-probe"
+              >
+                {t('data.probe.add')}
+              </button>
+            ) : null}
             <span className="data-controls__meta num" data-testid="data-samples">
               {t('data.simTime', { time: number(elapsed, { maximumFractionDigits: 2 }) })} ·{' '}
               {t('data.samples', { count: number(sampleCount, { maximumFractionDigits: 0 }) })}
@@ -882,14 +903,6 @@ export function DataPanel() {
                         />
                       </label>
                     ) : null}
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--small"
-                      onClick={() => setResetSignal((v) => v + 1)}
-                      data-testid="data-reset-view"
-                    >
-                      {t('data.graph.reset')}
-                    </button>
                   </div>
                   <p className="data-hint" data-testid="data-rate-note">
                     {clamped
@@ -1032,16 +1045,6 @@ export function DataPanel() {
                             </div>
                           );
                         })}
-                        {probes.length > 0 ? (
-                          <button
-                            type="button"
-                            className="data-chip data-chip--add"
-                            onClick={() => setProbeOpen(true)}
-                            data-testid="data-add-probe"
-                          >
-                            {t('data.probe.add')}
-                          </button>
-                        ) : null}
                       </div>
 
                       <div className="data-view-row">
@@ -1070,6 +1073,16 @@ export function DataPanel() {
                           ))}
                         </div>
                         {viewMode !== 'table' ? (
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--small"
+                            onClick={() => setResetSignal((v) => v + 1)}
+                            data-testid="data-reset-view"
+                          >
+                            {t('data.graph.reset')}
+                          </button>
+                        ) : null}
+                        {viewMode !== 'table' ? (
                           <div className="data-view-toggles">
                             <label className="data-check">
                               <input
@@ -1096,7 +1109,7 @@ export function DataPanel() {
                                 onChange={(event) => setDualAxis(event.target.checked)}
                                 data-testid="data-dual-axis"
                               />
-                              Dual axis
+                              {t('data.graph.dualAxis')}
                             </label>
                             <label className="data-check">
                               <input
@@ -1105,7 +1118,7 @@ export function DataPanel() {
                                 onChange={(event) => setShowErrors(event.target.checked)}
                                 data-testid="data-show-errors"
                               />
-                              {t('data.probe.uncertainty')}
+                              {t('data.graph.errorBars')}
                             </label>
                           </div>
                         ) : null}

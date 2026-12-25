@@ -2764,6 +2764,7 @@ export const fa: TranslationDictionary = {
     'زمان در فارسی هم چپ به راست می‌رود؛ نمودارهای علمی این قرارداد را نگه می‌دارند.',
   'data.graph.reset': 'بازنشانی نما',
   'data.graph.errorBars': 'میله‌های خطا',
+  'data.graph.dualAxis': 'دو محوره',
   'data.graph.zoomHint':
     'چرخ: بزرگ‌نمایی زمان · Shift+چرخ: بزرگ‌نمایی مقدار · کشیدن: جابه‌جایی · Shift+کشیدن: انتخاب بازه · دوبار کلیک: بازنشانی · کلیدهای جهت‌نما نشانگر را می‌برند.',
   'data.graph.pin': 'خوانش سنجاق‌شده در t = {t} ثانیه',
@@ -2895,6 +2896,7 @@ export const fa: TranslationDictionary = {
   'data.io.exportDone': 'فایل دانلود شد.',
   'data.io.exportEmpty': 'هنوز داده‌ای برای خروجی نیست.',
   'data.io.reportTitle': 'گزارش',
+  'data.io.defaultReportTitle': 'گزارش اندازه‌گیری',
   'data.io.reportAuthor': 'نویسنده',
   'data.io.reportDate': 'تاریخ',
   'data.io.reportTitleLabel': 'عنوان گزارش',

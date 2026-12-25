@@ -848,17 +848,18 @@ export function quantitiesForTargetKind(kind: TargetKind): readonly QuantityDef[
 export function listSceneTargets(
   doc: SceneDocument,
 ): { id: string; label: string; kind: TargetKind }[] {
-  const out: { id: string; label: string; kind: TargetKind }[] = [];
+  const dynamic: { id: string; label: string; kind: TargetKind }[] = [];
+  const fixed: { id: string; label: string; kind: TargetKind }[] = [];
   for (const e of doc.entities) {
+    const bucket = e.options?.bodyType === 'fixed' ? fixed : dynamic;
     if (e.kind === 'grav-body') {
-      out.push({ id: e.id, label: e.name || e.id, kind: 'orbit-body' });
+      bucket.push({ id: e.id, label: e.name || e.id, kind: 'orbit-body' });
+      bucket.push({ id: e.id, label: e.name || e.id, kind: 'field' });
     } else {
-      out.push({ id: e.id, label: e.name || e.id, kind: 'body' });
-    }
-    if (e.kind === 'grav-body') {
-      out.push({ id: e.id, label: e.name || e.id, kind: 'field' });
+      bucket.push({ id: e.id, label: e.name || e.id, kind: 'body' });
     }
   }
+  const out: { id: string; label: string; kind: TargetKind }[] = [...dynamic, ...fixed];
   const comps = doc.electricity?.circuit?.components ?? [];
   for (const c of comps) out.push({ id: c.id, label: c.id, kind: 'circuit' });
   out.push({ id: 'system', label: 'system', kind: 'system' });

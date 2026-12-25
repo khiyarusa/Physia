@@ -47,6 +47,8 @@ jobs:
         run: pnpm check:tokens
       - name: Unit tests
         run: pnpm test:unit
+      - name: Data benchmark budget gate
+        run: node scripts/check-data-bench.mjs
 
   build-web:
     runs-on: ubuntu-latest
@@ -76,7 +78,7 @@ jobs:
 
   screenshots:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -96,6 +98,8 @@ jobs:
         run: pnpm exec playwright test
       - name: Render budget and regression gate
         run: node scripts/check-render-bench.mjs
+      - name: Data graph budget gate
+        run: node scripts/check-data-bench.mjs
       - name: Upload screenshots and Playwright report
         if: always()
         uses: actions/upload-artifact@v4

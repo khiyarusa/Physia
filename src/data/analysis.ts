@@ -737,6 +737,7 @@ export function prefixForUnit(
   unit: string,
   magnitude: number,
 ): { readonly factor: number; readonly prefix: string } {
+  if (magnitude === 0) return { factor: 1, prefix: '' };
   const abs = Math.max(Math.abs(magnitude), 1e-30);
   if (unit === 'm') {
     if (abs >= 1000) return { factor: 1e-3, prefix: 'k' };
@@ -832,21 +833,23 @@ export function exportCsv(
     seen.set(name, count);
     return count === 1 ? name : `${name}_${count}`;
   });
-  const lines: string[] = [];
-  lines.push(`# Physia export v${DATA_CONFIG.csv.version}`);
-  lines.push(
+  const header: string[] = [];
+  header.push(`# Physia export v${DATA_CONFIG.csv.version}`);
+  header.push(
     `# scene: ${meta.sceneName}  hash: ${meta.sceneHash.slice(0, 16)}  seed: ${meta.seed}  dt: ${meta.dt}`,
   );
-  lines.push(
+  header.push(
     `# sample_period_s: ${meta.samplePeriodSec}  exported: ${meta.exportedIso}${meta.appVersion ? `  app: ${meta.appVersion}` : ''}`,
   );
-  lines.push(`# columns: t_s, ${uniqueNames.join(', ')}`);
-  lines.push(`# session: ${session?.id ?? 'none'}  series: ${seriesList.length}`);
-  if (meta.partial) lines.push('# partial: true  (recording was still running when exported)');
-  lines.push(`# note: ${DATA_CONFIG.docs.sampleRatesNote} ${DATA_CONFIG.docs.modelLimitsNote}`);
-  lines.push(['t_s', ...uniqueNames].join(','));
+  header.push(`# columns: t_s, ${uniqueNames.join(', ')}`);
+  header.push(`# session: ${session?.id ?? 'none'}  series: ${seriesList.length}`);
+  if (meta.partial) header.push('# partial: true  (recording was still running when exported)');
+  header.push(`# note: ${DATA_CONFIG.docs.sampleRatesNote} ${DATA_CONFIG.docs.modelLimitsNote}`);
+  header.push(['t_s', ...uniqueNames].join(','));
   const first = seriesList[0];
   const rowCount = first ? first.t.length : 0;
+  const parts: string[] = [header.join('\n')];
+  let batch: string[] = [];
   for (let i = 0; i < rowCount; i += 1) {
     const t = first!.t[i]!;
     if (!Number.isFinite(t)) continue;
@@ -858,9 +861,14 @@ export function exportCsv(
         row.push('');
       }
     }
-    lines.push(row.join(','));
+    batch.push(row.join(','));
+    if (batch.length >= DATA_CONFIG.csv.batchRows) {
+      parts.push(batch.join('\n'));
+      batch = [];
+    }
   }
-  return `${lines.join('\n')}\n`;
+  if (batch.length > 0) parts.push(batch.join('\n'));
+  return `${parts.join('\n')}\n`;
 }
 
 export interface CsvParseError {

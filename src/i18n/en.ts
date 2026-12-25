@@ -2783,6 +2783,7 @@ export const en = {
     'Time still flows left to right in Persian; scientific graphs keep this convention.',
   'data.graph.reset': 'Reset view',
   'data.graph.errorBars': 'Error bars',
+  'data.graph.dualAxis': 'Dual axis',
   'data.graph.zoomHint':
     'Wheel: zoom time · Shift+wheel: zoom values · Drag: pan · Shift+drag: select region · Double-click: reset · Arrow keys move the cursor.',
   'data.graph.pin': 'Pinned readout at t = {t} s',
@@ -2914,6 +2915,7 @@ export const en = {
   'data.io.exportDone': 'File downloaded.',
   'data.io.exportEmpty': 'No data to export yet.',
   'data.io.reportTitle': 'Report',
+  'data.io.defaultReportTitle': 'Measurement report',
   'data.io.reportAuthor': 'Author',
   'data.io.reportDate': 'Date',
   'data.io.reportTitleLabel': 'Report title',

@@ -1,0 +1,7 @@
+{
+  "recorderMeanMs": 0.03,
+  "csvExportMs": 900,
+  "graphP50Ms": 3.5,
+  "graphColdP50Ms": 25,
+  "note": "Baselines captured from local headless benchmark runs (2-core shared runner) with headroom for host jitter; absolute stage-12 budgets remain the primary gate (recorder 0.2 ms, CSV 1.5 s, graph p50 4 ms)."
+}

@@ -32,7 +32,8 @@ export const DATA_CONFIG = {
     fitLineWidthPx: 2,
     importedMarkerRadiusPx: 2.2,
     drawInMs: 400,
-    panelGraphHeightPx: 150,
+    spikeEnvelopeFraction: 0.2,
+    panelGraphHeightPx: 170,
     palette: [
       '#38bdf8',
       '#f472b6',
@@ -75,6 +76,7 @@ export const DATA_CONFIG = {
     maxImportBytes: 5 * 1024 * 1024,
     maxImportRows: 200000,
     maxReportedRowErrors: 20,
+    batchRows: 4096,
   },
   report: {
     maxTableSeries: 16,
@@ -97,7 +99,9 @@ export const DATA_CONFIG = {
     seriesCount: 8,
     durationSec: 60,
     sampleHz: 240,
-    recorderBudgetMs: 0.25,
+    recorderBudgetMs: 0.2,
+    graphRedrawBudgetMs: 4,
+    csvBudgetMs: 1500,
     fitBudgetMs: 120,
     csvRows: 600000,
   },
