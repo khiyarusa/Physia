@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "id": "elec-06-induction",
+  "version": 1,
+  "lab": "electricity",
+  "title": {
+    "en": "Transformer and Lenz",
+    "fa": "ترانسفورماتور و لنز"
+  },
+  "hook": {
+    "en": "A transformer with 1000 primary turns and 52 secondary turns is driven by 230 V AC. Check the step-down voltage, add core loss, then try DC.",
+    "fa": "ترانسفورماتوری با ۱۰۰۰ دور اولیه و ۵۲ دور ثانویه با ۲۳۰ ولت متناوب تغذیه می‌شود. ولتاژ کاهیده را ببین، تلفات مغناطیسی را اضافه کن، سپس جریان مستقیم را امتحان کن."
+  },
+  "law": {
+    "en": "An ideal transformer obeys V_s/V_p = N_s/N_p; a changing flux is required, so DC primary gives zero steady secondary. Real world: phone chargers and grid transformers.",
+    "fa": "ترانسفورماتور آرمانی از V_s/V_p = N_s/N_p پیروی می‌کند؛ شار متغیر لازم است، پس اولیهٔ DC ثانویهٔ پایای صفر می‌دهد. نمونهٔ واقعی: شارژر گوشی و ترانس‌های شبکه."
+  },
+  "modelCardRef": "electricity:17-transformer-turns.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["university:electromagnetism", "school:circuits"],
+  "prerequisites": ["elec-05-motor"],
+  "steps": [
+    {
+      "id": "stepdown",
+      "goalText": {
+        "en": "Run the AC transformer and confirm secondary RMS voltage is between 11 V and 13 V",
+        "fa": "ترانسفورماتور AC را اجرا کن و ببین ولتاژ مؤثر ثانویه بین ۱۱ تا ۱۳ ولت است"
+      },
+      "check": "holds(elec.transformer.secondary_rms_v in [11V,13V], 0.2s)",
+      "hints": [
+        {
+          "en": "Press Space to run the transformer simulation.",
+          "fa": "Space را برای اجرای شبیه‌سازی ترانس بزن."
+        },
+        {
+          "en": "Ideal ratio is 52/1000 = 0.052, so 230 V × 0.052 ≈ 12.0 V.",
+          "fa": "نسبت آرمانی ۵۲/۱۰۰۰ = ۰٫۰۵۲ است، پس ۲۳۰ ولت × ۰٫۰۵۲ ≈ ۱۲٫۰ ولت."
+        },
+        {
+          "en": "Read the transformer table secondary RMS row.",
+          "fa": "سطر ولتاژ مؤثر ثانویه را در جدول ترانس بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "The turns ratio set the step-down: 52/1000 of 230 V is about 12 V RMS.",
+        "fa": "نسبت دورها کاهندگی را تعیین کرد: ۵۲/۱۰۰۰ از ۲۳۰ ولت حدود ۱۲ ولت مؤثر است."
+      },
+      "solution": {
+        "en": "Play 0.2 s and verify secondary RMS 11–13 V.",
+        "fa": "۰٫۲ ثانیه بازی کن و ولتاژ مؤثر ثانویه ۱۱ تا ۱۳ ولت را ببین."
+      },
+      "watch": {
+        "quantity": "elec.transformer.secondary_rms_v",
+        "target": 11,
+        "op": ">=",
+        "unit": "V"
+      }
+    },
+    {
+      "id": "lossy",
+      "goalText": {
+        "en": "Enable the lossy-core switch and confirm efficiency drops below 98%",
+        "fa": "کلید هستهٔ دارای تلفات را فعال کن و ببین بازده زیر ۹۸٪ می‌افتد"
+      },
+      "check": "elec.transformer.lossy > 0.5 and elec.transformer.efficiency < 0.98",
+      "hints": [
+        {
+          "en": "Find the lossy-core checkbox in the transformer panel.",
+          "fa": "کادر هستهٔ دارای تلفات را در پنل ترانس پیدا کن."
+        },
+        {
+          "en": "Real cores lose power to eddy currents and hysteresis.",
+          "fa": "هسته‌های واقعی به‌خاطر جریان گردابی و پسماند توان از دست می‌دهند."
+        },
+        {
+          "en": "Tick the lossy box and read the efficiency row; it should fall below 98%.",
+          "fa": "کادر تلفات را تیک بزن و سطر بازده را بخوان؛ باید زیر ۹۸٪ بیفتد."
+        }
+      ],
+      "onComplete": {
+        "en": "Core loss plus winding resistance lowered efficiency below 98%.",
+        "fa": "تلفات هسته به‌همراه مقاومت سیم‌پیچ بازده را زیر ۹۸٪ آورد."
+      },
+      "solution": {
+        "en": "Toggle transformerLossy true and verify efficiency < 0.98.",
+        "fa": "transformerLossy را روشن کن و بازده زیر ۰٫۹۸ را ببین."
+      },
+      "watch": {
+        "quantity": "elec.transformer.efficiency",
+        "target": 0.98,
+        "op": "<=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "dc",
+      "goalText": {
+        "en": "Switch the primary to DC and confirm the secondary RMS drops below 1 V",
+        "fa": "اولیه را به جریان مستقیم تغییر بده و ببین ولتاژ مؤثر ثانویه زیر ۱ ولت می‌افتد"
+      },
+      "check": "elec.transformer.source_dc > 0.5 and elec.transformer.secondary_rms_v < 1V",
+      "hints": [
+        {
+          "en": "Find the DC source checkbox in the transformer panel.",
+          "fa": "کادر منبع DC را در پنل ترانس پیدا کن."
+        },
+        {
+          "en": "Faraday’s law needs dΦ/dt; constant DC flux induces no steady secondary EMF.",
+          "fa": "قانون فارادی به dΦ/dt نیاز دارد؛ شار ثابت DC نیروی محرکهٔ پایای ثانویه القا نمی‌کند."
+        },
+        {
+          "en": "Tick DC and confirm secondary RMS falls to about 0 V with the DC note shown.",
+          "fa": "DC را تیک بزن و ببین ولتاژ مؤثر ثانویه به حدود ۰ ولت می‌افتد و یادداشت DC نمایش داده می‌شود."
+        }
+      ],
+      "onComplete": {
+        "en": "Constant flux induces no EMF, so the DC-driven secondary reads zero.",
+        "fa": "شار ثابت نیروی محرکه القا نمی‌کند، پس ثانویهٔ با اولیهٔ DC صفر می‌خواند."
+      },
+      "solution": {
+        "en": "Toggle transformerSource to dc and verify secondary RMS < 1 V.",
+        "fa": "transformerSource را dc کن و ولتاژ مؤثر ثانویه زیر ۱ ولت را ببین."
+      },
+      "watch": {
+        "quantity": "elec.transformer.secondary_rms_v",
+        "target": 1,
+        "op": "<=",
+        "unit": "V"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-transformer",
+      "atStep": "stepdown",
+      "question": {
+        "en": "A transformer has 1000 primary turns and 52 secondary turns. With 230 V AC on the primary, the ideal secondary RMS voltage is:",
+        "fa": "ترانسفورماتوری ۱۰۰۰ دور اولیه و ۵۲ دور ثانویه دارد. با ۲۳۰ ولت متناوب روی اولیه، ولتاژ مؤثر آرمانی ثانویه:"
+      },
+      "options": [
+        {
+          "id": "twelve",
+          "text": {
+            "en": "About 12 V",
+            "fa": "حدود ۱۲ ولت"
+          },
+          "correct": true
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "About 230 V",
+            "fa": "حدود ۲۳۰ ولت"
+          },
+          "feedback": {
+            "en": "Equal voltages would need equal turns; 52 turns is far fewer than 1000.",
+            "fa": "ولتاژ برابر نیازمند دورهای برابر است؛ ۵۲ دور بسیار کمتر از ۱۰۰۰ است."
+          }
+        },
+        {
+          "id": "high",
+          "text": {
+            "en": "About 4400 V",
+            "fa": "حدود ۴۴۰۰ ولت"
+          },
+          "feedback": {
+            "en": "Stepping up would reverse the ratio (secondary turns much larger than primary).",
+            "fa": "افزایش ولتاژ نیازمند نسبت برعکس (دور ثانویه بسیار بیشتر از اولیه) است."
+          }
+        },
+        {
+          "id": "zero",
+          "text": {
+            "en": "0 V because the secondary is unloaded at no load?",
+            "fa": "صفر ولت چون ثانویه بی‌بار است؟"
+          },
+          "feedback": {
+            "en": "An ideal transformer still develops secondary EMF at no load; only a DC primary gives zero.",
+            "fa": "ترانس آرمانی حتی بی‌بار هم نیروی محرکهٔ ثانویه دارد؛ فقط اولیهٔ DC صفر می‌دهد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "V_s/V_p = N_s/N_p = 52/1000, so V_s ≈ 0.052 × 230 = 12 V RMS.",
+        "fa": "V_s/V_p = N_s/N_p = ۵۲/۱۰۰۰ پس V_s ≈ ۰٫۰۵۲ × ۲۳۰ = ۱۲ ولت مؤثر."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Space runs; Tab to the lossy and DC checkboxes and press Space to toggle.",
+    "fa": "صفحه‌کلید: Space اجرا می‌کند؛ با Tab به کادرهای تلفات و DC برو و با Space تغییر بده."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Step down",
+        "advanceSteps": 30
+      },
+      {
+        "label": "Add core loss",
+        "commands": [
+          {
+            "type": "electricSetting",
+            "key": "transformerLossy",
+            "value": true
+          }
+        ],
+        "advanceSteps": 10
+      },
+      {
+        "label": "Try DC",
+        "commands": [
+          {
+            "type": "electricSetting",
+            "key": "transformerSource",
+            "value": "dc"
+          }
+        ],
+        "advanceSteps": 10
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "electricity",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 818,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "id": "electricity-transformer-turns",
+    "name": "Transformer turns — 230 V to 12 V",
+    "meta": {
+      "description": "1000 primary turns to 52 secondary turns steps 230 V AC down to 12 V; switch to DC and the secondary reads 0 V.",
+      "tags": ["electricity", "experiment", "transformer-turns"],
+      "preset": {
+        "id": "transformer-turns",
+        "source": "Ideal transformer V_s/V_p=N_s/N_p=52/1000=0.052, I_s/I_p=N_p/N_s, P_in=P_out. Lossy option adds winding resistances and a fixed core-loss power with an efficiency readout. DC primary steady state: no changing flux, secondary EMF 0, primary current V/R_winding.",
+        "epoch": "bench-scale lumped / non-relativistic",
+        "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+        "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+        "massScale": "kg (SI)",
+        "notesEn": "Transformer: turns ratio sets the voltage ratio (230 → 12 V needs 52:1000). With DC in the primary the steady flux never changes, so secondary EMF is zero and the primary is limited only by winding resistance.",
+        "notesFa": "ترانسفورماتور: نسبت دورها نسبت ولتاژ را تعیین می‌کند (۲۳۰ به ۱۲ ولت با نسبت ۵۲ به ۱۰۰۰). با جریان مستقیم در اولیه شار ثابت می‌ماند، پس ولتاژ ثانویه صفر است و جریان اولیه فقط با مقاومت سیم‌پیچ محدود می‌شود."
+      }
+    },
+    "electricity": {
+      "mode": "induction",
+      "induction": {
+        "kind": "transformer",
+        "primaryTurns": 1000,
+        "secondaryTurns": 52,
+        "primaryVoltageV": 230,
+        "loadOhm": 10,
+        "primaryResistanceOhm": 2,
+        "secondaryResistanceOhm": 0.2,
+        "coreLossW": 2,
+        "sourceType": "ac",
+        "frequencyHz": 50,
+        "lossy": false
+      }
+    }
+  }
+}

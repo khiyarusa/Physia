@@ -19,12 +19,21 @@ import { SIM_CONFIG } from '../config/sim';
 import { Button, Dialog, useDialogLabels } from '../design/components';
 import { isDarkSystemPreference, resolveTheme } from '../design/themes';
 import { useI18n, type TranslationKey } from '../i18n';
+import { mapRq } from '../missions/lab-mappers';
+import { startMissionForLab } from '../missions/loader';
 import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
 import { betaFromGamma } from '../sim/relativity/sr';
+import {
+  missionSessionActiveFor,
+  publishMissionSnapshot,
+  registerMissionAdapter,
+  missionInputLocked,
+} from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { MissionOverlay } from './MissionOverlay';
 import { buildRqCsv, cloneDoc, RQ_EXPERIMENTS, rqExperimentIdOf, summarizeRq } from './rq/helpers';
 import { drawRqScene } from './rq/render';
 import { readScreenshotParams } from './screenshot-mode';
@@ -241,6 +250,10 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
 
   const ingest = useCallback((d: RqDiagnostics, force: boolean) => {
     diagRef.current = d;
+    if (missionSessionActiveFor('rq') && docRef.current) {
+      const cur = docRef.current;
+      publishMissionSnapshot('rq', mapRq(cur, d, { simTime: d.timeSec }), cur);
+    }
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (force || pausedRef.current || now - lastUiRef.current >= 40) {
       lastUiRef.current = now;
@@ -330,6 +343,17 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
     [screenshot.active, screenshot.scene, pushToast],
   );
 
+  useEffect(() => {
+    return registerMissionAdapter('rq', {
+      loadDoc: (doc) => loadDocument(doc, {}),
+      applyCommand: (command) => {
+        applyCmd(command);
+      },
+      docNow: () => docRef.current,
+      pause: () => setPausedState(true),
+    });
+  }, [applyCmd, loadDocument, setPausedState]);
+
   const loadPresetFile = useCallback(
     async (file: string, options?: { readonly scene?: string | null }) => {
       const url = presetUrl(file);
@@ -368,7 +392,10 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
   }, []);
 
   useEffect(() => {
-    if (screenshot.active) {
+    const missionStart = !screenshot.active ? startMissionForLab('rq') : null;
+    if (missionStart) {
+      loadDocument(missionStart.doc, {});
+    } else if (screenshot.active) {
       const scene = screenshot.scene ?? 'rq-light-clock';
       const file = SCREENSHOT_FILES[scene] ?? SCREENSHOT_FILES['rq-light-clock']!;
       void loadPresetRef.current(file, { scene });
@@ -482,6 +509,7 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
   }, [debugEnabled, ready, diag, paused, docState, tick]);
 
   const togglePlay = useCallback(() => {
+    if (missionInputLocked()) return;
     const cur = docRef.current;
     if (
       topicRef.current === 'twin' &&
@@ -495,6 +523,7 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
   }, [applyCmd, setPausedState]);
 
   const stepOnce = useCallback(() => {
+    if (missionInputLocked()) return;
     setPausedState(true);
     if (clientRef.current) clientRef.current.stepOnce();
     else if (engineRef.current) {
@@ -2068,6 +2097,8 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
           ))}
         </div>
       </Dialog>
+
+      <MissionOverlay lab="rq" />
 
       <span className="sr-only" data-testid="rq-ready">
         {ready ? 'true' : 'false'}

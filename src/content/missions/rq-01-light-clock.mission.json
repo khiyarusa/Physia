@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "id": "rq-01-light-clock",
+  "version": 1,
+  "lab": "rq",
+  "title": {
+    "en": "Light clock",
+    "fa": "ساعت نوری"
+  },
+  "hook": {
+    "en": "A photon bounces between two mirrors on a moving ship. In the lab frame its path must go sideways too, so light still travels c but covers more distance.",
+    "fa": "فوتون میان دو آینهٔ کشتی متحرک بالا و پایین می‌رود. در چارچوب آزمایشگاه مسیرش باید کج هم برود، پس نور همچنان با c حرکت می‌کند اما مسیر بیشتری طی می‌کند."
+  },
+  "law": {
+    "en": "T_lab = γ·2d/c with γ = 1/√(1−β²), so the moving clock is measured slow by 1/γ; at β = √3/2 ≈ 0.866, γ = 2. Real world: muon lifetimes stretch in cosmic rays.",
+    "fa": "T_آزمایشگاه = γ·2d/c با γ = ۱/√(۱−β²)، پس ساعت متحرک از دید آزمایشگاه به ضریب ۱/γ کند است؛ در β = √۳/۲ ≈ ۰٫۸۶۶ مقدار γ = ۲. نمونهٔ واقعی: عمر میون‌ها در پرتوهای کیهانی کشیده می‌شود."
+  },
+  "modelCardRef": "rq:01-light-clock.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:space", "university:relativity", "curious:light"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "half",
+      "goalText": {
+        "en": "Adjust β so the moving clock ticks at half the rest rate (clock rate 0.500)",
+        "fa": "β را طوری تنظیم کن که ساعت متحرک با نصف سرعت ساعت ساکن تیک بزند (آهنگ ساعت ۰٫۵۰۰)"
+      },
+      "check": "rel.clock_rate in [0.495,0.505]",
+      "hints": [
+        {
+          "en": "Drag the speed slider or type a value in its numeric field.",
+          "fa": "لغزندهٔ سرعت را بکش یا مقدار را در میدان عددی‌اش بنویس."
+        },
+        {
+          "en": "Clock rate is 1/γ; you need 1/√(1−β²) = 2.",
+          "fa": "آهنگ ساعت ۱/γ است؛ به ۱/√(۱−β²) = ۲ نیاز داری."
+        },
+        {
+          "en": "Set β = 0.866 (√3/2) and read clock rate 0.500.",
+          "fa": "β را ۰٫۸۶۶ (√۳/۲) بگذار و آهنگ ساعت ۰٫۵۰۰ را بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "At β = 0.866, γ = 2, so the lab measures the moving clock ticking at half speed.",
+        "fa": "در β = ۰٫۸۶۶ مقدار γ = ۲ است، پس آزمایشگاه ساعت متحرک را با نصف سرعت می‌سنجد."
+      },
+      "solution": {
+        "en": "Set relBeta to 0.8660254; clock rate becomes 0.500.",
+        "fa": "relBeta را ۰٫۸۶۶۰۲۵۴ بگذار؛ آهنگ ساعت ۰٫۵۰۰ می‌شود."
+      },
+      "watch": {
+        "quantity": "rel.clock_rate",
+        "target": 0.505,
+        "op": "<=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "gamma",
+      "goalText": {
+        "en": "Confirm γ is about 2 and the lab period is twice the rest period",
+        "fa": "تأیید کن γ حدود ۲ است و دورهٔ آزمایشگاه دو برابر دورهٔ سکون است"
+      },
+      "check": "rel.gamma in [1.98,2.02] and rel.clock_rate in [0.49,0.51]",
+      "hints": [
+        {
+          "en": "Read the γ row in the relativity table.",
+          "fa": "سطر γ را در جدول نسبیت بخوان."
+        },
+        {
+          "en": "γ = 1/√(1−β²); with β ≈ 0.866 it is 2.00.",
+          "fa": "γ = ۱/√(۱−β²)؛ با β ≈ ۰٫۸۶۶ برابر ۲٫۰۰ است."
+        },
+        {
+          "en": "Fine-tune β until γ reads between 1.98 and 2.02.",
+          "fa": "β را ریز تنظیم کن تا γ بین ۱٫۹۸ و ۲٫۰۲ بخواند."
+        }
+      ],
+      "onComplete": {
+        "en": "The factor γ = 2 doubles the lab period and halves the measured clock rate.",
+        "fa": "ضریب γ = ۲ دورهٔ آزمایشگاه را دو برابر و آهنگ ساعت اندازه‌گیری‌شده را نصف می‌کند."
+      },
+      "solution": {
+        "en": "Fine-tune β so γ is 1.98–2.02.",
+        "fa": "β را ریز تنظیم کن تا γ بین ۱٫۹۸ و ۲٫۰۲ باشد."
+      },
+      "watch": {
+        "quantity": "rel.gamma",
+        "target": 1.98,
+        "op": ">=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-clock",
+      "atStep": "half",
+      "question": {
+        "en": "A ship flies past Earth at 0.80c. As measured from Earth, the ship’s clock ticks:",
+        "fa": "کشتی با ۰٫۸۰c از کنار زمین می‌گذرد. از دید زمین ساعت کشتی:"
+      },
+      "options": [
+        {
+          "id": "slow",
+          "text": {
+            "en": "Slower than Earth clocks",
+            "fa": "کندتر از ساعت‌های زمین تیک می‌زند"
+          },
+          "correct": true
+        },
+        {
+          "id": "fast",
+          "text": {
+            "en": "Faster than Earth clocks",
+            "fa": "تندتر از ساعت‌های زمین تیک می‌زند"
+          },
+          "feedback": {
+            "en": "With γ = 1/√(1−0.8²) = 1.667 the lab measures the moving clock running slow, not fast.",
+            "fa": "با γ = ۱/√(۱−۰٫۸²) = ۱٫۶۶۷ آزمایشگاه ساعت متحرک را کند می‌سنجد نه تند."
+          }
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "At exactly the same rate",
+            "fa": "دقیقاً با همان آهنگ"
+          },
+          "feedback": {
+            "en": "Same rate only at β = 0; motion changes the measured tick period by γ.",
+            "fa": "آهنگ یکسان فقط در β = ۰ است؛ حرکت دورهٔ تیک اندازه‌گیری‌شده را با γ عوض می‌کند."
+          }
+        },
+        {
+          "id": "back",
+          "text": {
+            "en": "Backwards in time",
+            "fa": "به عقب در زمان"
+          },
+          "feedback": {
+            "en": "Relativity has no backwards ticking clock; the lab just measures a longer period.",
+            "fa": "نسبیت ساعت عقب‌گرد ندارد؛ آزمایشگاه فقط دورهٔ بلندتری می‌سنجد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "T_lab = γ T_proper = 1.667 × T_proper: each lab tick interval between ship ticks is longer.",
+        "fa": "T_آزمایشگاه = γ T_ذاتی = ۱٫۶۶۷ × T_ذاتی: فاصلهٔ تیک‌ها در آزمایشگاه بلندتر است."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: use the β slider or its numeric field with Tab/arrows; Space plays and pauses.",
+    "fa": "صفحه‌کلید: لغزندهٔ β یا میدان عددی‌اش را با Tab و کلیدهای جهت تنظیم کن؛ Space پخش و توقف می‌کند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Set half-rate speed",
+        "commands": [
+          {
+            "type": "rqSetting",
+            "key": "relBeta",
+            "value": 0.8660254
+          }
+        ],
+        "advanceSteps": 5
+      },
+      {
+        "label": "Confirm gamma",
+        "advanceSteps": 5
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "rq-light-clock",
+    "name": "Light clock ticks",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "rq",
+    "environment": {
+      "gravity": [0, 0, 0],
+      "airDensity": 0,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 361,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "A photon bounces between two mirrors on a moving ship; the lab frame measures a longer tick because light still travels at c.",
+      "tags": ["rq", "experiment", "light-clock"],
+      "preset": {
+        "id": "light-clock",
+        "source": "Special relativity: T = γ·2d/c, γ = 1/√(1−β²). Computed formula; ship drawing is schematic.",
+        "epoch": "inertial frames, flat spacetime",
+        "lengthScale": "ship and mirrors not to scale; path geometry illustrative",
+        "timeScale": "clock period slowed for viewing; factor shown on screen",
+        "massScale": "not used",
+        "notesEn": "At β = 0.80 the lab measures each tick 1.667× longer than the ship's proper tick. Both frames measure the other's clock slow; the light pulse always travels at c in both frames.",
+        "notesFa": "در β = ۰٫۸۰ آزمایشگاه هر تیک را ۱٫۶۶۷ برابر طولانی‌تر از تیک ساکنِ کشتی می‌سنجد. هر دو چارچوب ساعت دیگری را کندتر می‌سنجند؛ اما نور در هر دو چارچوب همیشه با سرعت c حرکت می‌کند."
+      }
+    },
+    "relativity": {
+      "mode": "relativity",
+      "topic": "light-clock",
+      "beta": 0.8,
+      "probeBeta": 0.5,
+      "approach": true,
+      "distanceLy": 4,
+      "massKg": 9.1093837e-31,
+      "seed": 361
+    },
+    "rqContent": {
+      "goal": {
+        "en": "Find the speed at which the moving light clock ticks at half the rate of the rest clock.",
+        "fa": "سرعتی را پیدا کن که ساعت نوریِ متحرک با نصف سرعت ساعت ساکن تیک بزند."
+      },
+      "setup": {
+        "en": "A light pulse bounces vertically between two mirrors separated by d. In the lab frame the ship moves sideways while the pulse travels, so the lab sees a diagonal path.",
+        "fa": "تپ نور میان دو آینه به فاصلهٔ d به‌طور عمودی بالا و پایین می‌رود. در چارچوب آزمایشگاه کشتی کنار می‌رود، پس آزمایشگاه مسیر مورب می‌بیند."
+      },
+      "expected": {
+        "en": "The lab period is T = γ·2d/c. At β = 0.80, γ = 1.667 and the moving clock ticks 0.600× as fast as measured from the lab frame.",
+        "fa": "دورهٔ آزمایشگاه T = γ·2d/c است. در β = ۰٫۸۰ مقدار γ = ۱٫۶۶۷ و ساعت متحرک ۰٫۶۰۰ برابر آهسته‌تر از دید آزمایشگاه تیک می‌زند."
+      },
+      "law": {
+        "en": "T = γ·2d/c with γ = 1/√(1−β²), derived from Pythagoras plus the invariant speed of light c.",
+        "fa": "T = γ·2d/c با γ = ۱/√(۱−β²)، که از قضیهٔ فیثاغورس و ناوردایی سرعت نور c به دست می‌آید."
+      },
+      "limits": {
+        "en": "Special relativity only: flat spacetime, no gravity. The diagonal path and mirrors are schematic; the period ratio is computed exactly.",
+        "fa": "فقط نسبیت خاص: فضازمان تخت و بدون گرانش. مسیر مورب و آینه‌ها شماتیک‌اند؛ نسبت دوره‌ها دقیق محاسبه می‌شود."
+      },
+      "hints": [
+        {
+          "en": "Look at the ratio shown on the readout: it is 1/γ, the clock rate.",
+          "fa": "به نسبت نمایش‌داده‌شده نگاه کن: این ۱/γ یعنی آهنگ ساعت است."
+        },
+        {
+          "en": "Set β so that 1/√(1−β²) equals 2.",
+          "fa": "β را طوری تنظیم کن که ۱/√(۱−β²) برابر ۲ شود."
+        },
+        {
+          "en": "γ = 2 gives β = √(3)/2 ≈ 0.866.",
+          "fa": "γ = ۲ می‌دهد β = √۳/۲ ≈ ۰٫۸۶۶."
+        }
+      ],
+      "solution": {
+        "en": "Set β = √3/2 ≈ 0.866; the lab period doubles and the clock rate becomes 0.500.",
+        "fa": "β = √۳/۲ ≈ ۰٫۸۶۶ را بگذار؛ دورهٔ آزمایشگاه دو برابر و آهنگ ساعت ۰٫۵۰۰ می‌شود."
+      },
+      "modelCard": {
+        "shows": {
+          "en": "Computed γ, dilated tick period and clock rate for the entered speed; schematic light path and ship.",
+          "fa": "محاسبهٔ دقیق γ، دورهٔ کشیده‌شده و آهنگ ساعت برای سرعت داده‌شده؛ مسیر نور و کشتی شماتیک است."
+        },
+        "doesNotShow": {
+          "en": "No gravity, no acceleration, no optical illusion; the clock does not break — it is a frame-dependent measurement.",
+          "fa": "گرانش، شتاب یا خطای دید نشان نمی‌دهد؛ ساعت خراب نمی‌شود — این یک اندازه‌گیری وابسته به چارچوب است."
+        },
+        "formula": "T = γ·2d/c, γ = 1/√(1−β²)",
+        "scale": {
+          "en": "Mirror separation and ship are not to scale; the animation slows time by a fixed factor shown in the corner.",
+          "fa": "فاصلهٔ آینه‌ها و کشتی هم‌مقیاس نیستند؛ انیمیشن زمان را با ضریب ثابتِ نمایش‌داده‌شده کند می‌کند."
+        },
+        "tryThis": {
+          "en": "Drag β from 0 to 0.99 and watch 1/γ shrink while the diagonal path stretches toward c.",
+          "fa": "β را از ۰ تا ۰٫۹۹ بکش و ببین ۱/γ کوچک می‌شود و مسیر مورب به سمت c کشیده می‌شود."
+        }
+      },
+      "validationRef": "docs/deep/12-formulas-units-reference.md §9, V36; docs/deep/06-relativity-quantum-missions.md §4"
+    }
+  }
+}

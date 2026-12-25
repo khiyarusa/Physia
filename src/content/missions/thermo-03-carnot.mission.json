@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "id": "thermo-03-carnot",
+  "version": 1,
+  "lab": "thermo",
+  "title": {
+    "en": "Carnot bound challenge",
+    "fa": "چالش کران کارنو"
+  },
+  "hook": {
+    "en": "A heat engine works between a hot and cold reservoir. Set the hot side to 600 K with cold at 300 K, then compare an Otto cycle.",
+    "fa": "موتور گرمایی میان منبع گرم و سرد کار می‌کند. طرف گرم را با سرد ۳۰۰ کلوین روی ۶۰۰ کلوین بگذار، سپس چرخهٔ اتو را مقایسه کن."
+  },
+  "law": {
+    "en": "No engine between T_h and T_c can beat η_Carnot = 1 − T_c/T_h = 50%. Real Otto efficiency 1 − r^(1−γ) rises with compression ratio r. Real world: car engines and power plants.",
+    "fa": "هیچ موتوری بین T_h و T_c نمی‌تواند از η_کارنو = ۱ − T_c/T_h = ۵۰٪ بهتر شود. بازده واقعی اتو ۱ − r^(۱−γ) با نسبت تراکم r بالا می‌رود. نمونهٔ واقعی: موتور خودرو و نیروگاه."
+  },
+  "modelCardRef": "thermo:10-carnot-bound.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["school:heat", "university:thermodynamics"],
+  "prerequisites": ["thermo-01-squeeze"],
+  "steps": [
+    {
+      "id": "carnot",
+      "goalText": {
+        "en": "Set the hot reservoir to 600 K so the Carnot cycle reaches 50% efficiency with the second-law audit passing",
+        "fa": "منبع گرم را ۶۰۰ کلوین کن تا چرخهٔ کارنو به بازده ۵۰٪ با ممیزی قانون دوم رسد"
+      },
+      "check": "cycle.kind_carnot > 0.5 and cycle.efficiency in [0.49,0.51] and cycle.second_law_ok > 0.5",
+      "hints": [
+        {
+          "en": "Find the hot-reservoir temperature slider in the cycles panel.",
+          "fa": "لغزندهٔ دمای منبع گرم را در پنل چرخه‌ها پیدا کن."
+        },
+        {
+          "en": "With T_c = 300 K, 1 − 300/T_h = 0.5 needs T_h = 600 K.",
+          "fa": "با T_c = ۳۰۰ کلوین، ۱ − ۳۰۰/T_h = ۰٫۵ به T_h = ۶۰۰ کلوین نیاز دارد."
+        },
+        {
+          "en": "Raise the hot temperature slider to 600 K and read efficiency 50%.",
+          "fa": "لغزندهٔ دمای گرم را به ۶۰۰ کلوین برسان و بازده ۵۰٪ را بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "Carnot efficiency is fixed by the two temperatures: 1 − 300/600 = 50%.",
+        "fa": "بازده کارنو با دو دما تعیین می‌شود: ۱ − ۳۰۰/۶۰۰ = ۵۰٪."
+      },
+      "solution": {
+        "en": "Set cycleThK to 600 K and check efficiency 50% and audit pass.",
+        "fa": "cycleThK را ۶۰۰ کلوین کن و بازده ۵۰٪ و قبولی ممیزی را ببین."
+      },
+      "watch": {
+        "quantity": "cycle.efficiency",
+        "target": 0.49,
+        "op": ">=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "otto",
+      "goalText": {
+        "en": "Switch to the Otto cycle with compression ratio 10 and confirm efficiency is about 60%",
+        "fa": "به چرخهٔ اتو با نسبت تراکم ۱۰ برو و ببین بازده حدود ۶۰٪ است"
+      },
+      "check": "cycle.kind_otto > 0.5 and cycle.efficiency in [0.59,0.61]",
+      "hints": [
+        {
+          "en": "Choose the Otto cycle button in the cycle-kind row.",
+          "fa": "دکمهٔ چرخهٔ اتو را در ردیف نوع چرخه انتخاب کن."
+        },
+        {
+          "en": "For γ = 1.4, η = 1 − 10^(−0.4) = 0.602.",
+          "fa": "برای γ = ۱٫۴، η = ۱ − ۱۰^(−۰٫۴) = ۰٫۶۰۲."
+        },
+        {
+          "en": "Use the compression-ratio slider to set r = 10 and read efficiency 60.2%.",
+          "fa": "با لغزندهٔ نسبت تراکم r = ۱۰ را بگذار و بازده ۶۰٫۲٪ را بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "Higher compression ratio extracts a larger fraction of heat as work in the ideal Otto cycle.",
+        "fa": "نسبت تراکم بالاتر در چرخهٔ آرمانی اتو کسر بیشتری از گرما را به کار تبدیل می‌کند."
+      },
+      "solution": {
+        "en": "Select Otto and set compression ratio 10; efficiency ≈ 60%.",
+        "fa": "اتو را انتخاب و نسبت تراکم را ۱۰ بگذار؛ بازده ≈ ۶۰٪."
+      },
+      "watch": {
+        "quantity": "cycle.efficiency",
+        "target": 0.59,
+        "op": ">=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-carnot",
+      "atStep": "carnot",
+      "question": {
+        "en": "A Carnot engine runs between 600 K and 300 K. Its maximum possible efficiency is:",
+        "fa": "موتور کارنو بین ۶۰۰ و ۳۰۰ کلوین کار می‌کند. بیشینهٔ بازده ممکنش:"
+      },
+      "options": [
+        {
+          "id": "fifty",
+          "text": {
+            "en": "50%",
+            "fa": "۵۰٪"
+          },
+          "correct": true
+        },
+        {
+          "id": "thirty",
+          "text": {
+            "en": "33%",
+            "fa": "۳۳٪"
+          },
+          "feedback": {
+            "en": "33% would correspond to T_h = 450 K with T_c = 300 K, not 600 K.",
+            "fa": "۳۳٪ مربوط به T_h = ۴۵۰ کلوین با T_c = ۳۰۰ است نه ۶۰۰."
+          }
+        },
+        {
+          "id": "hundred",
+          "text": {
+            "en": "100%",
+            "fa": "۱۰۰٪"
+          },
+          "feedback": {
+            "en": "100% needs T_c = 0 K; with 300 K cold reservoir half the heat must be rejected.",
+            "fa": "۱۰۰٪ نیازمند T_c = ۰ کلوین است؛ با منبع سرد ۳۰۰ کلوین نیمی از گرما باید برگردد."
+          }
+        },
+        {
+          "id": "quarter",
+          "text": {
+            "en": "25%",
+            "fa": "۲۵٪"
+          },
+          "feedback": {
+            "en": "25% is the reversed-refrigerator COP relation; heat-engine efficiency is 1 − T_c/T_h.",
+            "fa": "۲۵٪ رابطهٔ COP یخچال معکوس است؛ بازده موتور گرمایی ۱ − T_c/T_h است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "η_Carnot = 1 − T_c/T_h = 1 − 300/600 = 0.50.",
+        "fa": "η_کارنو = ۱ − T_c/T_h = ۱ − ۳۰۰/۶۰۰ = ۰٫۵۰."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: sliders for temperatures and compression ratio work with arrow keys; cycle buttons are focusable.",
+    "fa": "صفحه‌کلید: لغزنده‌های دما و نسبت تراکم با کلیدهای جهت کار می‌کنند؛ دکمه‌های چرخه قابل فوکوس‌اند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Set hot reservoir",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "cycleThK",
+            "value": 600
+          }
+        ],
+        "advanceSteps": 5
+      },
+      {
+        "label": "Try Otto r=10",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "cycleKind",
+            "value": "otto"
+          },
+          {
+            "type": "thermoSetting",
+            "key": "cycleRatio",
+            "value": 10
+          }
+        ],
+        "advanceSteps": 5
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "thermo-carnot-bound",
+    "name": "Carnot bound challenge",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "thermo",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 954,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Try to beat Carnot: η = 1 − T_c/T_h = 50% for 600/300 K reservoirs.",
+      "tags": ["thermo", "experiment", "carnot-bound"],
+      "preset": {
+        "id": "carnot-bound",
+        "source": "Exact analytic ideal-gas Carnot cycle integrals; per-leg W/Q/ΔU/ΔS tables; numeric PV area matches W; ΔS_universe ≥ 0 asserted.",
+        "epoch": "bench-scale idealised",
+        "lengthScale": "box scaled for visibility; particle radii illustrative",
+        "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+        "massScale": "kg (SI)",
+        "notesEn": "Carnot: Th=600 K, Tc=300 K gives η=50.0%; Q_h=1000 J yields W=500 J and Q_c=500 J. The audit refuses any setup claiming η above the Carnot bound; refrigerator COP=T_c/(T_h−T_c)=1.0.",
+        "notesFa": "کارنو: با T_h=۶۰۰ کلوین و T_c=۳۰۰ کلوین بازده ۵۰٪ است؛ Q_h=۱۰۰۰ ژول کار ۵۰۰ ژول و Q_c=۵۰۰ ژول می‌دهد. ممیزی هر تنظیمی که بازده بالاتر از حد کارنو ادعا کند را رد می‌کند؛ ضریب عملکرد یخچال T_c/(T_h−T_c)=۱٫۰ است."
+      }
+    },
+    "thermo": {
+      "mode": "cycles",
+      "cycle": {
+        "kind": "carnot",
+        "thK": 500,
+        "tcK": 300,
+        "t1K": 300,
+        "p1Pa": 100000,
+        "compressionRatio": 4,
+        "gamma": 1.4,
+        "moles": 1,
+        "heatInputJ": 1000,
+        "regenerator": 0.9
+      }
+    }
+  }
+}

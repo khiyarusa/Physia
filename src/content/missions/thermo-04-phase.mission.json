@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "id": "thermo-04-phase",
+  "version": 1,
+  "lab": "thermo",
+  "title": {
+    "en": "Ice to steam audit",
+    "fa": "ممیزی یخ تا بخار"
+  },
+  "hook": {
+    "en": "Half a kilogram of ice at −20 °C is heated steadily. Use the heat-input slider to park the sample on the melting plateau, then the boiling plateau.",
+    "fa": "نیم کیلوگرم یخ در −۲۰ درجهٔ سلسیوس پیوسته گرم می‌شود. با لغزندهٔ گرمای ورودی نمونه را روی فلات ذوب، سپس فلات جوش نگه دار."
+  },
+  "law": {
+    "en": "During a phase change temperature stays pinned while heat goes into latent energy: melt 334 kJ/kg, boil 2260 kJ/kg. Real world: ice water stays at 0 °C until all ice melts.",
+    "fa": "در تغییر فاز دما ثابت می‌ماند در حالی که گرما به انرژی نهان می‌رود: ذوب ۳۳۴ و جوش ۲۲۶۰ کیلوژول بر کیلوگرم. نمونهٔ واقعی: آب و یخ تا ذوب کامل یخ در ۰ درجه می‌ماند."
+  },
+  "modelCardRef": "thermo:09-ice-to-steam.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:heat", "university:thermodynamics"],
+  "prerequisites": ["thermo-01-squeeze"],
+  "steps": [
+    {
+      "id": "melt",
+      "goalText": {
+        "en": "Set heat input to about 104 kJ so the sample sits on the melting plateau at 0 °C with melt fraction 0.2–0.8",
+        "fa": "گرمای ورودی را حدود ۱۰۴ کیلوژول کن تا نمونه روی فلات ذوب در ۰ درجه با کسر ذوب ۰٫۲ تا ۰٫۸ باشد"
+      },
+      "check": "phase.plateau > 0.5 and phase.melt_fraction in [0.2,0.8] and phase.temp_c in [0degC,0.5degC]",
+      "hints": [
+        {
+          "en": "Use the heat-input slider in the phase panel (kJ).",
+          "fa": "از لغزندهٔ گرمای ورودی در پنل فاز (کیلوژول) استفاده کن."
+        },
+        {
+          "en": "For 0.5 kg, melting begins near 21 kJ and ends near 188 kJ.",
+          "fa": "برای ۰٫۵ کیلوگرم، ذوب نزدیک ۲۱ کیلوژول شروع و نزدیک ۱۸۸ کیلوژول تمام می‌شود."
+        },
+        {
+          "en": "Set heat input near 104 kJ and check temperature reads 0 °C on a plateau.",
+          "fa": "گرمای ورودی را نزدیک ۱۰۴ کیلوژول بگذار و ببین دما روی فلات ۰ درجه می‌خواند."
+        }
+      ],
+      "onComplete": {
+        "en": "Temperature stayed pinned at 0 °C while latent heat melted the ice.",
+        "fa": "دما روی ۰ درجه قفل ماند در حالی که گرمای نهان یخ را ذوب می‌کرد."
+      },
+      "solution": {
+        "en": "Set phaseEnergyJ to 104400 J and confirm melt plateau at 0 °C.",
+        "fa": "phaseEnergyJ را ۱۰۴۴۰۰ ژول بگذار و فلات ذوب در ۰ درجه را ببین."
+      },
+      "watch": {
+        "quantity": "phase.temp_c",
+        "target": 0,
+        "op": ">=",
+        "unit": "degC"
+      }
+    },
+    {
+      "id": "boil",
+      "goalText": {
+        "en": "Raise heat input to about 700 kJ into the boiling plateau and confirm temperature stays near 100 °C",
+        "fa": "گرمای ورودی را به حدود ۷۰۰ کیلوژول در فلات جوش برسان و ببین دما نزدیک ۱۰۰ درجه می‌ماند"
+      },
+      "check": "phase.plateau > 0.5 and phase.boil_fraction in [0.1,0.9] and phase.temp_c in [99degC,101degC]",
+      "hints": [
+        {
+          "en": "Keep using the heat-input slider in the phase panel.",
+          "fa": "همچنان از لغزندهٔ گرمای ورودی در پنل فاز استفاده کن."
+        },
+        {
+          "en": "For 0.5 kg, boiling runs from about 397 kJ to 1525 kJ.",
+          "fa": "برای ۰٫۵ کیلوگرم، جوش از حدود ۳۹۷ تا ۱۵۲۵ کیلوژول ادامه دارد."
+        },
+        {
+          "en": "Set heat input near 700 kJ and confirm the temperature sticks at 100 °C.",
+          "fa": "گرمای ورودی را نزدیک ۷۰۰ کیلوژول بگذار و ببین دما روی ۱۰۰ درجه می‌ماند."
+        }
+      ],
+      "onComplete": {
+        "en": "At 100 °C the temperature plateaued again while latent heat of vaporization boiled the water.",
+        "fa": "در ۱۰۰ درجه دما دوباره فلات شد در حالی که گرمای نهان تبخیر آب را می‌جوشاند."
+      },
+      "solution": {
+        "en": "Set phaseEnergyJ to 700000 J and confirm boil plateau at 100 °C.",
+        "fa": "phaseEnergyJ را ۷۰۰۰۰۰ ژول بگذار و فلات جوش در ۱۰۰ درجه را ببین."
+      },
+      "watch": {
+        "quantity": "phase.boil_fraction",
+        "target": 0.1,
+        "op": ">=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-latent",
+      "atStep": "melt",
+      "question": {
+        "en": "While ice is melting in a steadily heated pot, the thermometer stays at 0 °C because:",
+        "fa": "وقتی یخ در قابلمه‌ای که پیوسته گرم می‌شود ذوب می‌شود، دماسنج روی ۰ درجه می‌ماند چون:"
+      },
+      "options": [
+        {
+          "id": "latent",
+          "text": {
+            "en": "Heat is used as latent energy to break the solid structure",
+            "fa": "گرما به‌عنوان انرژی نهان برای شکستن ساختار جامد مصرف می‌شود"
+          },
+          "correct": true
+        },
+        {
+          "id": "heater",
+          "text": {
+            "en": "The heater turns off during melting",
+            "fa": "بخاری حین ذوب خاموش می‌شود"
+          },
+          "feedback": {
+            "en": "Heating continues; the energy is stored as latent heat rather than raising temperature.",
+            "fa": "گرمایش ادامه دارد؛ انرژی به‌صورت گرمای نهان ذخیره می‌شود نه افزایش دما."
+          }
+        },
+        {
+          "id": "capacity",
+          "text": {
+            "en": "Ice has zero heat capacity",
+            "fa": "یخ ظرفیت گرمایی صفر دارد"
+          },
+          "feedback": {
+            "en": "Ice warms normally from −20 °C to 0 °C; only during the phase change is temperature pinned.",
+            "fa": "یخ از −۲۰ تا ۰ درجه به‌طور عادی گرم می‌شود؛ فقط حین تغییر فاز دما قفل می‌شود."
+          }
+        },
+        {
+          "id": "lost",
+          "text": {
+            "en": "Heat is lost to space instantly",
+            "fa": "گرما بی‌درنگ به فضا می‌رود"
+          },
+          "feedback": {
+            "en": "Latent heat is accounted in the sample energy ledger; the plateau is expected not an energy leak.",
+            "fa": "گرمای نهان در دفتر انرژی نمونه حساب می‌شود؛ فلات مورد انتظار است نه نشتی انرژی."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Latent heat H = mL melts ice at fixed 0 °C: ΔT = 0 while energy goes into the phase change.",
+        "fa": "گرمای نهان H = mL یخ را در ۰ درجه ثابت ذوب می‌کند: ΔT = ۰ تا وقتی انرژی به تغییر فاز می‌رود."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: use the heat-input slider with arrow keys; temperature and energy rows read out live.",
+    "fa": "صفحه‌کلید: لغزندهٔ گرمای ورودی را با کلیدهای جهت تنظیم کن؛ سطرهای دما و انرژی زنده خوانده می‌شوند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Melt plateau",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "phaseEnergyJ",
+            "value": 104400
+          }
+        ],
+        "advanceSteps": 5
+      },
+      {
+        "label": "Boil plateau",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "phaseEnergyJ",
+            "value": 700000
+          }
+        ],
+        "advanceSteps": 5
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "thermo-ice-to-steam",
+    "name": "Ice-to-steam energy audit",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "thermo",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 996,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Heat 0.50 kg ice from −20 °C to steam: sensible segments and two plateaus.",
+      "tags": ["thermo", "experiment", "ice-to-steam"],
+      "preset": {
+        "id": "ice-to-steam",
+        "source": "Piecewise sensible + latent heat bookkeeping exact; temperature is pinned during latent plateaus; pressure dependence shown as Clausius–Clapeyron estimate table only.",
+        "epoch": "bench-scale idealised",
+        "lengthScale": "box scaled for visibility; particle radii illustrative",
+        "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+        "massScale": "kg (SI)",
+        "notesEn": "Ice to steam: 0.50 kg from −20 °C needs 20.9 kJ (warm ice), 167 kJ (melt), 209 kJ (warm water), 1129 kJ (boil) and 20.1 kJ (warm steam); boiling dominates. Temperature pins at 0 °C and 100 °C plateaus while energy accumulates.",
+        "notesFa": "یخ تا بخار: ۰٫۵۰ کیلوگرم از دمای منفی ۲۰ درجه به ۲۰٫۹ کیلوژول (گرمایش یخ)، ۱۶۷ کیلوژول (ذوب)، ۲۰۹ کیلوژول (گرمایش آب)، ۱۱۲۹ کیلوژول (جوش) و ۲۰٫۱ کیلوژول (گرمایش بخار) نیاز دارد؛ جوش غالب است. دما هنگام افزایش انرژی روی فلات‌های ۰ و ۱۰۰ درجه ثابت می‌ماند."
+      }
+    },
+    "thermo": {
+      "mode": "phase",
+      "phase": {
+        "massKg": 0.5,
+        "heaterPowerW": 200000,
+        "energyJ": 0
+      }
+    }
+  }
+}

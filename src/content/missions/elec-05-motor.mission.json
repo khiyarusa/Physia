@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "elec-05-motor",
+  "version": 1,
+  "lab": "electricity",
+  "title": {
+    "en": "Motor spin-up",
+    "fa": "راه‌اندازی موتور"
+  },
+  "hook": {
+    "en": "A small DC motor starts from rest across 6 V. Does its current stay at the starting value as it speeds up?",
+    "fa": "موتور کوچک DC از حال سکون با ۶ ولت راه می‌افتد. آیا جریانش با تند شدن همان مقدار اولیه می‌ماند؟"
+  },
+  "law": {
+    "en": "A spinning motor generates back-EMF E = k_eω that subtracts from the supply, so I = (V − k_eω)/R falls while torque keeps it accelerating to ω ≈ V/k_e. Real world: electric fans and drills.",
+    "fa": "موتور در حال چرخش نیروی محرکهٔ عقب‌گرد E = k_eω تولید می‌کند که از تغذیه کم می‌شود، پس I = (V − k_eω)/R در حالی که گشتاور آن را شتاب می‌دهد کم می‌شود تا ω ≈ V/k_e. نمونهٔ واقعی: پنکه و دریل برقی."
+  },
+  "modelCardRef": "electricity:18-motor-spinup.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["university:electromagnetism", "school:circuits"],
+  "prerequisites": ["elec-01-first-light"],
+  "steps": [
+    {
+      "id": "spin",
+      "goalText": {
+        "en": "Play until the motor spins faster than 50 rad/s",
+        "fa": "بازی کن تا موتور سریع‌تر از ۵۰ رادیان بر ثانیه بچرخد"
+      },
+      "check": "holds(elec.machine.omega_rad_s > 50rad/s, 0.2s)",
+      "hints": [
+        {
+          "en": "Press Space to start the motor simulation.",
+          "fa": "Space را برای شروع شبیه‌سازی موتور بزن."
+        },
+        {
+          "en": "Starting current is V/R = 6/2 = 3 A, giving strong initial torque.",
+          "fa": "جریان آغازین V/R = ۶/۲ = ۳ آمپر است و گشتاور اولیهٔ قوی می‌دهد."
+        },
+        {
+          "en": "Let it run for a fraction of a second; steady no-load speed is V/k_e = 120 rad/s.",
+          "fa": "کمی بگذار اجرا شود؛ سرعت پایای بی‌بار V/k_e = ۱۲۰ رادیان بر ثانیه است."
+        }
+      ],
+      "onComplete": {
+        "en": "The rotor accelerated as torque acted on its small inertia.",
+        "fa": "روتور با اثر گشتاور بر لختی کوچکش شتاب گرفت."
+      },
+      "solution": {
+        "en": "Play until omega > 50 rad/s.",
+        "fa": "بازی کن تا omega از ۵۰ رادیان بر ثانیه بیشتر شود."
+      },
+      "watch": {
+        "quantity": "elec.machine.omega_rad_s",
+        "target": 50,
+        "op": ">=",
+        "unit": "rad/s"
+      }
+    },
+    {
+      "id": "backemf",
+      "goalText": {
+        "en": "Confirm back-EMF reduced the current: run past 80 rad/s and current below 0.5 A",
+        "fa": "تأیید کن نیروی محرکهٔ عقب‌گرد جریان را کم کرد: اجرا کن تا بالای ۸۰ رادیان بر ثانیه و جریان زیر ۰٫۵ آمپر"
+      },
+      "check": "elec.machine.omega_rad_s > 80rad/s and elec.machine.current_a < 0.5A",
+      "hints": [
+        {
+          "en": "Keep the simulation running past 80 rad/s.",
+          "fa": "شبیه‌سازی را بالای ۸۰ رادیان بر ثانیه ادامه بده."
+        },
+        {
+          "en": "At 80 rad/s, E = 0.05×80 = 4 V, leaving only 2 V across 2 Ω.",
+          "fa": "در ۸۰ رادیان بر ثانیه E = ۰٫۰۵×۸۰ = ۴ ولت می‌ماند که فقط ۲ ولت روی ۲ اهم می‌گذارد."
+        },
+        {
+          "en": "Read the machine current row; it should fall below 0.5 A as it nears 120 rad/s.",
+          "fa": "سطر جریان ماشین را بخوان؛ نزدیک ۱۲۰ رادیان بر ثانیه باید زیر ۰٫۵ آمپر بیفتد."
+        }
+      ],
+      "onComplete": {
+        "en": "At high speed back-EMF nearly cancels the 6 V supply, so current and torque drop.",
+        "fa": "در سرعت بالا نیروی محرکهٔ عقب‌گرد تقریباً ۶ ولت تغذیه را خنثی می‌کند، پس جریان و گشتاور کم می‌شوند."
+      },
+      "solution": {
+        "en": "Run until omega > 80 rad/s and current < 0.5 A.",
+        "fa": "اجرا کن تا omega بالای ۸۰ رادیان بر ثانیه و جریان زیر ۰٫۵ آمپر شود."
+      },
+      "watch": {
+        "quantity": "elec.machine.current_a",
+        "target": 0.5,
+        "op": "<=",
+        "unit": "A"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-motor",
+      "atStep": "spin",
+      "question": {
+        "en": "A DC motor is connected to a fixed voltage. As it speeds up from rest, its current:",
+        "fa": "موتور DC به ولتاژ ثابت وصل است. با تند شدن از حال سکون، جریانش:"
+      },
+      "options": [
+        {
+          "id": "falls",
+          "text": {
+            "en": "Falls as back-EMF grows",
+            "fa": "با بزرگ شدن نیروی محرکهٔ عقب‌گرد کم می‌شود"
+          },
+          "correct": true
+        },
+        {
+          "id": "rises",
+          "text": {
+            "en": "Rises with speed",
+            "fa": "با سرعت زیاد می‌شود"
+          },
+          "feedback": {
+            "en": "Back-EMF E = kω opposes the supply, reducing current as speed rises.",
+            "fa": "نیروی محرکهٔ عقب‌گرد E = kω مخالف تغذیه است و با افزایش سرعت جریان را کم می‌کند."
+          }
+        },
+        {
+          "id": "constant",
+          "text": {
+            "en": "Stays exactly constant",
+            "fa": "دقیقاً ثابت می‌ماند"
+          },
+          "feedback": {
+            "en": "Constant current would mean no back-EMF; a real spinning armature generates one.",
+            "fa": "جریان ثابت یعنی نبود نیروی محرکهٔ عقب‌گرد؛ آرمیچر چرخان آن را تولید می‌کند."
+          }
+        },
+        {
+          "id": "zero",
+          "text": {
+            "en": "Is zero from the first instant",
+            "fa": "از همان لحظهٔ اول صفر است"
+          },
+          "feedback": {
+            "en": "At rest back-EMF is zero, so starting current is maximum (V/R).",
+            "fa": "در حال سکون نیروی محرکهٔ عقب‌گرد صفر است، پس جریان راه‌اندازی بیشینه (V/R) است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "I = (V − k_eω)/R: at rest I = V/R; at steady no-load speed k_eω ≈ V and I falls toward zero.",
+        "fa": "I = (V − k_eω)/R: در سکون I = V/R و در سرعت پایای بی‌بار k_eω ≈ V و I به سمت صفر می‌رود."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Space starts and pauses the motor; read omega and current in the machine table.",
+    "fa": "صفحه‌کلید: Space موتور را شروع و متوقف می‌کند؛ امگا و جریان را در جدول ماشین بخوان."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Spin up",
+        "advanceSteps": 60
+      },
+      {
+        "label": "Confirm back-EMF",
+        "advanceSteps": 15
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "electricity",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 819,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "id": "electricity-motor-spinup",
+    "name": "DC motor spin-up — 6 V, 1150 rpm no-load",
+    "meta": {
+      "description": "A DC motor with ke=kt=0.05, R_a=2 Ω, J=1×10⁻⁴ spools up toward 120 rad/s (≈1150 rpm); add 0.02 N·m load to see it slow.",
+      "tags": ["electricity", "experiment", "motor-spinup"],
+      "preset": {
+        "id": "motor-spinup",
+        "source": "DC machine model V=IR_a+e, e=k_eω, τ=k_tI, J dω/dt=τ−τ_load−bω with k_e=k_t=0.05 V·s/rad, R_a=2 Ω, J=1e-4 kg·m². Stall current 3 A; no-load ω=V/k_e=120 rad/s; with τ_load=0.02 N·m: I=0.40 A, e=5.2 V, ω=104 rad/s. Energy audit residual tracked.",
+        "epoch": "bench-scale lumped / non-relativistic",
+        "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+        "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+        "massScale": "kg (SI)",
+        "notesEn": "Motor spin-up: stall current is 3 A but as the rotor speeds up, back-EMF e=k_eω grows and current/torque fall until the motor reaches about 120 rad/s. The energy audit checks electrical in = mechanical out + I²R + ΔKE.",
+        "notesFa": "راه‌اندازی موتور DC: جریان قفل‌شده ۳ آمپر است اما با افزایش سرعت نیروی ضدمحرکه بزرگ می‌شود و جریان کم می‌شود تا سرعت حدود ۱۲۰ رادیان بر ثانیه؛ تراز انرژی در پنل پیشرفته نمایش داده می‌شود."
+      }
+    },
+    "electricity": {
+      "mode": "machine",
+      "machine": {
+        "kind": "motor",
+        "voltageV": 6,
+        "ke": 0.05,
+        "kt": 0.05,
+        "armatureResistance": 2,
+        "inertiaKgM2": 0.0001,
+        "loadTorque": 0,
+        "damping": 0
+      }
+    }
+  }
+}

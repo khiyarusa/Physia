@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "id": "grav-03-binary",
+  "version": 1,
+  "lab": "gravity",
+  "title": {
+    "en": "Binary stars",
+    "fa": "ستاره‌های دوتایی"
+  },
+  "hook": {
+    "en": "Two identical stars orbit their common centre every 0.71 years. One star is set too slow and the pair wobbles. Restore the balanced dance.",
+    "fa": "دو ستارهٔ هم‌جرم هر ۰٫۷۱ سال دور مرکز مشترک می‌چرخند. سرعت یکی کم شده و جفت می‌لنگد. رقص متعادل را برگردان."
+  },
+  "law": {
+    "en": "Two bodies of masses m₁, m₂ orbit with relative parameter μ = G(m₁+m₂) and period T = 2π√(a³/μ). Real world: Algol and many binaries keep stable orbits for billions of years.",
+    "fa": "دو جسم با جرم‌های m₁ و m₂ با پارامتر نسبی μ = G(m₁+m₂) و دورهٔ T = ۲π√(a³/μ) می‌گردند. نمونهٔ واقعی: ستارهٔ دوتایی رأس‌الغول و بسیاری دوتایی‌ها میلیاردها سال مدار پایدار دارند."
+  },
+  "modelCardRef": "gravity:05-binary-stars.physia.json",
+  "difficulty": 3,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["university:orbits", "school:space"],
+  "prerequisites": ["grav-01-orbit"],
+  "steps": [
+    {
+      "id": "balance",
+      "goalText": {
+        "en": "Restore Star B's velocity so the relative orbit is nearly circular (eccentricity < 0.1) and bound",
+        "fa": "سرعت ستارهٔ B را طوری برگردان که مدار نسبی تقریباً دایره‌ای (خروج از مرکز زیر ۰٫۱) و بسته شود"
+      },
+      "check": "grav.orbit.star_b.eccentricity < 0.1 and grav.orbit.star_b.specific_energy_j_kg < 0J/kg",
+      "hints": [
+        {
+          "en": "Select Star B and open its velocity fields.",
+          "fa": "ستارهٔ B را انتخاب کن و میدان‌های سرعتش را باز کن."
+        },
+        {
+          "en": "For equal stars 1 AU apart, circular relative speed is √(G·2M/d) ≈ 21.06 km/s in −y.",
+          "fa": "برای دو ستارهٔ هم‌جرم با فاصلهٔ ۱ واحد نجومی، سرعت نسبی دایره‌ای √(G·۲M/d) ≈ ۲۱٫۰۶ کیلومتر بر ثانیه در −y است."
+        },
+        {
+          "en": "Raise Star B’s y-velocity from 14.74 km/s to about 21.06 km/s and check eccentricity.",
+          "fa": "سرعت y ستارهٔ B را از ۱۴٫۷۴ به حدود ۲۱٫۰۶ کیلومتر بر ثانیه برسان و خروج از مرکز را ببین."
+        }
+      ],
+      "onComplete": {
+        "en": "Both stars now fall around the barycentre with matching tangential speeds, keeping separation steady.",
+        "fa": "هر دو ستاره اکنون با سرعت‌های مماسی هماهنگ دور مرکز جرم می‌گردند و فاصله ثابت می‌ماند."
+      },
+      "solution": {
+        "en": "Set Star B y-velocity to −21061 m/s so eccentricity falls below 0.1.",
+        "fa": "سرعت y ستارهٔ B را −۲۱۰۶۱ متر بر ثانیه بگذار تا خروج از مرکز زیر ۰٫۱ بیاید."
+      },
+      "watch": {
+        "quantity": "grav.orbit.star_b.eccentricity",
+        "target": 0.1,
+        "op": "<=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "kepler",
+      "goalText": {
+        "en": "Play for at least 0.2 years and confirm the energy drift stays below 5%",
+        "fa": "حداقل ۰٫۲ سال بازی کن و ببین رانش انرژی زیر ۵٪ می‌ماند"
+      },
+      "check": "holds(grav.time_s > 6e6s, 0s) and grav.energy_drift_fraction < 0.05",
+      "hints": [
+        {
+          "en": "Press Space to run the binary simulation.",
+          "fa": "Space را برای اجرای شبیه‌سازی دوتایی بزن."
+        },
+        {
+          "en": "One engine step advances 55787 s; about 113 steps pass 0.2 years.",
+          "fa": "هر گام موتور ۵۵۷۸۷ ثانیه جلو می‌رود؛ حدود ۱۱۳ گام از ۰٫۲ سال می‌گذرد."
+        },
+        {
+          "en": "Let it run past 6×10⁶ s and read the energy drift row.",
+          "fa": "بگذار از ۶×۱۰⁶ ثانیه بگذرد و سطر رانش انرژی را بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "The leapfrog integrator conserves the binary’s energy to well below a percent over many steps.",
+        "fa": "انتگرال‌گیر لپ‌فرگ انرژی دوتایی را در طول گام‌های زیاد به‌خوبی زیر یک درصد نگه می‌دارد."
+      },
+      "solution": {
+        "en": "Play until grav.time_s > 6e6 s and keep drift < 5%.",
+        "fa": "بازی کن تا grav.time_s از ۶e۶ ثانیه بگذرد و رانش زیر ۵٪ بماند."
+      },
+      "watch": {
+        "quantity": "grav.time_s",
+        "target": 6000000.0,
+        "op": ">=",
+        "unit": "s"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-binary",
+      "atStep": "balance",
+      "question": {
+        "en": "If one star of an equal-mass circular binary suddenly became twice as massive while moving at the same speed, the pair would:",
+        "fa": "اگر جرم یکی از دو ستارهٔ هم‌جرم مدار دایره‌ای ناگهان دو برابر شود و سرعتش همان بماند، جفت:"
+      },
+      "options": [
+        {
+          "id": "ellipse",
+          "text": {
+            "en": "Become eccentric / uneven, no longer circular",
+            "fa": "خروج از مرکز پیدا می‌کند و دیگر دایره‌ای نیست"
+          },
+          "correct": true
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "Stay exactly circular",
+            "fa": "دقیقاً دایره‌ای می‌ماند"
+          },
+          "feedback": {
+            "en": "Circular speed depends on total mass; doubling a mass raises the required speed.",
+            "fa": "سرعت دایره‌ای به جرم کل بستگی دارد؛ دو برابر شدن یک جرم سرعت لازم را بالا می‌برد."
+          }
+        },
+        {
+          "id": "escape",
+          "text": {
+            "en": "Immediately fly apart to infinity",
+            "fa": "بی‌درنگ به بی‌نهایت پراکنده می‌شوند"
+          },
+          "feedback": {
+            "en": "Doubling one mass deepens the well more than the kinetic energy; it stays bound but eccentric.",
+            "fa": "دو برابر شدن یک جرم چاه را بیشتر از انرژی جنبشی عمیق می‌کند؛ بسته می‌ماند اما بیضوی می‌شود."
+          }
+        },
+        {
+          "id": "stop",
+          "text": {
+            "en": "Freeze in place",
+            "fa": "درجا می‌ایستند"
+          },
+          "feedback": {
+            "en": "Momentum is conserved; with equal and opposite momenta, total momentum is zero but each keeps moving.",
+            "fa": "تکانه پایسته است؛ با تکانه‌های مساوی و مخالف، تکانهٔ کل صفر است اما هر کدام حرکت می‌کنند."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Circular speed uses μ = G(m₁+m₂); changing a mass changes the required speed for a circular orbit.",
+        "fa": "سرعت دایره‌ای از μ = G(m₁+m₂) استفاده می‌کند؛ تغییر جرم سرعت لازم برای مدار دایره‌ای را عوض می‌کند."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select Star B, edit its y-velocity field, press Space to run.",
+    "fa": "صفحه‌کلید: ستارهٔ B را انتخاب کن، میدان سرعت y را ویرایش کن و Space را برای اجرا بزن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Balance binary (final IR)",
+        "doc": {
+          "schemaVersion": 2,
+          "id": "gravity-binary-stars",
+          "name": "Binary stars",
+          "createdAt": "2026-01-01T00:00:00.000Z",
+          "modifiedAt": "2026-01-01T00:00:00.000Z",
+          "lab": "gravity",
+          "environment": {
+            "gravity": [0, 0, 0],
+            "airDensity": 0.0,
+            "dtHz": 120,
+            "integrator": "semi-implicit-euler",
+            "seed": 105,
+            "timeScaleDefault": 1.0
+          },
+          "gravity": {
+            "G": 6.6743e-11,
+            "softeningM": 0.0,
+            "method": "auto",
+            "theta": 0.7,
+            "integrator": "leapfrog",
+            "dtSeconds": 55786.69253463177,
+            "collisions": "pass",
+            "timeScale": 1000000.0,
+            "frame": "inertial",
+            "adaptive": true
+          },
+          "entities": [
+            {
+              "id": "star_a",
+              "kind": "grav-body",
+              "name": "Star A (1 M☉)",
+              "position": [-74798935350.0, 0.0, 0.0],
+              "velocity": [0.0, 21061.27600646158, 0.0],
+              "params": {
+                "massKg": 1.98847e30,
+                "displayRadiusM": 20569707221.25,
+                "physicalRadiusM": 695700000.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [41139414442.5, 41139414442.5, 41139414442.5],
+                "color": "#FBBF24",
+                "materialId": "emissive"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "dynamic",
+              "toolId": "grav.star",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "star",
+                "trail": true
+              }
+            },
+            {
+              "id": "star_b",
+              "kind": "grav-body",
+              "name": "Star B (1 M☉)",
+              "position": [74798935350.0, 0.0, 0.0],
+              "velocity": [0.0, -21061.27600646158, 0.0],
+              "params": {
+                "massKg": 1.98847e30,
+                "displayRadiusM": 16829760453.75,
+                "physicalRadiusM": 695700000.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [33659520907.5, 33659520907.5, 33659520907.5],
+                "color": "#93C5FD",
+                "materialId": "emissive"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "dynamic",
+              "toolId": "grav.star",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "star",
+                "trail": true
+              }
+            }
+          ],
+          "constraints": [],
+          "probes": [],
+          "camera": {
+            "target": [0, 0, 0],
+            "distance": 9,
+            "azimuth": 0.7,
+            "polar": 1.2
+          },
+          "groups": [],
+          "logic": [],
+          "wires": [],
+          "meta": {
+            "description": "Binary stars preset",
+            "tags": ["gravity", "preset", "binary-stars"],
+            "preset": {
+              "id": "binary-stars",
+              "source": "Two equal 1 M☉ point stars on a circular orbit of separation 1 AU (textbook; T=sqrt(a³/(2M☉))·yr ≈ 0.707 yr; Newtonian two-body).",
+              "epoch": "idealised circular",
+              "lengthScale": "1 unit = 37,399,468 km (0.25 AU)",
+              "timeScale": "1 s = 11.57 days at 1e6× (1e6 s/s)",
+              "massScale": "M☉ (kg shown in inspector)",
+              "scaleFactor": 37399467675.0,
+              "timeFactor": 1,
+              "massFactor": 1.98847e30,
+              "suggestedSpeed": 0.05,
+              "notesFa": "دو ستارهٔ هم‌جرم روی مدار دایره‌ای؛ نشانگر مرکز جرم بخش‌های جداگانه‌ای را نشان می‌دهد. جرم‌ها نقطه‌ای‌اند و برخورد/ادغام در این صحنه فعال نیست.",
+              "notesEn": "Two equal-mass stars on a circular orbit; the barycentre marker shows equal arcs. Bodies are point masses and collisions are off in this preset.",
+              "description": "Binary stars preset"
+            }
+          }
+        }
+      },
+      {
+        "label": "Run 0.2 years",
+        "advanceSteps": 140
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "gravity-binary-stars",
+    "name": "Binary stars",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "gravity",
+    "environment": {
+      "gravity": [0, 0, 0],
+      "airDensity": 0.0,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 105,
+      "timeScaleDefault": 1.0
+    },
+    "gravity": {
+      "G": 6.6743e-11,
+      "softeningM": 0.0,
+      "method": "auto",
+      "theta": 0.7,
+      "integrator": "leapfrog",
+      "dtSeconds": 55786.69253463177,
+      "collisions": "pass",
+      "timeScale": 1000000.0,
+      "frame": "inertial",
+      "adaptive": true
+    },
+    "entities": [
+      {
+        "id": "star_a",
+        "kind": "grav-body",
+        "name": "Star A (1 M☉)",
+        "position": [-74798935350.0, 0.0, 0.0],
+        "velocity": [0.0, 21061.27600646158, 0.0],
+        "params": {
+          "massKg": 1.98847e30,
+          "displayRadiusM": 20569707221.25,
+          "physicalRadiusM": 695700000.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [41139414442.5, 41139414442.5, 41139414442.5],
+          "color": "#FBBF24",
+          "materialId": "emissive"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "toolId": "grav.star",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "star",
+          "trail": true
+        }
+      },
+      {
+        "id": "star_b",
+        "kind": "grav-body",
+        "name": "Star B (1 M☉)",
+        "position": [74798935350.0, 0.0, 0.0],
+        "velocity": [0.0, -14742.893204523105, 0.0],
+        "params": {
+          "massKg": 1.98847e30,
+          "displayRadiusM": 16829760453.75,
+          "physicalRadiusM": 695700000.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [33659520907.5, 33659520907.5, 33659520907.5],
+          "color": "#93C5FD",
+          "materialId": "emissive"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "toolId": "grav.star",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "star",
+          "trail": true
+        }
+      }
+    ],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 9,
+      "azimuth": 0.7,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Binary stars preset",
+      "tags": ["gravity", "preset", "binary-stars"],
+      "preset": {
+        "id": "binary-stars",
+        "source": "Two equal 1 M☉ point stars on a circular orbit of separation 1 AU (textbook; T=sqrt(a³/(2M☉))·yr ≈ 0.707 yr; Newtonian two-body).",
+        "epoch": "idealised circular",
+        "lengthScale": "1 unit = 37,399,468 km (0.25 AU)",
+        "timeScale": "1 s = 11.57 days at 1e6× (1e6 s/s)",
+        "massScale": "M☉ (kg shown in inspector)",
+        "scaleFactor": 37399467675.0,
+        "timeFactor": 1,
+        "massFactor": 1.98847e30,
+        "suggestedSpeed": 0.05,
+        "notesFa": "دو ستارهٔ هم‌جرم روی مدار دایره‌ای؛ نشانگر مرکز جرم بخش‌های جداگانه‌ای را نشان می‌دهد. جرم‌ها نقطه‌ای‌اند و برخورد/ادغام در این صحنه فعال نیست.",
+        "notesEn": "Two equal-mass stars on a circular orbit; the barycentre marker shows equal arcs. Bodies are point masses and collisions are off in this preset.",
+        "description": "Binary stars preset"
+      }
+    }
+  }
+}

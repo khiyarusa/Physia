@@ -18,11 +18,20 @@ import {
 import { Button, Dialog, useDialogLabels } from '../design/components';
 import { isDarkSystemPreference, resolveTheme } from '../design/themes';
 import { useI18n, type TranslationKey } from '../i18n';
+import { mapThermo } from '../missions/lab-mappers';
+import { startMissionForLab } from '../missions/loader';
 import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
+import {
+  missionSessionActiveFor,
+  publishMissionSnapshot,
+  registerMissionAdapter,
+  missionInputLocked,
+} from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import {
   buildGuidedScene,
@@ -211,6 +220,10 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
 
   const ingest = useCallback((d: ThermoDiagnostics, force: boolean) => {
     diagRef.current = d;
+    if (missionSessionActiveFor('thermo')) {
+      const cur = docRef.current;
+      publishMissionSnapshot('thermo', mapThermo(cur, d, { simTime: d.timeSec }), cur);
+    }
     if (guidedOnRef.current && guidedStepRef.current === 2 && d.gas) {
       const init = guidedInitialRef.current;
       const vRatio = init ? d.gas.volumeM3 / init.v : 0;
@@ -326,6 +339,17 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
     [screenshot.active, screenshot.scene, pushToast],
   );
 
+  useEffect(() => {
+    return registerMissionAdapter('thermo', {
+      loadDoc: (doc) => loadDocument(doc, {}),
+      applyCommand: (command) => {
+        applyCmd(command);
+      },
+      docNow: () => docRef.current,
+      pause: () => setPausedState(true),
+    });
+  }, [applyCmd, loadDocument, setPausedState]);
+
   const loadPresetFile = useCallback(
     async (file: string, options?: { readonly scene?: string | null }) => {
       const url = presetUrl(file);
@@ -363,7 +387,10 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
   }, []);
 
   useEffect(() => {
-    if (screenshot.active) {
+    const missionStart = !screenshot.active ? startMissionForLab('thermo') : null;
+    if (missionStart) {
+      loadDocument(missionStart.doc, {});
+    } else if (screenshot.active) {
       const scene = screenshot.scene ?? 'thermo-gas';
       const file = SCREENSHOT_FILES[scene] ?? SCREENSHOT_FILES['thermo-gas']!;
       void loadPresetRef.current(file, { scene });
@@ -449,10 +476,12 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
   }, [debugEnabled, ready, diag, guidedStep, guidedOn, paused, docState, tick]);
 
   const togglePlay = useCallback(() => {
+    if (missionInputLocked()) return;
     setPausedState(!pausedRef.current);
   }, [setPausedState]);
 
   const stepOnce = useCallback(() => {
+    if (missionInputLocked()) return;
     setPausedState(true);
     if (clientRef.current) clientRef.current.stepOnce();
     else if (engineRef.current) {
@@ -1896,6 +1925,8 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
           </button>
         </div>
       </Dialog>
+
+      <MissionOverlay lab="thermo" />
 
       <span className="sr-only" data-testid="thermo-ready">
         {ready ? 'true' : 'false'}

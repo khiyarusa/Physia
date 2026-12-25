@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "waves-01-ripple-interference",
+  "version": 1,
+  "lab": "waves",
+  "title": {
+    "en": "Ripple interference",
+    "fa": "تداخل موج"
+  },
+  "hook": {
+    "en": "One pebble makes rings. Add a second coherent pebble and quiet nodal lines appear where crests meet troughs.",
+    "fa": "یک سنگ‌ریزه حلقه می‌سازد. سنگ‌ریزهٔ دوم هم‌فاز را اضافه کن تا خطوط گرهی آرام در محل برخورد قله و دره پدید آیند."
+  },
+  "law": {
+    "en": "Two coherent sources interfere: crests add (bright) and crest+trough cancel (nodal) where path difference is (m+½)λ, giving fringe spacing Δy = λL/d. Real world: two speakers produce quiet lanes.",
+    "fa": "دو چشمهٔ هم‌فاز تداخل می‌کنند: قله‌ها جمع و قله+دره حذف می‌شوند وقتی اختلاف مسیر (m+½)λ باشد و فاصلهٔ نوار Δy = λL/d می‌شود. نمونهٔ واقعی: دو بلندگو خطوط آرام می‌سازند."
+  },
+  "modelCardRef": "waves:02-double-slit-tank.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["school:waves", "university:optics"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "coherent",
+      "goalText": {
+        "en": "Enable the second pebble, phase-lock it to 0 rad, and run until measured fringe spacing is within 15% of λL/d",
+        "fa": "سنگ‌ریزهٔ دوم را روشن کن، فازش را روی ۰ رادیان قفل کن و اجرا کن تا فاصلهٔ نوار اندازه‌گیری‌شده در ۱۵٪ λL/d باشد"
+      },
+      "check": "wave.sources_enabled > 1.5 and wave.tank_fringe_m > 0m and wave.fringe_error_fraction < 0.15",
+      "hints": [
+        {
+          "en": "Turn source B on and set its phase to 0 so both pebbles rise together.",
+          "fa": "چشمهٔ B را روشن کن و فازش را صفر بگذار تا هر دو هم‌زمان بالا بروند."
+        },
+        {
+          "en": "Press Space and let waves travel to the probe line at x ≈ 2.6 m.",
+          "fa": "Space را بزن و بگذار موج‌ها به خط کاوشگر در x ≈ ۲٫۶ متر برسند."
+        },
+        {
+          "en": "Keep playing until the measured fringe spacing readout matches the predicted value within 15%.",
+          "fa": "آن‌قدر بازی کن تا فاصلهٔ نوار اندازه‌گیری‌شده در ۱۵٪ مقدار پیش‌بینی‌شده با آن جور شود."
+        }
+      ],
+      "onComplete": {
+        "en": "Coherent sources created a standing fringe pattern whose spacing matches λL/d.",
+        "fa": "چشمه‌های هم‌فاز الگوی نوار ایستا ساختند که فاصله‌اش با λL/d جور است."
+      },
+      "solution": {
+        "en": "Enable source B with phase 0 and run until fringe error is under 15%.",
+        "fa": "چشمهٔ B را با فاز ۰ روشن کن و اجرا کن تا خطای فاصلهٔ نوار زیر ۱۵٪ شود."
+      },
+      "watch": {
+        "quantity": "wave.fringe_error_fraction",
+        "target": 0.15,
+        "op": "<=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "frequency",
+      "goalText": {
+        "en": "Double source A's frequency to 10 Hz and confirm the predicted spacing Δy=λL/d falls between 0.15 m and 0.25 m",
+        "fa": "فرکانس چشمهٔ A را به ۱۰ هرتز دو برابر کن و ببین فاصلهٔ پیش‌بینی‌شدهٔ Δy=λL/d بین ۰٫۱۵ و ۰٫۲۵ متر می‌افتد"
+      },
+      "check": "wave.tank_fringe_expected_m in [0.15m,0.25m]",
+      "hints": [
+        {
+          "en": "Find the frequency slider for source A in the source panel.",
+          "fa": "لغزندهٔ فرکانس چشمهٔ A را در پنل چشمه‌ها پیدا کن."
+        },
+        {
+          "en": "Wave speed is fixed at 0.4 m/s, so frequency 10 Hz means λ = 0.04 m.",
+          "fa": "سرعت موج ۰٫۴ متر بر ثانیه ثابت است، پس فرکانس ۱۰ هرتز یعنی λ = ۰٫۰۴ متر."
+        },
+        {
+          "en": "Set frequency to 10 Hz and check Δy = λL/d is about 0.19 m.",
+          "fa": "فرکانس را ۱۰ هرتز بگذار و ببین Δy = λL/d حدود ۰٫۱۹ متر است."
+        }
+      ],
+      "onComplete": {
+        "en": "Doubling frequency halved wavelength and halved the fringe spacing.",
+        "fa": "دو برابر شدن فرکانس طول موج را نصف و فاصلهٔ نوارها را نصف کرد."
+      },
+      "solution": {
+        "en": "Set source A frequency to 10 Hz so expected spacing is between 0.15 and 0.25 m.",
+        "fa": "فرکانس چشمهٔ A را ۱۰ هرتز بگذار تا فاصلهٔ پیش‌بینی‌شده بین ۰٫۱۵ و ۰٫۲۵ متر باشد."
+      },
+      "watch": {
+        "quantity": "wave.tank_fringe_expected_m",
+        "target": 0.25,
+        "op": "<=",
+        "unit": "m"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-two",
+      "atStep": "coherent",
+      "question": {
+        "en": "Two coherent point sources ripple a tank. What pattern appears?",
+        "fa": "دو چشمهٔ هم‌فاز در حوضچه موج می‌سازند. چه الگویی ظاهر می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "fringes",
+          "text": {
+            "en": "Parallel bright and quiet fringe lines",
+            "fa": "خطوط روشن و آرام موازی"
+          },
+          "correct": true
+        },
+        {
+          "id": "uniform",
+          "text": {
+            "en": "A perfectly uniform glow",
+            "fa": "درخشش کاملاً یکنواخت"
+          },
+          "feedback": {
+            "en": "Uniform only happens with incoherent averaging; coherent sources keep fixed phase and create fringes.",
+            "fa": "یکنواختی فقط با میانگین ناهم‌فاز رخ می‌دهد؛ چشمه‌های هم‌فاز فاز ثابت دارند و نوار می‌سازند."
+          }
+        },
+        {
+          "id": "rings",
+          "text": {
+            "en": "Concentric rings from one point only",
+            "fa": "حلقه‌های هم‌مرکز فقط از یک نقطه"
+          },
+          "feedback": {
+            "en": "With two points overlapping wavefronts interfere instead of staying circular.",
+            "fa": "با دو نقطه، جبهه‌های موج روی هم می‌افتند و به‌جای حلقه دایره‌ای تداخل می‌کنند."
+          }
+        },
+        {
+          "id": "checker",
+          "text": {
+            "en": "A checkerboard from gravity",
+            "fa": "شطرنجی از گرانش"
+          },
+          "feedback": {
+            "en": "Surface waves on water do not form checkerboards here; path difference sets straight fringe bands.",
+            "fa": "امواج سطحی آب اینجا شطرنجی نمی‌سازند؛ اختلاف مسیر نوارهای مستقیم می‌سازد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Coherent sources interfere with path difference Δr ≈ d sinθ; maxima occur when Δr = mλ, spaced Δy=λL/d.",
+        "fa": "چشمه‌های هم‌فاز با اختلاف مسیر Δr ≈ d sinθ تداخل می‌کنند؛ بیشینه‌ها در Δr = mλ و با فاصلهٔ Δy=λL/d هستند."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: toggle source B with its button, use the sliders with arrow keys, Space plays and pauses.",
+    "fa": "صفحه‌کلید: چشمهٔ B را با دکمه‌اش روشن کن، لغزنده‌ها را با کلیدهای جهت بچرخان، Space پخش و توقف می‌کند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Phase-lock source B and run",
+        "commands": [
+          {
+            "type": "waveSource",
+            "sourceId": "b",
+            "enabled": true,
+            "phaseRad": 0
+          }
+        ],
+        "advanceSteps": 900
+      },
+      {
+        "label": "Double frequency",
+        "commands": [
+          {
+            "type": "waveSource",
+            "sourceId": "a",
+            "frequencyHz": 10
+          }
+        ],
+        "advanceSteps": 2,
+        "extras": {
+          "probeX": 2.6
+        }
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "waves-double-slit-tank",
+    "name": "Double-slit tank — fringe spacing vs λL/d",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "waves",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 402,
+      "timeScaleDefault": 1
+    },
+    "wave": {
+      "mode": "ripple",
+      "tank": {
+        "sizeM": 3,
+        "gridSize": 512,
+        "waveSpeedMps": 0.4,
+        "damping": 0.015,
+        "absorbing": true,
+        "sources": [
+          {
+            "id": "a",
+            "kind": "point",
+            "xM": 0.25,
+            "yM": 1.25,
+            "frequencyHz": 5.0,
+            "amplitude": 0.09,
+            "phaseRad": 0
+          },
+          {
+            "id": "b",
+            "kind": "point",
+            "xM": 0.25,
+            "yM": 1.75,
+            "frequencyHz": 5.0,
+            "amplitude": 0.09,
+            "phaseRad": 1.5,
+            "enabled": false
+          }
+        ]
+      }
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Effective double-slit pair from two coherent slit sources; fringe spacing measured from the lock-in time-averaged intensity probe line and compared with λL/d. Wave-tank scalar model (512² grid, dx=5.9 mm, λ=80 mm ≈13.7 cells/λ); not a light EM solver.",
+      "tags": ["waves", "experiment", "double-slit-tank"],
+      "preset": {
+        "id": "double-slit-tank",
+        "source": "Two phase-locked coherent point sources separated d=0.5 m at 5 Hz in a tank with c=0.4 m/s (lambda=0.08 m), probe line at L=2.5 m; measured fringe spacing compared with delta_y = lambda L / d = 0.40 m, tolerance ±5% (512^2 grid, dx=5.9 mm, ~13.7 cells per wavelength).",
+        "epoch": "bench/tank-scale idealised",
+        "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+        "timeScale": "1 s sim = 1 s real at 1×",
+        "massScale": "kg (SI)",
+        "notesEn": "Effective double-slit pair from two coherent slit sources; fringe spacing measured from the lock-in time-averaged intensity probe line and compared with λL/d. Wave-tank scalar model (512² grid, dx=5.9 mm, λ=80 mm ≈13.7 cells/λ); not a light EM solver.",
+        "notesFa": "جفت شکاف مؤثر از دو چشمهٔ هم‌فاز؛ فاصلهٔ نوارها از خط کاوشگر شدت میانگین‌گیری‌شدهٔ زمانی اندازه‌گیری و با λL/d مقایسه می‌شود. مدل موج اسکالر حوضچه (شبکهٔ ۵۱۲²، dx=۵٫۹ میلی‌متر، λ=۸۰ میلی‌متر ≈۱۳٫۷ خانه در طول موج)؛ حل‌کنندهٔ الکترومغناطیسی نور نیست."
+      }
+    }
+  }
+}

@@ -311,15 +311,25 @@ function CircuitPanel(props: PanelProps) {
               r ? (
                 <tr
                   key={comp.id}
-                  data-testid={`elec-row-${comp.id}`}
                   className={selectedId === comp.id ? 'elec-row--selected' : undefined}
                   onClick={() => setSelectedId(comp.id)}
                 >
                   <th scope="row">
-                    {comp.id}{' '}
-                    <span className="grav-muted">
-                      ({t(`electricity.part.${comp.kind}` as TranslationKey)})
-                    </span>
+                    <button
+                      type="button"
+                      className="elec-row-btn"
+                      data-testid={`elec-row-${comp.id}`}
+                      aria-pressed={selectedId === comp.id}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setSelectedId(comp.id);
+                      }}
+                    >
+                      {comp.id}{' '}
+                      <span className="grav-muted">
+                        ({t(`electricity.part.${comp.kind}` as TranslationKey)})
+                      </span>
+                    </button>
                   </th>
                   <td>{fmtVoltage(r.voltageV)}</td>
                   <td>{fmtCurrent(r.currentA)}</td>

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "id": "thermo-01-squeeze",
+  "version": 1,
+  "lab": "thermo",
+  "title": {
+    "en": "Squeeze the gas",
+    "fa": "فشردن گاز"
+  },
+  "hook": {
+    "en": "One mole of nitrogen at 300 K fills a 24.94 L box. Halve the volume at constant temperature — what happens to pressure?",
+    "fa": "یک مول نیتروژن در ۳۰۰ کلوین جعبهٔ ۲۴٫۹۴ لیتری را پر کرده. حجم را در دمای ثابت نصف کن — فشار چه می‌شود؟"
+  },
+  "law": {
+    "en": "Boyle’s law: at fixed T and n, pV = constant, so halving V doubles p. Real world: a bicycle pump heats and compresses air.",
+    "fa": "قانون بویل: در T و n ثابت pV ثابت است، پس نصف کردن V فشار را دو برابر می‌کند. نمونهٔ واقعی: تلمبهٔ دوچرخه هوا را فشرده و گرم می‌کند."
+  },
+  "modelCardRef": "thermo:01-squeeze-boyle.physia.json",
+  "difficulty": 1,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:heat", "university:thermodynamics"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "halve",
+      "goalText": {
+        "en": "Halve the gas volume to about 12.5 L while keeping temperature near 300 K",
+        "fa": "حجم گاز را به حدود ۱۲٫۵ لیتر نصف کن در حالی که دما نزدیک ۳۰۰ کلوین می‌ماند"
+      },
+      "check": "gas.volume_m3 in [0.011m3,0.014m3] and gas.temperature_k in [280K,320K] and gas.pressure_ideal_pa > 180kPa",
+      "hints": [
+        {
+          "en": "Use the gas volume slider in the gas panel; it is in litres.",
+          "fa": "از لغزندهٔ حجم گاز در پنل گاز استفاده کن؛ بر حسب لیتر است."
+        },
+        {
+          "en": "Half of 24.94 L is about 12.47 L.",
+          "fa": "نصف ۲۴٫۹۴ لیتر حدود ۱۲٫۴۷ لیتر است."
+        },
+        {
+          "en": "Set volume near 12.5 L and confirm temperature stays near 300 K.",
+          "fa": "حجم را نزدیک ۱۲٫۵ لیتر بگذار و ببین دما نزدیک ۳۰۰ کلوین می‌ماند."
+        }
+      ],
+      "onComplete": {
+        "en": "Volume halved and the thermostat kept T near 300 K, so ideal pressure doubled to about 2×10⁵ Pa.",
+        "fa": "حجم نصف شد و ترموستات T را نزدیک ۳۰۰ کلوین نگه داشت، پس فشار آرمانی به حدود ۲×۱۰⁵ پاسکال دو برابر شد."
+      },
+      "solution": {
+        "en": "Set gasVolume to 0.01247 m³ (12.47 L); T stays about 300 K.",
+        "fa": "gasVolume را ۰٫۰۱۲۴۷ متر مکعب (۱۲٫۴۷ لیتر) بگذار؛ T حدود ۳۰۰ می‌ماند."
+      },
+      "watch": {
+        "quantity": "gas.volume_m3",
+        "target": 0.013,
+        "op": "<=",
+        "unit": "m3"
+      }
+    },
+    {
+      "id": "heat",
+      "goalText": {
+        "en": "Restore the volume to 24.94 L and heat the thermostat target to 600 K; confirm measured T is near 600 K and ideal pressure near 2×10⁵ Pa",
+        "fa": "حجم را به ۲۴٫۹۴ لیتر برگردان و هدف ترموستات را ۶۰۰ کلوین کن؛ تأیید کن T اندازه‌گیری نزدیک ۶۰۰ و فشار آرمانی نزدیک ۲×۱۰⁵ پاسکال است"
+      },
+      "check": "gas.volume_m3 in [0.024m3,0.026m3] and gas.temperature_k in [580K,620K] and gas.pressure_ideal_pa in [190kPa,210kPa]",
+      "hints": [
+        {
+          "en": "Restore the volume slider to 24.94 L and raise the temperature target slider to 600 K.",
+          "fa": "لغزندهٔ حجم را به ۲۴٫۹۴ لیتر برگردان و لغزندهٔ هدف دما را به ۶۰۰ کلوین برسان."
+        },
+        {
+          "en": "Keep the wall mode isothermal so the thermostat brings the gas to 600 K.",
+          "fa": "حالت دیواره را هم‌دما نگه دار تا ترموستات گاز را به ۶۰۰ کلوین برساند."
+        },
+        {
+          "en": "Press Space for about a second until measured T passes 580 K.",
+          "fa": "حدود یک ثانیه Space را بزن تا T اندازه‌گیری از ۵۸۰ کلوین بگذرد."
+        }
+      ],
+      "onComplete": {
+        "en": "At fixed V, doubling absolute temperature doubles pressure (Gay-Lussac): p/T = constant.",
+        "fa": "در V ثابت، دو برابر شدن دمای مطلق فشار را دو برابر می‌کند (گی‌لوساک): p/T ثابت است."
+      },
+      "solution": {
+        "en": "Set gasVolume 0.02494 m³ and gasTargetTemperature 600 K, run until T ≈ 600 K.",
+        "fa": "gasVolume را ۰٫۰۲۴۹۴ و gasTargetTemperature را ۶۰۰ بگذار و اجرا کن تا T ≈ ۶۰۰ شود."
+      },
+      "watch": {
+        "quantity": "gas.temperature_k",
+        "target": 580,
+        "op": ">=",
+        "unit": "K"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-boyle",
+      "atStep": "halve",
+      "question": {
+        "en": "Halving the volume of a gas at constant temperature makes its pressure:",
+        "fa": "نصف کردن حجم گاز در دمای ثابت فشارش را:"
+      },
+      "options": [
+        {
+          "id": "double",
+          "text": {
+            "en": "About double",
+            "fa": "حدوداً دو برابر"
+          },
+          "correct": true
+        },
+        {
+          "id": "half",
+          "text": {
+            "en": "About half",
+            "fa": "حدود نصف"
+          },
+          "feedback": {
+            "en": "Pressure × volume stays constant, so smaller volume means larger pressure.",
+            "fa": "فشار × حجم ثابت است، پس حجم کمتر یعنی فشار بیشتر."
+          }
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "The same",
+            "fa": "همان"
+          },
+          "feedback": {
+            "en": "If pressure stayed the same, pV would halve; more wall collisions per area raise it.",
+            "fa": "اگر فشار همان بماند pV نصف می‌شود؛ برخورد بیشتر با دیواره به ازای سطح آن را بالا می‌برد."
+          }
+        },
+        {
+          "id": "four",
+          "text": {
+            "en": "Four times",
+            "fa": "چهار برابر"
+          },
+          "feedback": {
+            "en": "p ∝ 1/V is linear in inverse volume; quarter volume would give four times pressure.",
+            "fa": "p ∝ ۱/V خطی در عکس حجم است؛ یک‌چهارم حجم چهار برابر فشار می‌دهد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "pV = nRT with n, R, T fixed gives p₂ = p₁ V₁/V₂ = 2 p₁.",
+        "fa": "pV = nRT با n، R، T ثابت می‌دهد p₂ = p₁ V₁/V₂ = ۲p₁."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: use the volume and temperature sliders with arrow keys, Space plays and pauses.",
+    "fa": "صفحه‌کلید: لغزنده‌های حجم و دما را با کلیدهای جهت تنظیم کن، Space پخش و توقف می‌کند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Halve volume",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "gasVolume",
+            "value": 0.01247
+          }
+        ],
+        "advanceSteps": 40
+      },
+      {
+        "label": "Restore and heat",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "gasVolume",
+            "value": 0.02494
+          },
+          {
+            "type": "thermoSetting",
+            "key": "gasTargetTemperature",
+            "value": 600
+          }
+        ],
+        "advanceSteps": 150
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "thermo-squeeze-boyle",
+    "name": "Squeeze the gas — Boyle's law",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "thermo",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 977,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Compress 1 mol of N₂ at 300 K and watch measured pressure double as volume halves.",
+      "tags": ["thermo", "experiment", "squeeze-boyle"],
+      "preset": {
+        "id": "squeeze-boyle",
+        "source": "Ideal-gas kinetic theory: P = nRT/V with measured wall-impulse pressure vs analytic overlay; isothermal thermostat rescaling model.",
+        "epoch": "bench-scale idealised",
+        "lengthScale": "box scaled for visibility; particle radii illustrative",
+        "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+        "massScale": "kg (SI)",
+        "notesEn": "Squeeze the gas: 1 mol N₂ at 300 K in a 24.94 L box gives P = nRT/V ≈ 1.00×10⁵ Pa. Halve the volume isothermally and measured wall-impulse pressure doubles. Thermostat is a disclosed model of thermal contact.",
+        "notesFa": "فشردن گاز: ۱ مول نیتروژن در ۳۰۰ کلوین و حجم ۲۴٫۹۴ لیتر فشار ≈ ۱٫۰۰×۱۰⁵ پاسکال می‌دهد. با نصف کردن حجم به‌صورت هم‌دما، فشار اندازه‌گیری‌شده از ضربهٔ دیواره دو برابر می‌شود. ترموستات مدل اعلام‌شدهٔ تماس گرمایی است."
+      }
+    },
+    "thermo": {
+      "mode": "gas",
+      "gas": {
+        "species": "N2",
+        "temperatureK": 300,
+        "moles": 1,
+        "volumeM3": 0.02494,
+        "pistonMode": "locked",
+        "wallMode": "isothermal",
+        "targetTemperatureK": 300,
+        "particleCount": 1500,
+        "seed": 901,
+        "collisions": false
+      }
+    }
+  }
+}

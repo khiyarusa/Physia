@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "mech-03-pendulum",
+  "version": 1,
+  "lab": "mechanics",
+  "title": {
+    "en": "Pendulum swing",
+    "fa": "نوسان آونگ"
+  },
+  "hook": {
+    "en": "A bob hangs on a rope. Pull it to the side and release: it keeps swinging back and forth. Does its mass change the beat?",
+    "fa": "گوی از ریسمانی آویزان است. کنارش بکش و رها کن: مدام جلو و عقب می‌رود. آیا جرمش ضرباهنگ را عوض می‌کند؟"
+  },
+  "law": {
+    "en": "For small swings a pendulum’s period depends on length and gravity, not mass: T ≈ 2π√(L/g). Real world: grandfather clocks regulate time with a pendulum length.",
+    "fa": "برای نوسان‌های کوچک دورهٔ آونگ به طول و گرانش وابسته است نه جرم: T ≈ 2π√(L/g). نمونهٔ واقعی: ساعت‌های پدربزرگ زمان را با طول آونگ تنظیم می‌کنند."
+  },
+  "modelCardRef": "mechanics:pendulum-period",
+  "difficulty": 2,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["university:mechanics", "school:energy"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "release",
+      "goalText": {
+        "en": "Release the bob and let it swing faster than 0.4 m/s",
+        "fa": "گوی را رها کن و بگذار سریع‌تر از ۰٫۴ متر بر ثانیه نوسان کند"
+      },
+      "check": "holds(mech.body.bob.speed_mps > 0.4m/s, 0.2s)",
+      "hints": [
+        {
+          "en": "Press Space to start the simulation.",
+          "fa": "برای شروع شبیه‌سازی Space را بزن."
+        },
+        {
+          "en": "The bob speeds up as it drops toward the lowest point of the arc.",
+          "fa": "گوی هنگام پایین آمدن به پایین‌ترین نقطهٔ کمان تندتر می‌شود."
+        },
+        {
+          "en": "Let it swing for about half a second; its speed peaks just above 0.4 m/s.",
+          "fa": "حدود نیم ثانیه بگذار نوسان کند؛ سرعتش کمی بالای ۰٫۴ متر بر ثانیه اوج می‌گیرد."
+        }
+      ],
+      "onComplete": {
+        "en": "Potential energy at the side becomes kinetic energy at the bottom of the swing.",
+        "fa": "انرژی پتانسیل در کنار به انرژی جنبشی در پایین نوسان تبدیل می‌شود."
+      },
+      "solution": {
+        "en": "Start the simulation and let the bob swing.",
+        "fa": "شبیه‌سازی را شروع کن و بگذار گوی نوسان کند."
+      },
+      "watch": {
+        "quantity": "mech.body.bob.speed_mps",
+        "target": 0.4,
+        "op": ">=",
+        "unit": "m/s"
+      }
+    },
+    {
+      "id": "turn",
+      "goalText": {
+        "en": "Catch the bob near a turning point: speed below 0.25 m/s after at least 1.0 s",
+        "fa": "گوی را نزدیک نقطهٔ برگشت بگیر: سرعت زیر ۰٫۲۵ متر بر ثانیه پس از حداقل ۱٫۰ ثانیه"
+      },
+      "check": "mech.time_s > 1s and mech.body.bob.speed_mps < 0.25m/s",
+      "hints": [
+        {
+          "en": "Keep playing for at least one second of simulated time.",
+          "fa": "دست‌کم یک ثانیه زمان شبیه‌سازی بازی کن."
+        },
+        {
+          "en": "At the highest point of each swing the bob briefly stops before returning.",
+          "fa": "در بالاترین نقطهٔ هر نوسان گوی پیش از برگشت لحظه‌ای می‌ایستد."
+        },
+        {
+          "en": "Press Space to pause (or Step with .) right as the bob reaches an end of its swing.",
+          "fa": "وقتی گوی به انتهای نوسان می‌رسد Space را برای توقف (یا گام با .) بزن."
+        }
+      ],
+      "onComplete": {
+        "en": "At the turning point the kinetic energy is nearly zero again and stored as height.",
+        "fa": "در نقطهٔ برگشت انرژی جنبشی باز هم تقریباً صفر و به‌صورت ارتفاع ذخیره شده است."
+      },
+      "solution": {
+        "en": "Play past 1 s, then pause near a swing turning point so speed is under 0.25 m/s.",
+        "fa": "بیش از ۱ ثانیه بازی کن، سپس نزدیک نقطهٔ برگشت توقف کن تا سرعت زیر ۰٫۲۵ متر بر ثانیه شود."
+      },
+      "watch": {
+        "quantity": "mech.body.bob.speed_mps",
+        "target": 0.25,
+        "op": "<=",
+        "unit": "m/s"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-mass",
+      "atStep": "release",
+      "question": {
+        "en": "If you replaced the pendulum bob with a twice-as-heavy one (same length), its period would:",
+        "fa": "اگر گوی آونگ را با یکی دو برابر سنگین‌تر عوض کنی (همان طول)، دوره‌اش چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "same",
+          "text": {
+            "en": "Stay the same",
+            "fa": "همان می‌ماند"
+          },
+          "correct": true
+        },
+        {
+          "id": "double",
+          "text": {
+            "en": "Double",
+            "fa": "دو برابر می‌شود"
+          },
+          "feedback": {
+            "en": "In T = 2π√(L/g) the mass cancels; heavier weight comes with proportionally more inertia.",
+            "fa": "در T = 2π√(L/g) جرم حذف می‌شود؛ وزن بیشتر با لختی متناسب همراه است."
+          }
+        },
+        {
+          "id": "half",
+          "text": {
+            "en": "Halve",
+            "fa": "نصف می‌شود"
+          },
+          "feedback": {
+            "en": "A heavier bob is pulled harder by gravity but also resists acceleration more, leaving period unchanged.",
+            "fa": "گوی سنگین‌تر گرانش بیشتری حس می‌کند اما بیشتر هم در برابر شتاب مقاومت می‌کند و دوره ثابت می‌ماند."
+          }
+        },
+        {
+          "id": "sqrt",
+          "text": {
+            "en": "Grow by √2",
+            "fa": "√۲ برابر می‌شود"
+          },
+          "feedback": {
+            "en": "√2 appears for length or gravity scaling, not for changing mass.",
+            "fa": "√۲ برای تغییر طول یا گرانش می‌آید نه جرم."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "T = 2π√(L/g) for small angles: mass does not appear, so doubling mass keeps the period.",
+        "fa": "در T = 2π√(L/g) برای زوایای کوچک جرم نمی‌آید، پس دو برابر شدن جرم دوره را حفظ می‌کند."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Space plays and pauses; the readouts show simulated time and bob speed.",
+    "fa": "صفحه‌کلید: Space پخش و توقف می‌کند؛ خوانش‌ها زمان شبیه‌سازی و سرعت گوی را نشان می‌دهند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Swing",
+        "advanceSteps": 60
+      },
+      {
+        "label": "Near turning point",
+        "advanceSteps": 124
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "scene-1103-0",
+    "name": "Pendulum swing",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 1103,
+      "timeScaleDefault": 1
+    },
+    "entities": [
+      {
+        "id": "floor",
+        "kind": "rigid-body",
+        "name": "Floor",
+        "position": [0, -0.25, 0],
+        "velocity": [0, 0, 0],
+        "params": {},
+        "appearance": {
+          "shape": "box",
+          "size": [24, 0.5, 18],
+          "color": "#64748B",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "material": {
+          "density": 700,
+          "friction": 0.5,
+          "restitution": 0.05
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "pivot",
+        "kind": "rigid-body",
+        "name": "Pendulum pivot",
+        "position": [0, 3.2, 0],
+        "velocity": [0, 0, 0],
+        "params": {},
+        "appearance": {
+          "shape": "box",
+          "size": [0.2, 0.2, 0.2],
+          "color": "#94A3B8",
+          "materialId": "metal"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "material": "steel",
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "bob",
+        "kind": "rigid-body",
+        "name": "Pendulum bob",
+        "position": [0.6959448545779684, 1.759284636235717, 0],
+        "velocity": [0, 0, 0],
+        "params": {
+          "mass": 1
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [0.4, 0.4, 0.4],
+          "color": "#F97316",
+          "materialId": "glossy"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "material": "rubber",
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "rope",
+        "type": "rope",
+        "a": "pivot",
+        "b": "bob",
+        "params": {},
+        "maxLength": 1.6
+      }
+    ],
+    "probes": [],
+    "camera": {
+      "target": [1.5, 1.6, 0],
+      "distance": 16,
+      "azimuth": 0.55,
+      "polar": 1.12
+    },
+    "lab": "mechanics",
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "tags": []
+    }
+  }
+}

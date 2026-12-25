@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "id": "elec-04-fuse",
+  "version": 1,
+  "lab": "electricity",
+  "title": {
+    "en": "Fuse and short circuit",
+    "fa": "فیوز و اتصال کوتاه"
+  },
+  "hook": {
+    "en": "A 9 V battery is wired straight through a 1 A fuse and a switch. Close the switch — the fuse is about to do its job.",
+    "fa": "باتری ۹ ولتی مستقیم از فیوز ۱ آمپری و کلید وصل شده. کلید را ببند — فیوز می‌خواهد کارش را بکند."
+  },
+  "law": {
+    "en": "A short circuit draws huge current; a fuse heats by I²t and melts open to protect the source. I = 9/0.5 = 18 A. Real world: household fuses and breakers.",
+    "fa": "اتصال کوتاه جریان عظیم می‌کشد؛ فیوز با I²t گرم می‌شود و برای محافظت قطع می‌شود. I = ۹/۰٫۵ = ۱۸ آمپر. نمونهٔ واقعی: فیوز و کلید محافظ خانه."
+  },
+  "modelCardRef": "electricity:05-short-circuit-fuse.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:circuits", "university:electromagnetism"],
+  "prerequisites": ["elec-01-first-light"],
+  "steps": [
+    {
+      "id": "blow",
+      "goalText": {
+        "en": "Close the switch and play until the fuse blows",
+        "fa": "کلید را ببند و بازی کن تا فیوز قطع شود"
+      },
+      "check": "holds(elec.circuit.fuse.fuse_blown > 0.5, 0.2s)",
+      "hints": [
+        {
+          "en": "Select the switch row sw and close it.",
+          "fa": "سطر کلید sw را انتخاب و ببندش."
+        },
+        {
+          "en": "Press Space to run; the 18 A current heats the fuse.",
+          "fa": "Space را بزن؛ جریان ۱۸ آمپری فیوز را گرم می‌کند."
+        },
+        {
+          "en": "Wait until the fuse chip turns to blown and current drops to zero.",
+          "fa": "صبر کن تا نشان فیوز قطع‌شده شود و جریان صفر شود."
+        }
+      ],
+      "onComplete": {
+        "en": "The fuse absorbed I²t until it melted open, cutting the 18 A short current to zero.",
+        "fa": "فیوز I²t را جذب کرد تا باز شود و جریان کوتاه ۱۸ آمپری را صفر کند."
+      },
+      "solution": {
+        "en": "Close sw and run until fuseBlown is true.",
+        "fa": "sw را ببند و اجرا کن تا fuseBlown درست شود."
+      },
+      "watch": {
+        "quantity": "elec.circuit.fuse.fuse_blown",
+        "target": 0.5,
+        "op": ">=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "safe",
+      "goalText": {
+        "en": "Open the switch, replace the fuse, and confirm the fuse stays intact with no current",
+        "fa": "کلید را باز کن، فیوز را عوض کن و ببین فیوز سالم می‌ماند و جریانی نیست"
+      },
+      "check": "elec.circuit.sw.current_a < 0.001A and elec.circuit.fuse.fuse_blown < 0.5",
+      "hints": [
+        {
+          "en": "Pause the simulation so the blown fuse state holds.",
+          "fa": "شبیه‌سازی را متوقف کن تا وضعیت فیوز قطع‌شده بماند."
+        },
+        {
+          "en": "Select sw and toggle it open before replacing the fuse.",
+          "fa": "پیش از عوض کردن فیوز، sw را انتخاب و بازش کن."
+        },
+        {
+          "en": "Use the reset-fuse control for the fuse; with the switch open it will not blow again.",
+          "fa": "از کنترل بازنشانی فیوز استفاده کن؛ با کلید باز دیگر نمی‌سوزد."
+        }
+      ],
+      "onComplete": {
+        "en": "With the path open, the new fuse stays intact and current is zero.",
+        "fa": "با مسیر باز، فیوز تازه سالم می‌ماند و جریان صفر است."
+      },
+      "solution": {
+        "en": "Open sw, reset fuse, confirm sw current 0 and fuse not blown.",
+        "fa": "sw را باز کن، فیوز را بازنشانی کن و صفر بودن جریان و سالم بودن فیوز را ببین."
+      },
+      "watch": {
+        "quantity": "elec.circuit.fuse.fuse_blown",
+        "target": 0.5,
+        "op": "<=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-fuse",
+      "atStep": "blow",
+      "question": {
+        "en": "Closing the switch shorts a 9 V battery (0.5 Ω internal) through a 1 A fuse. What happens first?",
+        "fa": "بستن کلید باتری ۹ ولتی (۰٫۵ اهم داخلی) را از فیوز ۱ آمپری اتصال کوتاه می‌کند. اول چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "blow",
+          "text": {
+            "en": "Current surges and the fuse heats open",
+            "fa": "جریان جهش می‌کند و فیوز با گرما قطع می‌شود"
+          },
+          "correct": true
+        },
+        {
+          "id": "safe",
+          "text": {
+            "en": "Fuse stays intact forever",
+            "fa": "فیوز برای همیشه سالم می‌ماند"
+          },
+          "feedback": {
+            "en": "With only 0.5 Ω in the loop I≈18 A is far above 1 A; the fuse accumulates I²t and melts.",
+            "fa": "با فقط ۰٫۵ اهم در حلقه I≈۱۸ آمپر بسیار بالای ۱ آمپر است؛ فیوز I²t جمع می‌کند و ذوب می‌شود."
+          }
+        },
+        {
+          "id": "volt",
+          "text": {
+            "en": "Battery voltage doubles",
+            "fa": "ولتاژ باتری دو برابر می‌شود"
+          },
+          "feedback": {
+            "en": "The battery is an ideal source with fixed EMF; the short circuit lowers terminal voltage instead.",
+            "fa": "باتری منبع آرمانی با نیروی محرکهٔ ثابت است؛ اتصال کوتاه ولتاژ سر به‌جای آن کم می‌کند."
+          }
+        },
+        {
+          "id": "zero",
+          "text": {
+            "en": "Nothing happens at all",
+            "fa": "هیچ اتفاقی نمی‌افتد"
+          },
+          "feedback": {
+            "en": "A closed low-resistance path draws large current immediately.",
+            "fa": "مسیر بستهٔ کم‌مقاومت بی‌درنگ جریان بزرگ می‌کشد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "A 1 A fuse in an 18 A path heats by I²t ≈ 324 W·s/s and opens quickly to protect the battery.",
+        "fa": "فیوز ۱ آمپری در مسیر ۱۸ آمپری با I²t ≈ ۳۲۴ وات‌ثانیه بر ثانیه گرم می‌شود و سریع قطع می‌کند."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select sw row, toggle with Enter, Space plays; select fuse row, press reset-fuse button.",
+    "fa": "صفحه‌کلید: سطر sw را انتخاب و با Enter تغییر بده، Space بازی می‌کند؛ سطر فیوز را انتخاب و دکمهٔ بازنشانی را بزن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Close and blow",
+        "commands": [
+          {
+            "type": "circuitSwitch",
+            "componentId": "sw",
+            "closed": true
+          }
+        ],
+        "advanceSteps": 40
+      },
+      {
+        "label": "Open and replace",
+        "commands": [
+          {
+            "type": "circuitSwitch",
+            "componentId": "sw",
+            "closed": false
+          },
+          {
+            "type": "circuitResetFuse",
+            "componentId": "fuse"
+          }
+        ],
+        "advanceSteps": 5
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "electricity",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 806,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "id": "electricity-short-circuit-fuse",
+    "name": "Short circuit & fuse — 18 A then safe open",
+    "meta": {
+      "description": "A fuse rated 1 A protects a 9 V battery with 0.5 Ω internal resistance; the short current ≈18 A melts it and the loop opens safely.",
+      "tags": ["electricity", "experiment", "short-circuit-fuse"],
+      "preset": {
+        "id": "short-circuit-fuse",
+        "source": "MNA with battery 9 V Rint 0.5 Ω, fuse rating 1 A with I²t threshold and 1 mΩ on-resistance: initial I=9/(0.5+0.001)≈17.96 A; ∫I²dt exceeds threshold in one step, fuse opens (0 S), current falls to 0 and terminal voltage returns to 9 V.",
+        "epoch": "bench-scale lumped / non-relativistic",
+        "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+        "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+        "massScale": "kg (SI)",
+        "notesEn": "Short circuit: 9 V across 0.5 Ω gives about 18 A; a 1 A fuse melts by I²t, opens the branch and protects the circuit. No NaN, no crash — press Replace fuse to retry.",
+        "notesFa": "اتصال کوتاه: ۹ ولت روی ۰٫۵ اهم حدود ۱۸ آمپر می‌دهد؛ فیوز ۱ آمپری با انتگرال I²t ذوب می‌شود، مدار باز می‌شود و ولتاژ باتری به ۹ ولت برمی‌گردد."
+      }
+    },
+    "electricity": {
+      "mode": "circuit",
+      "circuit": {
+        "components": [
+          {
+            "id": "battery",
+            "kind": "battery",
+            "params": {
+              "voltage": 9,
+              "internalResistance": 0.5
+            },
+            "position": [0.8, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "sw",
+            "kind": "switch",
+            "params": {
+              "closed": 0
+            },
+            "position": [1.85, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "fuse",
+            "kind": "fuse",
+            "params": {
+              "ratingCurrent": 1,
+              "i2t": 0.5
+            },
+            "position": [2.9, 1.35, 0],
+            "rotationY": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "battery:pos",
+            "to": "sw:a",
+            "waypoints": []
+          },
+          {
+            "id": "w2",
+            "from": "sw:b",
+            "to": "fuse:a",
+            "waypoints": []
+          },
+          {
+            "id": "w3",
+            "from": "fuse:b",
+            "to": "battery:neg",
+            "waypoints": []
+          }
+        ]
+      }
+    }
+  }
+}

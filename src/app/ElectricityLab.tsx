@@ -17,11 +17,19 @@ import { SIM_CONFIG } from '../config/sim';
 import { Button, Dialog, useDialogLabels } from '../design/components';
 import { isDarkSystemPreference, resolveTheme } from '../design/themes';
 import { useI18n, type TranslationKey } from '../i18n';
+import { mapElectricity } from '../missions/lab-mappers';
+import { startMissionForLab } from '../missions/loader';
 import { toTierProbe, type Capabilities } from '../platform/capabilities';
 import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { defaultComponentParams } from '../sim/electricity/components';
 import { SimulationEngine } from '../sim/engine';
+import {
+  missionSessionActiveFor,
+  publishMissionSnapshot,
+  registerMissionAdapter,
+  missionInputLocked,
+} from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import {
@@ -40,6 +48,7 @@ import {
 } from './electricity/helpers';
 import { GlossaryCard, ModePanel, type HistorySample } from './electricity/panels';
 import { drawElectricityScene, fieldScreenProjection } from './electricity/render';
+import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import type { ElectricityDiagnostics } from '../sim/electricity/solver';
 import type { SceneDocument } from '../sim/ir';
@@ -284,6 +293,10 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
 
   const ingest = useCallback((d: ElectricityDiagnostics, force: boolean) => {
     diagRef.current = d;
+    if (missionSessionActiveFor('electricity')) {
+      const cur = docRef.current;
+      publishMissionSnapshot('electricity', mapElectricity(cur, d, { simTime: d.timeSec }), cur);
+    }
     if (guidedOnRef.current && guidedStepRef.current === 2 && d.circuit) {
       const led = d.circuit.readings.led;
       if (led && Math.abs(led.currentA) > 0.02 && d.timeSec >= 0.5) {
@@ -445,6 +458,17 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
     [screenshot.active, screenshot.scene, pushToast],
   );
 
+  useEffect(() => {
+    return registerMissionAdapter('electricity', {
+      loadDoc: (doc) => loadDocument(doc, {}),
+      applyCommand: (command) => {
+        applyCmd(command);
+      },
+      docNow: () => docRef.current,
+      pause: () => setPausedState(true),
+    });
+  }, [applyCmd, loadDocument, setPausedState]);
+
   const loadPresetFile = useCallback(
     async (file: string, options?: { readonly scene?: string | null }) => {
       const url = presetUrl(file);
@@ -482,7 +506,10 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
   }, []);
 
   useEffect(() => {
-    if (screenshot.active) {
+    const missionStart = !screenshot.active ? startMissionForLab('electricity') : null;
+    if (missionStart) {
+      loadDocument(missionStart.doc, {});
+    } else if (screenshot.active) {
       const scene = screenshot.scene ?? 'elec-circuit';
       const file = SCREENSHOT_FILES[scene] ?? SCREENSHOT_FILES['elec-circuit']!;
       void loadPresetRef.current(file, { scene });
@@ -543,9 +570,11 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
   }, [ready]);
 
   const togglePlay = useCallback(() => {
+    if (missionInputLocked()) return;
     setPausedState(!pausedRef.current);
   }, [setPausedState]);
   const stepOnce = useCallback(() => {
+    if (missionInputLocked()) return;
     setPausedState(true);
     if (clientRef.current) clientRef.current.stepOnce();
     else if (engineRef.current) {
@@ -1548,6 +1577,8 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
           </button>
         </div>
       </Dialog>
+
+      <MissionOverlay lab="electricity" />
 
       <span className="sr-only" data-testid="elec-ready">
         {ready ? 'true' : 'false'}

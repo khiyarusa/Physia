@@ -1001,6 +1001,7 @@ export class GravitySystem {
   }
 
   step(dtSeconds = this.dtSeconds): GravityDiagnostics {
+    this.bodiesCache = null;
     const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const baseDt = Number.isFinite(dtSeconds) && dtSeconds > 0 ? dtSeconds : this.dtSeconds;
     const adaptiveDt = this.estimatedAdaptiveDt();

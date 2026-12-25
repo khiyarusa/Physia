@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "id": "elec-03-divider",
+  "version": 1,
+  "lab": "electricity",
+  "title": {
+    "en": "Divider under load",
+    "fa": "مقسم ولتاژ زیر بار"
+  },
+  "hook": {
+    "en": "A 10 V source feeds two 1000 Ω resistors in series, with a 1000 Ω load in parallel with the lower one. Close the switch — what voltage appears across the lower resistor?",
+    "fa": "منبع ۱۰ ولتی دو مقاومت ۱۰۰۰ اهمی سری را تغذیه می‌کند و بار ۱۰۰۰ اهمی موازی با مقاومت پایینی است. کلید را ببند — چه ولتاژی روی مقاومت پایینی می‌افتد؟"
+  },
+  "law": {
+    "en": "A loaded divider: R2 in parallel with RL makes 500 Ω, so V_out = 10·500/(1000+500) = 3.33 V instead of 5 V. Real world: sensor readout loading.",
+    "fa": "مقسم بارگذاری‌شده: R2 موازی با RL برابر ۵۰۰ اهم می‌شود، پس V_out = ۱۰·۵۰۰/(۱۰۰۰+۵۰۰) = ۳٫۳۳ ولت به‌جای ۵ ولت. نمونهٔ واقعی: بارگذاری در خوانش حسگر."
+  },
+  "modelCardRef": "electricity:03-voltage-divider.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:circuits", "university:electromagnetism"],
+  "prerequisites": ["elec-01-first-light"],
+  "steps": [
+    {
+      "id": "close",
+      "goalText": {
+        "en": "Close the switch and run until the voltage across r2 settles between 3.2 V and 3.5 V",
+        "fa": "کلید را ببند و اجرا کن تا ولتاژ روی r2 بین ۳٫۲ و ۳٫۵ ولت آرام بگیرد"
+      },
+      "check": "holds(elec.circuit.r2.voltage_v in [3.2V,3.5V], 0.3s)",
+      "hints": [
+        {
+          "en": "Select switch row sw and close it with its toggle button.",
+          "fa": "سطر کلید sw را انتخاب و با دکمهٔ تغییر آن را ببند."
+        },
+        {
+          "en": "Press Space so the circuit has 0.3 s of simulated time.",
+          "fa": "Space را بزن تا مدار ۰٫۳ ثانیه زمان شبیه‌سازی داشته باشد."
+        },
+        {
+          "en": "Read the voltage across r2 in the component list; expect about 3.33 V, not 5 V.",
+          "fa": "ولتاژ r2 را در فهرست قطعات بخوان؛ حدود ۳٫۳۳ ولت انتظار است نه ۵ ولت."
+        }
+      ],
+      "onComplete": {
+        "en": "Loading matters: r2 || rl is 500 Ω, giving 3.33 V across the lower pair.",
+        "fa": "بار مهم است: r2 || rl برابر ۵۰۰ اهم است و ۳٫۳۳ ولت روی جفت پایینی می‌دهد."
+      },
+      "solution": {
+        "en": "Close switch sw and run 0.3 s; r2 voltage should be about 3.33 V.",
+        "fa": "کلید sw را ببند و ۰٫۳ ثانیه اجرا کن؛ ولتاژ r2 باید حدود ۳٫۳۳ ولت باشد."
+      },
+      "watch": {
+        "quantity": "elec.circuit.r2.voltage_v",
+        "target": 3.2,
+        "op": ">=",
+        "unit": "V"
+      }
+    },
+    {
+      "id": "kcl",
+      "goalText": {
+        "en": "Confirm Kirchhoff’s current law holds: KCL residual below 0.1 mA",
+        "fa": "تأیید کن قانون جریان کیرشهف برقرار است: پس‌ماندهٔ KCL زیر ۰٫۱ میلی‌آمپر"
+      },
+      "check": "elec.circuit.kcl_residual_a < 0.0001A",
+      "hints": [
+        {
+          "en": "Pause and look at the KCL residual chip or readout.",
+          "fa": "توقف کن و نشان یا خوانش پس‌ماندهٔ KCL را ببین."
+        },
+        {
+          "en": "At every node sum of currents in equals sum out; the solver checks this residual.",
+          "fa": "در هر گره جمع جریان‌های ورودی با خروجی برابر است؛ حل‌کننده این پس‌مانده را بررسی می‌کند."
+        },
+        {
+          "en": "With the switch still closed and the sim paused, the residual should be near 1e-12 A.",
+          "fa": "با کلید همچنان بسته و شبیه‌سازی متوقف، پس‌مانده باید نزدیک ۱e-۱۲ آمپر باشد."
+        }
+      ],
+      "onComplete": {
+        "en": "KCL holds to numerical precision at every node — charge does not pile up or vanish.",
+        "fa": "KCL در هر گره تا دقت عددی برقرار است — بار جمع نمی‌شود و ناپدید نمی‌شود."
+      },
+      "solution": {
+        "en": "Keep the circuit closed and check KCL residual < 0.1 mA.",
+        "fa": "مدار را بسته نگه دار و پس‌ماندهٔ KCL را زیر ۰٫۱ میلی‌آمپر ببین."
+      },
+      "watch": {
+        "quantity": "elec.circuit.kcl_residual_a",
+        "target": 0.0001,
+        "op": "<=",
+        "unit": "A"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-divider",
+      "atStep": "close",
+      "question": {
+        "en": "Before closing the switch: 10 V across a 1 kΩ + 1 kΩ divider, with another 1 kΩ load across the lower resistor. Predict V_out.",
+        "fa": "پیش از بستن کلید: ۱۰ ولت روی مقسم ۱ + ۱ کیلواهم با بار ۱ کیلواهم موازی مقاومت پایینی. V_out را پیش‌بینی کن."
+      },
+      "options": [
+        {
+          "id": "loaded",
+          "text": {
+            "en": "About 3.33 V",
+            "fa": "حدود ۳٫۳۳ ولت"
+          },
+          "correct": true
+        },
+        {
+          "id": "half",
+          "text": {
+            "en": "Exactly 5.0 V",
+            "fa": "دقیقاً ۵٫۰ ولت"
+          },
+          "feedback": {
+            "en": "The 1 kΩ load parallels the lower resistor, making 500 Ω and lowering the output to 3.33 V.",
+            "fa": "بار ۱ کیلواهم موازی مقاومت پایینی می‌شود، ۵۰۰ اهم می‌سازد و خروجی را به ۳٫۳۳ ولت کم می‌کند."
+          }
+        },
+        {
+          "id": "ten",
+          "text": {
+            "en": "About 10 V",
+            "fa": "حدود ۱۰ ولت"
+          },
+          "feedback": {
+            "en": "10 V is the source voltage; two series resistors always divide it.",
+            "fa": "۱۰ ولت ولتاژ منبع است؛ دو مقاومت سری همیشه آن را تقسیم می‌کنند."
+          }
+        },
+        {
+          "id": "zero",
+          "text": {
+            "en": "0 V because loaded",
+            "fa": "صفر ولت چون بار دارد"
+          },
+          "feedback": {
+            "en": "A load reduces output voltage but does not short it to zero; the upper resistor still has 1000 Ω.",
+            "fa": "بار ولتاژ خروجی را کم می‌کند اما صفر نمی‌کند؛ مقاومت بالایی همچنان ۱۰۰۰ اهم دارد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "r2 || rl = 500 Ω, so V_out = 10 × 500 / (1000 + 500) = 3.33 V.",
+        "fa": "r2 || rl = ۵۰۰ اهم، پس V_out = ۱۰ × ۵۰۰ / (۱۰۰۰ + ۵۰۰) = ۳٫۳۳ ولت."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select sw row, toggle with Enter, press Space to run, read the component table.",
+    "fa": "صفحه‌کلید: سطر sw را انتخاب و با Enter تغییر بده، Space را بزن و جدول قطعات را بخوان."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Close and settle",
+        "commands": [
+          {
+            "type": "circuitSwitch",
+            "componentId": "sw",
+            "closed": true
+          }
+        ],
+        "advanceSteps": 45
+      },
+      {
+        "label": "Check KCL",
+        "advanceSteps": 2
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "electricity",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 804,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "id": "electricity-voltage-divider",
+    "name": "Loaded voltage divider — 3.33 V surprise",
+    "meta": {
+      "description": "A 10 V source across two 1 kΩ resistors with a 1 kΩ load: the midpoint is 3.33 V, not 5 V.",
+      "tags": ["electricity", "experiment", "voltage-divider"],
+      "preset": {
+        "id": "voltage-divider",
+        "source": "MNA DC network: 10 V ideal source, R1=1 kΩ from source to out, R2=1 kΩ from out to ground/negative, RL=1 kΩ from out to negative. Lower leg R2∥RL=500 Ω → V_out=10·500/1500=3.333 V.",
+        "epoch": "bench-scale lumped / non-relativistic",
+        "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+        "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+        "massScale": "kg (SI)",
+        "notesEn": "Loaded voltage divider: the 1 kΩ load sits in parallel with the lower 1 kΩ resistor (500 Ω), so V_out = 10 × 500 / 1500 = 3.33 V, not 5 V.",
+        "notesFa": "مقسم ولتاژ بارگذاری‌شده: بار ۱ کیلواهمی موازی مقاومت پایینی می‌شود (۵۰۰ اهم)، پس خروجی ۳٫۳۳ ولت است نه ۵ ولت."
+      }
+    },
+    "electricity": {
+      "mode": "circuit",
+      "circuit": {
+        "components": [
+          {
+            "id": "battery",
+            "kind": "battery",
+            "params": {
+              "voltage": 10,
+              "internalResistance": 0
+            },
+            "position": [0.7, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "sw",
+            "kind": "switch",
+            "params": {
+              "closed": 0
+            },
+            "position": [1.6, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "r1",
+            "kind": "resistor",
+            "params": {
+              "resistance": 1000
+            },
+            "position": [2.5, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "r2",
+            "kind": "resistor",
+            "params": {
+              "resistance": 1000
+            },
+            "position": [3.1, 0.7, 0],
+            "rotationY": 1.5707963267948966
+          },
+          {
+            "id": "rl",
+            "kind": "resistor",
+            "params": {
+              "resistance": 1000
+            },
+            "position": [3.8, 0.7, 0],
+            "rotationY": 1.5707963267948966
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "battery:pos",
+            "to": "sw:a",
+            "waypoints": []
+          },
+          {
+            "id": "w2",
+            "from": "sw:b",
+            "to": "r1:a",
+            "waypoints": []
+          },
+          {
+            "id": "w3",
+            "from": "r1:b",
+            "to": "r2:a",
+            "waypoints": []
+          },
+          {
+            "id": "w4",
+            "from": "r1:b",
+            "to": "rl:a",
+            "waypoints": []
+          },
+          {
+            "id": "w5",
+            "from": "r2:b",
+            "to": "battery:neg",
+            "waypoints": []
+          },
+          {
+            "id": "w6",
+            "from": "rl:b",
+            "to": "battery:neg",
+            "waypoints": []
+          }
+        ]
+      }
+    }
+  }
+}

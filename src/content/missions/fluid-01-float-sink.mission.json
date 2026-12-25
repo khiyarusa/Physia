@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "id": "fluid-01-float-sink",
+  "version": 1,
+  "lab": "fluids",
+  "title": {
+    "en": "Float or sink",
+    "fa": "شناوری یا ته‌نشینی"
+  },
+  "hook": {
+    "en": "Four blocks — cork, wood, ice and steel — drop into a tank. Which will float, and how much of the wood hides under water?",
+    "fa": "چهار بلوک چوب‌پنبه، چوب، یخ و فولاد در حوضچه می‌افتند. کدام شنا می‌کند و چه مقدار از چوب زیر آب پنهان می‌شود؟"
+  },
+  "law": {
+    "en": "Archimedes’ principle: a floating body displaces its own weight, so the submerged fraction equals ρ_body/ρ_fluid; if density exceeds the fluid it sinks. Real world: ships and ice floes float while steel bars sink.",
+    "fa": "اصل ارشمیدس: جسم شناور هم‌وزن خود را جابه‌جا می‌کند، پس کسر غوطه‌ور برابر ρ_جسم/ρ_سیال است؛ اگر چگالی از سیال بیشتر شود ته‌نشین می‌شود. نمونهٔ واقعی: کشتی‌ها و کوه‌های یخ شنا می‌کنند اما میلهٔ فولادی فرو می‌رود."
+  },
+  "modelCardRef": "fluids:01-float-or-sink.physia.json",
+  "difficulty": 1,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["school:forces", "university:fluids"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "float",
+      "goalText": {
+        "en": "Run the SPH tank until the wood floats with 35%–88% of its volume submerged",
+        "fa": "حوضچهٔ SPH را اجرا کن تا چوب با ۳۵٪ تا ۸۸٪ حجم غوطه‌ور شناور شود"
+      },
+      "check": "holds(fluid.body.wood.submerged_fraction in [0.35,0.88], 0.5s)",
+      "hints": [
+        {
+          "en": "Press Space to start the SPH tank and let the blocks fall into water.",
+          "fa": "Space را برای شروع حوضچهٔ SPH بزن و بگذار بلوک‌ها در آب بیفتند."
+        },
+        {
+          "en": "Wood density is 600 kg/m³ and water 1000 kg/m³, so it should float about 60% submerged.",
+          "fa": "چگالی چوب ۶۰۰ و آب ۱۰۰۰ کیلوگرم بر متر مکعب است، پس باید حدود ۶۰٪ غوطه‌ور شنا کند."
+        },
+        {
+          "en": "Play for about two seconds until the wood settles with a draft between 35% and 88%.",
+          "fa": "حدود دو ثانیه بازی کن تا چوب با غوطه‌وری بین ۳۵٪ و ۸۸٪ آرام بگیرد."
+        }
+      ],
+      "onComplete": {
+        "en": "Wood floats with about 60% of its volume underwater: 600/1000 by Archimedes.",
+        "fa": "چوب با حدود ۶۰٪ حجمش زیر آب شنا می‌کند: ۶۰۰/۱۰۰۰ طبق ارشمیدس."
+      },
+      "solution": {
+        "en": "Play the SPH tank until wood submerged fraction settles between 0.35 and 0.88.",
+        "fa": "حوضچهٔ SPH را بازی کن تا کسر غوطه‌وری چوب بین ۰٫۳۵ و ۰٫۸۸ آرام بگیرد."
+      },
+      "watch": {
+        "quantity": "fluid.body.wood.submerged_fraction",
+        "target": 0.35,
+        "op": ">=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "sink",
+      "goalText": {
+        "en": "Keep running until the steel block rests on the tank floor",
+        "fa": "ادامه بده تا بلوک فولادی روی کف حوضچه قرار گیرد"
+      },
+      "check": "holds(fluid.body.steel.on_floor > 0.5, 0.5s)",
+      "hints": [
+        {
+          "en": "Steel density 7800 kg/m³ is far above water, so buoyancy cannot hold it up.",
+          "fa": "چگالی فولاد ۷۸۰۰ کیلوگرم بر متر مکعب بسیار بیشتر از آب است، پس شناوری نمی‌تواند نگهش دارد."
+        },
+        {
+          "en": "Let the simulation keep running after the wood settles.",
+          "fa": "بگذار شبیه‌سازی پس از آرام گرفتن چوب ادامه یابد."
+        },
+        {
+          "en": "Play until the steel block reaches the floor and the on-floor state turns true.",
+          "fa": "تا رسیدن بلوک فولادی به کف بازی کن تا وضعیت روی کف درست شود."
+        }
+      ],
+      "onComplete": {
+        "en": "Steel sank because its density exceeds water; the scale reads the contact force instead of buoyancy.",
+        "fa": "فولاد فرو رفت چون چگالی‌اش از آب بیشتر است؛ ترازو به‌جای شناوری نیروی تماس را می‌سنجد."
+      },
+      "solution": {
+        "en": "Continue playing until the steel block reports on_floor.",
+        "fa": "ادامه بده تا بلوک فولادی on_floor را گزارش کند."
+      },
+      "watch": {
+        "quantity": "fluid.body.steel.on_floor",
+        "target": 0.5,
+        "op": ">=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-wood",
+      "atStep": "float",
+      "question": {
+        "en": "A floating wood block has density 600 kg/m³ in water (1000 kg/m³). What fraction of its volume is submerged?",
+        "fa": "بلوک چوب شناور با چگالی ۶۰۰ کیلوگرم بر متر مکعب در آب (۱۰۰۰) چه کسری از حجمش زیر آب است؟"
+      },
+      "options": [
+        {
+          "id": "sixty",
+          "text": {
+            "en": "About 60%",
+            "fa": "حدود ۶۰٪"
+          },
+          "correct": true
+        },
+        {
+          "id": "hundred",
+          "text": {
+            "en": "All 100%",
+            "fa": "همهٔ ۱۰۰٪"
+          },
+          "feedback": {
+            "en": "If 100% were submerged at rest it would displace more than its weight and bob upward.",
+            "fa": "اگر در حالت سکون ۱۰۰٪ غوطه‌ور بود بیش از وزنش آب جابه‌جا می‌کرد و بالا می‌آمد."
+          }
+        },
+        {
+          "id": "forty",
+          "text": {
+            "en": "About 40%",
+            "fa": "حدود ۴۰٪"
+          },
+          "feedback": {
+            "en": "Submerged fraction equals body density over fluid density: 600/1000 = 0.6, not 0.4.",
+            "fa": "کسر غوطه‌ور برابر چگالی جسم تقسیم بر چگالی سیال است: ۶۰۰/۱۰۰۰ = ۰٫۶ نه ۰٫۴."
+          }
+        },
+        {
+          "id": "sink",
+          "text": {
+            "en": "It sinks immediately",
+            "fa": "فوراً ته‌نشین می‌شود"
+          },
+          "feedback": {
+            "en": "Wood is less dense than water, so it floats; only bodies denser than 1000 kg/m³ sink.",
+            "fa": "چوب از آب کم‌چگال‌تر است پس شنا می‌کند؛ فقط اجسام چگال‌تر از ۱۰۰۰ کیلوگرم بر متر مکعب فرو می‌روند."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Floating equilibrium gives ρ_body V g = ρ_fluid V_sub g, so V_sub/V = ρ_body/ρ_fluid = 0.60.",
+        "fa": "تعادل شناوری می‌دهد ρ_جسم V g = ρ_سیال V_زیر g، پس V_زیر/V = ρ_جسم/ρ_سیال = ۰٫۶۰."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: press Space to play and pause; the float readouts are in the inspector.",
+    "fa": "صفحه‌کلید: Space برای پخش و توقف؛ خوانش‌های شناوری در بازرس است."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Settle floats",
+        "advanceSteps": 240
+      },
+      {
+        "label": "Steel on floor",
+        "advanceSteps": 120
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "fluids-float-or-sink",
+    "name": "Float or sink? Density ladder",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "fluids",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 301,
+      "timeScaleDefault": 1
+    },
+    "fluid": {
+      "mode": "sph",
+      "tank": {
+        "widthM": 1.5,
+        "heightM": 0.92,
+        "initialFillM": 0.5,
+        "spacingM": 0.06,
+        "c0": 16,
+        "alpha": 0.25,
+        "xsph": 0.03
+      },
+      "bodies": [
+        {
+          "id": "cork",
+          "name": "Cork",
+          "shape": "box",
+          "xM": 0.25,
+          "yM": 0.72,
+          "widthM": 0.2,
+          "heightM": 0.2,
+          "densityKgM3": 240,
+          "color": "#E7C9A9",
+          "material": "cork"
+        },
+        {
+          "id": "wood",
+          "name": "Wood",
+          "shape": "box",
+          "xM": 0.5800000000000001,
+          "yM": 0.72,
+          "widthM": 0.2,
+          "heightM": 0.2,
+          "densityKgM3": 600,
+          "color": "#B45309",
+          "material": "wood"
+        },
+        {
+          "id": "ice",
+          "name": "Ice",
+          "shape": "box",
+          "xM": 0.91,
+          "yM": 0.72,
+          "widthM": 0.2,
+          "heightM": 0.2,
+          "densityKgM3": 917,
+          "color": "#BAE6FD",
+          "material": "ice"
+        },
+        {
+          "id": "steel",
+          "name": "Steel",
+          "shape": "box",
+          "xM": 1.24,
+          "yM": 0.72,
+          "widthM": 0.2,
+          "heightM": 0.2,
+          "densityKgM3": 7800,
+          "color": "#64748B",
+          "material": "steel"
+        }
+      ],
+      "maxParticles": 3200,
+      "maxSubsteps": 8
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0.45, 0.45, 0],
+      "distance": 3.5,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Density ladder drop test over a WCSPH tank. Predict before dropping: floating draft fraction equals body/fluid density for cork, wood and ice; steel sinks. Used as the Stage 06 prediction-first experiment; SPH draft error is shown live rather than hidden.",
+      "tags": ["fluids", "experiment", "float-or-sink"],
+      "preset": {
+        "id": "float-or-sink",
+        "source": "Archimedes principle: a floating body displaces its own weight, so equilibrium draft fraction = rho_body/rho_fluid for densities below 1000 kg/m3 (cork 240, wood 600, ice 917) and bodies denser than water (steel 7800) sink to the tank floor. Preset densities are given in kg/m3 and shown before each drop; prediction prompt asks the learner to predict first before dropping.",
+        "epoch": "tank-scale idealised (not an ephemeris)",
+        "lengthScale": "1 world unit = 1 m",
+        "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+        "massScale": "kg (SI)",
+        "notesEn": "Density ladder drop test over a WCSPH tank. Predict before dropping: floating draft fraction equals body/fluid density for cork, wood and ice; steel sinks. Used as the Stage 06 prediction-first experiment; SPH draft error is shown live rather than hidden.",
+        "notesFa": "آزمایش نردبان چگالی روی مخزن SPH؛ پیش‌بینی کن: کُرک، چوب، یخ و پلاستیک شناور می‌مانند و نسبت غوطه‌وری در تعادل برابر چگالی جسم به آب است؛ آلومینیوم و فولاد ته‌نشین می‌شوند. خطای واقعی SPH زنده نمایش داده می‌شود."
+      }
+    }
+  }
+}

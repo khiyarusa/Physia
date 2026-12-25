@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "id": "thermo-02-adiabatic",
+  "version": 1,
+  "lab": "thermo",
+  "title": {
+    "en": "Adiabatic squeeze",
+    "fa": "فشردن بی‌درنگ گرما"
+  },
+  "hook": {
+    "en": "Insulate a gas box so no heat can enter, then compress it with a moving piston. Does the gas warm up?",
+    "fa": "جعبهٔ گاز را عایق کن تا گرما وارد نشود، سپس با پیستون متحرک فشرده‌اش کن. آیا گاز گرم می‌شود؟"
+  },
+  "law": {
+    "en": "Adiabatic compression does work on the gas with Q = 0, so internal energy and temperature rise: TV^(γ−1) = constant. Real world: diesel engines ignite fuel by compression.",
+    "fa": "فشرده‌سازی بی‌درنگ گرما روی گاز کار انجام می‌دهد و Q = ۰ است، پس انرژی درونی و دما بالا می‌رود: TV^(γ−1) ثابت است. نمونهٔ واقعی: موتور دیزل سوخت را با تراکم مشتعل می‌کند."
+  },
+  "modelCardRef": "thermo:04-adiabatic-squeeze.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["school:heat", "university:thermodynamics"],
+  "prerequisites": ["thermo-01-squeeze"],
+  "steps": [
+    {
+      "id": "insulate",
+      "goalText": {
+        "en": "Switch the wall mode to adiabatic so heat can no longer enter or leave",
+        "fa": "حالت دیواره را بی‌درنگ گرما کن تا گرما دیگر وارد یا خارج نشود"
+      },
+      "check": "gas.wall_mode_adiabatic > 0.5",
+      "hints": [
+        {
+          "en": "Find the wall-mode buttons in the gas panel.",
+          "fa": "دکمه‌های حالت دیواره را در پنل گاز پیدا کن."
+        },
+        {
+          "en": "The three choices are adiabatic, isothermal and heated.",
+          "fa": "سه گزینه بی‌درنگ گرما، هم‌دما و گرم‌شونده‌اند."
+        },
+        {
+          "en": "Choose the adiabatic wall button.",
+          "fa": "دکمهٔ دیوارهٔ بی‌درنگ گرما را انتخاب کن."
+        }
+      ],
+      "onComplete": {
+        "en": "With an insulated wall Q = 0, so compression work must raise internal energy.",
+        "fa": "با دیوارهٔ عایق Q = ۰ است، پس کار فشرده‌سازی باید انرژی درونی را بالا ببرد."
+      },
+      "solution": {
+        "en": "Set gasWallMode to adiabatic.",
+        "fa": "gasWallMode را adiabatic کن."
+      },
+      "watch": {
+        "quantity": "gas.wall_mode_adiabatic",
+        "target": 0.5,
+        "op": ">=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "compress",
+      "goalText": {
+        "en": "Press Play and let the driven piston halve the volume; confirm measured temperature rises above 400 K",
+        "fa": "پخش را بزن و بگذار پیستون محرک حجم را نصف کند؛ تأیید کن دمای اندازه‌گیری بالای ۴۰۰ کلوین می‌رود"
+      },
+      "check": "gas.volume_m3 < 0.014m3 and gas.temperature_k > 400K",
+      "hints": [
+        {
+          "en": "Press Space to start the driven piston compression.",
+          "fa": "Space را برای شروع فشرده‌سازی پیستون محرک بزن."
+        },
+        {
+          "en": "For helium γ = 5/3, halving V gives T₂ = 300 × 2^(2/3) ≈ 476 K.",
+          "fa": "برای هلیم γ = ۵/۳، نصف کردن V می‌دهد T₂ = ۳۰۰ × ۲^(۲/۳) ≈ ۴۷۶ کلوین."
+        },
+        {
+          "en": "Keep playing until volume drops near 12 L and temperature passes 400 K.",
+          "fa": "ادامه بده تا حجم نزدیک ۱۲ لیتر شود و دما از ۴۰۰ کلوین بگذرد."
+        }
+      ],
+      "onComplete": {
+        "en": "Compression work raised the gas temperature without any heat crossing the insulated wall.",
+        "fa": "کار فشرده‌سازی دمای گاز را بدون عبور گرما از دیوارهٔ عایق بالا برد."
+      },
+      "solution": {
+        "en": "Set adiabatic wall and play until volume < 14 L and T > 400 K.",
+        "fa": "دیواره را adiabatic کن و بازی کن تا حجم زیر ۱۴ لیتر و T بالای ۴۰۰ کلوین شود."
+      },
+      "watch": {
+        "quantity": "gas.temperature_k",
+        "target": 400,
+        "op": ">=",
+        "unit": "K"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-adiabatic",
+      "atStep": "insulate",
+      "question": {
+        "en": "You insulate a gas box and compress it quickly with a piston. Its temperature:",
+        "fa": "جعبهٔ گاز را عایق می‌کنی و سریع با پیستون فشرده‌اش می‌کنی. دمایش:"
+      },
+      "options": [
+        {
+          "id": "rises",
+          "text": {
+            "en": "Rises",
+            "fa": "بالا می‌رود"
+          },
+          "correct": true
+        },
+        {
+          "id": "falls",
+          "text": {
+            "en": "Falls",
+            "fa": "پایین می‌آید"
+          },
+          "feedback": {
+            "en": "Compression does positive work on the gas; with no heat escape that work becomes internal energy.",
+            "fa": "فشرده‌سازی کار مثبت روی گاز انجام می‌دهد؛ بدون خروج گرما آن کار به انرژی درونی تبدیل می‌شود."
+          }
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "Stays constant",
+            "fa": "ثابت می‌ماند"
+          },
+          "feedback": {
+            "en": "Constant temperature would require removing the work energy as heat, impossible in an insulated box.",
+            "fa": "دمای ثابت نیازمند خارج کردن انرژی کار به‌صورت گرماست که در جعبهٔ عایق ناممکن است."
+          }
+        },
+        {
+          "id": "zero",
+          "text": {
+            "en": "Drops to absolute zero",
+            "fa": "به صفر مطلق می‌رسد"
+          },
+          "feedback": {
+            "en": "No process here removes energy; temperature rises because work is added and Q = 0.",
+            "fa": "هیچ فرایندی اینجا انرژی نمی‌گیرد؛ دما بالا می‌رود چون کار اضافه شده و Q = ۰ است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "For an adiabatic process Q = 0, ΔU = W_on > 0, and for helium TV^(2/3) is constant.",
+        "fa": "در فرایند بی‌درنگ گرما Q = ۰ و ΔU = W_روی > ۰ است و برای هلیم TV^(۲/۳) ثابت است."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: choose the adiabatic wall button, press Space to run the driven piston.",
+    "fa": "صفحه‌کلید: دکمهٔ دیوارهٔ بی‌درنگ گرما را بزن و Space را برای اجرای پیستون محرک بزن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Insulate",
+        "commands": [
+          {
+            "type": "thermoSetting",
+            "key": "gasWallMode",
+            "value": "adiabatic"
+          }
+        ],
+        "advanceSteps": 5
+      },
+      {
+        "label": "Compress",
+        "advanceSteps": 780
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "thermo-adiabatic-squeeze",
+    "name": "Adiabatic squeeze — temperature from work",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "thermo",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 983,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Compress N₂ with insulated walls; no heat enters, yet T rises from piston work.",
+      "tags": ["thermo", "experiment", "adiabatic-squeeze"],
+      "preset": {
+        "id": "adiabatic-squeeze",
+        "source": "Adiabatic ideal gas relation TV^{γ−1}=const for monatomic He γ=5/3 (translational particle model, collisions on); particle box with moving piston and insulated walls; analytic comparison exact.",
+        "epoch": "bench-scale idealised",
+        "lengthScale": "box scaled for visibility; particle radii illustrative",
+        "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+        "massScale": "kg (SI)",
+        "notesEn": "Adiabatic squeeze with monatomic helium (γ=5/3, collisions on so x-work equilibrates across 3D): halving volume raises ideal T by 2^{2/3}≈1.59 (300→476 K) with Q=0 and W_on=nC_VΔT≈2.20 kJ per mol. Diatomic rotation is not in the particle model; the analytic cycle layer supports γ=7/5 separately.",
+        "notesFa": "فشردن بی‌درنگ با هلیم تک‌اتمی (γ=۵/۳ و برخوردهای روشن تا کار محور x در سه بُعد متوازن شود): نصف کردن حجم دمای ایده‌آل را ۲^{۲/۳}≈۱٫۵۹ برابر می‌کند (۳۰۰→۴۷۶ کلوین) با Q=۰ و W_on=nC_VΔT≈۲٫۲۰ کیلوژول برای هر مول. چرخش دوتایی در مدل ذره‌ای نیست؛ لایهٔ تحلیلی چرخه‌ها γ=۷/۵ را جداگانه پشتیبانی می‌کند."
+      }
+    },
+    "thermo": {
+      "mode": "gas",
+      "gas": {
+        "species": "He",
+        "temperatureK": 300,
+        "targetTemperatureK": 300,
+        "moles": 1,
+        "volumeM3": 0.02494,
+        "pistonMode": "driven",
+        "pistonSpeedMps": -10,
+        "wallMode": "isothermal",
+        "particleCount": 400,
+        "seed": 904,
+        "collisions": true
+      }
+    }
+  }
+}

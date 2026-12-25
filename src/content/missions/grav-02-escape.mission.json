@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "id": "grav-02-escape",
+  "version": 1,
+  "lab": "gravity",
+  "title": {
+    "en": "Escape velocity",
+    "fa": "سرعت گریز"
+  },
+  "hook": {
+    "en": "A probe launches sideways at 9 km/s from Earth’s surface. It falls back. How fast must it leave to never return?",
+    "fa": "کاوه‌ای با ۹ کیلومتر بر ثانیه از سطح زمین به پهلو پرتاب می‌شود و برمی‌گردد. با چه سرعتی باید برود تا هرگز برنگردد؟"
+  },
+  "law": {
+    "en": "Escape speed is v_esc = √(2GM/r): at that speed total specific energy v²/2 − GM/r reaches zero. Real world: rockets leaving Earth need about 11.2 km/s, ignoring air and rotation.",
+    "fa": "سرعت گریز v_esc = √(2GM/r) است: در آن سرعت انرژی ویژهٔ کل v²/2 − GM/r به صفر می‌رسد. نمونهٔ واقعی: موشک‌ها برای ترک زمین حدود ۱۱٫۲ کیلومتر بر ثانیه لازم دارند، بدون هوا و چرخش."
+  },
+  "modelCardRef": "gravity:10-escape-velocity.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:space", "university:orbits"],
+  "prerequisites": ["grav-01-orbit"],
+  "steps": [
+    {
+      "id": "escape",
+      "goalText": {
+        "en": "Raise the probe speed above Earth's escape speed so its specific orbital energy becomes positive",
+        "fa": "سرعت کاوه را بالای سرعت گریز زمین ببر تا انرژی ویژهٔ مداری‌اش مثبت شود"
+      },
+      "check": "grav.orbit.probe.specific_energy_j_kg > 0J/kg",
+      "hints": [
+        {
+          "en": "Select the launch probe and edit its velocity in the inspector.",
+          "fa": "کاوهٔ پرتاب را انتخاب کن و سرعتش را در بازرس ویرایش کن."
+        },
+        {
+          "en": "For Earth, v_esc = √(2·3.986e14 / 6.371e6) ≈ 11.19 km/s.",
+          "fa": "برای زمین v_esc = √(۲·۳٫۹۸۶e۱۴ / ۶٫۳۷۱e۶) ≈ ۱۱٫۱۹ کیلومتر بر ثانیه است."
+        },
+        {
+          "en": "Set the probe velocity to 12–13 km/s and confirm specific energy is positive.",
+          "fa": "سرعت کاوه را ۱۲ تا ۱۳ کیلومتر بر ثانیه بگذار و مثبت شدن انرژی ویژه را ببین."
+        }
+      ],
+      "onComplete": {
+        "en": "Above escape speed, kinetic energy exceeds the gravitational well depth, so ε > 0.",
+        "fa": "بالای سرعت گریز، انرژی جنبشی از عمق چاه گرانشی بیشتر است، پس ε > ۰ می‌شود."
+      },
+      "solution": {
+        "en": "Set the probe speed to 13000 m/s along y so specific energy > 0.",
+        "fa": "سرعت کاوه را ۱۳۰۰۰ متر بر ثانیه در راستای y بگذار تا انرژی ویژه > ۰ شود."
+      },
+      "watch": {
+        "quantity": "grav.orbit.probe.specific_energy_j_kg",
+        "target": 0,
+        "op": ">",
+        "unit": "J/kg"
+      }
+    },
+    {
+      "id": "climb",
+      "goalText": {
+        "en": "Play until the probe climbs beyond 7,000 km from Earth’s centre",
+        "fa": "بازی کن تا کاوه بیش از ۷٬۰۰۰ کیلومتر از مرکز زمین دور شود"
+      },
+      "check": "holds(grav.body.probe.r_primary_m > 7e6m, 0s)",
+      "hints": [
+        {
+          "en": "Press Space to let the simulation run.",
+          "fa": "Space را بزن تا شبیه‌سازی اجرا شود."
+        },
+        {
+          "en": "The probe starts at 6371 km; it only needs to gain about 630 km of radius.",
+          "fa": "کاوه از ۶۳۷۱ کیلومتر شروع می‌کند؛ فقط باید حدود ۶۳۰ کیلومتر شعاع بگیرد."
+        },
+        {
+          "en": "Keep playing until the radius readout passes 7.0×10⁶ m.",
+          "fa": "تا وقتی خوانش شعاع از ۷٫۰×۱۰⁶ متر بگذرد ادامه بده."
+        }
+      ],
+      "onComplete": {
+        "en": "The positive-energy probe keeps climbing; its speed falls as kinetic energy turns into potential energy, but never to zero.",
+        "fa": "کاوهٔ با انرژی مثبت مدام بالا می‌رود؛ سرعتش کم می‌شود چون انرژی جنبشی به پتانسیل تبدیل می‌شود اما هرگز صفر نمی‌شود."
+      },
+      "solution": {
+        "en": "Run the simulation until probe radial distance exceeds 7e6 m.",
+        "fa": "شبیه‌سازی را تا وقتی فاصلهٔ شعاعی کاوه از ۷e۶ متر بگذرد اجرا کن."
+      },
+      "watch": {
+        "quantity": "grav.body.probe.r_primary_m",
+        "target": 7000000.0,
+        "op": ">=",
+        "unit": "m"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-escape",
+      "atStep": "escape",
+      "question": {
+        "en": "Exactly at escape speed, the probe’s total mechanical energy is:",
+        "fa": "دقیقاً در سرعت گریز، انرژی مکانیکی کل کاوه:"
+      },
+      "options": [
+        {
+          "id": "zero",
+          "text": {
+            "en": "Zero",
+            "fa": "صفر است"
+          },
+          "correct": true
+        },
+        {
+          "id": "positive",
+          "text": {
+            "en": "Positive and large",
+            "fa": "مثبت و بزرگ است"
+          },
+          "feedback": {
+            "en": "Positive total energy is above escape; exactly escape speed sits at zero energy.",
+            "fa": "انرژی کل مثبت بالاتر از گریز است؛ دقیقاً سرعت گریز روی انرژی صفر می‌نشیند."
+          }
+        },
+        {
+          "id": "negative",
+          "text": {
+            "en": "Still clearly negative",
+            "fa": "هنوز به‌وضوح منفی است"
+          },
+          "feedback": {
+            "en": "Negative energy means a bound orbit; at escape speed the well is just balanced.",
+            "fa": "انرژی منفی یعنی مدار بسته؛ در سرعت گریز چاه دقیقاً متعادل شده است."
+          }
+        },
+        {
+          "id": "infinite",
+          "text": {
+            "en": "Infinite",
+            "fa": "بی‌نهایت است"
+          },
+          "feedback": {
+            "en": "Energy is finite at escape speed (v²/2 = GM/r); only inside the horizon of a black hole do energies misbehave.",
+            "fa": "در سرعت گریز انرژی متناهی است (v²/2 = GM/r)؛ فقط داخل افق سیاه‌چاله انرژی‌ها بدرفتار می‌شوند."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "At escape speed v²/2 = GM/r, so the total specific energy vanishes.",
+        "fa": "در سرعت گریز v²/2 = GM/r پس انرژی ویژهٔ کل صفر می‌شود."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select the probe, edit velocity fields with Tab, press Space to play.",
+    "fa": "صفحه‌کلید: کاوه را انتخاب کن، میدان‌های سرعت را با Tab ویرایش کن و Space را برای پخش بزن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Set escape speed (final IR)",
+        "doc": {
+          "schemaVersion": 2,
+          "id": "gravity-escape-velocity",
+          "name": "Escape velocity",
+          "createdAt": "2026-01-01T00:00:00.000Z",
+          "modifiedAt": "2026-01-01T00:00:00.000Z",
+          "lab": "gravity",
+          "environment": {
+            "gravity": [0, 0, 0],
+            "airDensity": 0.0,
+            "dtHz": 120,
+            "integrator": "semi-implicit-euler",
+            "seed": 110,
+            "timeScaleDefault": 1.0
+          },
+          "gravity": {
+            "G": 6.6743e-11,
+            "softeningM": 0.0,
+            "method": "auto",
+            "theta": 0.7,
+            "integrator": "leapfrog",
+            "dtSeconds": 20.0,
+            "collisions": "pass",
+            "timeScale": 1000.0,
+            "frame": "inertial",
+            "adaptive": true
+          },
+          "entities": [
+            {
+              "id": "earth",
+              "kind": "grav-body",
+              "name": "Earth",
+              "position": [0.0, 0.0, 0.0],
+              "velocity": [0.0, 0.0, 0.0],
+              "params": {
+                "massKg": 5.9722e24,
+                "displayRadiusM": 7200000.0,
+                "physicalRadiusM": 6371000.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [14400000.0, 14400000.0, 14400000.0],
+                "color": "#3B82F6",
+                "materialId": "matte"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "fixed",
+              "toolId": "grav.planet",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "planet",
+                "trail": false
+              }
+            },
+            {
+              "id": "probe",
+              "kind": "grav-body",
+              "name": "Launch probe",
+              "position": [6371000.0, 0.0, 0.0],
+              "velocity": [0.0, 13000.0, 0.0],
+              "params": {
+                "massKg": 1000.0,
+                "displayRadiusM": 1200000.0,
+                "physicalRadiusM": 0.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [2400000.0, 2400000.0, 2400000.0],
+                "color": "#F97316",
+                "materialId": "emissive"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "dynamic",
+              "toolId": "grav.testParticle",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "testParticle",
+                "trail": true
+              }
+            }
+          ],
+          "constraints": [],
+          "probes": [],
+          "camera": {
+            "target": [0, 0, 0],
+            "distance": 12,
+            "azimuth": 0.55,
+            "polar": 1.25
+          },
+          "groups": [],
+          "logic": [],
+          "wires": [],
+          "meta": {
+            "description": "Escape velocity preset",
+            "tags": ["gravity", "preset", "escape-velocity"],
+            "preset": {
+              "id": "escape-velocity",
+              "source": "Earth escape speed v_esc=sqrt(2GM/R)=sqrt(2μ_E/R_E) with μ_E=3.9860e14 m³/s² and R_E=6.371e6 m (≈11.19 km/s; NASA Earth Fact Sheet). Launch speed slider; uniform point-mass Earth.",
+              "epoch": "idealised two-body",
+              "lengthScale": "1 unit = 10,000 km",
+              "timeScale": "1 s = 1000 s at 1e3×",
+              "massScale": "kg",
+              "scaleFactor": 10000000.0,
+              "timeFactor": 1,
+              "massFactor": 1,
+              "suggestedSpeed": 30,
+              "notesFa": "سرعت پرتاب را تغییر بده و ببین از v_esc=√(2GM/R)≈11.19 km/s عبور می‌کند یا نه. زمین نقطه‌ای و ثابت است؛ جو و چرخش زمین مدل نشده‌اند.",
+              "notesEn": "Change the launch speed and watch whether it crosses v_esc=√(2GM/R)≈11.19 km/s. Earth is a fixed point mass; atmosphere and Earth rotation are not modelled.",
+              "description": "Escape velocity preset"
+            }
+          }
+        }
+      },
+      {
+        "label": "Climb out",
+        "advanceSteps": 160
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "gravity-escape-velocity",
+    "name": "Escape velocity",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "gravity",
+    "environment": {
+      "gravity": [0, 0, 0],
+      "airDensity": 0.0,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 110,
+      "timeScaleDefault": 1.0
+    },
+    "gravity": {
+      "G": 6.6743e-11,
+      "softeningM": 0.0,
+      "method": "auto",
+      "theta": 0.7,
+      "integrator": "leapfrog",
+      "dtSeconds": 20.0,
+      "collisions": "pass",
+      "timeScale": 1000.0,
+      "frame": "inertial",
+      "adaptive": true
+    },
+    "entities": [
+      {
+        "id": "earth",
+        "kind": "grav-body",
+        "name": "Earth",
+        "position": [0.0, 0.0, 0.0],
+        "velocity": [0.0, 0.0, 0.0],
+        "params": {
+          "massKg": 5.9722e24,
+          "displayRadiusM": 7200000.0,
+          "physicalRadiusM": 6371000.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [14400000.0, 14400000.0, 14400000.0],
+          "color": "#3B82F6",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "toolId": "grav.planet",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "planet",
+          "trail": false
+        }
+      },
+      {
+        "id": "probe",
+        "kind": "grav-body",
+        "name": "Launch probe",
+        "position": [6371000.0, 0.0, 0.0],
+        "velocity": [0.0, 9000.0, 0.0],
+        "params": {
+          "massKg": 1000.0,
+          "displayRadiusM": 1200000.0,
+          "physicalRadiusM": 0.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [2400000.0, 2400000.0, 2400000.0],
+          "color": "#F97316",
+          "materialId": "emissive"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "toolId": "grav.testParticle",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "testParticle",
+          "trail": true
+        }
+      }
+    ],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 12,
+      "azimuth": 0.55,
+      "polar": 1.25
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Escape velocity preset",
+      "tags": ["gravity", "preset", "escape-velocity"],
+      "preset": {
+        "id": "escape-velocity",
+        "source": "Earth escape speed v_esc=sqrt(2GM/R)=sqrt(2μ_E/R_E) with μ_E=3.9860e14 m³/s² and R_E=6.371e6 m (≈11.19 km/s; NASA Earth Fact Sheet). Launch speed slider; uniform point-mass Earth.",
+        "epoch": "idealised two-body",
+        "lengthScale": "1 unit = 10,000 km",
+        "timeScale": "1 s = 1000 s at 1e3×",
+        "massScale": "kg",
+        "scaleFactor": 10000000.0,
+        "timeFactor": 1,
+        "massFactor": 1,
+        "suggestedSpeed": 30,
+        "notesFa": "سرعت پرتاب را تغییر بده و ببین از v_esc=√(2GM/R)≈11.19 km/s عبور می‌کند یا نه. زمین نقطه‌ای و ثابت است؛ جو و چرخش زمین مدل نشده‌اند.",
+        "notesEn": "Change the launch speed and watch whether it crosses v_esc=√(2GM/R)≈11.19 km/s. Earth is a fixed point mass; atmosphere and Earth rotation are not modelled.",
+        "description": "Escape velocity preset"
+      }
+    }
+  }
+}

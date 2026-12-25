@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "id": "waves-02-lens-image",
+  "version": 1,
+  "lab": "waves",
+  "title": {
+    "en": "Lens image hunt",
+    "fa": "شکار تصویر عدسی"
+  },
+  "hook": {
+    "en": "A convex lens sits close to the object, leaving the image blurry on the screen. Slide the lens until the rays focus sharply on the screen.",
+    "fa": "عدسی محدب نزدیک جسم است و تصویر روی پرده تار می‌ماند. عدسی را بلغزان تا پرتوها روی پرده تیز جمع شوند."
+  },
+  "law": {
+    "en": "Thin-lens equation 1/f = 1/d_o + 1/d_i with magnification m = −d_i/d_o. For f = 10 cm and object 30 cm away: d_i = 15 cm, m = −0.5. Real world: cameras and eyeglasses focus with lens power.",
+    "fa": "معادلهٔ عدسی نازک 1/f = 1/d_o + 1/d_i با بزرگ‌نمایی m = −d_i/d_o. برای f = ۱۰ سانتی‌متر و جسم در ۳۰ سانتی‌متر: d_i = ۱۵ سانتی‌متر و m = −۰٫۵. نمونهٔ واقعی: دوربین‌ها و عینک با توان عدسی کانونی می‌کنند."
+  },
+  "modelCardRef": "waves:05-lens-bench.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["university:optics", "school:waves"],
+  "prerequisites": ["waves-01-ripple-interference"],
+  "steps": [
+    {
+      "id": "focus",
+      "goalText": {
+        "en": "Slide the lens to x ≈ 0.30 m so the image distance is between 0.14 m and 0.16 m and ray-traced error is below 5%",
+        "fa": "عدسی را به x ≈ ۰٫۳۰ متر بلغزان تا فاصلهٔ تصویر بین ۰٫۱۴ و ۰٫۱۶ متر و خطای پرتو زیر ۵٪ شود"
+      },
+      "check": "wave.lens_formula_di_m in [0.14m,0.16m] and wave.lens_error_di < 0.05",
+      "hints": [
+        {
+          "en": "Use the lens position slider in the lens panel.",
+          "fa": "از لغزندهٔ مکان عدسی در پنل عدسی استفاده کن."
+        },
+        {
+          "en": "For a 10 cm focal length, d_i = 15 cm corresponds to d_o = 30 cm.",
+          "fa": "برای فاصلهٔ کانونی ۱۰ سانتی‌متر، d_i = ۱۵ سانتی‌متر معادل d_o = ۳۰ سانتی‌متر است."
+        },
+        {
+          "en": "Move the lens to x = 0.30 m so the screen at 0.45 m catches the image.",
+          "fa": "عدسی را به x = ۰٫۳۰ متر ببر تا پرده در ۰٫۴۵ متر تصویر را بگیرد."
+        }
+      ],
+      "onComplete": {
+        "en": "At d_o = 30 cm the thin lens places the real image at 15 cm, right on the screen.",
+        "fa": "در d_o = ۳۰ سانتی‌متر عدسی نازک تصویر حقیقی را در ۱۵ سانتی‌متر یعنی روی پرده می‌گذارد."
+      },
+      "solution": {
+        "en": "Set lens xM to 0.30 m; formula image distance 0.15 m and error < 5%.",
+        "fa": "مکان عدسی را ۰٫۳۰ متر بگذار؛ فاصلهٔ تصویر ۰٫۱۵ متر و خطا زیر ۵٪."
+      },
+      "watch": {
+        "quantity": "wave.lens_formula_di_m",
+        "target": 0.14,
+        "op": ">=",
+        "unit": "m"
+      }
+    },
+    {
+      "id": "magnify",
+      "goalText": {
+        "en": "Confirm the image is inverted and half-size: |m| between 0.45 and 0.55 with error below 5%",
+        "fa": "تأیید کن تصویر وارونه و نصف اندازه است: |m| بین ۰٫۴۵ و ۰٫۵۵ با خطای زیر ۵٪"
+      },
+      "check": "wave.lens_magnification_abs in [0.45,0.55] and wave.lens_error_m < 0.05",
+      "hints": [
+        {
+          "en": "Read the magnification row in the lens table.",
+          "fa": "سطر بزرگ‌نمایی را در جدول عدسی بخوان."
+        },
+        {
+          "en": "m = −d_i/d_o = −15/30 = −0.5, so its magnitude is 0.5.",
+          "fa": "m = −d_i/d_o = −۱۵/۳۰ = −۰٫۵، پس قدر مطلقش ۰٫۵ است."
+        },
+        {
+          "en": "With the lens still at 0.30 m, check measured and formula |m| agree within 5%.",
+          "fa": "با عدسی در ۰٫۳۰ متر، ببین |m| اندازه‌گیری‌شده و فرمولی در ۵٪ جورند."
+        }
+      ],
+      "onComplete": {
+        "en": "Real inverted image: rays through the lens cross below the axis at half the object height.",
+        "fa": "تصویر حقیقی وارونه: پرتوها زیر محور در نصف ارتفاع جسم هم را قطع می‌کنند."
+      },
+      "solution": {
+        "en": "Keep lens at 0.30 m and verify |m| ≈ 0.5 with <5% ray error.",
+        "fa": "عدسی را در ۰٫۳۰ متر نگه دار و |m| ≈ ۰٫۵ با خطای پرتو زیر ۵٪ را ببین."
+      },
+      "watch": {
+        "quantity": "wave.lens_magnification_abs",
+        "target": 0.45,
+        "op": ">=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-lens",
+      "atStep": "focus",
+      "question": {
+        "en": "An object sits 30 cm in front of a convex lens with f = 10 cm. The image is:",
+        "fa": "جسمی ۳۰ سانتی‌متر جلوی عدسی محدب با f = ۱۰ سانتی‌متر است. تصویر:"
+      },
+      "options": [
+        {
+          "id": "real",
+          "text": {
+            "en": "Real, inverted and half size",
+            "fa": "حقیقی، وارونه و نصف اندازه"
+          },
+          "correct": true
+        },
+        {
+          "id": "virtual",
+          "text": {
+            "en": "Virtual, upright and magnified",
+            "fa": "مجازی، مستقیم و بزرگ‌تر"
+          },
+          "feedback": {
+            "en": "Virtual upright images appear when the object is closer than the focal length (d_o < f).",
+            "fa": "تصویر مجازی و مستقیم وقتی ظاهر می‌شود که جسم نزدیک‌تر از فاصلهٔ کانونی باشد (d_o < f)."
+          }
+        },
+        {
+          "id": "none",
+          "text": {
+            "en": "No image forms at all",
+            "fa": "هیچ تصویری تشکیل نمی‌شود"
+          },
+          "feedback": {
+            "en": "Parallel rays from a distant object meet at f; a real object at 30 cm forms a real image at 15 cm.",
+            "fa": "پرتوهای موازی جسم دور در f جمع می‌شوند؛ جسم حقیقی در ۳۰ سانتی‌متر تصویر حقیقی در ۱۵ سانتی‌متر می‌سازد."
+          }
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "Same size and upright",
+            "fa": "هم‌اندازه و مستقیم"
+          },
+          "feedback": {
+            "en": "Same-size inverted image happens at d_o = 2f (20 cm), not 30 cm; here d_o = 3f.",
+            "fa": "تصویر وارونهٔ هم‌اندازه در d_o = 2f (۲۰ سانتی‌متر) رخ می‌دهد نه ۳۰؛ اینجا d_o = 3f است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "1/f = 1/d_o + 1/d_i gives d_i = 15 cm and m = −15/30 = −0.5.",
+        "fa": "1/f = 1/d_o + 1/d_i می‌دهد d_i = ۱۵ سانتی‌متر و m = −۱۵/۳۰ = −۰٫۵."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: use the lens position slider with arrow keys; the lens table lists formula and measured values.",
+    "fa": "صفحه‌کلید: لغزندهٔ مکان عدسی را با کلیدهای جهت جابه‌جا کن؛ جدول عدسی مقادیر فرمولی و اندازه‌گیری را نشان می‌دهد."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Move lens to focus",
+        "commands": [
+          {
+            "type": "waveOptics",
+            "componentId": "lens",
+            "xM": 0.3
+          }
+        ],
+        "advanceSteps": 2
+      },
+      {
+        "label": "Confirm magnification",
+        "advanceSteps": 2
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "waves-lens-bench",
+    "name": "Lens bench — image flip at focal point",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "waves",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 405,
+      "timeScaleDefault": 1
+    },
+    "wave": {
+      "mode": "optics",
+      "optics": {
+        "wavelengthNm": 532,
+        "rayCount": 81,
+        "fresnelSplit": false,
+        "maxBounces": 8,
+        "components": [
+          {
+            "id": "object",
+            "kind": "source",
+            "xM": 0,
+            "yM": 0.02,
+            "angleDeg": -3.78,
+            "coneDeg": 11.3,
+            "rayCount": 81,
+            "wavelengthNm": 532
+          },
+          {
+            "id": "lens",
+            "kind": "lens-convex",
+            "xM": 0.22,
+            "yM": 0,
+            "angleDeg": 90,
+            "focalM": 0.1,
+            "heightM": 0.06,
+            "apertureM": 0.06
+          },
+          {
+            "id": "screen",
+            "kind": "screen",
+            "xM": 0.45,
+            "yM": 0,
+            "angleDeg": 90,
+            "heightM": 0.16,
+            "widthM": 0.16
+          }
+        ]
+      }
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Optical bench with a convex thin lens; drag the lens/object distance to see the real image flip through the focal point and compare measured magnification/position with 1/f=1/do+1/di. Geometric optics, not wave diffraction.",
+      "tags": ["waves", "experiment", "lens-bench"],
+      "preset": {
+        "id": "lens-bench",
+        "source": "Geometric ray tracing with thin-lens plane transformation (paraxial slope change -y/f; spherical aberration not modelled in this thin-lens mode), f=10 cm, object distance 30 cm: thin-lens formula gives d_i=15 cm, m=-0.5; screen irradiance and ray centroid compared against formula ±2%.",
+        "epoch": "bench/tank-scale idealised",
+        "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+        "timeScale": "1 s sim = 1 s real at 1×",
+        "massScale": "kg (SI)",
+        "notesEn": "Optical bench with a convex thin lens; drag the lens/object distance to see the real image flip through the focal point and compare measured magnification/position with 1/f=1/do+1/di. Geometric optics, not wave diffraction.",
+        "notesFa": "میز نوری با عدسی محدب نازک؛ فاصلهٔ عدسی/جسم را بکش تا برگشت تصویر از کانون دیده شود و بزرگ‌نمایی/مکان اندازه‌گیری‌شده با 1/f=1/do+1/di مقایسه شود. اپتیک هندسی است، نه پراش موجی."
+      }
+    }
+  }
+}

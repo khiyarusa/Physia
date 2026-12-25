@@ -73,6 +73,11 @@ const LazyRqLab = lazy(async () => {
   return { default: module.RelativityQuantumLab };
 });
 
+const LazyLearnLab = lazy(async () => {
+  const module = await import('./LearnLab');
+  return { default: module.LearnLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -314,7 +319,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
               <LazyMechanicsLab capabilities={capabilities} mode="play" />
             )
           ) : route === 'learn' ? (
-            <LazyMechanicsLab capabilities={capabilities} mode="learn" />
+            <LazyLearnLab />
           ) : (
             <LazySandboxLab capabilities={capabilities} />
           )}

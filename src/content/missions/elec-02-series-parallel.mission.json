@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "id": "elec-02-series-parallel",
+  "version": 1,
+  "lab": "electricity",
+  "title": {
+    "en": "Parallel lamps",
+    "fa": "لامپ‌های موازی"
+  },
+  "hook": {
+    "en": "Two identical lamps share one battery in parallel. Watch both light, then open the switch and see the currents vanish.",
+    "fa": "دو لامپ یکسان به‌طور موازی از یک باتری تغذیه می‌شوند. روشن شدن هر دو را ببین، سپس کلید را باز کن و ناپدید شدن جریان‌ها را ببین."
+  },
+  "law": {
+    "en": "In parallel branches each lamp sees the same battery voltage; total current is the sum of branch currents. Removing one branch leaves the other lit. Real world: room lights wired in parallel.",
+    "fa": "در شاخه‌های موازی هر لامپ همان ولتاژ باتری را می‌بیند؛ جریان کل جمع جریان شاخه‌هاست. حذف یک شاخه شاخهٔ دیگر را روشن نگه می‌دارد. نمونهٔ واقعی: چراغ‌های اتاق موازی‌اند."
+  },
+  "modelCardRef": "electricity:02-series-parallel-lamps.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:circuits", "university:electromagnetism"],
+  "prerequisites": ["elec-01-first-light"],
+  "steps": [
+    {
+      "id": "parallel",
+      "goalText": {
+        "en": "Run until both lamps are lit with more than 0.1 A in each branch",
+        "fa": "اجرا کن تا هر دو لامپ روشن شوند و در هر شاخه بیش از ۰٫۱ آمپر جریان باشد"
+      },
+      "check": "elec.circuit.lamp1.current_a > 0.1A and elec.circuit.lamp2.current_a > 0.1A",
+      "hints": [
+        {
+          "en": "Press Space to start the simulation; lamps warm up over a short time.",
+          "fa": "Space را برای شروع شبیه‌سازی بزن؛ لامپ‌ها در مدت کوتاهی گرم می‌شوند."
+        },
+        {
+          "en": "Both lamp branches connect across the 6 V battery.",
+          "fa": "هر دو شاخهٔ لامپ به باتری ۶ ولتی وصل‌اند."
+        },
+        {
+          "en": "Let it run until both lamp currents settle near 0.35 A.",
+          "fa": "بگذار اجرا شود تا جریان هر دو لامپ نزدیک ۰٫۳۵ آمپر آرام بگیرد."
+        }
+      ],
+      "onComplete": {
+        "en": "Each parallel lamp drew its own branch current from the battery.",
+        "fa": "هر لامپ موازی جریان شاخهٔ خودش را از باتری گرفت."
+      },
+      "solution": {
+        "en": "Play until both lamps are lit with >0.1 A each.",
+        "fa": "بازی کن تا هر دو لامپ با جریان بالای ۰٫۱ آمپر روشن شوند."
+      },
+      "watch": {
+        "quantity": "elec.circuit.lamp1.current_a",
+        "target": 0.1,
+        "op": ">=",
+        "unit": "A"
+      }
+    },
+    {
+      "id": "open",
+      "goalText": {
+        "en": "Open the switch and confirm both lamp currents fall below 1 mA",
+        "fa": "کلید را باز کن و ببین جریان هر دو لامپ زیر ۱ میلی‌آمپر می‌افتد"
+      },
+      "check": "elec.circuit.lamp1.current_a < 0.001A and elec.circuit.lamp2.current_a < 0.001A",
+      "hints": [
+        {
+          "en": "Pause and select the switch row sw in the circuit list.",
+          "fa": "توقف کن و سطر کلید sw را در فهرست مدار انتخاب کن."
+        },
+        {
+          "en": "Use the switch toggle button to open the switch.",
+          "fa": "با دکمهٔ تغییر کلید آن را باز کن."
+        },
+        {
+          "en": "Both branch currents should drop to zero at once.",
+          "fa": "جریان هر دو شاخه باید بی‌درنگ صفر شود."
+        }
+      ],
+      "onComplete": {
+        "en": "An open switch breaks the only path from the battery, so both parallel branch currents are zero.",
+        "fa": "کلید باز تنها مسیر باتری را قطع می‌کند، پس جریان هر دو شاخهٔ موازی صفر است."
+      },
+      "solution": {
+        "en": "Toggle switch sw open so both lamp currents are 0.",
+        "fa": "کلید sw را باز کن تا جریان هر دو لامپ صفر شود."
+      },
+      "watch": {
+        "quantity": "elec.circuit.lamp1.current_a",
+        "target": 0.001,
+        "op": "<=",
+        "unit": "A"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-parallel",
+      "atStep": "parallel",
+      "question": {
+        "en": "Two identical lamps are in parallel across a battery. If you remove one lamp, the other:",
+        "fa": "دو لامپ یکسان موازی با باتری‌اند. اگر یکی را برداریم، دیگری:"
+      },
+      "options": [
+        {
+          "id": "same",
+          "text": {
+            "en": "Stays about equally bright",
+            "fa": "تقریباً به همان روشنایی می‌ماند"
+          },
+          "correct": true
+        },
+        {
+          "id": "dark",
+          "text": {
+            "en": "Goes dark too",
+            "fa": "آن هم خاموش می‌شود"
+          },
+          "feedback": {
+            "en": "In parallel each branch is its own complete loop; opening one branch does not break the other.",
+            "fa": "در موازی هر شاخه حلقهٔ کامل خودش است؛ باز کردن یک شاخه شاخهٔ دیگر را قطع نمی‌کند."
+          }
+        },
+        {
+          "id": "brighter",
+          "text": {
+            "en": "Becomes much brighter",
+            "fa": "بسیار روشن‌تر می‌شود"
+          },
+          "feedback": {
+            "en": "With an ideal battery its voltage stays fixed; only an internal resistance would brighten it slightly.",
+            "fa": "با باتری آرمانی ولتاژ ثابت می‌ماند؛ فقط مقاومت داخلی می‌تواند آن را کمی روشن‌تر کند."
+          }
+        },
+        {
+          "id": "reverse",
+          "text": {
+            "en": "Reverses polarity",
+            "fa": "قطبیتش برعکس می‌شود"
+          },
+          "feedback": {
+            "en": "The remaining branch is still wired normally to the same battery terminals.",
+            "fa": "شاخهٔ باقی‌مانده همچنان به‌طور عادی به همان سرهای باتری وصل است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Parallel branches share voltage but are separate loops; one branch can be removed without stopping the other.",
+        "fa": "شاخه‌های موازی ولتاژ مشترک دارند اما حلقه‌های جدا هستند؛ یکی بدون توقف دیگری برداشته می‌شود."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Space runs; select sw row and press Enter on the switch toggle to open.",
+    "fa": "صفحه‌کلید: Space اجرا می‌کند؛ سطر sw را انتخاب و روی کلید تغییر وضعیت Enter بزن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Run lamps",
+        "advanceSteps": 90,
+        "commands": [
+          {
+            "type": "circuitSwitch",
+            "componentId": "sw",
+            "closed": true
+          }
+        ]
+      },
+      {
+        "label": "Open switch",
+        "commands": [
+          {
+            "type": "circuitSwitch",
+            "componentId": "sw",
+            "closed": false
+          }
+        ],
+        "advanceSteps": 5
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "electricity",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 803,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "id": "electricity-series-parallel-lamps",
+    "name": "Parallel lamps — same voltage, added current",
+    "meta": {
+      "description": "Two rated lamps side by side across a 6 V battery: each gets the full terminal voltage and currents add at the battery.",
+      "tags": ["electricity", "experiment", "series-parallel-lamps"],
+      "preset": {
+        "id": "series-parallel-lamps",
+        "source": "MNA with battery 6 V Rint 0.3 Ω, two lamps (rated 6 V, 3 W, filament R(T) cold-to-hot thermal model τ=80 ms) in parallel. Both branches share the same source net; total current is the sum of branch currents.",
+        "epoch": "bench-scale lumped / non-relativistic",
+        "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+        "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+        "massScale": "kg (SI)",
+        "notesEn": "Parallel lamps: each lamp sees the same terminal voltage while total battery current adds. Rewire them in series to see each lamp get half the voltage and glow dimmer.",
+        "notesFa": "دو لامپ موازی: هر لامپ همان ولتاژ پایانه را می‌بیند و جریان کل باتری جمع می‌شود. اگر آن‌ها را سری ببندید هر لامپ نصف ولتاژ می‌گیرد و کم‌نورتر می‌شود."
+      }
+    },
+    "electricity": {
+      "mode": "circuit",
+      "circuit": {
+        "components": [
+          {
+            "id": "battery",
+            "kind": "battery",
+            "params": {
+              "voltage": 6,
+              "internalResistance": 0.3
+            },
+            "position": [0.8, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "sw",
+            "kind": "switch",
+            "params": {
+              "closed": 0
+            },
+            "position": [1.8, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "lamp1",
+            "kind": "lamp",
+            "params": {
+              "ratedVoltage": 6,
+              "ratedPower": 3
+            },
+            "position": [3.0, 0.9, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "lamp2",
+            "kind": "lamp",
+            "params": {
+              "ratedVoltage": 6,
+              "ratedPower": 3
+            },
+            "position": [3.0, 1.8, 0],
+            "rotationY": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "battery:pos",
+            "to": "sw:a",
+            "waypoints": []
+          },
+          {
+            "id": "w2",
+            "from": "sw:b",
+            "to": "lamp1:a",
+            "waypoints": []
+          },
+          {
+            "id": "w3",
+            "from": "sw:b",
+            "to": "lamp2:a",
+            "waypoints": []
+          },
+          {
+            "id": "w4",
+            "from": "lamp1:b",
+            "to": "battery:neg",
+            "waypoints": []
+          },
+          {
+            "id": "w5",
+            "from": "lamp2:b",
+            "to": "battery:neg",
+            "waypoints": []
+          }
+        ]
+      }
+    }
+  }
+}

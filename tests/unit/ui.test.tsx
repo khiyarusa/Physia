@@ -74,17 +74,19 @@ describe('App shell', () => {
     expect(screen.getByTestId('canvas-region')).toBeInTheDocument();
   });
 
-  it('opens the mechanics lab on Learn/Build routes and returns home', async () => {
+  it('opens curriculum paths on Learn and returns home', async () => {
     await seedSettings({ language: 'en' });
     const user = userEvent.setup();
     renderShell();
     await user.click(screen.getByTestId('home-choice-learn'));
-    expect(await screen.findByTestId('mech-stage', {}, { timeout: 8000 })).toBeInTheDocument();
-    expect(screen.getByTestId('mech-overview')).toBeInTheDocument();
-    expect(screen.getAllByText('Guided experiments').length).toBeGreaterThan(0);
+    expect(await screen.findByTestId('learn-stage', {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByTestId('learn-paths')).toBeInTheDocument();
+    expect(screen.getByTestId('learn-path-school')).toBeInTheDocument();
+    expect(screen.getByTestId('learn-path-university')).toBeInTheDocument();
+    expect(screen.getByTestId('learn-path-curious')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Home' }));
     expect(screen.getByTestId('home')).toBeInTheDocument();
-  });
+  }, 30000);
 
   it('switches fa/en live and mirrors document direction', async () => {
     await seedSettings({ language: 'en' });

@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "id": "waves-03-prism",
+  "version": 1,
+  "lab": "waves",
+  "title": {
+    "en": "Prism spectrum",
+    "fa": "طیف منشور"
+  },
+  "hook": {
+    "en": "A fan of colored laser rays enters a crown-glass prism. Which color bends most, and by how much?",
+    "fa": "بادبزنی از پرتوهای لیزری رنگی وارد منشور شیشهٔ کرون می‌شود. کدام رنگ بیشتر می‌شکند و چقدر؟"
+  },
+  "law": {
+    "en": "Refraction angle depends on wavelength through the refractive index n(λ) (Cauchy dispersion): shorter blue wavelengths bend more than red. Real world: raindrops split sunlight into a rainbow.",
+    "fa": "زاویهٔ شکست از طریق ضریب شکست n(λ) به طول موج وابسته است (پاشندگی کوشی): طول موج‌های کوتاه‌تر آبی بیشتر از سرخ می‌شکنند. نمونهٔ واقعی: قطره‌های باران نور خورشید را به رنگین‌کمان می‌شکنند."
+  },
+  "modelCardRef": "waves:06-prism-rainbow.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:waves", "university:optics"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "tilt",
+      "goalText": {
+        "en": "Rotate the blue laser's incidence angle to between 4° and 12°",
+        "fa": "زاویهٔ تابش لیزر آبی را بین ۴ تا ۱۲ درجه بچرخان"
+      },
+      "check": "wave.laser0_angle_deg in [4deg,12deg]",
+      "hints": [
+        {
+          "en": "Select the first laser (l0, 400 nm blue) on the bench.",
+          "fa": "لیزر اول (l0، آبی ۴۰۰ نانومتر) را روی میز انتخاب کن."
+        },
+        {
+          "en": "Use the laser angle slider below the optics panel.",
+          "fa": "از لغزندهٔ زاویهٔ لیزر زیر پنل اپتیک استفاده کن."
+        },
+        {
+          "en": "Set the angle to about 6° so the blue ray still hits the prism face.",
+          "fa": "زاویه را حدود ۶ درجه بگذار تا پرتو آبی همچنان به وجه منشور بخورد."
+        }
+      ],
+      "onComplete": {
+        "en": "Changing the blue incidence angle changes its path through the prism while the other colors stay fixed.",
+        "fa": "تغییر زاویهٔ تابش آبی مسیرش در منشور را عوض می‌کند در حالی که رنگ‌های دیگر ثابت‌اند."
+      },
+      "solution": {
+        "en": "Set the first laser angle slider to 6°.",
+        "fa": "لغزندهٔ زاویهٔ لیزر اول را ۶ درجه بگذار."
+      },
+      "watch": {
+        "quantity": "wave.laser0_angle_deg",
+        "target": 4,
+        "op": ">=",
+        "unit": "deg"
+      }
+    },
+    {
+      "id": "disperse",
+      "goalText": {
+        "en": "Confirm blue deviates more than red (prism order check passes) and read the spread above 0°",
+        "fa": "تأیید کن آبی بیشتر از سرخ می‌شکند (بررسی ترتیب منشور درست است) و پاشندگی بالای ۰ درجه را بخوان"
+      },
+      "check": "wave.prism_order_ok > 0.5 and wave.prism_spread_deg > 0deg",
+      "hints": [
+        {
+          "en": "Read the prism table: red (700 nm), blue (400 nm) and the spread row.",
+          "fa": "جدول منشور را بخوان: سرخ (۷۰۰ نانومتر)، آبی (۴۰۰ نانومتر) و سطر پاشندگی."
+        },
+        {
+          "en": "Dispersion means blue bends by a larger angle than red.",
+          "fa": "پاشندگی یعنی آبی با زاویهٔ بزرگ‌تر از سرخ می‌شکند."
+        },
+        {
+          "en": "Check the order row reports that blue deviates more and the spread is positive.",
+          "fa": "سطر ترتیب را ببین که آبی بیشتر می‌شکند و پاشندگی مثبت است."
+        }
+      ],
+      "onComplete": {
+        "en": "Crown glass has larger n at 400 nm than at 700 nm, so blue exits with greater deviation.",
+        "fa": "شیشهٔ کرون در ۴۰۰ نانومتر ضریب شکست بزرگ‌تری از ۷۰۰ نانومتر دارد، پس آبی با شکست بیشتر خارج می‌شود."
+      },
+      "solution": {
+        "en": "Read the prism table and verify the order check passes with positive spread.",
+        "fa": "جدول منشور را بخوان و ببین بررسی ترتیب با پاشندگی مثبت درست است."
+      },
+      "watch": {
+        "quantity": "wave.prism_spread_deg",
+        "target": 0,
+        "op": ">",
+        "unit": "deg"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-prism",
+      "atStep": "tilt",
+      "question": {
+        "en": "Which color bends most when passing through a crown-glass prism?",
+        "fa": "کدام رنگ هنگام عبور از منشور شیشهٔ کرون بیشتر می‌شکند؟"
+      },
+      "options": [
+        {
+          "id": "blue",
+          "text": {
+            "en": "Blue (shorter wavelength)",
+            "fa": "آبی (طول موج کوتاه‌تر)"
+          },
+          "correct": true
+        },
+        {
+          "id": "red",
+          "text": {
+            "en": "Red (longer wavelength)",
+            "fa": "سرخ (طول موج بلندتر)"
+          },
+          "feedback": {
+            "en": "Crown glass has a higher refractive index for blue, so blue bends more, not less.",
+            "fa": "شیشهٔ کرون برای آبی ضریب شکست بالاتری دارد، پس آبی بیشتر می‌شکند نه کمتر."
+          }
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "Both bend identically",
+            "fa": "هر دو یکسان می‌شکنند"
+          },
+          "feedback": {
+            "en": "Identical bending ignores dispersion; in glass n rises as wavelength shortens.",
+            "fa": "شکست یکسان پاشندگی را نادیده می‌گیرد؛ در شیشه با کوتاه شدن طول موج n زیاد می‌شود."
+          }
+        },
+        {
+          "id": "none",
+          "text": {
+            "en": "Neither bends; they reflect only",
+            "fa": "هیچ‌کدام نمی‌شکنند و فقط بازتاب می‌شوند"
+          },
+          "feedback": {
+            "en": "The rays enter near the normal and refract through the prism; reflection is only partial.",
+            "fa": "پرتوها نزدیک قائم وارد می‌شوند و از منشور می‌شکنند؛ بازتاب فقط جزئی است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "n(λ) decreases with wavelength, so blue (400 nm) has a larger deviation than red (700 nm).",
+        "fa": "n(λ) با طول موج کم می‌شود، پس آبی (۴۰۰ نانومتر) انحراف بیشتری از سرخ (۷۰۰) دارد."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select the laser, adjust its angle slider with arrow keys, read the prism table.",
+    "fa": "صفحه‌کلید: لیزر را انتخاب کن، لغزندهٔ زاویه‌اش را با کلیدهای جهت تنظیم کن و جدول منشور را بخوان."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Tilt blue laser",
+        "commands": [
+          {
+            "type": "waveOptics",
+            "componentId": "l0",
+            "angleDeg": 6
+          }
+        ],
+        "advanceSteps": 2
+      },
+      {
+        "label": "Read dispersion",
+        "advanceSteps": 2
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "waves-prism-rainbow",
+    "name": "Prism rainbow — Cauchy dispersion order",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "waves",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 406,
+      "timeScaleDefault": 1
+    },
+    "wave": {
+      "mode": "optics",
+      "optics": {
+        "wavelengthNm": 532,
+        "rayCount": 7,
+        "maxBounces": 8,
+        "components": [
+          {
+            "id": "l0",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 400
+          },
+          {
+            "id": "l1",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 450
+          },
+          {
+            "id": "l2",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 500
+          },
+          {
+            "id": "l3",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 550
+          },
+          {
+            "id": "l4",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 600
+          },
+          {
+            "id": "l5",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 650
+          },
+          {
+            "id": "l6",
+            "kind": "laser",
+            "xM": 0.05,
+            "yM": 0.015,
+            "angleDeg": 0,
+            "rayCount": 1,
+            "wavelengthNm": 700
+          },
+          {
+            "id": "prism",
+            "kind": "prism",
+            "xM": 0.3,
+            "yM": 0,
+            "angleDeg": 0,
+            "apexDeg": 45,
+            "heightM": 0.12,
+            "material": "crown"
+          },
+          {
+            "id": "screen",
+            "kind": "screen",
+            "xM": 0.95,
+            "yM": 0.05,
+            "angleDeg": 90,
+            "heightM": 0.4,
+            "widthM": 0.2
+          }
+        ]
+      }
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "White-ray bundle through a crown glass prism; discrete wavelengths fan by Cauchy dispersion, red least deviated. Geometric ray model with labelled Cauchy coefficients, not Maxwell FDTD.",
+      "tags": ["waves", "experiment", "prism-rainbow"],
+      "preset": {
+        "id": "prism-rainbow",
+        "source": "Geometric Snell refraction at a crown-glass prism (apex 45 deg) for 7 wavelengths 400–700 nm with Cauchy n(lambda)=A+B/lambda^2 (A=1.5046, B=0.00420 um^2); blue (400 nm) is deviated most and red (700 nm) least. Ray trace deviation compared with analytic prism formula ±5%.",
+        "epoch": "bench/tank-scale idealised",
+        "lengthScale": "1 world unit = 1 m (bench/tank scale)",
+        "timeScale": "1 s sim = 1 s real at 1×",
+        "massScale": "kg (SI)",
+        "notesEn": "White-ray bundle through a crown glass prism; discrete wavelengths fan by Cauchy dispersion, red least deviated. Geometric ray model with labelled Cauchy coefficients, not Maxwell FDTD.",
+        "notesFa": "بستهٔ پرتو سفید از منشور شیشهٔ کراون؛ طول‌موج‌های گسسته با پاشندگی کوشی بادبزن می‌شوند و قرمز کمترین انحراف را دارد. مدل پرتو هندسی با ضرایب کوشی برچسب‌دار، نه FDTD ماکسول."
+      }
+    }
+  }
+}

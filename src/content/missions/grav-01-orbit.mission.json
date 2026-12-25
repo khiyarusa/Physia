@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "id": "grav-01-orbit",
+  "version": 1,
+  "lab": "gravity",
+  "title": {
+    "en": "Orbit the planet",
+    "fa": "مدار دور سیاره"
+  },
+  "hook": {
+    "en": "The Moon is falling past Earth too slowly, so its path stretches into an ellipse. Can you make its orbit nearly circular by tuning its speed?",
+    "fa": "ماه خیلی کند‌تر از آن دور زمین می‌افتد که مسیرش به بیضی کشیده شود. می‌توانی با تنظیم سرعتش مدار را تقریباً دایره‌ای کنی؟"
+  },
+  "law": {
+    "en": "A bound orbit has negative specific energy ε = v²/2 − GM/r; circular motion has ε = −GM/(2r) and eccentricity e = 0. Real world: satellites are placed into near-circular orbits.",
+    "fa": "مدار بسته انرژی ویژهٔ منفی دارد ε = v²/2 − GM/r؛ حرکت دایره‌ای ε = −GM/(2r) و خروج از مرکز e = 0 دارد. نمونهٔ واقعی: ماهواره‌ها در مدارهای نزدیک به دایره قرار می‌گیرند."
+  },
+  "modelCardRef": "gravity:02-earth-moon.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["school:space", "university:orbits"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "circular",
+      "goalText": {
+        "en": "Tune the Moon's velocity so its orbit is nearly circular (eccentricity below 0.05) and still bound",
+        "fa": "سرعت ماه را طوری تنظیم کن که مدارش تقریباً دایره‌ای شود (خروج از مرکز زیر ۰٫۰۵) و همچنان بسته بماند"
+      },
+      "check": "grav.orbit.moon.eccentricity < 0.05 and grav.orbit.moon.specific_energy_j_kg < 0J/kg",
+      "hints": [
+        {
+          "en": "Select the Moon and open its velocity fields in the inspector.",
+          "fa": "ماه را انتخاب کن و میدان‌های سرعتش را در بازرس باز کن."
+        },
+        {
+          "en": "Circular speed is v = √(GM/r); the preset with about 1012 m/s in −y is circular.",
+          "fa": "سرعت دایره‌ای v = √(GM/r) است؛ پیش‌تنظیم با حدود ۱۰۱۲ متر بر ثانیه در −y دایره‌ای است."
+        },
+        {
+          "en": "Raise the Moon’s y-velocity from 709 m/s back to about 1012 m/s and check eccentricity.",
+          "fa": "سرعت y ماه را از ۷۰۹ به حدود ۱۰۱۲ متر بر ثانیه برگردان و خروج از مرکز را ببین."
+        }
+      ],
+      "onComplete": {
+        "en": "With the right tangential speed, gravity supplies exactly the centripetal acceleration and the orbit stays circular.",
+        "fa": "با سرعت مماسی درست، گرانش دقیقاً شتاب مرکزگرا را تأمین می‌کند و مدار دایره‌ای می‌ماند."
+      },
+      "solution": {
+        "en": "Set the Moon y-velocity near −1012 m/s so eccentricity drops below 0.05.",
+        "fa": "سرعت y ماه را نزدیک −۱۰۱۲ متر بر ثانیه بگذار تا خروج از مرکز زیر ۰٫۰۵ بیاید."
+      },
+      "watch": {
+        "quantity": "grav.orbit.moon.eccentricity",
+        "target": 0.05,
+        "op": "<=",
+        "unit": "1"
+      }
+    },
+    {
+      "id": "stable",
+      "goalText": {
+        "en": "Play for at least two simulated days and keep the total energy drift below 5%",
+        "fa": "حداقل دو روز شبیه‌سازی‌شده بازی کن و رانش انرژی کل را زیر ۵٪ نگه دار"
+      },
+      "check": "holds(grav.time_s > 172800s, 0s) and grav.energy_drift_fraction < 0.05",
+      "hints": [
+        {
+          "en": "Press Space to start the orbit simulation.",
+          "fa": "برای شروع شبیه‌سازی مدار Space را بزن."
+        },
+        {
+          "en": "Leapfrog integration keeps energy bounded; you only need a few dozen steps.",
+          "fa": "انتگرال‌گیر لپ‌فرگ انرژی را کران‌دار نگه می‌دارد؛ فقط چند ده گام لازم است."
+        },
+        {
+          "en": "Let the clock pass 172800 s (two days) and read the energy drift chip.",
+          "fa": "بگذار ساعت از ۱۷۲۸۰۰ ثانیه (دو روز) بگذرد و نشان رانش انرژی را بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "A stable integrator keeps the orbit’s mechanical energy nearly constant over time.",
+        "fa": "انتگرال‌گیر پایدار انرژی مکانیکی مدار را در طول زمان تقریباً ثابت نگه می‌دارد."
+      },
+      "solution": {
+        "en": "Play until grav.time_s exceeds 172800 s and check drift < 5%.",
+        "fa": "بازی کن تا grav.time_s از ۱۷۲۸۰۰ ثانیه بگذرد و رانش را زیر ۵٪ ببین."
+      },
+      "watch": {
+        "quantity": "grav.time_s",
+        "target": 172800,
+        "op": ">=",
+        "unit": "s"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-orbit",
+      "atStep": "circular",
+      "question": {
+        "en": "For a satellite already in a circular orbit, what happens if you speed it up slightly along its motion?",
+        "fa": "اگر سرعت ماهواره‌ای را که در مدار دایره‌ای است کمی در راستای حرکتش زیاد کنی چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "ellipse",
+          "text": {
+            "en": "It rises into an elliptical orbit with a higher far point",
+            "fa": "به مداری بیضوی با نقطهٔ دورتر بالاتر می‌رود"
+          },
+          "correct": true
+        },
+        {
+          "id": "spiral",
+          "text": {
+            "en": "It spirals straight into the planet",
+            "fa": "مارپیچی مستقیم به سیاره سقوط می‌کند"
+          },
+          "feedback": {
+            "en": "Adding speed adds energy; the new orbit stays bound with the current point as periapsis, not a plunge.",
+            "fa": "افزودن سرعت انرژی را زیاد می‌کند؛ مدار جدید بسته می‌ماند و نقطهٔ کنونی نزدیک‌ترین نقطه است نه سقوط."
+          }
+        },
+        {
+          "id": "circle",
+          "text": {
+            "en": "It stays on exactly the same circle faster",
+            "fa": "روی همان دایره سریع‌تر می‌ماند"
+          },
+          "feedback": {
+            "en": "Circular speed is fixed by radius; extra speed makes gravity too weak to bend the path that tightly.",
+            "fa": "سرعت دایره‌ای با شعاع تعیین می‌شود؛ سرعت بیشتر باعث می‌شود گرانش نتواند مسیر را آن‌قدر تنگ خم کند."
+          }
+        },
+        {
+          "id": "escape",
+          "text": {
+            "en": "It immediately escapes to infinity",
+            "fa": "بی‌درنگ به بی‌نهایت می‌گریزد"
+          },
+          "feedback": {
+            "en": "A small boost above circular speed stays far below escape speed (which is √2 times larger).",
+            "fa": "افزایش کم از سرعت دایره‌ای بسیار کمتر از سرعت گریز (√۲ برابر) است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Specific energy rises but stays negative; the orbit becomes an ellipse with the burn point as periapsis.",
+        "fa": "انرژی ویژه بالا می‌رود اما منفی می‌ماند؛ مدار بیضی می‌شود و نقطهٔ روشن‌کردن موتور نزدیک‌ترین نقطه است."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select the Moon, tab through its velocity fields, type the new value, press Space to play.",
+    "fa": "صفحه‌کلید: ماه را انتخاب کن، با Tab به میدان‌های سرعتش برو، مقدار تازه را بنویس و با Space پخش کن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Set circular velocity (final IR)",
+        "doc": {
+          "schemaVersion": 2,
+          "id": "gravity-earth-moon",
+          "name": "Earth–Moon",
+          "createdAt": "2026-01-01T00:00:00.000Z",
+          "modifiedAt": "2026-01-01T00:00:00.000Z",
+          "lab": "gravity",
+          "environment": {
+            "gravity": [0, 0, 0],
+            "airDensity": 0.0,
+            "dtHz": 120,
+            "integrator": "semi-implicit-euler",
+            "seed": 102,
+            "timeScaleDefault": 1.0
+          },
+          "gravity": {
+            "G": 6.6743e-11,
+            "softeningM": 0.0,
+            "method": "auto",
+            "theta": 0.7,
+            "integrator": "leapfrog",
+            "dtSeconds": 4714.782335433309,
+            "collisions": "pass",
+            "timeScale": 100000.0,
+            "frame": "inertial",
+            "adaptive": true
+          },
+          "entities": [
+            {
+              "id": "earth",
+              "kind": "grav-body",
+              "name": "Earth",
+              "position": [-4668280.176392165, 0.0, 0.0],
+              "velocity": [0.0, 12.442427805698173, 0.0],
+              "params": {
+                "massKg": 5.9722e24,
+                "displayRadiusM": 110000000.00000001,
+                "physicalRadiusM": 6371000.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [220000000.00000003, 220000000.00000003, 220000000.00000003],
+                "color": "#3B82F6",
+                "materialId": "matte"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "dynamic",
+              "toolId": "grav.planet",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "planet",
+                "trail": true
+              }
+            },
+            {
+              "id": "moon",
+              "kind": "grav-body",
+              "name": "Moon",
+              "position": [379731719.82360786, 0.0, 0.0],
+              "velocity": [0.0, -1012.1038864231903, 0.0],
+              "params": {
+                "massKg": 7.342e22,
+                "displayRadiusM": 42000000.0,
+                "physicalRadiusM": 1737400.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [84000000.0, 84000000.0, 84000000.0],
+                "color": "#CBD5E1",
+                "materialId": "matte"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "dynamic",
+              "toolId": "grav.moon",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "moon",
+                "trail": true
+              }
+            },
+            {
+              "id": "l4-probe",
+              "kind": "grav-body",
+              "name": "L4 test particle",
+              "position": [187531719.82360783, 332900165.2147382, 0.0],
+              "velocity": [887.2831354759311, -499.83072930874584, 0.0],
+              "params": {
+                "massKg": 0.0,
+                "displayRadiusM": 12000000.0,
+                "physicalRadiusM": 0.0
+              },
+              "appearance": {
+                "shape": "sphere",
+                "size": [24000000.0, 24000000.0, 24000000.0],
+                "color": "#FDE68A",
+                "materialId": "emissive"
+              },
+              "orientation": [0, 0, 0, 1],
+              "angularVelocity": [0, 0, 0],
+              "bodyType": "dynamic",
+              "toolId": "grav.testParticle",
+              "locked": false,
+              "visible": true,
+              "options": {
+                "bodyKind": "testParticle",
+                "trail": true
+              }
+            }
+          ],
+          "constraints": [],
+          "probes": [],
+          "camera": {
+            "target": [0, 0, 0],
+            "distance": 11,
+            "azimuth": 0.55,
+            "polar": 1.25
+          },
+          "groups": [],
+          "logic": [],
+          "wires": [],
+          "meta": {
+            "description": "Earth–Moon preset",
+            "tags": ["gravity", "preset", "earth-moon"],
+            "preset": {
+              "id": "earth-moon",
+              "source": "NASA Moon Fact Sheet: a=384,400 km, M_Moon/M_Earth=0.012300, M_E=5.9722e24 kg; circular barycentric coplanar textbook initial conditions; test particle at L4 (co-rotating).",
+              "epoch": "idealised circular (not an ephemeris)",
+              "lengthScale": "1 unit = 100,000 km",
+              "timeScale": "1 s = 1.157 days at 1e5× (1e5 s/s)",
+              "massScale": "kg; readout in Earth masses",
+              "scaleFactor": 100000000.0,
+              "timeFactor": 1,
+              "massFactor": 5.9722e24,
+              "suggestedSpeed": 0.02,
+              "notesFa": "زمین و ماه روی مدار دایره‌ای حول مرکز جرم مشترک؛ ذرهٔ آزمایشی در L4. نمایش اندازه‌ها بزرگ‌شده و برچسب‌خورده است؛ مدار واقعی بیضوی و ناهموار نیست.",
+              "notesEn": "Earth and Moon on circular orbits about their barycentre; test particle at L4. Drawn sizes are enlarged and labelled; this is not an ephemeris-grade elliptic orbit.",
+              "description": "Earth–Moon preset"
+            }
+          }
+        }
+      },
+      {
+        "label": "Run two days",
+        "advanceSteps": 60
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "gravity-earth-moon",
+    "name": "Earth–Moon",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "gravity",
+    "environment": {
+      "gravity": [0, 0, 0],
+      "airDensity": 0.0,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 102,
+      "timeScaleDefault": 1.0
+    },
+    "gravity": {
+      "G": 6.6743e-11,
+      "softeningM": 0.0,
+      "method": "auto",
+      "theta": 0.7,
+      "integrator": "leapfrog",
+      "dtSeconds": 4714.782335433309,
+      "collisions": "pass",
+      "timeScale": 100000.0,
+      "frame": "inertial",
+      "adaptive": true
+    },
+    "entities": [
+      {
+        "id": "earth",
+        "kind": "grav-body",
+        "name": "Earth",
+        "position": [-4668280.176392165, 0.0, 0.0],
+        "velocity": [0.0, 12.442427805698173, 0.0],
+        "params": {
+          "massKg": 5.9722e24,
+          "displayRadiusM": 110000000.00000001,
+          "physicalRadiusM": 6371000.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [220000000.00000003, 220000000.00000003, 220000000.00000003],
+          "color": "#3B82F6",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "toolId": "grav.planet",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "planet",
+          "trail": true
+        }
+      },
+      {
+        "id": "moon",
+        "kind": "grav-body",
+        "name": "Moon",
+        "position": [379731719.82360786, 0.0, 0.0],
+        "velocity": [0.0, -708.4727204962331, 0.0],
+        "params": {
+          "massKg": 7.342e22,
+          "displayRadiusM": 42000000.0,
+          "physicalRadiusM": 1737400.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [84000000.0, 84000000.0, 84000000.0],
+          "color": "#CBD5E1",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "toolId": "grav.moon",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "moon",
+          "trail": true
+        }
+      },
+      {
+        "id": "l4-probe",
+        "kind": "grav-body",
+        "name": "L4 test particle",
+        "position": [187531719.82360783, 332900165.2147382, 0.0],
+        "velocity": [887.2831354759311, -499.83072930874584, 0.0],
+        "params": {
+          "massKg": 0.0,
+          "displayRadiusM": 12000000.0,
+          "physicalRadiusM": 0.0
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [24000000.0, 24000000.0, 24000000.0],
+          "color": "#FDE68A",
+          "materialId": "emissive"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "toolId": "grav.testParticle",
+        "locked": false,
+        "visible": true,
+        "options": {
+          "bodyKind": "testParticle",
+          "trail": true
+        }
+      }
+    ],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 11,
+      "azimuth": 0.55,
+      "polar": 1.25
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Earth–Moon preset",
+      "tags": ["gravity", "preset", "earth-moon"],
+      "preset": {
+        "id": "earth-moon",
+        "source": "NASA Moon Fact Sheet: a=384,400 km, M_Moon/M_Earth=0.012300, M_E=5.9722e24 kg; circular barycentric coplanar textbook initial conditions; test particle at L4 (co-rotating).",
+        "epoch": "idealised circular (not an ephemeris)",
+        "lengthScale": "1 unit = 100,000 km",
+        "timeScale": "1 s = 1.157 days at 1e5× (1e5 s/s)",
+        "massScale": "kg; readout in Earth masses",
+        "scaleFactor": 100000000.0,
+        "timeFactor": 1,
+        "massFactor": 5.9722e24,
+        "suggestedSpeed": 0.02,
+        "notesFa": "زمین و ماه روی مدار دایره‌ای حول مرکز جرم مشترک؛ ذرهٔ آزمایشی در L4. نمایش اندازه‌ها بزرگ‌شده و برچسب‌خورده است؛ مدار واقعی بیضوی و ناهموار نیست.",
+        "notesEn": "Earth and Moon on circular orbits about their barycentre; test particle at L4. Drawn sizes are enlarged and labelled; this is not an ephemeris-grade elliptic orbit.",
+        "description": "Earth–Moon preset"
+      }
+    }
+  }
+}

@@ -43,6 +43,8 @@ import {
 } from '../labs/mechanics/scenarios';
 import { createExperimentTracker } from '../labs/mechanics/tracker';
 import { localized } from '../labs/mechanics/types';
+import { mapMechanics } from '../missions/lab-mappers';
+import { startMissionForLab } from '../missions/loader';
 import { toTierProbe } from '../platform/capabilities';
 import { mulberry32 } from '../render/random';
 import { createRenderer } from '../render/renderer';
@@ -60,6 +62,12 @@ import {
 import { materialForEntity } from '../sim/mechanics/materials';
 import { importSceneJson, exportSceneJson } from '../sim/persistence';
 import { ensureRapier } from '../sim/solvers/rapier/init';
+import {
+  missionSessionActiveFor,
+  publishMissionSnapshot,
+  registerMissionAdapter,
+  missionInputLocked,
+} from '../state/mission-live';
 import {
   useMissionStore,
   exportMissionProgressJson,
@@ -107,6 +115,7 @@ import {
   MissionsDialog,
   type CheckView,
 } from './mechanics/Panels';
+import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams, type ScreenshotParams } from './screenshot-mode';
 import type {
   ExperimentMeasurements,
@@ -376,7 +385,23 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
     () => readScreenshotParams(typeof window === 'undefined' ? '' : window.location.search),
     [],
   );
-  const initialSetup = useMemo(() => buildInitialSetup(mode, screenshot), [mode, screenshot]);
+  const initialSetup = useMemo(() => {
+    if (!screenshot.active) {
+      const start = startMissionForLab('mechanics');
+      if (start) {
+        return {
+          doc: start.doc,
+          experimentId: null,
+          params: {},
+          selectedId: null,
+          vectors: false,
+          fbd: false,
+          overviewOpen: false,
+        };
+      }
+    }
+    return buildInitialSetup(mode, screenshot);
+  }, [mode, screenshot]);
   const debugEnabled =
     screenshot.active ||
     screenshot.debug ||
@@ -964,6 +989,22 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
     latestTransformsRef.current = snapshot.transforms;
     latestVelocitiesRef.current = snapshot.velocities;
     latestDiagnosticsRef.current = diagnostics;
+    if (missionSessionActiveFor('mechanics')) {
+      const masses = new Map<string, number>();
+      if (diagnostics) for (const b of diagnostics.bodies) masses.set(b.entityId, b.mass);
+      publishMissionSnapshot(
+        'mechanics',
+        mapMechanics(
+          doc,
+          snapshot.transforms,
+          snapshot.velocities,
+          masses,
+          diagnostics,
+          reply.simTime,
+        ),
+        doc,
+      );
+    }
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const forceTick = reply.stepIndex === 0 || lastUiTickRef.current === 0;
     if (forceTick || now - lastUiTickRef.current >= SIM_CONFIG.ui.uiTickMs) {
@@ -1393,6 +1434,31 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retryToken]);
 
+  useEffect(() => {
+    return registerMissionAdapter('mechanics', {
+      loadDoc: (doc) => {
+        applyScene(doc, { experimentId: null, params: {}, selectedId: null });
+      },
+      applyCommand: (command) => {
+        executeCommands([command], {
+          transient:
+            command.type === 'impulse' ||
+            command.type === 'grab' ||
+            command.type === 'explode' ||
+            command.type === 'frozen',
+        });
+      },
+      docNow: () => docRef.current,
+      pause: () => {
+        pausedRef.current = true;
+        setPaused(true);
+        clientRef.current?.setPaused(true);
+        engineRef.current?.setPaused(true);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Update renderer bodies when the document changes (no camera reset).
   useEffect(() => {
     if (!handleRef.current || lastSceneDocRef.current === docState) return;
@@ -1488,6 +1554,7 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
   };
 
   function togglePause(): void {
+    if (missionInputLocked()) return;
     const next = !pausedRef.current;
     pausedRef.current = next;
     setPaused(next);
@@ -1507,6 +1574,7 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
   }
 
   function stepOnce(): void {
+    if (missionInputLocked()) return;
     pausedRef.current = true;
     setPaused(true);
     clientRef.current?.setPaused(true);
@@ -4047,6 +4115,8 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
           </Button>
         </div>
       </Dialog>
+
+      <MissionOverlay lab="mechanics" />
 
       <span className="sr-only" data-testid="mech-tool-label">
         {t(toolLabelKey)} {t(toolTipKey)}

@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "id": "fluid-02-pressure-depth",
+  "version": 1,
+  "lab": "fluids",
+  "title": {
+    "en": "Pressure with depth",
+    "fa": "فشار با عمق"
+  },
+  "hook": {
+    "en": "A tall column of water stands in a narrow tank. Does the pressure at the bottom depend on depth? Drag the pressure probe down and measure.",
+    "fa": "ستونی بلند از آب در حوضچه‌ای باریک است. آیا فشار پایین به عمق بستگی دارد؟ کاوشگر فشار را پایین بکش و اندازه بگیر."
+  },
+  "law": {
+    "en": "In a static fluid, gauge pressure grows linearly with depth: p = ρ g h. Real world: dam walls are thicker at the base and diverge-divers use depth gauges.",
+    "fa": "در سیال ساکن فشار پیمانه‌ای خطی با عمق زیاد می‌شود: p = ρ g h. نمونهٔ واقعی: دیوارهٔ سدها در پایین ضخیم‌تر است و غواصان از عمق‌سنج استفاده می‌کنند."
+  },
+  "modelCardRef": "fluids:02-pressure-vs-depth.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:forces", "university:fluids"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "deep",
+      "goalText": {
+        "en": "Drag the pressure probe deeper than 0.6 m and read a gauge pressure above 5 kPa",
+        "fa": "کاوشگر فشار را عمیق‌تر از ۰٫۶ متر بکش و فشار پیمانه‌ای بالای ۵ کیلوپاسکال بخوان"
+      },
+      "check": "fluid.probe.depth_m > 0.6m and fluid.probe.pressure_pa > 5000Pa",
+      "hints": [
+        {
+          "en": "Press Space so the water column settles, then drag the probe marker down in the tank.",
+          "fa": "Space را بزن تا ستون آب آرام بگیرد، سپس نشانگر کاوشگر را در حوضچه پایین بکش."
+        },
+        {
+          "en": "The probe depth is the difference between the water surface and the probe marker.",
+          "fa": "عمق کاوشگر اختلاف سطح آب و نشانگر کاوشگر است."
+        },
+        {
+          "en": "Lower the probe below 0.6 m and read the pressure row on the right.",
+          "fa": "کاوشگر را زیر ۰٫۶ متر ببر و سطر فشار را در سمت راست بخوان."
+        }
+      ],
+      "onComplete": {
+        "en": "Pressure rose with depth according to p = ρ g h; deeper water carries more weight above it.",
+        "fa": "فشار با عمق طبق p = ρ g h زیاد شد؛ آب عمیق‌تر وزن بیشتری بالای سرش دارد."
+      },
+      "solution": {
+        "en": "Settle the tank and move the probe to depth > 0.6 m with pressure > 5000 Pa.",
+        "fa": "حوضچه را آرام کن و کاوشگر را به عمق بیش از ۰٫۶ متر با فشار بالای ۵۰۰۰ پاسکال ببر."
+      },
+      "watch": {
+        "quantity": "fluid.probe.pressure_pa",
+        "target": 5000,
+        "op": ">=",
+        "unit": "Pa"
+      }
+    },
+    {
+      "id": "deeper",
+      "goalText": {
+        "en": "Move the probe even deeper (below 0.7 m) and confirm pressure exceeds 6 kPa",
+        "fa": "کاوشگر را باز هم پایین‌تر ببر (زیر ۰٫۷ متر) و ببین فشار از ۶ کیلوپاسکال بیشتر می‌شود"
+      },
+      "check": "fluid.probe.depth_m > 0.7m and fluid.probe.pressure_pa > 6000Pa",
+      "hints": [
+        {
+          "en": "Drag the probe marker closer to the tank floor.",
+          "fa": "نشانگر کاوشگر را نزدیک‌تر به کف حوضچه بکش."
+        },
+        {
+          "en": "Doubling depth roughly doubles the gauge pressure above the surface level.",
+          "fa": "دو برابر شدن عمق تقریباً فشار پیمانه‌ای را دو برابر می‌کند."
+        },
+        {
+          "en": "Place the probe below 0.7 m depth and confirm the pressure row passes 6000 Pa.",
+          "fa": "کاوشگر را زیر ۰٫۷ متر عمق بگذار و ببین سطر فشار از ۶۰۰۰ پاسکال می‌گذرد."
+        }
+      ],
+      "onComplete": {
+        "en": "Linear increase confirmed: 0.7 m of water adds about 6.9 kPa of gauge pressure.",
+        "fa": "افزایش خطی تأیید شد: ۰٫۷ متر آب حدود ۶٫۹ کیلوپاسکال فشار پیمانه‌ای اضافه می‌کند."
+      },
+      "solution": {
+        "en": "Drag the probe below 0.7 m depth and read pressure above 6000 Pa.",
+        "fa": "کاوشگر را زیر ۰٫۷ متر عمق بکش و فشار بالای ۶۰۰۰ پاسکال را بخوان."
+      },
+      "watch": {
+        "quantity": "fluid.probe.depth_m",
+        "target": 0.7,
+        "op": ">=",
+        "unit": "m"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-depth",
+      "atStep": "deep",
+      "question": {
+        "en": "In a static water tank, if you double the probe depth the gauge pressure becomes:",
+        "fa": "در حوضچهٔ آب ساکن، اگر عمق کاوشگر دو برابر شود فشار پیمانه‌ای:"
+      },
+      "options": [
+        {
+          "id": "double",
+          "text": {
+            "en": "About double",
+            "fa": "حدود دو برابر"
+          },
+          "correct": true
+        },
+        {
+          "id": "same",
+          "text": {
+            "en": "Unchanged",
+            "fa": "بی‌تغییر"
+          },
+          "feedback": {
+            "en": "Weight of water above grows in proportion to depth, so pressure cannot stay constant.",
+            "fa": "وزن آب بالای کاوشگر متناسب با عمق زیاد می‌شود، پس فشار ثابت نمی‌ماند."
+          }
+        },
+        {
+          "id": "half",
+          "text": {
+            "en": "Half",
+            "fa": "نصف"
+          },
+          "feedback": {
+            "en": "Deeper means a taller column above, which increases pressure rather than reducing it.",
+            "fa": "عمیق‌تر یعنی ستون بلندتر بالای کاوشگر که فشار را زیاد می‌کند نه کم."
+          }
+        },
+        {
+          "id": "square",
+          "text": {
+            "en": "Four times",
+            "fa": "چهار برابر"
+          },
+          "feedback": {
+            "en": "Pressure is linear in depth (ρgh), not quadratic; atmospheric pressure adds a constant offset only.",
+            "fa": "فشار با عمق خطی است (ρgh) نه درجه‌دو؛ فشار هوا فقط یک جملهٔ ثابت اضافه می‌کند."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Hydrostatic gauge pressure p = ρgh is proportional to depth.",
+        "fa": "فشار پیمانه‌ای هیدرواستاتیک p = ρgh با عمق متناسب است."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Space settles the tank; drag the probe with pointer, or use the probe readouts in the inspector.",
+    "fa": "صفحه‌کلید: Space حوضچه را آرام می‌کند؛ کاوشگر را با اشاره‌گر بکش یا خوانش‌های کاوشگر را در بازرس ببین."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Settle and probe deep",
+        "advanceSteps": 120,
+        "extras": {
+          "probeX": 0.3,
+          "probeY": 0.12
+        }
+      },
+      {
+        "label": "Probe deeper",
+        "advanceSteps": 2,
+        "extras": {
+          "probeX": 0.3,
+          "probeY": 0.03
+        }
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "fluids-pressure-vs-depth",
+    "name": "Hydrostatic pressure vs depth",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "fluids",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 302,
+      "timeScaleDefault": 1
+    },
+    "fluid": {
+      "mode": "sph",
+      "tank": {
+        "widthM": 0.6,
+        "heightM": 1.12,
+        "initialFillM": 0.8,
+        "spacingM": 0.05,
+        "c0": 25,
+        "alpha": 0.5,
+        "xsph": 0.05
+      },
+      "maxParticles": 1200,
+      "maxSubsteps": 12
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0.45, 0.45, 0],
+      "distance": 3.5,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Probe column in a settled WCSPH tank; p-depth graph overlays the analytic rho g h line. The model is weakly compressible (artificial c0), not incompressible water; probes are kernel-weighted averages with sample counts.",
+      "tags": ["fluids", "experiment", "pressure-vs-depth"],
+      "preset": {
+        "id": "pressure-vs-depth",
+        "source": "Hydrostatics p_gauge = rho g h with rho=1000 kg/m3 and g=9.81 m/s2; probe depths 0.25, 0.5 and 1.0 m expect 2.45, 4.91 and 9.81 kPa gauge. WCSPH weakly compressible model with c0=25 m/s (vs real water sound speed 1480 m/s); density fluctuation ~1% shown live.",
+        "epoch": "tank-scale idealised (not an ephemeris)",
+        "lengthScale": "1 world unit = 1 m",
+        "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+        "massScale": "kg (SI)",
+        "notesEn": "Probe column in a settled WCSPH tank; p-depth graph overlays the analytic rho g h line. The model is weakly compressible (artificial c0), not incompressible water; probes are kernel-weighted averages with sample counts.",
+        "notesFa": "ستون کاوشگر در مخزن SPH ته‌نشین‌شده؛ نمودار فشار-عمق روی خط تحلیلی ρgh می‌افتد. مدل تراکم‌پذیر ضعیف با c₀ مصنوعی است نه آب تراکم‌ناپذیر؛ کاوشگر میانگین کرنلی با تعداد نمونه است."
+      }
+    }
+  }
+}

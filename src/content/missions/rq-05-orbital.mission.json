@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "id": "rq-05-orbital",
+  "version": 1,
+  "lab": "rq",
+  "title": {
+    "en": "Orbital shapes",
+    "fa": "شکل اوربیتال‌ها"
+  },
+  "hook": {
+    "en": "A hydrogen electron is not a planet on a track. Switch between 1s and 3d states and compare the sampled probability clouds and radial peaks.",
+    "fa": "الکترون هیدروژن سیاره‌ای روی مدار نیست. میان حالت‌های ۱s و ۳d جابه‌جا شو و ابرهای احتمال نمونه‌گیری‌شده و قله‌های شعاعی را مقایسه کن."
+  },
+  "law": {
+    "en": "Hydrogen states ψ_nlm = R_nl(r)Y_lm(θ,φ) have probability density |ψ|²; P(r) = r²|R|² peaks at a₀ for 1s (mean 1.5 a₀) while 3d is far more diffuse (mean 10.5 a₀). Real world: atomic orbitals shape chemistry bonds.",
+    "fa": "حالت‌های هیدروژن ψ_nlm = R_nl(r)Y_lm(θ,φ) چگالی احتمال |ψ|² دارند؛ P(r) = r²|R|² برای ۱s در a₀ قله می‌زند (میانگین ۱٫۵ a₀) و ۳d بسیار پهن‌تر است (میانگین ۱۰٫۵ a₀). نمونهٔ واقعی: اوربیتال‌های اتمی شکل پیوندهای شیمیایی را می‌سازند."
+  },
+  "modelCardRef": "rq:11-orbital-shapes.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["university:quantum", "curious:atoms"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "one-s",
+      "goalText": {
+        "en": "Select the 1s state and confirm the sampled mean radius is about 1.5 a₀",
+        "fa": "حالت ۱s را انتخاب کن و ببین میانگین شعاع نمونه‌گیری‌شده حدود ۱٫۵ a₀ است"
+      },
+      "check": "orbital.n == 1 and orbital.l == 0 and orbital.mean_r_a0 in [1.45a0,1.55a0]",
+      "hints": [
+        {
+          "en": "Choose the 1s button in the orbital state picker.",
+          "fa": "دکمهٔ ۱s را در انتخاب‌گر حالت اوربیتال بزن."
+        },
+        {
+          "en": "The radial graph marks the peak at 1.0 a₀ and the mean at 1.5 a₀.",
+          "fa": "نمودار شعاعی قله را در ۱٫۰ a₀ و میانگین را در ۱٫۵ a₀ نشان می‌دهد."
+        },
+        {
+          "en": "Select 1s and read the sampled mean row: it should be near 1.5 a₀.",
+          "fa": "۱s را انتخاب کن و سطر میانگین نمونه را بخوان: باید نزدیک ۱٫۵ a₀ باشد."
+        }
+      ],
+      "onComplete": {
+        "en": "The 1s cloud is compact with mean radius 1.5 a₀ (peak at 1.0 a₀, not the same thing).",
+        "fa": "ابر ۱s فشرده است با میانگین شعاع ۱٫۵ a₀ (قله در ۱٫۰ a₀، این دو یکی نیستند)."
+      },
+      "solution": {
+        "en": "Select orbitalState 1:0:0 and verify mean_r_a0 ≈ 1.5.",
+        "fa": "orbitalState را ۱:۰:۰ کن و میانگین r ≈ ۱٫۵ a₀ را ببین."
+      },
+      "watch": {
+        "quantity": "orbital.mean_r_a0",
+        "target": 1.45,
+        "op": ">=",
+        "unit": "a0"
+      }
+    },
+    {
+      "id": "three-d",
+      "goalText": {
+        "en": "Select 3d_z² and confirm the sampled mean radius is above 9.5 a₀ (a much larger, diffuse cloud)",
+        "fa": "حالت ۳d_z² را انتخاب کن و ببین میانگین شعاع نمونه بالای ۹٫۵ a₀ است (ابری بسیار بزرگ‌تر و پهن‌تر)"
+      },
+      "check": "orbital.n == 3 and orbital.l == 2 and orbital.m == 0 and orbital.mean_r_a0 > 9.5a0",
+      "hints": [
+        {
+          "en": "Choose the 3d_z² button in the state picker.",
+          "fa": "دکمهٔ ۳d_z² را در انتخاب‌گر حالت بزن."
+        },
+        {
+          "en": "For n = 3, l = 2 the mean radius formula gives (3n² − l(l+1))/2 · a₀ = 10.5 a₀.",
+          "fa": "برای n = ۳ و l = ۲ فرمول میانگین شعاع (۳n² − l(l+1))/۲ · a₀ = ۱۰٫۵ a₀ می‌دهد."
+        },
+        {
+          "en": "Select 3d_z² and read the sampled mean; it should exceed 9.5 a₀.",
+          "fa": "۳d_z² را انتخاب کن و میانگین نمونه را بخوان؛ باید از ۹٫۵ a₀ بیشتر باشد."
+        }
+      ],
+      "onComplete": {
+        "en": "The 3d cloud is about seven times wider on average than 1s — shape and size encode n and l.",
+        "fa": "ابر ۳d به‌طور میانگین حدود هفت برابر ۱s پهن‌تر است — شکل و اندازه n و l را نشان می‌دهند."
+      },
+      "solution": {
+        "en": "Select orbitalState 3:2:0 and verify mean_r_a0 > 9.5.",
+        "fa": "orbitalState را ۳:۲:۰ کن و میانگین r بالای ۹٫۵ را ببین."
+      },
+      "watch": {
+        "quantity": "orbital.mean_r_a0",
+        "target": 9.5,
+        "op": ">=",
+        "unit": "a0"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-orbital",
+      "atStep": "one-s",
+      "question": {
+        "en": "For hydrogen 1s, where is the peak of the radial probability P(r)?",
+        "fa": "برای هیدروژن ۱s، قلهٔ احتمال شعاعی P(r) کجاست؟"
+      },
+      "options": [
+        {
+          "id": "a0",
+          "text": {
+            "en": "At 1.0 a₀",
+            "fa": "در ۱٫۰ a₀"
+          },
+          "correct": true
+        },
+        {
+          "id": "mean",
+          "text": {
+            "en": "At the mean radius 1.5 a₀",
+            "fa": "در شعاع میانگین ۱٫۵ a₀"
+          },
+          "feedback": {
+            "en": "P(r)=r²|R|² peaks at a₀; the mean radius lies farther out at 1.5 a₀ because of the long tail.",
+            "fa": "P(r)=r²|R|² در a₀ قله می‌زند؛ میانگین به‌خاطر دنبالهٔ بلند دورتر در ۱٫۵ a₀ است."
+          }
+        },
+        {
+          "id": "half",
+          "text": {
+            "en": "At 0.5 a₀",
+            "fa": "در ۰٫۵ a₀"
+          },
+          "feedback": {
+            "en": "At 0.5 a₀ the r² factor suppresses radial probability despite high density near the nucleus.",
+            "fa": "در ۰٫۵ a₀ عامل r² احتمال شعاعی را با وجود چگالی بالا نزدیک هسته کم می‌کند."
+          }
+        },
+        {
+          "id": "two",
+          "text": {
+            "en": "At 2.0 a₀",
+            "fa": "در ۲٫۰ a₀"
+          },
+          "feedback": {
+            "en": "2.0 a₀ is where the 2s radial node sits, not the 1s peak.",
+            "fa": "۲٫۰ a₀ محل گره شعاعی ۲s است نه قلهٔ ۱s."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "P(r) = r²|R_10|² = 4r²/a₀³ e^(−2r/a₀) maximizes at r = a₀; the mean is 1.5 a₀.",
+        "fa": "P(r) = r²|R_10|² = ۴r²/a₀³ e^(−۲r/a₀) در r = a₀ بیشینه می‌شود؛ میانگین ۱٫۵ a₀ است."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: the orbital state buttons are focusable; read sampled mean radius in the table.",
+    "fa": "صفحه‌کلید: دکمه‌های حالت اوربیتال قابل فوکوس‌اند؛ میانگین شعاع نمونه را در جدول بخوان."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Select 1s",
+        "commands": [
+          {
+            "type": "rqSetting",
+            "key": "orbitalState",
+            "value": "1:0:0"
+          }
+        ],
+        "advanceSteps": 3
+      },
+      {
+        "label": "Select 3d_z2",
+        "commands": [
+          {
+            "type": "rqSetting",
+            "key": "orbitalState",
+            "value": "3:2:0"
+          }
+        ],
+        "advanceSteps": 3
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "rq-orbital-shapes",
+    "name": "Hydrogen orbital shapes",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "rq",
+    "environment": {
+      "gravity": [0, 0, 0],
+      "airDensity": 0,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 371,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Real hydrogen |ψ_nlm|² clouds sampled by rejection: 1s spherical, 2p dumbbell with nodal plane, 3d clover; radial probability P(r) peaks at a₀ for 1s.",
+      "tags": ["rq", "experiment", "orbital-shapes"],
+      "preset": {
+        "id": "orbital-shapes",
+        "source": "Hydrogenic states ψ_nlm = R_nl(r)Y_lm(θ,φ); points rejection-sampled from |ψ|²; P(r) = r²|R_nl|² computed. Sampled from computed probability; nucleus drawn not to scale.",
+        "epoch": "non-relativistic hydrogen atom",
+        "lengthScale": "radii in Bohr radii a₀ = 52.9 pm; nucleus exaggerated for visibility",
+        "timeScale": "static probability cloud; phase coloring shows phase, not motion",
+        "massScale": "electron reduced-mass constant embedded in Rydberg energy",
+        "notesEn": "1s: peak of P(r) at 1.0 a₀, ⟨r⟩ = 1.5 a₀, 32.3% inside a₀. 2p_z: two lobes along z with a nodal plane at the nucleus. 3d_z²: clover/dumbbell with two angular nodes. Density ∝ |ψ|²; no electron orbit exists in the model.",
+        "notesFa": "۱s: قلهٔ P(r) در ۱٫۰ a₀، میانگین ⟨r⟩ = ۱٫۵ a₀ و ۳۲٫۳٪ درون a₀. ۲p_z: دو لوب در راستای z با صفحهٔ گرهی روی هسته. ۳d_z²: شکل شبدری/دمبلی با دو گرهٔ زاویه‌ای. چگالی ∝ |ψ|²؛ هیچ مدار الکترونی در مدل وجود ندارد."
+      }
+    },
+    "quantum": {
+      "mode": "quantum",
+      "topic": "orbital",
+      "orbital": {
+        "n": 2,
+        "l": 1,
+        "m": 0,
+        "seed": 1010
+      }
+    },
+    "rqContent": {
+      "goal": {
+        "en": "Inspect 1s, 2p_z and 3d_z² clouds, then check that the radial graph marks both the most-probable radius and the mean radius.",
+        "fa": "ابرهای ۱s، ۲p_z و ۳d_z² را ببین، سپس بررسی کن که نمودار شعاعی هم شعاع محتمل‌ترین و هم شعاع میانگین را نشان می‌دهد."
+      },
+      "setup": {
+        "en": "Pick a valid (n, l, m) hydrogen state. Points are rejection-sampled from |ψ_nlm|² in the worker and cached; the panel shows the cloud, radial probability P(r), sampled histogram and energy E_n.",
+        "fa": "حالت معتبر هیدروژن (n, l, m) را انتخاب کن. نقطه‌ها با نمونه‌گیری رد از |ψ_nlm|² در ورکر ساخته و ذخیره می‌شوند؛ پنل ابر، احتمال شعاعی P(r)، هیستوگرام نمونه‌ها و انرژی E_n را نشان می‌دهد."
+      },
+      "expected": {
+        "en": "1s: P(r) peak at a₀, ⟨r⟩ = 1.5 a₀, sampled ≈ 32% inside a₀. 2p_z: density vanishes in the z = 0 plane. 3d_z² and 3d_xy show two angular nodes. E_n = −13.606 eV/n².",
+        "fa": "۱s: قلهٔ P(r) در a₀، ⟨r⟩ = ۱٫۵ a₀ و حدود ۳۲٪ نمونه‌ها درون a₀. ۲p_z: چگالی در صفحهٔ z = ۰ صفر است. ۳d_z² و ۳d_xy دو گرهٔ زاویه‌ای دارند. E_n = −۱۳٫۶۰۶/n² الکترون‌ولت."
+      },
+      "law": {
+        "en": "ψ_nlm = R_nl(r)·Y_lm(θ,φ); density ∝ |ψ|²; P(r) = r²|R_nl(r)|²; E_n = −13.606 eV/n².",
+        "fa": "ψ_nlm = R_nl(r)·Y_lm(θ,φ)؛ چگالی ∝ |ψ|²؛ P(r) = r²|R_nl(r)|²؛ E_n = −۱۳٫۶۰۶/n² الکترون‌ولت."
+      },
+      "limits": {
+        "en": "Single-electron hydrogenic states only; no fine structure, spins, multi-electron atoms or relativistic Dirac orbitals. The cloud predicts where a detection may occur; the electron is not smeared matter and has no orbit.",
+        "fa": "فقط حالت‌های تک‌الکترونی هیدروژن‌مانند؛ بدون ساختار ریز، اسپین، اتم‌های چندالکترونی یا اوربیتال‌های نسبیتی دیراک. ابر پیش‌بینی می‌کند آشکارسازی کجا ممکن است رخ دهد؛ الکترون مادهٔ پخش‌شده نیست و مداری ندارد."
+      },
+      "hints": [
+        {
+          "en": "Choose 1s and compare the peak marker a₀ with the mean marker 1.5 a₀ on the radial plot.",
+          "fa": "۱s را انتخاب کن و نشانگر قله a₀ را با نشانگر میانگین ۱٫۵ a₀ روی نمودار شعاعی مقایسه کن."
+        },
+        {
+          "en": "Choose 2p_z and look at the density near the nucleus from the side: there is a clear nodal plane.",
+          "fa": "۲p_z را انتخاب کن و چگالی نزدیک هسته را از پهلو ببین: صفحهٔ گرهی آشکار است."
+        },
+        {
+          "en": "Turn on the slice heatmap in Advanced: the plane through the nucleus is computed from the analytic |ψ|².",
+          "fa": "نقشهٔ حرارتی برش را در پیشرفته روشن کن: صفحهٔ گذرنده از هسته از |ψ|² تحلیلی محاسبه می‌شود."
+        }
+      ],
+      "solution": {
+        "en": "1s has zero angular nodes and peak at a₀ (most probable) vs mean 1.5 a₀; 2p has one angular node (plane); 3d has two angular nodes. Every state has n−l−1 radial nodes.",
+        "fa": "۱s گره زاویه‌ای ندارد و قله‌اش در a₀ (محتمل‌ترین) در برابر میانگین ۱٫۵ a₀ است؛ ۲p یک گره زاویه‌ای (صفحه) و ۳d دو گره زاویه‌ای دارد. هر حالت n−l−۱ گره شعاعی دارد."
+      },
+      "modelCard": {
+        "shows": {
+          "en": "Sampled point cloud from computed |ψ_nlm|², computed radial probability P(r), sampled histogram, slice heatmap and E_n; schematic nucleus.",
+          "fa": "ابر نقطه‌ای نمونه‌گیری‌شده از |ψ_nlm|² محاسبه‌شده، احتمال شعاعی P(r)، هیستوگرام نمونه‌ها، نقشهٔ برش و E_n؛ هسته شماتیک است."
+        },
+        "doesNotShow": {
+          "en": "No electron orbiting like a planet; phase color (Advanced) means sign/phase of ψ, not charge or temperature. The nucleus is drawn far larger than the real ratio a₀/r_p ≈ 63000.",
+          "fa": "هیچ الکترونی مثل سیاره به دور هسته نمی‌چرخد؛ رنگ فاز (پیشرفته) به معنی علامت/فاز ψ است نه بار یا دما. هسته بسیار بزرگ‌تر از نسبت واقعی a₀/r_p ≈ ۶۳۰۰۰ ترسیم شده است."
+        },
+        "formula": "ψ_nlm = R_nl(r)Y_lm(θ,φ), P(r) = r²|R_nl|²",
+        "scale": {
+          "en": "Positions in Bohr radii; cloud point count follows quality tier (Potato 8k, Low 16k, Medium 30k; High draws the 30k cloud with richer glow).",
+          "fa": "مکان‌ها بر حسب شعاع بور؛ تعداد نقاط ابر از کیفیت گرافیک پیروی می‌کند (سیب‌زمینی ۸ هزار، پایین ۱۶ هزار، متوسط ۳۰ هزار؛ بالا همان ۳۰ هزار را با درخشش بیشتر می‌کشد)."
+        },
+        "tryThis": {
+          "en": "Toggle the phase color in Advanced: for 3d_xy the lobes differ in phase by π; the legend states phase, not charge.",
+          "fa": "رنگ فاز را در پیشرفته روشن کن: برای ۳d_xy لوب‌ها π اختلاف فاز دارند؛ راهنما می‌گوید فاز نه بار."
+        }
+      },
+      "validationRef": "docs/deep/12-formulas-units-reference.md §10; docs/deep/06-relativity-quantum-missions.md §12; stage-10 Appendix B"
+    }
+  }
+}

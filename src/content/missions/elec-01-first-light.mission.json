@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "elec-01-first-light",
+  "version": 1,
+  "lab": "electricity",
+  "title": {
+    "en": "First light",
+    "fa": "نخستین روشنایی"
+  },
+  "hook": {
+    "en": "A battery, a resistor and an LED sit wired on the bench with the switch open. Close the loop and watch the LED glow.",
+    "fa": "باتری، مقاومت و یک LED روی میز سیم‌کشی شده‌اند و کلید باز است. مدار را ببند و درخشش LED را ببین."
+  },
+  "law": {
+    "en": "A closed conducting loop lets current flow; Ohm’s law and KVL set the current I = (9 − 2)/(0.5 + 220 + 5) ≈ 31 mA. Real world: a flashlight circuit.",
+    "fa": "حلقهٔ رسانای بسته جریان را عبور می‌دهد؛ قانون اهم و KVL جریان I = (۹ − ۲)/(۰٫۵ + ۲۲۰ + ۵) ≈ ۳۱ میلی‌آمپر را تعیین می‌کنند. نمونهٔ واقعی: مدار چراغ‌قوه."
+  },
+  "modelCardRef": "electricity:01-first-light.physia.json",
+  "difficulty": 1,
+  "estimatedMinutes": 3,
+  "curriculumTags": ["school:circuits", "university:electromagnetism"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "close",
+      "goalText": {
+        "en": "Close the switch so the LED lights up with at least 10 mA",
+        "fa": "کلید را ببند تا LED با دست‌کم ۱۰ میلی‌آمپر روشن شود"
+      },
+      "check": "elec.circuit.led.lit > 0.5 and elec.circuit.led.current_a > 0.01A",
+      "hints": [
+        {
+          "en": "Select the switch row in the circuit list; the inspector shows its toggle button.",
+          "fa": "سطر کلید را در فهرست مدار انتخاب کن؛ بازرس دکمهٔ تغییر وضعیتش را نشان می‌دهد."
+        },
+        {
+          "en": "Click or press Enter on the switch toggle to close it.",
+          "fa": "روی کلید تغییر وضعیت کلیک یا Enter بزن تا بسته شود."
+        },
+        {
+          "en": "The LED current readout should jump to about 31 mA.",
+          "fa": "خوانش جریان LED باید به حدود ۳۱ میلی‌آمپر بپرد."
+        }
+      ],
+      "onComplete": {
+        "en": "Current flows through the complete loop and lights the LED at about 31 mA.",
+        "fa": "جریان از حلقهٔ کامل می‌گذرد و LED را با حدود ۳۱ میلی‌آمپر روشن می‌کند."
+      },
+      "solution": {
+        "en": "Toggle switch sw closed so the LED lights at > 10 mA.",
+        "fa": "کلید sw را بسته کن تا LED با بیش از ۱۰ میلی‌آمپر روشن شود."
+      },
+      "watch": {
+        "quantity": "elec.circuit.led.current_a",
+        "target": 0.01,
+        "op": ">=",
+        "unit": "A"
+      }
+    },
+    {
+      "id": "steady",
+      "goalText": {
+        "en": "Play for at least 0.3 s and confirm the LED current stays between 20 mA and 40 mA",
+        "fa": "حداقل ۰٫۳ ثانیه بازی کن و ببین جریان LED بین ۲۰ تا ۴۰ میلی‌آمپر می‌ماند"
+      },
+      "check": "holds(elec.circuit.led.lit > 0.5 and elec.circuit.led.current_a in [0.02A,0.04A], 0.3s)",
+      "hints": [
+        {
+          "en": "Press Space to run the simulation clock.",
+          "fa": "Space را برای اجرای ساعت شبیه‌سازی بزن."
+        },
+        {
+          "en": "The circuit is algebraic (no large capacitor), so the current settles immediately.",
+          "fa": "مدار جبری است (خازن بزرگی ندارد)، پس جریان بی‌درنگ آرام می‌گیرد."
+        },
+        {
+          "en": "Let the clock pass 0.3 s while the current stays near 31 mA.",
+          "fa": "بگذار ساعت از ۰٫۳ ثانیه بگذرد در حالی که جریان نزدیک ۳۱ میلی‌آمپر می‌ماند."
+        }
+      ],
+      "onComplete": {
+        "en": "Steady current matches KVL and Ohm’s law: 9 V = 0.5Ω·I + 220Ω·I + 2 V + 5Ω·I.",
+        "fa": "جریان پایا با KVL و قانون اهم جور است: ۹ ولت = ۰٫۵Ω·I + ۲۲۰Ω·I + ۲ ولت + ۵Ω·I."
+      },
+      "solution": {
+        "en": "Run the sim for 0.3 s with LED current between 20 and 40 mA.",
+        "fa": "شبیه‌سازی را ۰٫۳ ثانیه با جریان LED بین ۲۰ تا ۴۰ میلی‌آمپر اجرا کن."
+      },
+      "watch": {
+        "quantity": "elec.circuit.led.current_a",
+        "target": 0.02,
+        "op": ">=",
+        "unit": "A"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-led",
+      "atStep": "close",
+      "question": {
+        "en": "The switch in a simple battery–resistor–LED loop is open. When you close it, what happens?",
+        "fa": "کلید حلقهٔ باتری–مقاومت–LED باز است. با بستن آن چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "lit",
+          "text": {
+            "en": "The LED lights with about 31 mA",
+            "fa": "LED با حدود ۳۱ میلی‌آمپر روشن می‌شود"
+          },
+          "correct": true
+        },
+        {
+          "id": "dark",
+          "text": {
+            "en": "It stays dark because current is used up returning",
+            "fa": "تاریک می‌ماند چون جریان در برگشت مصرف می‌شود"
+          },
+          "feedback": {
+            "en": "Current is the same around a series loop; charge is not used up by returning to the battery.",
+            "fa": "جریان در حلقهٔ سری یکسان است؛ بار با برگشت به باتری مصرف نمی‌شود."
+          }
+        },
+        {
+          "id": "burn",
+          "text": {
+            "en": "It burns out instantly from 9 V",
+            "fa": "فوراً از ۹ ولت می‌سوزد"
+          },
+          "feedback": {
+            "en": "The 220 Ω resistor limits current to about 31 mA, small for the model LED.",
+            "fa": "مقاومت ۲۲۰ اهم جریان را حدود ۳۱ میلی‌آمپر محدود می‌کند که برای LED مدل کوچک است."
+          }
+        },
+        {
+          "id": "need",
+          "text": {
+            "en": "It needs two batteries to light",
+            "fa": "برای روشن شدن دو باتری لازم دارد"
+          },
+          "feedback": {
+            "en": "One 9 V battery already exceeds the 2 V forward drop plus resistor drop.",
+            "fa": "یک باتری ۹ ولتی از افت ۲ ولتی LED و افت مقاومت بیشتر است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Closing the loop lets I = (9 − 2)/(0.5 + 220 + 5) ≈ 0.031 A flow and light the LED.",
+        "fa": "بستن حلقه می‌گذارد I = (۹ − ۲)/(۰٫۵ + 220 + 5) ≈ ۰٫۰۳۱ آمپر جاری شود و LED روشن شود."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: select switch row sw, press Enter on the switch toggle, Space to play/pause.",
+    "fa": "صفحه‌کلید: سطر کلید sw را انتخاب کن، روی کلید تغییر وضعیت Enter بزن، Space برای پخش/توقف."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Close switch",
+        "commands": [
+          {
+            "type": "circuitSwitch",
+            "componentId": "sw",
+            "closed": true
+          }
+        ],
+        "advanceSteps": 5
+      },
+      {
+        "label": "Run steady",
+        "advanceSteps": 50
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "electricity",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 802,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "id": "electricity-first-light",
+    "name": "First light — battery, resistor and LED",
+    "meta": {
+      "description": "Battery, resistor and LED in one loop; close the switch and watch current light the LED with Kirchhoff readouts.",
+      "tags": ["electricity", "experiment", "first-light"],
+      "preset": {
+        "id": "first-light",
+        "source": "Modified nodal analysis (MNA) with ideal 9 V source, 0.5 Ω internal resistance, 220 Ω resistor and piecewise LED (Vf=2 V, Rs=5 Ω): I=(9-2)/(0.5+220+5)≈31.0 mA, LED drop ≈2.07 V, resistor drop ≈6.83 V.",
+        "epoch": "bench-scale lumped / non-relativistic",
+        "lengthScale": "1 bench unit = 1 m schematic (circuit layout schematic only)",
+        "timeScale": "1 s sim = 1 s real unless a displayed slow-motion factor is labelled",
+        "massScale": "kg (SI)",
+        "notesEn": "First light: a 9 V battery with 0.5 Ω internal resistance drives 220 Ω and a simplified piecewise LED (2 V forward, 5 Ω series). Current ≈31 mA; read V=IR and KVL around the loop live.",
+        "notesFa": "نخستین روشنایی: باتری ۹ ولتی با مقاومت داخلی ۰٫۵ اهم، مقاومت ۲۲۰ اهم و یک LED با مدل تکه‌ای (۲ ولت آستانه و ۵ اهم سری). جریان حدود ۳۱ میلی‌آمپر است و V=IR و قانون کیرشهف را زنده بخوان."
+      }
+    },
+    "electricity": {
+      "mode": "circuit",
+      "circuit": {
+        "components": [
+          {
+            "id": "battery",
+            "kind": "battery",
+            "params": {
+              "voltage": 9,
+              "internalResistance": 0.5
+            },
+            "position": [0.75, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "sw",
+            "kind": "switch",
+            "params": {
+              "closed": 0
+            },
+            "position": [1.9, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "resistor",
+            "kind": "resistor",
+            "params": {
+              "resistance": 220
+            },
+            "position": [2.95, 1.35, 0],
+            "rotationY": 0.0
+          },
+          {
+            "id": "led",
+            "kind": "led",
+            "params": {
+              "forwardVoltage": 2.0,
+              "seriesResistance": 5,
+              "color": 0
+            },
+            "position": [3.75, 1.35, 0],
+            "rotationY": 0.0
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "battery:pos",
+            "to": "sw:a",
+            "waypoints": []
+          },
+          {
+            "id": "w2",
+            "from": "sw:b",
+            "to": "resistor:a",
+            "waypoints": []
+          },
+          {
+            "id": "w3",
+            "from": "resistor:b",
+            "to": "led:a",
+            "waypoints": []
+          },
+          {
+            "id": "w4",
+            "from": "led:b",
+            "to": "battery:neg",
+            "waypoints": []
+          }
+        ]
+      },
+      "notes": {
+        "en": "MNA solver with piecewise LED model; not exponential semiconductor physics. Readouts: V, I, P per component.",
+        "fa": "حل‌کنندهٔ MNA با مدل تکه‌ای LED؛ فیزیک نمایی نیمه‌رسانا مدل نشده است. خوانش‌ها: ولتاژ، جریان و توان هر قطعه."
+      }
+    }
+  }
+}

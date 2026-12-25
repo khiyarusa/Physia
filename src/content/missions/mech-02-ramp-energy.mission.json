@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "id": "mech-02-ramp-energy",
+  "version": 1,
+  "lab": "mechanics",
+  "title": {
+    "en": "Ramp and energy",
+    "fa": "سراشیبی و انرژی"
+  },
+  "hook": {
+    "en": "A ball sits near the top of a ramp. Release it and it speeds up on its own — where did the energy come from?",
+    "fa": "توپی نزدیک بالای سراشیبی است. رهایش کن تا خودش تند شود — انرژی از کجا آمد؟"
+  },
+  "law": {
+    "en": "Gravitational potential energy mgh converts to kinetic energy and rolling motion: at the bottom mgh ≈ ½mv² + ½Iω². Real world: roller coasters trade height for speed.",
+    "fa": "انرژی پتانسیل گرانشی mgh به انرژی جنبشی و چرخشی تبدیل می‌شود: در پایین mgh ≈ ½mv² + ½Iω². نمونهٔ واقعی: قطارهای تفریحی ارتفاع را با سرعت عوض می‌کنند."
+  },
+  "modelCardRef": "mechanics:incline-slip",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["school:energy", "university:mechanics"],
+  "prerequisites": ["mech-01-first-push"],
+  "steps": [
+    {
+      "id": "release",
+      "goalText": {
+        "en": "Press Play and let the ball roll down the ramp faster than 1.5 m/s",
+        "fa": "پخش را بزن و بگذار توپ روی سراشیبی سریع‌تر از ۱٫۵ متر بر ثانیه بغلتد"
+      },
+      "check": "holds(mech.body.ball.speed_mps > 1.5m/s, 0.2s)",
+      "hints": [
+        {
+          "en": "Press Space to start the simulation and watch the ball speed readout.",
+          "fa": "برای شروع شبیه‌سازی Space را بزن و خوانش سرعت توپ را ببین."
+        },
+        {
+          "en": "The ball accelerates because gravity has a component along the ramp.",
+          "fa": "توپ شتاب می‌گیرد چون گرانش مؤلفه‌ای در راستای سراشیبی دارد."
+        },
+        {
+          "en": "Let it roll for about one second until its speed exceeds 1.5 m/s.",
+          "fa": "حدود یک ثانیه بگذار بغلتد تا سرعتش از ۱٫۵ متر بر ثانیه بیشتر شود."
+        }
+      ],
+      "onComplete": {
+        "en": "Height became speed: gravitational potential energy is turning into kinetic energy.",
+        "fa": "ارتفاع به سرعت تبدیل شد: انرژی پتانسیل گرانشی به انرژی جنبشی تبدیل می‌شود."
+      },
+      "solution": {
+        "en": "Start the simulation and let the ball roll down the ramp.",
+        "fa": "شبیه‌سازی را شروع کن و بگذار توپ پایین سراشیبی بغلتد."
+      },
+      "watch": {
+        "quantity": "mech.body.ball.speed_mps",
+        "target": 1.5,
+        "op": ">=",
+        "unit": "m/s"
+      }
+    },
+    {
+      "id": "energy",
+      "goalText": {
+        "en": "Pause while the ball moves between 1.5 and 4 m/s and check its kinetic energy is above 1.5 J",
+        "fa": "وقتی توپ بین ۱٫۵ و ۴ متر بر ثانیه حرکت می‌کند توقف کن و ببین انرژی جنبشی‌اش بالای ۱٫۵ ژول است"
+      },
+      "check": "mech.body.ball.speed_mps in [1.5m/s,4m/s] and mech.body.ball.kinetic_j > 1.5J",
+      "hints": [
+        {
+          "en": "Press Space early while the ball is still on the ramp.",
+          "fa": "زودتر Space را بزن وقتی توپ هنوز روی سراشیبی است."
+        },
+        {
+          "en": "Kinetic energy is ½mv²; for 1.5 kg, 2 m/s already gives 3 J.",
+          "fa": "انرژی جنبشی ½mv² است؛ برای ۱٫۵ کیلوگرم، ۲ متر بر ثانیه همان ۳ ژول می‌دهد."
+        },
+        {
+          "en": "Pause when the speed is around 2–3 m/s; the kinetic readout should exceed 1.5 J.",
+          "fa": "وقتی سرعت حدود ۲ تا ۳ متر بر ثانیه است توقف کن؛ خوانش انرژی جنبشی باید از ۱٫۵ ژول بیشتر باشد."
+        }
+      ],
+      "onComplete": {
+        "en": "At about 2 m/s the 1.5 kg ball carries more than 1.5 J — energy booked from the drop in height.",
+        "fa": "در حدود ۲ متر بر ثانیه توپ ۱٫۵ کیلوگرمی بیش از ۱٫۵ ژول انرژی دارد — حسابداری انرژی از کاهش ارتفاع."
+      },
+      "solution": {
+        "en": "Pause when the ball speed is between 1.5 and 4 m/s; KE > 1.5 J.",
+        "fa": "وقتی سرعت توپ بین ۱٫۵ و ۴ متر بر ثانیه است توقف کن؛ KE > ۱٫۵ ژول."
+      },
+      "watch": {
+        "quantity": "mech.body.ball.kinetic_j",
+        "target": 1.5,
+        "op": ">=",
+        "unit": "J"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-energy",
+      "atStep": "release",
+      "question": {
+        "en": "A ball rolls down a frictionless-enough ramp from rest. Where does its kinetic energy come from?",
+        "fa": "توپی از حال سکون روی سراشیبی می‌غلتد. انرژی جنبشی‌اش از کجا می‌آید؟"
+      },
+      "options": [
+        {
+          "id": "gravity",
+          "text": {
+            "en": "From its decrease in gravitational potential energy",
+            "fa": "از کاهش انرژی پتانسیل گرانشی‌اش"
+          },
+          "correct": true
+        },
+        {
+          "id": "friction",
+          "text": {
+            "en": "From friction heating the ramp",
+            "fa": "از گرمای اصطکاک سطح"
+          },
+          "feedback": {
+            "en": "Friction would remove mechanical energy, not add it; the ball speeds up because height decreases.",
+            "fa": "اصطکاک انرژی مکانیکی را کم می‌کند نه زیاد؛ توپ چون ارتفاعش کم می‌شود تند می‌شود."
+          }
+        },
+        {
+          "id": "push",
+          "text": {
+            "en": "From a hidden push along the ramp",
+            "fa": "از هُل پنهانی در راستای سراشیبی"
+          },
+          "feedback": {
+            "en": "No extra push is applied; the only force doing work is gravity’s component along the ramp.",
+            "fa": "هیچ هُل اضافه‌ای وارد نمی‌شود؛ تنها نیروی کارساز مؤلفهٔ گرانش در راستای سراشیبی است."
+          }
+        },
+        {
+          "id": "temp",
+          "text": {
+            "en": "From the ball cooling down",
+            "fa": "از سرد شدن توپ"
+          },
+          "feedback": {
+            "en": "The ball is not cooling; its rotation and translation gain energy from the height drop.",
+            "fa": "توپ سرد نمی‌شود؛ حرکت انتقالی و چرخشی‌اش از کاهش ارتفاع انرژی می‌گیرد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "For a rolling ball mgh = ½mv² + ½Iω², so height sets the speed at the bottom.",
+        "fa": "برای توپ غلتان mgh = ½mv² + ½Iω² پس ارتفاع سرعت پایین را تعیین می‌کند."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: press Space to play or pause; read speed and kinetic energy in the inspector.",
+    "fa": "صفحه‌کلید: با Space پخش/توقف کن و سرعت و انرژی جنبشی را در بازرس بخوان."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Roll down",
+        "advanceSteps": 110
+      },
+      {
+        "label": "Measure KE",
+        "advanceSteps": 15
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "scene-1102-0",
+    "name": "Ball down a ramp",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 1102,
+      "timeScaleDefault": 1
+    },
+    "entities": [
+      {
+        "id": "floor",
+        "kind": "rigid-body",
+        "name": "Floor",
+        "position": [0, -0.25, 0],
+        "velocity": [0, 0, 0],
+        "params": {},
+        "appearance": {
+          "shape": "box",
+          "size": [24, 0.5, 18],
+          "color": "#64748B",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "material": {
+          "density": 700,
+          "friction": 0.5,
+          "restitution": 0.05
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "ramp",
+        "kind": "rigid-body",
+        "name": "Ramp",
+        "position": [0, 1, 0],
+        "velocity": [0, 0, 0],
+        "params": {},
+        "appearance": {
+          "shape": "box",
+          "size": [3.2, 0.2, 1.6],
+          "color": "#475569",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, -0.1908089953765448, 0.981627183447664],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "material": "wood",
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "ball",
+        "kind": "rigid-body",
+        "name": "Ramp ball",
+        "position": [-0.8872915059542333, 1.7402903372741463, 0],
+        "velocity": [0, 0, 0],
+        "params": {
+          "mass": 1.5
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [0.5, 0.5, 0.5],
+          "color": "#2563EB",
+          "materialId": "glossy"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "material": "rubber",
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      }
+    ],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [1.5, 1.6, 0],
+      "distance": 16,
+      "azimuth": 0.55,
+      "polar": 1.12
+    },
+    "lab": "mechanics",
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "tags": []
+    }
+  }
+}

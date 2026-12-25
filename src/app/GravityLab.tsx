@@ -22,6 +22,8 @@ import {
 } from '../design/components';
 import { isDarkSystemPreference, resolveTheme } from '../design/themes';
 import { useI18n, type TranslationKey } from '../i18n';
+import { mapGravity } from '../missions/lab-mappers';
+import { startMissionForLab } from '../missions/loader';
 import { toTierProbe, type Capabilities } from '../platform/capabilities';
 import { createRenderer } from '../render/renderer';
 import { SimulationClient } from '../sim/client';
@@ -32,6 +34,12 @@ import {
   type GravityDiagnostics,
 } from '../sim/gravity/core';
 import { geostationaryRadius, hohmannTransfer, type KeplerElements } from '../sim/gravity/kepler';
+import {
+  missionSessionActiveFor,
+  publishMissionSnapshot,
+  registerMissionAdapter,
+  missionInputLocked,
+} from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import {
@@ -71,6 +79,7 @@ import {
   type PrimaryRelative,
 } from './gravity/helpers';
 import { GalaxyCanvas, GravityOverlay, type PredictionOverlay } from './gravity/Overlay';
+import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import type { RendererHandle } from '../render/types';
 import type { GravityEnvIR, SceneDocument, Vec3 } from '../sim/ir';
@@ -761,6 +770,9 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
       const diag = reply.gravity ?? null;
       if (diag) {
         bodiesRef.current = diag.bodies;
+        if (missionSessionActiveFor('gravity')) {
+          publishMissionSnapshot('gravity', mapGravity(doc, diag), doc);
+        }
         const handle = handleRef.current;
         const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
         const force = reply.stepIndex === 0 || lastUiRef.current === 0;
@@ -1308,7 +1320,11 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
     } catch {
       setWorkerError(tRef.current('grav.error.nonFinite'));
     }
-    if (!screenshot.active) {
+    const missionStart = !screenshot.active ? startMissionForLab('gravity') : null;
+    if (missionStart) {
+      loadDocumentRef.current(missionStart.doc, { keepSelection: null, updateBase: true });
+      setReady(true);
+    } else if (!screenshot.active) {
       const sceneFile = presetFileForScene(screenshot.scene);
       if (sceneFile) {
         void loadPresetFileRef.current(sceneFile, { screenshotScene: screenshot.scene });
@@ -1368,6 +1384,23 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
   loadDocumentRef.current = loadDocument;
   const loadPresetFileRef = useRef(loadPresetFile);
   loadPresetFileRef.current = loadPresetFile;
+
+  useEffect(() => {
+    return registerMissionAdapter('gravity', {
+      loadDoc: (doc) => loadDocumentRef.current(doc, { keepSelection: null, updateBase: true }),
+      applyCommand: (command) => {
+        if (clientRef.current) clientRef.current.command(command);
+        else engineRef.current?.applyCommand(command);
+      },
+      docNow: () => docRef.current,
+      pause: () => {
+        pausedRef.current = true;
+        setPaused(true);
+        clientRef.current?.setPaused(true);
+        engineRef.current?.setPaused(true);
+      },
+    });
+  }, []);
 
   useEffect(() => {
     if (ready && !screenshot.active) stageRef.current?.setAttribute('data-render-ready', 'true');
@@ -1449,6 +1482,7 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
   }, []);
 
   const togglePlay = useCallback(() => {
+    if (missionInputLocked()) return;
     const next = !pausedRef.current;
     setPausedState(next);
     if (!next && guidedOnRef.current && guidedStepRef.current === 2) {
@@ -1457,6 +1491,7 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
   }, [setPausedState]);
 
   const stepOnce = useCallback(() => {
+    if (missionInputLocked()) return;
     setPausedState(true);
     if (clientRef.current) clientRef.current.stepOnce();
     if (engineRef.current) {
@@ -3637,6 +3672,8 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
       <span className="sr-only" data-testid="grav-time">
         {physicalTime.toFixed(6)}
       </span>
+      <MissionOverlay lab="gravity" />
+
       <span className="sr-only" data-testid="grav-ready">
         {ready ? 'true' : 'false'}
       </span>

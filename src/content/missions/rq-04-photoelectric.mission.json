@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "id": "rq-04-photoelectric",
+  "version": 1,
+  "lab": "rq",
+  "title": {
+    "en": "Photoelectric threshold",
+    "fa": "آستانهٔ فوتوالکتریک"
+  },
+  "hook": {
+    "en": "Zinc is flooded with bright 400 nm violet light and no electrons come out. Find light that does eject them — then test whether brightness can replace frequency.",
+    "fa": "روی با نور بنفش ۴۰۰ نانومتری پرنور روشن شده و هیچ الکترونی بیرون نمی‌آید. نوری پیدا کن که الکترون بیرون بدهد — سپس بسنج آیا شدت می‌تواند جای فرکانس را بگیرد."
+  },
+  "law": {
+    "en": "Photoelectrons obey K_max = hf − φ; below threshold f < φ/h no intensity ejects any electron. Above threshold intensity raises count rate only, not K_max. Real world: solar cells and light meters.",
+    "fa": "فوتوالکترون‌ها از K_max = hf − φ پیروی می‌کنند؛ زیر آستانه f < φ/h هیچ شدتی الکترونی بیرون نمی‌دهد. بالای آستانه شدت فقط نرخ شمارش را بالا می‌برد نه K_max را. نمونهٔ واقعی: سلول خورشیدی و نورسنج."
+  },
+  "modelCardRef": "rq:13-photoelectric.physia.json",
+  "difficulty": 2,
+  "estimatedMinutes": 4,
+  "curriculumTags": ["university:quantum", "school:waves", "curious:light"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "threshold",
+      "goalText": {
+        "en": "Find a wavelength that ejects electrons from zinc with K_max above 0.5 eV",
+        "fa": "طول موجی پیدا کن که از روی الکترون با K_max بالای ۰٫۵ الکترون‌ولت بیرون بدهد"
+      },
+      "check": "photo.emitting > 0.5 and photo.k_max_ev > 0.5",
+      "hints": [
+        {
+          "en": "Use the wavelength slider in the photoelectric panel.",
+          "fa": "از لغزندهٔ طول موج در پنل فوتوالکتریک استفاده کن."
+        },
+        {
+          "en": "Zinc work function is 4.3 eV, so hf must exceed 4.3 eV, meaning λ < 288 nm.",
+          "fa": "تابع کار روی ۴٫۳ الکترون‌ولت است، پس hf باید از ۴٫۳ بیشتر شود یعنی λ < ۲۸۸ نانومتر."
+        },
+        {
+          "en": "Set wavelength to 250 nm to get hf = 4.96 eV and K_max = 0.66 eV.",
+          "fa": "طول موج را ۲۵۰ نانومتر بگذار تا hf = ۴٫۹۶ و K_max = ۰٫۶۶ الکترون‌ولت شود."
+        }
+      ],
+      "onComplete": {
+        "en": "At 250 nm each photon carries 4.96 eV, leaving 0.66 eV of kinetic energy after escaping zinc.",
+        "fa": "در ۲۵۰ نانومتر هر فوتون ۴٫۹۶ الکترون‌ولت دارد و پس از گریز از روی ۰٫۶۶ الکترون‌ولت انرژی جنبشی می‌ماند."
+      },
+      "solution": {
+        "en": "Set photoLambdaNm to 250 nm; emitting true and K_max ≈ 0.66 eV.",
+        "fa": "photoLambdaNm را ۲۵۰ نانومتر بگذار؛ emitting درست و K_max ≈ ۰٫۶۶ الکترون‌ولت."
+      },
+      "watch": {
+        "quantity": "photo.k_max_ev",
+        "target": 0.5,
+        "op": ">=",
+        "unit": "eV"
+      }
+    },
+    {
+      "id": "intensity",
+      "goalText": {
+        "en": "Set wavelength to 400 nm and intensity to full; confirm no electrons are emitted at any brightness",
+        "fa": "طول موج را ۴۰۰ نانومتر و شدت را بیشینه کن؛ تأیید کن در هیچ روشنایی الکترونی گسیل نمی‌شود"
+      },
+      "check": "photo.emitting < 0.5 and photo.lambda_nm in [395nm,405nm] and photo.intensity > 0.95",
+      "hints": [
+        {
+          "en": "Set wavelength back near 400 nm.",
+          "fa": "طول موج را نزدیک ۴۰۰ نانومتر برگردان."
+        },
+        {
+          "en": "Drag the intensity slider to 1.0 (full).",
+          "fa": "لغزندهٔ شدت را تا ۱٫۰ (بیشینه) بکش."
+        },
+        {
+          "en": "Check the emitting row still says no emission and K_max is none.",
+          "fa": "سطر گسیل را ببین که هنوز «بدون گسیل» و K_max خالی است."
+        }
+      ],
+      "onComplete": {
+        "en": "Intensity multiplies photon count, not photon energy; 400 nm photons carry only 3.10 eV < 4.3 eV.",
+        "fa": "شدت تعداد فوتون را زیاد می‌کند نه انرژی فوتون؛ فوتون‌های ۴۰۰ نانومتری فقط ۳٫۱۰ الکترون‌ولت کمتر از ۴٫۳ دارند."
+      },
+      "solution": {
+        "en": "Set photoLambdaNm 400 and photoIntensity 1; emission remains false.",
+        "fa": "photoLambdaNm را ۴۰۰ و photoIntensity را ۱ بگذار؛ گسیل نادرست می‌ماند."
+      },
+      "watch": {
+        "quantity": "photo.intensity",
+        "target": 0.95,
+        "op": ">=",
+        "unit": "1"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-photo",
+      "atStep": "threshold",
+      "question": {
+        "en": "Zinc (work function 4.3 eV) is lit by very bright 400 nm violet light (3.10 eV per photon). What happens?",
+        "fa": "روی (تابع کار ۴٫۳ الکترون‌ولت) با نور بنفش ۴۰۰ نانومتری بسیار پرنور (۳٫۱۰ الکترون‌ولت هر فوتون) روشن است. چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "none",
+          "text": {
+            "en": "No electrons are emitted, however bright",
+            "fa": "هیچ الکترونی گسیل نمی‌شود هرچقدر هم پرنور باشد"
+          },
+          "correct": true
+        },
+        {
+          "id": "many",
+          "text": {
+            "en": "Lots of electrons come out slowly",
+            "fa": "الکترون‌های زیادی آهسته بیرون می‌آیند"
+          },
+          "feedback": {
+            "en": "Each photon interaction is one-to-one; many sub-threshold photons cannot add their energies in one electron.",
+            "fa": "هر برهم‌کنش فوتون فردی است؛ فوتون‌های زیاد زیر آستانه انرژی‌شان را در یک الکترون جمع نمی‌کنند."
+          }
+        },
+        {
+          "id": "fast",
+          "text": {
+            "en": "A few very fast electrons come out",
+            "fa": "چند الکترون بسیار سریع بیرون می‌آیند"
+          },
+          "feedback": {
+            "en": "Faster electrons need higher frequency photons (larger hf), not more brightness.",
+            "fa": "الکترون تندتر نیازمند فوتون با فرکانس بالاتر (hf بزرگ‌تر) است نه روشنایی بیشتر."
+          }
+        },
+        {
+          "id": "voltage",
+          "text": {
+            "en": "The metal charges and glows",
+            "fa": "فلز باردار می‌شود و می‌درخشد"
+          },
+          "feedback": {
+            "en": "No charge leaves the metal when no photoelectrons are emitted; glow is reflection only.",
+            "fa": "وقتی الکترونی گسیل نمی‌شود باری از فلز خارج نمی‌شود؛ درخشش فقط بازتاب است."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "hf = hc/λ = 3.10 eV < φ = 4.3 eV, so K_max < 0 and no emission occurs regardless of intensity.",
+        "fa": "hf = hc/λ = ۳٫۱۰ الکترون‌ولت < φ = ۴٫۳ است، پس K_max < ۰ و به هر شدت گسیلی رخ نمی‌دهد."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: use wavelength and intensity sliders with arrow keys; readouts show hf, K_max and emission.",
+    "fa": "صفحه‌کلید: لغزنده‌های طول موج و شدت را با کلیدهای جهت تنظیم کن؛ خوانش‌ها hf، K_max و گسیل را نشان می‌دهند."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Go below threshold wavelength",
+        "commands": [
+          {
+            "type": "rqSetting",
+            "key": "photoLambdaNm",
+            "value": 250
+          }
+        ],
+        "advanceSteps": 2
+      },
+      {
+        "label": "Back to 400 nm full intensity",
+        "commands": [
+          {
+            "type": "rqSetting",
+            "key": "photoLambdaNm",
+            "value": 400
+          },
+          {
+            "type": "rqSetting",
+            "key": "photoIntensity",
+            "value": 1
+          }
+        ],
+        "advanceSteps": 2
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "rq-photoelectric",
+    "name": "Photoelectric threshold",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "lab": "rq",
+    "environment": {
+      "gravity": [0, 0, 0],
+      "airDensity": 0,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 373,
+      "timeScaleDefault": 1
+    },
+    "entities": [],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [0, 0, 0],
+      "distance": 10,
+      "azimuth": 0,
+      "polar": 1.2
+    },
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "description": "Photoelectron K_max = hf − φ; below the threshold wavelength no intensity ejects electrons. Zn at 250 nm gives K_max = 0.66 eV and stopping potential 0.66 V.",
+      "tags": ["rq", "experiment", "photoelectric"],
+      "preset": {
+        "id": "photoelectric",
+        "source": "Einstein photoelectric relation K_max = hf − φ, stopping potential V_s = K_max/e; typical work functions Cs 2.1, Na 2.3, Zn 4.3 eV. Computed; plate/lamp schematic.",
+        "epoch": "lab bench, non-relativistic",
+        "lengthScale": "schematic apparatus",
+        "timeScale": "static readout; electron count rate proportional to intensity above threshold",
+        "massScale": "electron charge used for V_s",
+        "notesEn": "Zn (φ = 4.3 eV): at λ = 250 nm, hf = 4.96 eV so K_max = 0.66 eV and V_s = 0.66 V. At λ = 400 nm, hf = 3.10 eV < φ: no emission at any intensity. Intensity raises the count rate only above threshold; it never raises K_max.",
+        "notesFa": "روی (φ = ۴٫۳ الکترون‌ولت): در λ = ۲۵۰ نانومتر، hf = ۴٫۹۶ پس K_max = ۰٫۶۶ و V_s = ۰٫۶۶ ولت است. در λ = ۴۰۰ نانومتر، hf = ۳٫۱۰ < φ: در هیچ شدتی گسیل رخ نمی‌دهد. شدت فقط بالای آستانه نرخ شمارش را بالا می‌برد و هرگز K_max را افزایش نمی‌دهد."
+      }
+    },
+    "quantum": {
+      "mode": "quantum",
+      "topic": "photoelectric",
+      "photoelectric": {
+        "metal": "Zn",
+        "lambdaNm": 400,
+        "intensity": 0.5,
+        "seed": 373
+      }
+    },
+    "rqContent": {
+      "goal": {
+        "en": "Find the longest wavelength that still ejects electrons from zinc, then prove intensity alone cannot help below threshold.",
+        "fa": "بلندترین طول موجی را که هنوز از روی الکترون می‌کند پیدا کن، سپس نشان بده شدت به‌تنهایی زیر آستانه کاری نمی‌کند."
+      },
+      "setup": {
+        "en": "Choose a metal (Cs, Na, Zn), a light wavelength λ and an intensity. The panel computes photon energy hf, K_max, stopping potential, threshold wavelength and whether electrons are emitted.",
+        "fa": "فلزی (Cs، Na، Zn)، طول موج نور λ و شدت را انتخاب کن. پنل انرژی فوتون hf، K_max، پتانسیل توقف، طول موج آستانه و اینکه الکترون گسیل می‌شود یا نه را محاسبه می‌کند."
+      },
+      "expected": {
+        "en": "Zn, λ = 250 nm: hf = 4.96 eV, K_max = 0.66 eV, V_s = 0.66 V, electrons flow. Zn, λ = 400 nm: hf = 3.10 eV < 4.3 eV, no emission even at intensity 1. Zn threshold λ₀ = hc/φ = 288 nm.",
+        "fa": "روی با λ = ۲۵۰ نانومتر: hf = ۴٫۹۶، K_max = ۰٫۶۶ و V_s = ۰٫۶۶ ولت، الکترون جاری است. روی با λ = ۴۰۰ نانومتر: hf = ۳٫۱۰ < ۴٫۳، حتی با شدت ۱ گسیلی نیست. آستانهٔ روی λ₀ = hc/φ = ۲۸۸ نانومتر است."
+      },
+      "law": {
+        "en": "K_max = hf − φ = hc/λ − φ; V_s = K_max/e; threshold λ₀ = hc/φ. Intensity scales count rate above threshold only.",
+        "fa": "K_max = hf − φ = hc/λ − φ؛ V_s = K_max/e؛ آستانه λ₀ = hc/φ. شدت فقط بالای آستانه نرخ شمارش را مقیاس می‌کند."
+      },
+      "limits": {
+        "en": "Idealized photoemission model; real work functions vary by surface (values are typical presets) and saturation current is not modeled. No quantum-efficiency spectrum or material band structure.",
+        "fa": "مدل آرمانی فوتوامسیون؛ تابع کار واقعی با سطح تغییر می‌کند (مقادیر پیش‌تنظیم نمونه‌اند) و جریان اشباع مدل نشده. طیف بازده کوانتومی یا ساختار نواری ماده محاسبه نمی‌شود."
+      },
+      "hints": [
+        {
+          "en": "Photon energy is hc/λ with hc ≈ 1239.84 eV·nm.",
+          "fa": "انرژی فوتون hc/λ است با hc ≈ ۱۲۳۹٫۸۴ الکترون‌ولت‌نانومتر."
+        },
+        {
+          "en": "Emission needs hf > φ. For zinc φ = 4.3 eV → λ < 288 nm.",
+          "fa": "گسیل به hf > φ نیاز دارد. برای روی با φ = ۴٫۳ الکترون‌ولت ← λ < ۲۸۸ نانومتر."
+        },
+        {
+          "en": "Set λ = 400 nm, drag intensity to 1.0 and check that the electron counter stays at zero and K_max is blank/none.",
+          "fa": "λ = ۴۰۰ نانومتر بگذار، شدت را تا ۱٫۰ بکش و ببین شمارندهٔ الکترون صفر می‌ماند و K_max خالی/هیچ است."
+        }
+      ],
+      "solution": {
+        "en": "Zn at 250 nm: hf = 1239.84/250 = 4.959 eV; K_max = 4.959 − 4.3 = 0.659 eV; V_s = 0.659 V. λ₀ = 1239.84/4.3 = 288.3 nm; 400 nm is below threshold.",
+        "fa": "روی در ۲۵۰ نانومتر: hf = ۱۲۳۹٫۸۴/۲۵۰ = ۴٫۹۵۹؛ K_max = ۴٫۹۵۹ − ۴٫۳ = ۰٫۶۵۹ الکترون‌ولت؛ V_s = ۰٫۶۵۹ ولت. λ₀ = ۱۲۳۹٫۸۴/۴٫۳ = ۲۸۸٫۳ نانومتر؛ ۴۰۰ نانومتر زیر آستانه است."
+      },
+      "modelCard": {
+        "shows": {
+          "en": "Computed photon energy, K_max, stopping potential, threshold wavelength and a schematic lamp/plate electron flow with a count meter.",
+          "fa": "محاسبهٔ انرژی فوتون، K_max، پتانسیل توقف، طول موج آستانه و جریان شماتیک لامپ/صفحه با شمارنده."
+        },
+        "doesNotShow": {
+          "en": "Brighter light does not make faster electrons; below threshold no electrons are ejected regardless of intensity. No saturation or material-specific band structure.",
+          "fa": "نور پرنورتر الکترون‌ها را سریع‌تر نمی‌کند؛ زیر آستانه به هر شدت الکترونی گسیل نمی‌شود. اشباع یا ساختار نواری ویژهٔ ماده نمایش داده نمی‌شود."
+        },
+        "formula": "K_max = hc/λ − φ, V_s = K_max/e",
+        "scale": {
+          "en": "Wavelength in nm; photon energies in eV; work functions are typical-surface presets.",
+          "fa": "طول موج بر حسب نانومتر و انرژی فوتون بر حسب الکترون‌ولت؛ توابع کار پیش‌تنظیم سطح نمونه‌اند."
+        },
+        "tryThis": {
+          "en": "Predict before running: at 300 nm on Cs (φ = 2.1 eV) electrons flow; on Zn they do not. Test both.",
+          "fa": "پیش از اجرا پیش‌بینی کن: در ۳۰۰ نانومتر روی Cs (φ = ۲٫۱) الکترون جاری است ولی روی Zn نه. هر دو را آزمون کن."
+        }
+      },
+      "validationRef": "docs/deep/12-formulas-units-reference.md §10, V40; docs/deep/06-relativity-quantum-missions.md §13"
+    }
+  }
+}

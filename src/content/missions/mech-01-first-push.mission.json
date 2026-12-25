@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "mech-01-first-push",
+  "version": 1,
+  "lab": "mechanics",
+  "title": {
+    "en": "First push — friction",
+    "fa": "اولین هُل — اصطکاک"
+  },
+  "hook": {
+    "en": "A heavy box sits still on a rough floor. One push sets it sliding — why does it stop by itself?",
+    "fa": "یک جعبهٔ سنگین روی زمین زبر ساکن است. یک هُل آن را به لغزش می‌اندازد — چرا خودش می‌ایستد؟"
+  },
+  "law": {
+    "en": "Friction opposes sliding: kinetic friction removes kinetic energy as heat, so the box slows until it stops. Real world: a sliding book stops on a desk and warms the contact slightly.",
+    "fa": "اصطکاک با لغزش مخالفت می‌کند: اصطکاک جنبشی انرژی جنبشی را به گرما می‌برد، پس جعبه کند و متوقف می‌شود. نمونهٔ واقعی: کتابی که روی میز سُر می‌خورد و سطح تماس کمی گرم می‌شود."
+  },
+  "modelCardRef": "mechanics:friction-stop",
+  "difficulty": 1,
+  "estimatedMinutes": 3,
+  "curriculumTags": ["school:motion", "school:forces", "university:mechanics"],
+  "prerequisites": [],
+  "steps": [
+    {
+      "id": "push",
+      "goalText": {
+        "en": "Give the box a push so it slides faster than 1.5 m/s for a moment",
+        "fa": "جعبه را طوری هُل بده که لحظه‌ای سریع‌تر از ۱٫۵ متر بر ثانیه بلغزد"
+      },
+      "check": "holds(mech.body.box.speed_mps > 1.5m/s, 0.2s)",
+      "hints": [
+        {
+          "en": "Select the box in the lab; the readouts show its speed.",
+          "fa": "جعبه را در آزمایشگاه انتخاب کن؛ خوانش‌ها سرعتش را نشان می‌دهند."
+        },
+        {
+          "en": "Open the impulse dialog for the box (Enter on the canvas with the box selected) and apply an impulse.",
+          "fa": "پنجرهٔ ضربه را برای جعبه باز کن (با جعبهٔ انتخاب‌شده Enter روی بوم) و یک ضربه وارد کن."
+        },
+        {
+          "en": "Apply about 8 N·s to the right (+x) so a 2 kg box reaches about 4 m/s.",
+          "fa": "حدود ۸ نیوتون‌ثانیه به راست (+x) وارد کن تا جعبهٔ ۲ کیلوگرمی به حدود ۴ متر بر ثانیه برسد."
+        }
+      ],
+      "onComplete": {
+        "en": "The impulse changes momentum: p = mΔv, so 8 N·s gives a 2 kg box about 4 m/s.",
+        "fa": "ضربه تکانه را تغییر می‌دهد: p = mΔv، پس ۸ نیوتون‌ثانیه به جعبهٔ ۲ کیلوگرمی حدود ۴ متر بر ثانیه می‌دهد."
+      },
+      "solution": {
+        "en": "Apply an impulse of 8 N·s along +x to box, then let it slide for a moment.",
+        "fa": "به جعبه ضربه‌ای ۸ نیوتون‌ثانیه در راستای +x وارد کن، سپس بگذار لحظه‌ای بلغزد."
+      },
+      "watch": {
+        "quantity": "mech.body.box.speed_mps",
+        "target": 1.5,
+        "op": ">=",
+        "unit": "m/s"
+      }
+    },
+    {
+      "id": "slide",
+      "goalText": {
+        "en": "Let friction stop the box after it has travelled at least 1.0 m",
+        "fa": "بگذار اصطکاک جعبه را پس از دست‌کم ۱٫۰ متر جابه‌جایی متوقف کند"
+      },
+      "check": "holds(mech.body.box.speed_mps < 0.4m/s, 0.2s) and mech.body.box.x_m > 1m",
+      "hints": [
+        {
+          "en": "Press Play and watch the speed readout drop.",
+          "fa": "پخش را بزن و افت خوانش سرعت را ببین."
+        },
+        {
+          "en": "Kinetic friction gives a deceleration μ·g; the box should stop after about a second.",
+          "fa": "اصطکاک جنبشی شتاب منفی μ·g می‌دهد؛ جعبه باید حدود یک ثانیه بعد بایستد."
+        },
+        {
+          "en": "Keep the simulation running until the box speed falls below 0.4 m/s and x is past 1 m.",
+          "fa": "شبیه‌سازی را تا وقتی سرعت جعبه زیر ۰٫۴ متر بر ثانیه و x از ۱ متر گذشته ادامه بده."
+        }
+      ],
+      "onComplete": {
+        "en": "The box stopped because friction converted its kinetic energy into heat (≈½mv²).",
+        "fa": "جعبه ایستاد چون اصطکاک انرژی جنبشی‌اش را به گرما تبدیل کرد (≈½mv²)."
+      },
+      "solution": {
+        "en": "Run the simulation until friction stops the box beyond x = 1 m.",
+        "fa": "شبیه‌سازی را اجرا کن تا اصطکاک جعبه را پس از ۱ متر متوقف کند."
+      },
+      "watch": {
+        "quantity": "mech.body.box.x_m",
+        "target": 1,
+        "op": ">=",
+        "unit": "m"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-friction",
+      "atStep": "push",
+      "question": {
+        "en": "A box is pushed once and then released on a rough floor. What happens to its speed?",
+        "fa": "جعبه‌ای یک بار هُل داده و رها می‌شود. سرعتش چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "slow",
+          "text": {
+            "en": "It gradually decreases to zero",
+            "fa": "کم‌کم تا صفر کاهش می‌یابد"
+          },
+          "correct": true
+        },
+        {
+          "id": "constant",
+          "text": {
+            "en": "It stays constant forever",
+            "fa": "برای همیشه ثابت می‌ماند"
+          },
+          "feedback": {
+            "en": "No applied push remains, but rough contact exerts kinetic friction opposite to motion, so speed cannot stay constant.",
+            "fa": "هیچ هُل فعالی نمانده، اما تماس زبر اصطکاک جنبشی مخالف حرکت وارد می‌کند، پس سرعت ثابت نمی‌ماند."
+          }
+        },
+        {
+          "id": "increase",
+          "text": {
+            "en": "It speeds up after release",
+            "fa": "پس از رها شدن تندتر می‌شود"
+          },
+          "feedback": {
+            "en": "Friction always opposes sliding here; nothing pushes the box forward after release.",
+            "fa": "اصطکاک در اینجا همیشه با لغزش مخالف است؛ پس از رها شدن چیزی جعبه را جلو نمی‌راند."
+          }
+        },
+        {
+          "id": "instantly",
+          "text": {
+            "en": "It stops instantly with no motion",
+            "fa": "درجا و بدون حرکت می‌ایستد"
+          },
+          "feedback": {
+            "en": "The impulse gives it real momentum first; friction then removes that momentum over time.",
+            "fa": "ضربه ابتدا تکانهٔ واقعی می‌دهد؛ اصطکاک آن تکانه را به‌تدریج برمی‌دارد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Friction converts kinetic energy to heat at a rate set by μ and normal force; the box slides and then stops.",
+        "fa": "اصطکاک انرژی جنبشی را با آهنگ وابسته به μ و نیروی عمودی به گرما تبدیل می‌کند؛ جعبه می‌لغزد و سپس می‌ایستد."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Tab to the box, open the impulse dialog with Enter, type the impulse, then press Space to play and pause.",
+    "fa": "صفحه‌کلید: با Tab به جعبه برو، پنجرهٔ ضربه را با Enter باز کن، ضربه را بنویس، سپس با Space پخش و توقف کن."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Push the box",
+        "commands": [
+          {
+            "type": "impulse",
+            "entityId": "box",
+            "impulse": [8, 0, 0]
+          }
+        ],
+        "advanceSteps": 40
+      },
+      {
+        "label": "Slide to rest",
+        "advanceSteps": 130
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "scene-1101-0",
+    "name": "First push on a rough floor",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 1101,
+      "timeScaleDefault": 1
+    },
+    "entities": [
+      {
+        "id": "floor",
+        "kind": "rigid-body",
+        "name": "Floor",
+        "position": [0, -0.25, 0],
+        "velocity": [0, 0, 0],
+        "params": {},
+        "appearance": {
+          "shape": "box",
+          "size": [24, 0.5, 18],
+          "color": "#64748B",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "material": {
+          "density": 700,
+          "friction": 0.5,
+          "restitution": 0.05
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "box",
+        "kind": "rigid-body",
+        "name": "Push box",
+        "position": [0, 0.41, 0],
+        "velocity": [0, 0, 0],
+        "params": {
+          "mass": 2
+        },
+        "appearance": {
+          "shape": "box",
+          "size": [0.8, 0.8, 0.8],
+          "color": "#F97316",
+          "materialId": "wood"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "material": {
+          "density": 700,
+          "friction": 0.5,
+          "restitution": 0.05
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      }
+    ],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [1.5, 1.6, 0],
+      "distance": 16,
+      "azimuth": 0.55,
+      "polar": 1.12
+    },
+    "lab": "mechanics",
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "tags": []
+    }
+  }
+}

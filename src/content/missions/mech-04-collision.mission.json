@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "id": "mech-04-collision",
+  "version": 1,
+  "lab": "mechanics",
+  "title": {
+    "en": "Collision momentum",
+    "fa": "تکانه در برخورد"
+  },
+  "hook": {
+    "en": "Ball A rolls toward a stationary identical ball B. When they collide, who moves afterwards?",
+    "fa": "توپ A به سوی توپ ساکن و هم‌اندازهٔ B می‌غلتد. پس از برخورد کدام حرکت می‌کند؟"
+  },
+  "law": {
+    "en": "In an elastic collision of equal masses the moving ball stops and the target leaves with nearly the same speed: momentum and kinetic energy are conserved. Real world: Newton’s cradle.",
+    "fa": "در برخورد کشسان با جرم‌های برابر، توپ متحرک می‌ایستد و توپ هدف با تقریباً همان سرعت راه می‌افتد: تکانه و انرژی جنبشی پایسته‌اند. نمونهٔ واقعی: گهوارهٔ نیوتن."
+  },
+  "modelCardRef": "mechanics:elastic-collision",
+  "difficulty": 2,
+  "estimatedMinutes": 5,
+  "curriculumTags": ["university:mechanics", "school:forces"],
+  "prerequisites": ["mech-01-first-push"],
+  "steps": [
+    {
+      "id": "collide",
+      "goalText": {
+        "en": "Run the collision until ball B moves faster than 0.8 m/s",
+        "fa": "برخورد را اجرا کن تا توپ B سریع‌تر از ۰٫۸ متر بر ثانیه حرکت کند"
+      },
+      "check": "holds(mech.body.ball_b.speed_mps > 0.8m/s, 0.2s)",
+      "hints": [
+        {
+          "en": "Press Space to start the simulation.",
+          "fa": "برای شروع شبیه‌سازی Space را بزن."
+        },
+        {
+          "en": "Ball A needs about one second to cross 2 m and hit B.",
+          "fa": "توپ A حدود یک ثانیه لازم دارد تا ۲ متر را طی کند و به B بخورد."
+        },
+        {
+          "en": "Let the simulation run past the impact until B is clearly moving.",
+          "fa": "بگذار شبیه‌سازی از لحظهٔ برخورد بگذرد تا B آشکارا حرکت کند."
+        }
+      ],
+      "onComplete": {
+        "en": "Momentum transferred: B picked up the motion that A brought in.",
+        "fa": "تکانه منتقل شد: B حرکتی را که A آورده بود گرفت."
+      },
+      "solution": {
+        "en": "Play until the balls collide and B leaves with speed above 0.8 m/s.",
+        "fa": "بازی کن تا توپ‌ها برخورد کنند و B با سرعت بالای ۰٫۸ متر بر ثانیه جدا شود."
+      },
+      "watch": {
+        "quantity": "mech.body.ball_b.speed_mps",
+        "target": 0.8,
+        "op": ">=",
+        "unit": "m/s"
+      }
+    },
+    {
+      "id": "transfer",
+      "goalText": {
+        "en": "Confirm the transfer: ball A is slower than 0.5 m/s while B keeps more than 0.8 m/s",
+        "fa": "انتقال را تأیید کن: توپ A کندتر از ۰٫۵ متر بر ثانیه است و B بیش از ۰٫۸ متر بر ثانیه دارد"
+      },
+      "check": "mech.body.ball_a.speed_mps < 0.5m/s and mech.body.ball_b.speed_mps > 0.8m/s",
+      "hints": [
+        {
+          "en": "Pause shortly after the first impact.",
+          "fa": "کمی پس از نخستین برخورد توقف کن."
+        },
+        {
+          "en": "For equal masses and nearly elastic contact, A nearly stops and B takes its velocity.",
+          "fa": "برای جرم‌های برابر و برخورد نزدیک به کشسان، A تقریباً می‌ایستد و B سرعتش را می‌گیرد."
+        },
+        {
+          "en": "Watch both speed readouts: A should drop below 0.5 m/s while B stays above 0.8 m/s.",
+          "fa": "هر دو خوانش سرعت را ببین: A باید زیر ۰٫۵ و B بالای ۰٫۸ متر بر ثانیه بماند."
+        }
+      ],
+      "onComplete": {
+        "en": "Energy and momentum shared almost completely from A to B, as expected for equal elastic masses.",
+        "fa": "انرژی و تکانه تقریباً کامل از A به B منتقل شد، همان‌طور که برای جرم‌های کشسان برابر انتظار می‌رود."
+      },
+      "solution": {
+        "en": "Pause after the collision when A is slow and B is fast.",
+        "fa": "پس از برخورد وقتی A کند و B تند است توقف کن."
+      },
+      "watch": {
+        "quantity": "mech.body.ball_b.speed_mps",
+        "target": 0.8,
+        "op": ">=",
+        "unit": "m/s"
+      }
+    }
+  ],
+  "predict": [
+    {
+      "id": "p-collision",
+      "atStep": "collide",
+      "question": {
+        "en": "Two equal-mass balls collide elastically, A moving and B at rest. What happens?",
+        "fa": "دو توپ هم‌جرم به‌طور کشسان برخورد می‌کنند؛ A متحرک و B ساکن است. چه می‌شود؟"
+      },
+      "options": [
+        {
+          "id": "swap",
+          "text": {
+            "en": "A nearly stops and B moves with about A’s speed",
+            "fa": "A تقریباً می‌ایستد و B با حدود سرعت A حرکت می‌کند"
+          },
+          "correct": true
+        },
+        {
+          "id": "stick",
+          "text": {
+            "en": "They move together at half speed",
+            "fa": "با هم با نصف سرعت حرکت می‌کنند"
+          },
+          "feedback": {
+            "en": "Moving together at half speed is the perfectly inelastic case; this contact is nearly elastic.",
+            "fa": "حرکت با هم و نصف سرعت حالت کاملاً غیرکشسان است؛ این تماس نزدیک به کشسان است."
+          }
+        },
+        {
+          "id": "bounce",
+          "text": {
+            "en": "A bounces straight back at full speed",
+            "fa": "A با تمام سرعت مستقیم برمی‌گردد"
+          },
+          "feedback": {
+            "en": "Equal masses in elastic 1D collision exchange velocities; A does not reverse at full speed.",
+            "fa": "جرم‌های برابر در برخورد کشسان یک‌بعدی سرعت‌ها را جابه‌جا می‌کنند؛ A با تمام سرعت برنمی‌گردد."
+          }
+        },
+        {
+          "id": "stay",
+          "text": {
+            "en": "B stays at rest and A keeps moving",
+            "fa": "B ساکن می‌ماند و A حرکت می‌کند"
+          },
+          "feedback": {
+            "en": "A cannot pass through B without transferring momentum; B must gain speed.",
+            "fa": "A نمی‌تواند بدون انتقال تکانه از B بگذرد؛ B باید سرعت بگیرد."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Equal-mass elastic 1D collision swaps velocities, so A stops and B leaves nearly as fast.",
+        "fa": "برخورد کشسان یک‌بعدی با جرم‌های برابر سرعت‌ها را جابه‌جا می‌کند، پس A می‌ایستد و B تقریباً با همان سرعت می‌رود."
+      }
+    }
+  ],
+  "elegance": {
+    "maxHints": 1
+  },
+  "accessibility": {
+    "en": "Keyboard: Space plays and pauses; speed readouts are in the inspector.",
+    "fa": "صفحه‌کلید: Space پخش و توقف می‌کند؛ خوانش سرعت در بازرس است."
+  },
+  "reference": {
+    "stages": [
+      {
+        "label": "Run collision",
+        "advanceSteps": 130
+      },
+      {
+        "label": "Read speeds",
+        "advanceSteps": 15
+      }
+    ]
+  },
+  "setup": {
+    "schemaVersion": 2,
+    "id": "scene-1104-0",
+    "name": "Two-ball collision",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "modifiedAt": "2026-01-01T00:00:00.000Z",
+    "environment": {
+      "gravity": [0, -9.81, 0],
+      "airDensity": 1.225,
+      "dtHz": 120,
+      "integrator": "semi-implicit-euler",
+      "seed": 1104,
+      "timeScaleDefault": 1
+    },
+    "entities": [
+      {
+        "id": "floor",
+        "kind": "rigid-body",
+        "name": "Floor",
+        "position": [0, -0.25, 0],
+        "velocity": [0, 0, 0],
+        "params": {},
+        "appearance": {
+          "shape": "box",
+          "size": [24, 0.5, 18],
+          "color": "#64748B",
+          "materialId": "matte"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "fixed",
+        "material": {
+          "density": 700,
+          "friction": 0.05,
+          "restitution": 0.05
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "ball_a",
+        "kind": "rigid-body",
+        "name": "Ball A",
+        "position": [-1.5, 0.36, 0],
+        "velocity": [2.2, 0, 0],
+        "params": {
+          "mass": 1
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [0.7, 0.7, 0.7],
+          "color": "#F97316",
+          "materialId": "glossy"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "material": {
+          "density": 700,
+          "friction": 0.05,
+          "restitution": 0.95
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      },
+      {
+        "id": "ball_b",
+        "kind": "rigid-body",
+        "name": "Ball B",
+        "position": [0.5, 0.36, 0],
+        "velocity": [0, 0, 0],
+        "params": {
+          "mass": 1
+        },
+        "appearance": {
+          "shape": "sphere",
+          "size": [0.7, 0.7, 0.7],
+          "color": "#2563EB",
+          "materialId": "glossy"
+        },
+        "orientation": [0, 0, 0, 1],
+        "angularVelocity": [0, 0, 0],
+        "bodyType": "dynamic",
+        "material": {
+          "density": 700,
+          "friction": 0.05,
+          "restitution": 0.95
+        },
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "ccd": "auto"
+      }
+    ],
+    "constraints": [],
+    "probes": [],
+    "camera": {
+      "target": [1.5, 1.6, 0],
+      "distance": 16,
+      "azimuth": 0.55,
+      "polar": 1.12
+    },
+    "lab": "mechanics",
+    "groups": [],
+    "logic": [],
+    "wires": [],
+    "meta": {
+      "tags": []
+    }
+  }
+}
