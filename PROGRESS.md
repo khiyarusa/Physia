@@ -1268,3 +1268,165 @@ pairs are byte-identical because the 2D canvas renderer has no tier post path.
 - Continuous Doppler sweep audio/frequency smoothing graph, analyser-node spectrum,
   CSV save dialog in Tauri; full a11y/UI-scale/screen-reader audit including
   three-tier RTL screenshots; §14 performance budget CI benchmarks.
+
+## Stage 08 — Electricity & Magnetism (MNA circuits, field lab, Lorentz, induction, DC machine)
+
+**Status: DONE (with documented deviations below).** Implementation commits `c68771d`
+(stage 08 WIP solver/catalog/helpers/render), `f6d7380` (stage 08 lab UI, panels, 19
+presets, i18n, screenshots/e2e; fixes: paused-command UI update race in Waves/Electricity,
+machine diagnostics advancing sim time, formatted electricity JSON content), and test fixes
+`fba409d` / `6c6fd72` (machine-time regression test + wait for a full orbit before cyclotron
+radius assertion; first CI run `51706518405` failed on a flaky half-orbit assertion). Green
+CI run **`51708887158`** on `6c6fd72` (all jobs success — see evidence below). Evidence
+commit follows.
+
+### What was built
+
+- **Circuit solver (`src/sim/electricity/mna.ts`, `components.ts`):** modified nodal
+  analysis with dense LU + partial pivoting, union-find node identification from wires/switches,
+  conductance stamps and voltage-source branch rows, gmin 1e-12 S floating-island guard with
+  `floating` diagnostics, trapezoidal companion models for capacitors/inductors with one
+  backward-Euler step after switch/fuse events, AC substeps enforcing `dt ≤ period/100`,
+  piecewise LED clamp (`Vf` + series resistance, ≤8 fixed-point iterations) with blocked/dark
+  states, lamp filament thermal lag (τ = 80 ms), fuse I²t melting state and reset, DC
+  motor/generator machine stamps, wire-resistance advanced option, KCL/KVL/power/energy/
+  residual diagnostics and NaN guards (200-component cap, 256 unknowns).
+- **Fields (`src/sim/electricity/fields.ts`):** exact analytic superposition for point
+  charges, real dipole pair, parallel plates (documented fringe approximation), bar magnet
+  dipole field, solenoid on-axis blend and infinite wire azimuthal field; 5 mm softening cap
+  with disclosed `capped` flag; RK4 field-line tracer seeded ∝ |q| with tier caps and domain
+  termination; marching-squares equipotential contours on a 2D slice; probe `E`, `V`, test-
+  charge force.
+- **Lorentz (`src/sim/electricity/lorentz.ts`):** Boris pusher with substeps when
+  `ω_c·dt > 0.2`, proton/electron presets, cyclotron/selector/helix modes, measured vs
+  analytic radius, energy-drift readout, E×B drift, velocity-selector pass speed, helix pitch,
+  deterministic hash, trail buffer, time-warp factor shown in UI.
+- **Induction / transformer / machine (`src/sim/electricity/induction.ts`):**
+  moving-magnet dipole flux model with analytic `−N dΦ/dt` EMF, Lenz opposing force/current,
+  open-coil zero-current case; ideal transformer with winding-resistance + core-loss lossy
+  option and DC-primary zero-secondary case; DC motor/generator `V = IR_a + k_eω`,
+  `J dω/dt = τ − τ_load − bω` with energy audit residual (<1% tests).
+- **Scene IR / validation / commands / worker:** `electricity` environment with five modes
+  (`circuit`, `fields`, `magnet`, `induction`, `machine`), schema validation rules and
+  clamping, undoable command API (`circuitParam`, `circuitSwitch`, `circuitResetFuse`,
+  `circuitAdd/Remove/MoveComponent`, `circuitAdd/RemoveWire`, `electricSetting`,
+  `fieldSourceParam`), `ElectricitySolver` wired into `SimulationEngine` and worker
+  diagnostics (including snapshot/restore and deterministic hashes).
+- **Content:** 19 hand-authored experiment files in `src/content/electricity/` (8 circuits,
+  4 fields, 3 magnetism, 2 induction, 2 machine) with preset metadata, fa/en notes, source
+  and scale disclosures, validated in CI; plus guided first-light scene.
+- **UI (`src/app/ElectricityLab.tsx`, `src/app/electricity/panels.tsx`, `render.ts`,
+  `helpers.ts`):** lazy-loaded lab via `?lab=electricity` and Mechanics lab switcher; 2D canvas
+  renderer for all five modes (circuit board/components/current flow/LED glow/plates,
+  fields lines/vectors/equipotentials/probe, magnet Lorentz orbit + Hall slab, induction
+  coil/transformer, DC machine rotor); floating glass panels with mode-specific controls,
+  live readout tables, mini graphs (V/I/ω/I history), model cards + plain-language glossary,
+  advanced toggle, part dock click-to-place, drag-move, click-terminal + keyboard terminal
+  wiring, Esc cancel, Delete selected, switch toggle, fuse alert with one-click replace,
+  guided first light flow, CSV export, and `electricity.*` JSON diagnostics bridge.
+- **i18n/RTL:** all UI, presets (19 + guided), parameter labels, units, glossary, guided
+  steps, model notes in en + fa (**1866 keys**, hand-authored Persian, 0 missing/empty/
+  untranslated outside allowlist); panels mirror in fa-RTL while physics signs/numbers stay
+  LTR/intact; canvas labels remain LTR.
+- **Screenshots/tests:** `tests/screenshots/electricity.spec.ts` adds 12 fixed baselines
+  (`elec-circuit`, `elec-fields`, `elec-motor` × low/high × en-light/fa-dark) and 8
+  interaction tests (keyboard-only guided first light, circuit editing/placement/wire/delete,
+  short-circuit fuse blow+replace, fields probe/equipotential toggle/drag, Lorentz presets,
+  transformer lossy/DC, motor spin-up + generator braking, RC graph + CSV + paused slider).
+
+### Evidence — tests, budgets, numerical gates
+
+| Check | Measured in green run `51708887158` |
+|---|---|
+| Typecheck / ESLint / logical CSS / Prettier / tokens | 0 errors; format check passed (earlier CI failure on 19 electricity JSON files fixed by prettier) |
+| i18n completeness | **1866** keys en+fa, 0 missing/empty/untranslated outside allowlist |
+| Unit tests | **445/445** across 24 files, incl. `electricity-core` 36 + `electricity-integration` 26 (61 -> 62 after new machine-time regression test) |
+| Playwright tests / baselines | **132/132** across 9 files, **96** committed baselines (12 new electricity baselines reviewed; low/high pairs byte-identical for 2D canvas path) |
+| Worked examples §7.5 | series 30 mA/KVL<1e-9; parallel 6 A/2 A/4 A; loaded divider 3.333 V; RC τ 5.06 V, 5τ 7.95 V, I₀ 0.80 mA (0.5%); RL 0.632 A/0.25 J; short ≈17.96 A fuse blows safely; LED 13.3 mA — all green |
+| Transients / AC / edges | trapezoidal convergence order checked by halving dt; AC RMS vs phasor X_C within 2%; 50 seeded random DC networks KCL/KVL <1e-9; floating island/parallel unequal sources/open C/shorted L/switch bounce finite; determinism + snapshot/restore hash match |
+| Fields / Lorentz / induction / machine | E/V 1e-9 rel; two-charge F 0.899 N, midpoint E≈0/V=3.60e5 V; dipole far-field within 1%; plates C 88.5 pF/E 1e5 V/m; magnetic sources formula tests; field lines terminate/finite; proton r=0.104 m, T=6.56e-7 s within 0.5% and drift<0.1%; electron scaled 5.7 mm; selector 1e6 m/s undeflected & ±20% curves; helix pitch within 1%; E×B drift within 1%; 10⁴-step determinism; EMF ramp example 1.0 V within 1%; Lenz sign/force; transformer 230→12 ratio 0.052, DC zero secondary, lossy η<1; motor stall 3 A, no-load 120 rad/s, loaded 0.40 A/104 rad/s, residual<1%; generator braking torque sign/magnitude residual<1% |
+| E2E | keyboard-only guided first light verified LED current 31.04 mA, KVL 3.0e-14 V; short-circuit fuse blow + replace; fields drag/toggles; Lorentz radius measured≈analytic <8%; transformer DC/lossy; motor ω rise >30 rad/s and generator current; RC graph + CSV + paused slider edit |
+| Bundle (CI/local build) | initial JS **130.23 KB gzip** (≤350), CSS **13.21 KB gzip** (≤60), fonts 126.17 KB raw (≤300), three 134.00 KB gzip lazy (≤450); ElectricityLab lazy chunk ~163 KB raw / 41.26 KB gzip |
+| Measured perf (local, not CI gate) | MNA 61 components / 62 unknowns: **0.85 ms/step** (snapshot `solveMs` 0.64 ms; budget ≤0.5 ms — over); field tracer 18 seeded lines × up to 2000 RK4 steps **41.3 ms** (budget 4 ms for 400×2000 — over, and 400 seeds capped to 18 starts for a single 1 µC charge); Lorentz 2000 particles × 1 Boris step **11.5 ms** (budget 1 ms — over) |
+| Screenshots | 12 new baselines reviewed: `elec-circuit-{low,high}-{en-light,fa-dark}.png`, `elec-fields-{...}.png`, `elec-motor-{...}.png`; old 84 baselines preserved green |
+
+### Screenshot review note
+
+Viewed `elec-circuit-low-en-light.png`, `elec-circuit-low-fa-dark.png`,
+`elec-fields-low-en-light.png`, `elec-motor-low-fa-dark.png` (and all 12 generated/compared
+by Playwright). Circuit shows the 9 V battery, closed switch, resistor with live 4-band
+colour code, lit LED with glow and 31.0 mA floating label, node/port dots, wires, live
+readout table (KCL 2.98e-11 A, KVL 3.02e-14 V, solve ms), model card/glossary. Fields shows
+dipole ±q charges, RK4 lines with arrowheads, probe marker and readout table; motor shows
+N/S magnets, rotor, ω/rpm/current/back-EMF/torque/efficiency/energy table. fa-dark baselines
+are RTL mirrored (panels/dock swapped, Persian labels/digits), canvas physics labels stay
+LTR. Low/High pairs are byte-identical because the 2D canvas renderer has no tier post path.
+
+### Decisions / deviations / honest deltas
+
+1. **2D canvas, not 3D PBR benches:** circuit board, wires, components, field lines, Lorentz
+   orbit, coil/transformer and motor are drawn on a 2D canvas (labelled flat-lab 2D consistent
+   with Stages 05–07), not Three.js PBR models, TubeGeometry sagging wires, instanced torus
+   coil windings or a glowy 3D bench. Canvas is full-screen (≥80% viewport), but visuals are
+   schematic rather than cinematic 3D. Draw-call/instancing budgets not applicable/not claimed.
+2. **Circuit bench interaction:** drag-move and terminal wiring are implemented (click +
+   keyboard terminal buttons; wire preview line), but wires are straight/schematic segments,
+   not sagging TubeGeometry; no undo/redo history integration beyond the existing command
+   model in this stage, no wire waypoint editing UI; component colour bands + numeric label
+   exist, `rotationY` drag rotate via `R` key only.
+3. **Field lab scope:** UI presets cover point charges, dipole pair and parallel plates
+   (12–16 experiments cover fields + magnetism + induction + machine = 19 total; 4 fields
+   files). Bar magnet/solenoid/wire field formulas and unit tests exist in `fields.ts`, but
+   there are no dedicated hand-authored bar-magnet/solenoid/wire preset files and no 3D
+   iso-surface (equipotentials are 2D marching-squares slice only); field-line density is
+   illustrative and RK4 tracer uses 600-step UI cap.
+4. **Magnetic lab:** Lorentz cyclotron/selector/helix and Hall sketch model (formula
+   `V_H = IB/(nqt)` with qualitative slab render) exist; Hall has no hand-authored preset
+   file (reachable only by adding `hall` params to a magnet document). No full magnetostatic
+   solver or Hall material physics.
+5. **Induction/machine limits:** coil flux uses on-axis dipole averaged uniformly over a
+   coil (disclosed); no hysteresis/eddy-current model; transformer DC case handled as steady
+   state; motor/generator speed warp is viewing-only; generator drive is fixed-speed input.
+6. **Performance budgets (§13) not met / not CI-gated:** measured local numbers above exceed
+   the MNA 0.5 ms / field-line 4 ms / Lorentz 1 ms targets on this host; no separate CI
+   benchmark fixtures or >10 % regression comparison were added in this stage. 2000-particle
+   instancing and pooled typed arrays are not implemented (sequentially looped particles in
+   the solver); field-line tracing runs in the UI debounce path and is not worker-offloaded.
+   This is an honest gap carried to the owner items below.
+7. **A11y/keyboard:** guided first experiment is keyboard-only E2E-tested; part placement,
+   terminal wiring buttons, switch toggle, sliders and dialogs are focusable with visible
+   focus; Space/./Escape/Delete/R shortcuts work. Full screen-reader audit, 44 px touch-target
+   audit, UI-scale 80–150 % pass and exhaustive three-tier fa/en RTL screenshots are not
+   done; canvas has DOM readout/text alternatives but no dedicated aria-live throttle beyond
+   polite chips. Reduced-motion disables spark burst config but short-circuit visuals are
+   canvas-only labels/glow.
+8. **CSV/export/graphs:** CSV download uses browser blob path only (no Tauri save dialog);
+   mini graphs are SVG sparklines inside panels (not Stage 19 full probe graph system);
+   history ring capped by config (240 samples) and resets on reload.
+9. **Preset counts/coverage:** 19 hand-authored files cover the Stage 08 §11 list (8 circuits,
+   4 fields, 3 magnetism, 2 induction, 2 machine) mapped to deep/11 ELE entries; README
+   catalog count remains mechanics-only 10/128 plus lab files listed separately. No
+   mission-engine integration (Stage 11 consumes checkable state later); guided flow is
+   self-contained.
+10. **Known solver/UI fixes in this stage:** paused-command state replies were being dropped
+    by the 40 ms UI throttle in Waves/Electricity (could swallow slider edits) — fixed with
+    `force || pausedRef.current || edge`; machine diagnostics `timeSec` was stuck 0 because
+    `lorentzSimTime=0` short-circuited `??` — fixed to use stepIndex/120 for non-magnet modes
+    with regression test; canvas pointerdown now ignores non-canvas targets so dock clicks
+    don't hit-test the board.
+11. **Resource hygiene:** no telemetry/network beyond local assets; no API keys/secrets
+    touched; heavy builds/screenshots run in GitHub Actions.
+
+### Open owner items (stage 08)
+
+- 3D PBR bench scene graph (glossy components, TubeGeometry wires with sag, instanced coil
+  turns/flow particles, bloom/SSAO, WebGPU enhancement) and adaptive quality tiers.
+- Real performance work to meet §13 budgets: optimize MNA dense solve / companion stamping
+  for 60-node ≤0.5 ms, move field-line tracing to worker with tier caps and optimize RK4,
+  reduce Lorentz 2000-particle step ≤1 ms with pooled arrays/instancing; add CI benchmark
+  fixtures + >10 % regression gate.
+- Additional hand-authored magnet (bar magnet/solenoid/wire/Hall) presets and 3D
+  equipotential iso-surface; full polarization/Hall lab UI; multi-turn 3D coil visualization.
+- Full undo/redo transaction UI for circuit edits, waypoint wire routing, rotation handles;
+  Tauri save dialog for CSV; full a11y/screen-reader/touch 44 px/UI-scale audit with
+  three-tier RTL screenshots.
