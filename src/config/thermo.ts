@@ -124,7 +124,7 @@ export const THERMO_CONFIG = {
     meltC: 0,
     boilC: 100,
     defaultPowerW: 200_000,
-    timeWarp: 20,
+    timeWarp: 0.5,
     boilingPoints: [
       { atm: 0.5, c: 81 },
       { atm: 1, c: 100 },

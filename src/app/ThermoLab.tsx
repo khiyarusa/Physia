@@ -55,7 +55,7 @@ const SCREENSHOT_STEPS: Readonly<Record<string, number>> = {
   'thermo-gas': 60,
   'thermo-cycle': 60,
   'thermo-conduction': 300,
-  'thermo-phase': 20,
+  'thermo-phase': 480,
 };
 
 const MODE_FIRST_PRESET: Readonly<Record<ThermoMode, string>> = {

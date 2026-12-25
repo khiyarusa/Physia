@@ -404,12 +404,11 @@ test.describe('stage 09 thermodynamics interactions', () => {
     }, 104.4);
     await expect(page.locator('[data-testid="thermo-phase-temp"]')).toContainText(/^0\b|0 °C|۰/);
     await expect(page.locator('[data-testid="thermo-phase-segment"]')).toContainText(/plateau/i);
-    await page.locator('[data-testid="thermo-play-pause"]').click();
     const energy0 = (await bridge(page))?.phaseEnergyJ ?? 0;
+    await page.locator('[data-testid="thermo-step"]').click();
     await expect
-      .poll(async () => (await bridge(page))?.phaseEnergyJ ?? 0, { timeout: 30_000 })
-      .toBeGreaterThan(energy0 + 1000);
-    await page.locator('[data-testid="thermo-play-pause"]').click();
+      .poll(async () => (await bridge(page))?.phaseEnergyJ ?? 0, { timeout: 15_000 })
+      .toBeGreaterThan(energy0 + 100);
     await expect(page.locator('[data-testid="thermo-phase-temp"]')).toContainText(/^0\b|0 °C|۰/);
     await page.locator('[data-testid="thermo-phase-reset"]').click();
     await expect(page.locator('[data-testid="thermo-phase-temp"]')).toContainText(/−20|-20|۲۰|−۲۰/);
