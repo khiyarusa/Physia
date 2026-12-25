@@ -276,13 +276,13 @@ function drawRelativity(
     const phase = diag.phase;
     const range = box.w * 0.3;
     const shipX = cx + Math.sin(phase * Math.PI * 2) * range * (0.25 + beta * 0.6);
-    const shipY = box.y + box.h * 0.38;
+    const shipY = box.y + box.h * 0.32;
     const shipLen = Math.min(190, box.w * 0.38);
     drawShip(ctx, shipX, shipY, shipLen, shipLen * 0.2, accent, dark);
     // clock towers + mirrors on ship
     const mx = shipX;
-    const bottomY = box.y + box.h * 0.78;
-    const topY = box.y + box.h * 0.55;
+    const bottomY = box.y + box.h * 0.66;
+    const topY = box.y + box.h * 0.46;
     const mirrorW = 46;
     ctx.strokeStyle = dark ? '#f8fafc' : '#0f172a';
     ctx.lineWidth = 3;
@@ -325,33 +325,25 @@ function drawRelativity(
     ctx.fill();
     ctx.shadowBlur = 0;
     // clocks
-    const clockR = Math.min(34, box.h * 0.085);
-    const by1 = box.y + box.h * 0.86;
-    drawClock(ctx, box.x + box.w * 0.22, by1, clockR, frac(phase * 2), dark, accent);
-    drawClock(ctx, box.x + box.w * 0.62, by1, clockR, frac((phase * 2) / gamma), dark, accent2);
+    const clockR = Math.min(32, box.h * 0.08);
+    const by1 = box.y + box.h * 0.78;
+    drawClock(ctx, box.x + box.w * 0.22, by1, clockR, frac(diag.properTimeSec / 2), dark, accent);
+    drawClock(ctx, box.x + box.w * 0.62, by1, clockR, frac(diag.labTimeSec / 2), dark, accent2);
     text(
       ctx,
-      `ship proper t = ${(phase * 10).toFixed(2)} s`,
+      `ship proper t = ${diag.properTimeSec.toFixed(2)} s`,
       box.x + box.w * 0.22,
-      by1 + clockR + 16,
+      by1 + clockR + 15,
       ink,
-      {
-        size: 10,
-        align: 'center',
-        bold: true,
-      },
+      { size: 10, align: 'center', bold: true },
     );
     text(
       ctx,
-      `lab frame t = ${(phase * 10 * gamma).toFixed(2)} s`,
+      `lab frame t = ${diag.labTimeSec.toFixed(2)} s`,
       box.x + box.w * 0.62,
-      by1 + clockR + 16,
+      by1 + clockR + 15,
       ink,
-      {
-        size: 10,
-        align: 'center',
-        bold: true,
-      },
+      { size: 10, align: 'center', bold: true },
     );
     text(
       ctx,
@@ -369,7 +361,7 @@ function drawRelativity(
       ctx,
       `T_lab = ${diag.labPeriodSec.toExponential(3)} s (d = ${RQ_CONFIG.relativity.lightClockDm} m)`,
       cx,
-      box.y + box.h - 12,
+      box.y + 38,
       muted,
       {
         size: 10,
@@ -570,7 +562,7 @@ function drawRelativity(
     drawShip(ctx, rocketX, travelY - 26, 54, 16, accent, dark);
     // clocks
     const clockR = 26;
-    const clockY = box.y + box.h * 0.64;
+    const clockY = box.y + box.h * 0.62;
     drawClock(
       ctx,
       box.x + box.w * 0.18,
@@ -614,9 +606,9 @@ function drawRelativity(
       },
     );
     // Minkowski inset (<= 40% of canvas area)
-    const mSize = Math.min(box.w * 0.34, box.h * 0.5, 248);
+    const mSize = Math.min(box.w * 0.34, box.h * 0.5, 232);
     const mx = box.x + box.w - mSize - 14;
-    const my = box.y + box.h - mSize - 14;
+    const my = box.y + box.h - mSize - 34;
     rr(ctx, mx, my, mSize, mSize, 14);
     ctx.fillStyle = dark ? 'rgba(2,6,23,0.82)' : 'rgba(255,255,255,0.9)';
     ctx.fill();
@@ -704,9 +696,9 @@ function drawRelativity(
     ctx.arc(px(0), py(simEarthT), 4, 0, Math.PI * 2);
     ctx.fillStyle = '#22d3ee';
     ctx.fill();
-    text(ctx, 'ct (y)', mx + 22, my + 16, muted, { size: 9 });
-    text(ctx, 'x (ly)', mx + mSize - 30, my + mSize - 8, muted, { size: 9 });
-    text(ctx, `Earth at turn: ${simEarthT.toFixed(1)} y`, mx + 8, my + mSize - 8, '#22d3ee', {
+    text(ctx, 'ct (y)', mx + 10, my + 16, muted, { size: 9 });
+    text(ctx, 'x (ly)', mx + mSize - 36, my + mSize - 10, muted, { size: 9 });
+    text(ctx, `Earth at turn: ${simEarthT.toFixed(1)} y`, mx + 10, my + 46, '#22d3ee', {
       size: 9,
     });
     // labels
@@ -726,7 +718,7 @@ function drawRelativity(
       ctx,
       `Invariant s² = ${diag.intervalLab.toExponential(2)} m² (same in both frames)`,
       cx,
-      box.y + box.h - 16,
+      box.y + 40,
       muted,
       {
         size: 10,
@@ -980,7 +972,7 @@ function drawQuantum(
     const s = diag.slit;
     panel(ctx, box, dark);
     const benchY = box.y + box.h * 0.24;
-    const benchH = box.h * 0.46;
+    const benchH = box.h * 0.42;
     const emitterX = box.x + box.w * 0.08;
     const barrierX = box.x + box.w * 0.2;
     const screenX = box.x + box.w * 0.7;
@@ -1079,7 +1071,7 @@ function drawQuantum(
     // histogram bars at bottom
     const hist = s.histogramCounts;
     const histX = box.x + 24;
-    const histY = box.y + box.h - 92;
+    const histY = box.y + box.h - 116;
     const histW = box.w - 48;
     const histH = 62;
     let maxC = 1;
@@ -1437,12 +1429,14 @@ function drawQuantum(
           color = palette[idx]!;
         } else if (state.colorBlindSafe) {
           const rr2 = Math.min(1, Math.sqrt(x * x + z * z) / zoomR);
-          color = rr2 < 0.45 ? '#facc15' : '#60a5fa';
-        } else {
+          color = rr2 < 0.45 ? '#b45309' : '#2563eb';
+        } else if (dark) {
           color = o.l === 0 ? '#38bdf8' : o.l === 1 ? '#a78bfa' : '#f472b6';
+        } else {
+          color = o.l === 0 ? '#0369a1' : o.l === 1 ? '#6d28d9' : '#be185d';
         }
         ctx.fillStyle = color;
-        ctx.globalAlpha = 0.34;
+        ctx.globalAlpha = dark ? 0.34 : 0.5;
         ctx.beginPath();
         ctx.arc(sx, sy, 1.35, 0, Math.PI * 2);
         ctx.fill();
@@ -1458,7 +1452,7 @@ function drawQuantum(
     ctx.strokeStyle = '#f59e0b';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    text(ctx, 'nucleus drawn oversized (not to scale)', box.x + 16, box.y + box.h - 12, muted, {
+    text(ctx, 'nucleus drawn oversized (not to scale)', box.x + 16, box.y + box.h - 34, muted, {
       size: 9,
     });
     text(
@@ -1477,7 +1471,7 @@ function drawQuantum(
     const gx = box.x + drawW + 20;
     const gy = box.y + 52;
     const gw = box.x + box.w - gx - 18;
-    const gh = box.h * 0.26;
+    const gh = box.h * 0.22;
     const prof = radialProfile(o.n, o.l);
     let pMax = 1e-30;
     for (let i = 0; i < prof.p.length; i += 1) if (prof.p[i]! > pMax) pMax = prof.p[i]!;
@@ -1558,7 +1552,7 @@ function drawQuantum(
     // slice heatmap (computed analytic |psi|^2)
     if (state.tier !== 'potato') {
       const shX = gx;
-      const shY = gy + gh + 30;
+      const shY = gy + gh + 44;
       const shSize = Math.min(gw, box.y + box.h - shY - 30);
       if (shSize > 40) {
         const grid = 32;

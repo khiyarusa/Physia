@@ -2432,6 +2432,7 @@ export const fa: TranslationDictionary = {
   'rq.control.detector': 'آشکارساز مسیر',
   'rq.control.visibility': 'دیدپذیری نوار V',
   'rq.control.speed': 'آهنگ گسیل',
+  'rq.control.extremeSlits': 'حالت حدی: d ≤ λ (بدون نوار)',
   'rq.control.resetDots': 'پاک کردن آشکارسازی‌ها',
   'rq.control.boxLength': 'طول جعبه L',
   'rq.control.boxN': 'عدد کوانتومی n',

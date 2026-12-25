@@ -4492,7 +4492,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 .rq-inspector {
   inset-block-start: 12.3rem;
-  max-height: calc(100dvh - 28.5rem);
+  max-height: calc(100dvh - 19rem);
   overflow-y: auto;
 }
 .rq-dock .mech-dock__row {

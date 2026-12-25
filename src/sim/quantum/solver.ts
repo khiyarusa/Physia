@@ -699,7 +699,9 @@ export class RqSolver implements Solver {
     const m = o.m ?? H.defaultM;
     const seed = o.seed ?? H.seed;
     const key = `${n}:${l}:${m}:${seed}`;
-    const label = `${String(n)}${['s', 'p', 'd'][l]}${m !== 0 ? ` m=${m}` : ''}`;
+    const label =
+      H.states.find((st) => st.n === n && st.l === l && st.m === m)?.label ??
+      `${String(n)}${['s', 'p', 'd'][l] ?? '?'}${m !== 0 ? ` m=${m}` : ''}`;
     let cloud = this.orbitalCloud;
     // ensure cloud matches current doc (e.g. after command update)
     if (!cloud || this.orbitalKey !== key) {

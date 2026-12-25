@@ -79,9 +79,8 @@ describe('stage 10 sampling & solver integration', () => {
     expect(chi.reduced).toBeLessThan(2.5);
     const spacing = fringeSpacingFromHistogram(hist.counts, bw);
     const ideal = doubleSlitFringeSpacingM(lambda, d, L);
-    if (spacing > 0) {
-      expect(Math.abs(spacing - ideal) / ideal).toBeLessThan(0.08);
-    }
+    expect(spacing).toBeGreaterThan(0);
+    expect(Math.abs(spacing - ideal) / ideal).toBeLessThan(0.01);
     expect(ideal).toBeCloseTo(0.002, 9);
   });
 

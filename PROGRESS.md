@@ -1596,54 +1596,158 @@ pairs are byte-identical (2D canvas has no tier post path).
   screenshots; Tauri CSV save dialog; Stage 19 graph/probe integration and `thermo.*`
   sandbox tools/logic hooks.
 
-## Stage 10 — Relativity & Quantum Visuals (IN PROGRESS — partial foundation only)
+## Stage 10 — Relativity & Quantum Visuals
 
-**Status: NOT DONE — WIP foundation pushed for continuity; UI/content/solver wiring, the
-14 hand-authored experiment files, screenshots and e2e for this stage remain to be built.**
-No stage-10 claims are made in README/labs; the app still has no Relativity/Quantum lab UI.
+**Status: DONE (with documented deviations below).** Implementation commits on `main`:
+`a5b00c1` (pure SR/quantum formulas + constants + 13 core tests), `076faed` (RQ solver,
+sampling, IR/validation/commands/worker wiring + integration tests), `2bbdaec` (lab UI,
+2D canvas renderer, 14 bilingual content files, i18n, routing/switcher), followed by
+fix commits for smooth-turnaround proper time, Fourier fringe-spacing estimator,
+tunneling/model honesty, and screenshot baseline review. CI run on final implementation
+head: **pending at the time of writing; evidence update follows with run ID after green.**
 
-### WIP commit (pushed before stage completion)
+### What was built
 
-- `a5b00c1` — stage 10 foundation:
-  - `src/config/relativity-quantum.ts`: typed CODATA constants/config (relativity limits,
-    twin/light-clock parameters, quantum double-slit/box/tunneling/hydrogen/photoelectric/
-    uncertainty tables, tier cloud counts, planned content file list, benchmark limits).
-  - `src/sim/relativity/sr.ts`: pure special-relativity formulas — β↔γ/velocity clamp,
-    time dilation, length contraction (transverse unchanged), relativistic velocity
-    addition (light invariant), Doppler approach/recede factor, invariant interval,
-    Lorentz/inverse transform (ct-metre convention), momentum/energy/rest energy/E=mc²
-    with TNT-equivalent bookkeeping, light-clock period, aberration, twin journey worldline
-    and simultaneity-turnaround values.
-  - `src/sim/quantum/wave.ts`: pure introductory quantum functions — electron de Broglie
-    wavelength, Fraunhofer double-slit intensity (single-slit envelope), fringe spacing,
-    which-path single-slit intensity, partial-visibility `V²+D²≤1`, precomputed inverse-CDF
-    slit sampling, particle-in-a-box energies/ψ/nodes/normalization/two-state beat period,
-    rectangular-barrier tunneling (κ, exponential approx and exact sinh formula),
-    hydrogen E_n/Balmer wavelengths/real radial+angular wavefunctions/density/radial
-    probability, photoelectric K_max/stopping potential/threshold wavelength, Gaussian
-    packet ΔxΔp uncertainty product.
-  - `tests/unit/relativity-quantum-core.test.ts` (13 tests): γ grid, β=0.8 worked example
-    (γ 1.667, 6↔10 y, 100→60 m), 0.5c+0.5c=0.8c and light invariance, Doppler 2.0/0.5,
-    Lorentz roundtrip/interval, electron β=0.99 (γ 7.09, KE 3.11 MeV), 1 g↔9e13 J, twin
-    lab 10 y/traveler 6 y/simultaneity 1.8→8.2 y, double-slit Δy=2 mm and 100 eV electron
-    λ=0.123 nm, seeded slit sampling + which-path, box E_n/nodes/period, tunneling examples,
-    Balmer 656.3/486.1 nm, 1s radial peak a₀, Zn photoelectric 0.66 eV/400 nm no emission,
-    uncertainty bound.
+- **Pure physics core (`src/sim/relativity/sr.ts`, `src/sim/quantum/wave.ts`,
+  `src/sim/quantum/sample.ts`):** β↔γ (β < 1 enforced in IR schema), time dilation,
+  length contraction (transverse unchanged), velocity addition (light invariant),
+  Doppler/aberration, Lorentz transform + invariant interval, momentum/energy/E=mc²
+  bookkeeping, light-clock period, twin journey (ideal instant turn + smooth finite
+  turnaround midpoint integral converging under step halving); double-slit Fraunhofer
+  intensity with single-slit envelope, which-path intensity, partial visibility V²+D²≤1,
+  4096-bin inverse-CDF sampler, Fourier-refined fringe-spacing estimator (≤1% of λL/d
+  in test), chi-square helper; box eigenstates/energies/nodes/superposition beat;
+  rectangular-barrier κ + thick estimate + exact sinh transmission; hydrogen
+  E_n/Balmer, real radial/angular wavefunctions, density, radial P(r); photoelectric
+  K_max/V_s/threshold; Gaussian packet ΔxΔp moments + seeded momentum histogram;
+  rejection-sampled hydrogen orbital clouds with per-(n,l,m,count,seed) cache and
+  radial histogram.
+- **Solver/IR/worker:** `RqSolver` (mode relativity/quantum, 13 topics) wired into
+  `SimulationEngine`/worker state replies with deterministic snapshot/restore/hash;
+  slit hits accumulate with seeded RNG and histogram (20k dot cap, true count
+  continues); `rqSetting` commands with clamps/refusals; validation rejects β≥1, NaN,
+  invalid (n,l,m), bad metal, non-finite values; `relPhaseAuto` command resumes
+  time-based twin phase after manual scrub.
+- **Content (`src/content/rq/`, 14 hand-authored files):** six relativity
+  (light-clock, length-both-frames, velocity-addition, twin-journey, doppler-spectrum,
+  energy-cost) and eight quantum (double-slit-buildup, which-path-detector,
+  box-levels, tunneling-stm, orbital-shapes, balmer-lines, photoelectric,
+  uncertainty-squeeze). Each file carries schema-valid IR, preset metadata/source/
+  notes fa+en, and `rqContent`: goal, setup, expected, law, limits, 3 hints, solution,
+  model card (shows / doesNotShow / formula / scale / tryThis) fa+en and validationRef
+  into deep/12. Content test enforces all fields, distinct Persian text, no Cyrillic,
+  banned-claim copy review list, topic coverage and file count from config.
+- **Lab UI (`src/app/RelativityQuantumLab.tsx`, `src/app/rq/{helpers,render}.ts`,
+  CSS, lazy route `?lab=rq` + Mechanics lab switcher):** full-viewport 2D canvas
+  renderer per topic with themed light/dark art: aberration starfield + moving light
+  clock + two frame clocks; rest/lab ship length rulers; velocity-addition c-bars;
+  twin scene with clocks/route and canvas Minkowski inset (light cone, worldlines,
+  simultaneity line, invariant interval) synchronized to the solver phase, plus DOM
+  SVG Minkowski panel + readout table + journey summary; Doppler spectrum strip with
+  computed shifted Balmer lines (off-strip arrows for UV/IR) and schematic star tint;
+  log KE curve + 1 g mc² card; double-slit bench with pooled dots (tier cap), histogram,
+  computed I(y) overlay toggle, detector note, invalid d≤λ warning; box ψ/|ψ|²,
+  nodes, energy ladder, sloshing; tunneling barrier with schematic decaying amplitude,
+  STM step readout; orbital cloud (drag rotate), radial P(r) with peak/mean markers +
+  sampled histogram, analytic slice heatmap (x–z or x–y), nucleus disclaimer, Advanced
+  phase coloring with legend; Balmer level ladder + visible strip; photoelectric
+  lamp/plate/collector with emission guard; uncertainty Gaussian + momentum histogram
+  + ħ/2 meter. Floating controls with range + numeric fields, topic buttons, 14-preset
+  dialog, model card, 5-term glossary, exact-formula display, CSV export, play/pause/
+  step/rewind/speed, Space/`.` shortcuts, reduced-motion default paused, orbital
+  pointer drag, `__physiaRq` debug/screenshot bridge.
+- **i18n/RTL:** **2331** keys en+fa, hand-authored Persian, 0 missing/empty/
+  untranslated outside allowlist; fa layouts RTL mirrored with Persian digits while
+  canvas physics labels/axes stay LTR; content files carry fa+en authored strings.
+- **Screenshots/E2E:** `tests/screenshots/rq.spec.ts` adds 16 baselines
+  (`rq-{light-clock,twin,slit,orbital}-{low,high}-{en-light,fa-dark}.png`) reviewed,
+  and 3 interaction tests: keyboard-only twin (play/pause, phase scrub to 10 y vs
+  6 y, smooth-turn toggle, CSV, 14-preset dialog), keyboard-only slit (buildup,
+  detector kill, invalid d≤λ warning via Advanced extreme preset, step) and topic
+  coverage across the other 10 topics (length 60 m / transverse 100 m, 0.5c⊕0.5c=0.8c,
+  Doppler 2.0/0.5, 3.11 MeV, box E₃=3.384 eV / 2 nodes / 3.67 fs beat, tunneling exact
+  2.35% vs estimate 0.60%, orbital 1s ⟨r⟩≈1.5a₀, Balmer 656.11 nm, Zn 250 nm 0.66 eV
+  and 400 nm no emission at intensity 1, ΔxΔp/(ħ/2)=1).
 
-### Still required for Stage 10 done
+### Evidence — tests, budgets, numerical gates
 
-- Solver/IR/commands/worker wiring + deterministic snapshot/hash for sampled content;
-  seeded rejection sampling for orbitals/slit hits with cached CDF/cloud per tier; twin
-  proper-time smooth-turnaround integration.
-- `RelativityQuantumLab` UI + 2D canvas/Minkowski/spectrum/orbital/slit-buildup/box/tunneling
-  visuals, five/six mode panels, model cards with Computed/Sampled/Schematic labels and
-  exact equations, glossary, keyboard/reduced-motion, fa/en RTL i18n, app routing/switcher.
-- 14 hand-authored content files (6 relativity + 8 quantum) with fa/en notes/hints/solution
-  and schema validation; 2 model-card copy review; screenshots (light clock, twin+diagram,
-  slit buildup, orbital) × low/high × en-light/fa-dark; interaction E2E; perf measurements.
+| Check | Measured (local + CI pending) |
+|---|---|
+| Typecheck / ESLint / logical CSS / Prettier / tokens | 0 errors (all checks pass locally) |
+| i18n completeness | **2331** keys en+fa, 0 empty, 0 untranslated outside allowlist |
+| Unit tests | **500 / 500** across **29** files (RQ: 13 core + 11 integration + 2 content = 26) |
+| Playwright tests / baselines | **173** total (19 new in `rq.spec.ts`); **128** committed baselines (16 new RQ reviewed) |
+| γ / length / twin oracles | β=0.8 → γ 1.6667, ship 6↔10 y (exact), 100→60 m, transverse 100%; twin smooth integral converges under step halving; proper-time fraction monotonic, phase 1 = total |
+| Velocity addition / Doppler | 0.5c⊕0.5c=0.8c; light invariant over β grid; Doppler β=0.6 → 2.0 / 0.5; shifted lines scale exactly |
+| Double-slit sampling | 20k hits χ² reduced <2.5; fringe spacing from Fourier-refined estimator **within 1%** of Δy=2.0 mm; detector-on visibility ≈0 (<0.07); V²+D²≤1 sweep; 10⁴ samples ≤5 ms gate |
+| Box / tunneling / photoelectric | E₁ 0.376, E₂ 1.504, E₃ 3.384 eV; nodes n−1; beat 3.67 fs; κ=5.12×10⁹ m⁻¹; thick T≈0.60%, exact T=2.35%; Zn 250 nm 0.66 eV/V_s 0.66 V; 400 nm no emission any intensity |
+| Hydrogen / uncertainty | 1s radial peak a₀, ⟨r⟩ 1.5a₀, P(r<a₀)≈32.3%, 2p/3d nodal planes; cloud 30k generation ≤50 ms gate, cache hit <5 ms; product = ħ/2 within 1% (measured Δp within ~10%) |
+| Determinism | slit engine + worker hash equality; snapshot/restore 30-step replay hash equal; seeded same run |
+| Bundle (local build) | initial JS **146.71 KB gzip** (≤350), CSS **13.49 KB gzip** (≤60), fonts 126.17 KB raw (≤300), three 134.00 KB gzip lazy (≤450); RQ lab lazy chunk 23.7 KB gzip |
 
-### Next agent handoff
+### Screenshot review note
 
-- HEAD at stage-10 WIP commit; stage 09 green CI `51728023460` (evidence commit `4a922ad`).
-- Resume Stage 10 by wiring these pure modules into IR/solver and building the lab UI;
-  keep small commits and fix-first discipline (see stage-08/09 patterns in this file).
+Viewed `rq-light-clock-low-fa-dark.png`, `rq-light-clock-low-en-light.png`,
+`rq-twin-low-en-light.png`, `rq-slit-low-en-light.png`, `rq-slit-low-fa-dark.png`,
+`rq-orbital-low-en-light.png`, `rq-orbital-high-fa-dark.png` (all 16 compared by
+Playwright). Light-clock ship, diagonal light path, two frame clocks and readouts are
+clear without overlapping the time cluster; twin shows Earth/star/rocket, two age
+clocks, canvas Minkowski inset and full DOM SVG readout with simultaneity line;
+slit shows pooled dots forming fringes, computed I(y) overlay, histogram and measured
+spacing 2.005 mm; orbital shows 2p_z two-lobe cloud with radial P(r) peak/mean markers,
+sampled mean/inside-a₀ readout and analytic slice heatmap. fa-dark screenshots mirror
+panels RTL with Persian digits; canvas physics labels stay LTR.
+
+### Decisions / deviations / honest deltas
+
+1. **2D canvas renderer, not 3D WebGL/PBR:** all 13 topics draw on a full-viewport 2D
+   canvas in themed light/dark style (starfield, glow, additive cloud points) rather
+   than Three.js PBR/instanced sprites/volumetric post chain; no WebGPU enhancement for
+   this lab. Orbital cloud is capped at 30k sampled points (Potato 8k, Low 16k,
+   Medium/High 30k; High does not reach the 80k config target); no 90% surface
+   marching-cubes mesh, depth-sort approximation is simple painter order; slice heatmap
+   is a computed 32×32 analytic grid (not a draggable texture plane); PNG baselines are
+   2D-canvas deterministic.
+2. **Copy/physics doc conflicts reported:** deep/12 §10 lists sodium work function
+   2.36 eV while stage-10 §8/config use Na 2.3 eV (followed stage/config; Zn and Cs
+   match); deep/12 V41 states Hα 656.3 nm but the config Rydberg 13.605693 eV yields
+   656.11 nm (within V41 ±0.5 nm; test tolerance ±0.5 nm, proposed supervisor fix:
+   choose reduced-mass vs R∞ consistently); tunneling §8 headline 0.60% is the
+   thick-barrier estimate while the exact rectangular formula gives 2.35% at 0.50 nm
+   (both are shown and labelled, content updated accordingly). `rydbergEv` was not
+   silently changed.
+3. **Sampling/uncertainty presentation:** uncertainty product uses the analytic
+   Gaussian ħ/2 (exact floor) while the sampled histogram width (4000 draws, ~±10%
+   statistical spread) is shown as a separate measured row — avoids sampled noise
+   appearing to violate ΔxΔp ≥ ħ/2.
+4. **Fringe spacing estimator:** replaced peak-difference averaging (biased ~2–3% by
+   the single-slit envelope shift) with Fourier period refinement around the peak
+   regression estimate; integration test tightened from 8% to **1%** (stage §13).
+5. **Performance budgets not CI-gated:** sampling gates (10⁴ hits ≤5 ms, 30k cloud
+   ≤50 ms, cache <5 ms) are unit-tested; Minkowski overlay redraw time ≤1 ms and
+   60 fps Medium / 30 fps Potato frame rates are not separately benchmarked or
+   CI-gated in this stage (honest delta; baseline screenshots only).
+6. **Interaction/accessibility scope:** keyboard-only twin + slit E2E and range+numeric
+   sliders are covered; orbital rotation is pointer drag (no keyboard rotate); no full
+   screen-reader audit on NVDA/VoiceOver (owner item); reduced motion starts paused
+   with no auto camera moves; photosensitivity dot rate capped by speed slider max
+   600 Hz and per-step emission cap 4000.
+7. **Non-goals respected:** no GR, QFT, entanglement simulation, Stern–Gerlach, muon
+   or quantum-eraser content in this stage (outside the 14 §12 experiments); no
+   numerical Schrödinger PDE; no faster-than-light input path (schema rejects β≥1).
+8. **Screenshots cover four showcase scenes** (light clock, twin, slit, orbital)
+   × low/high × en-light/fa-dark; the other ten experiments are covered by content
+   validation + topic-coverage E2E rather than separate baselines.
+9. **fa copy** is hand-authored and machine-checked for completeness/no untranslated
+   keys/Cyrillic, but an independent physics-literate Persian reviewer sign-off
+   (Appendix C checklist) remains an owner item.
+
+### Open owner items (stage 10)
+
+- Real-GPU/manual desktop smoke and real hardware fps check on the 2D canvas lab;
+  screen-reader pass (NVDA/VoiceOver); Persian physics copy human review sign-off.
+- 3D PBR/Three.js or WebGPU visual upgrade for showpiece scenes (starfield
+  aberration, instanced orbital sprites with depth sorting, 90% probability surface,
+  draggable slice texture plane, 80k High cloud) if required by a later stage.
+- CI benchmark fixture for canvas draw cost / Minkowski overlay ≤1 ms and frame-rate
+  regression gate (>10% failure) analogous to the renderer bench.

@@ -2452,6 +2452,7 @@ export const en = {
   'rq.control.detector': 'Which-path detector',
   'rq.control.visibility': 'Fringe visibility V',
   'rq.control.speed': 'Emission rate',
+  'rq.control.extremeSlits': 'Extreme: d ≤ λ (no fringe)',
   'rq.control.resetDots': 'Clear detections',
   'rq.control.boxLength': 'Box length L',
   'rq.control.boxN': 'Quantum number n',

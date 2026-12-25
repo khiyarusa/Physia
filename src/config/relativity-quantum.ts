@@ -53,7 +53,7 @@ export const RQ_CONFIG = {
       histogramBins: 160,
       screenBins: 240,
       visibilityHits: 20000,
-      minDmm: 0.02,
+      minDmm: 0.0002,
       maxDmm: 2,
       minLambdaNm: 300,
       maxLambdaNm: 800,

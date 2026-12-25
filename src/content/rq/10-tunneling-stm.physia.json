@@ -16,12 +16,17 @@
   "entities": [],
   "constraints": [],
   "probes": [],
-  "camera": { "target": [0, 0, 0], "distance": 10, "azimuth": 0, "polar": 1.2 },
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
   "groups": [],
   "logic": [],
   "wires": [],
   "meta": {
-    "description": "Transmission through a rectangular barrier T ≈ e^(−2κa): doubling the width from 0.50 to 1.0 nm drops T from 0.60% to 3.6e−5.",
+    "description": "Transmission through a rectangular barrier T ≈ e^(−2κa): the thick-barrier estimate drops from 0.60% at 0.50 nm to 3.6e−5 at 1.0 nm; the exact sinh formula gives 2.35% and 1.4e−4.",
     "tags": ["rq", "experiment", "tunneling-stm"],
     "preset": {
       "id": "tunneling-stm",
@@ -30,8 +35,8 @@
       "lengthScale": "barrier width in nm",
       "timeScale": "static",
       "massScale": "electron mass 9.1093837e-31 kg",
-      "notesEn": "Electron E = 1 eV, V₀ = 2 eV, a = 0.50 nm: κ = 5.12×10⁹ m⁻¹ and T ≈ 0.60%. At a = 1.0 nm, T ≈ 3.6×10⁻⁵ — a factor 160 smaller for twice the width. STM preset ties current ∝ T to 0.1 nm tip steps.",
-      "notesFa": "الکترون با E = ۱ و V₀ = ۲ الکترون‌ولت و a = ۰٫۵۰ نانومتر: κ = ۵٫۱۲×۱۰⁹ بر متر و T ≈ ۰٫۶۰٪. در a = ۱٫۰ نانومتر، T ≈ ۳٫۶×۱۰⁻⁵ — با دو برابر پهنایسد ۱۶۰ برابر کمتر. پیش‌تنظیم STM جریان را متناسب با T به گام‌های ۰٫۱ نانومتری نوک گره می‌زند."
+      "notesEn": "Electron E = 1 eV, V₀ = 2 eV, a = 0.50 nm: κ = 5.12×10⁹ m⁻¹, thick-barrier estimate T ≈ 0.60%, exact rectangular-barrier T = 2.35% (the prefactor is ~4×). At a = 1.0 nm the estimate is 3.6×10⁻⁵ and the exact value 1.4×10⁻⁴. Both are computed and shown; the exponential sensitivity is the lesson. STM preset ties current ∝ T to 0.1 nm tip steps.",
+      "notesFa": "الکترون با E = ۱ و V₀ = ۲ الکترون‌ولت و a = ۰٫۵۰ نانومتر: κ = ۵٫۱۲×۱۰⁹ بر متر، تقریب سد ضخیم T ≈ ۰٫۶۰٪ و فرمول دقیق T = ۲٫۳۵٪ (پیش‌ضریب حدود ۴ برابر است). در a = ۱٫۰ نانومتر تقریب ۳٫۶×۱۰⁻۵ و مقدار دقیق ۱٫۴×۱۰⁻۴ است. هر دو محاسبه و نمایش داده می‌شوند؛ درس اصلی حساسیت نمایی است. پیش‌تنظیم STM جریان را متناسب با T به گام‌های ۰٫۱ نانومتری نوک گره می‌زند."
     }
   },
   "quantum": {
@@ -54,8 +59,8 @@
       "fa": "الکترونی با انرژی E به سد مستطیلی به ارتفاع V₀ > E و پهنای a می‌رسد. لغزنده‌ها E، V₀ و a را تعیین می‌کنند؛ پنل تقریب سد ضخیم را با فرمول دقیق sinh مقایسه و افت دامنه را ترسیم می‌کند."
     },
     "expected": {
-      "en": "E = 1 eV, V₀ = 2 eV, a = 0.50 nm → κ = 5.12×10⁹ m⁻¹, T ≈ 6.0×10⁻³. a → 1.0 nm → T ≈ 3.6×10⁻⁵. T falls monotonically with a and with V₀−E; E ≥ V₀ gives T = 1 (over-barrier).",
-      "fa": "E = ۱، V₀ = ۲ الکترون‌ولت و a = ۰٫۵۰ نانومتر ← κ = ۵٫۱۲×۱۰⁹ بر متر و T ≈ ۶٫۰×۱۰⁻۳. با a = ۱٫۰ نانومتر T ≈ ۳٫۶×۱۰⁻۵. T با a و با V₀−E یکنوا کم می‌شود؛ E ≥ V₀ مقدار T = ۱ (عبور از بالای سد) می‌دهد."
+      "en": "E = 1 eV, V₀ = 2 eV, a = 0.50 nm → κ = 5.12×10⁹ m⁻¹; thick-barrier estimate T ≈ 6.0×10⁻³, exact T = 2.35×10⁻². a → 1.0 nm → estimate 3.6×10⁻⁵, exact 1.4×10⁻⁴. Both fall exponentially with a and with V₀−E; E ≥ V₀ gives T = 1 (over-barrier).",
+      "fa": "E = ۱، V₀ = ۲ الکترون‌ولت و a = ۰٫۵۰ نانومتر ← κ = ۵٫۱۲×۱۰⁹ بر متر؛ تقریب سد ضخیم T ≈ ۶٫۰×۱۰⁻۳ و مقدار دقیق T = ۲٫۳۵×۱۰⁻۲. با a = ۱٫۰ نانومتر تقریب ۳٫۶×۱۰⁻۵ و دقیق ۱٫۴×۱۰⁻۴. هر دو با a و با V₀−E نمایی کم می‌شوند؛ E ≥ V₀ مقدار T = ۱ (عبور از بالای سد) می‌دهد."
     },
     "law": {
       "en": "κ = √(2m(V₀−E))/ħ; T ≈ exp(−2κa); exact T = [1 + V₀²sinh²(κa)/(4E(V₀−E))]⁻¹.",
@@ -80,13 +85,13 @@
       }
     ],
     "solution": {
-      "en": "κ = 5.12×10⁹ m⁻¹; at a = 0.50 nm, 2κa = 5.123 so T ≈ e^(−5.123) = 0.00596 ≈ 0.60% (exact 0.599%). At a = 1.0 nm, 2κa = 10.25 → T ≈ 3.55×10⁻⁵.",
-      "fa": "κ = ۵٫۱۲×۱۰⁹ بر متر؛ در a = ۰٫۵۰ نانومتر ۲κa = ۵٫۱۲۳ پس T ≈ e^(−۵٫۱۲۳) = ۰٫۰۰۵۹۶ ≈ ۰٫۶۰٪ (دقیق ۰٫۵۹۹٪). در a = ۱٫۰ نانومتر ۲κa = ۱۰٫۲۵ ← T ≈ ۳٫۵۵×۱۰⁻⁵."
+      "en": "κ = 5.12×10⁹ m⁻¹; at a = 0.50 nm, 2κa = 5.123 so the estimate is e^(−5.123) = 0.00596 ≈ 0.60%, while the exact formula gives 1/(1 + sinh²(2.56)) = 2.35%. At a = 1.0 nm the estimate is 3.55×10⁻⁵ and exact 1.43×10⁻⁴. Always read which column is shown.",
+      "fa": "κ = ۵٫۱۲×۱۰⁹ بر متر؛ در a = ۰٫۵۰ نانومتر ۲κa = ۵٫۱۲۳ پس تقریب e^(−۵٫۱۲۳) = ۰٫۰۰۵۹۶ ≈ ۰٫۶۰٪ و فرمول دقیق 1/(۱ + sinh²(۲٫۵۶)) = ۲٫۳۵٪ می‌دهد. در a = ۱٫۰ نانومتر تقریب ۳٫۵۵×۱۰⁻۵ و دقیق ۱٫۴۳×۱۰⁻۴ است. همیشه بخوان کدام ستون نمایش داده می‌شود."
     },
     "modelCard": {
       "shows": {
-        "en": "Computed κ, thick-barrier and exact transmission, STM current ratio and schematic amplitude decay.",
-        "fa": "محاسبهٔ دقیق κ، عبور تقریبی و دقیق، نسبت جریان STM و افت شماتیک دامنه."
+        "en": "Computed κ, thick-barrier estimate and exact sinh transmission side by side, STM current ratio and schematic amplitude decay.",
+        "fa": "محاسبهٔ دقیق κ، تقریب سد ضخیم و فرمول دقیق sinh در کنار هم، نسبت جریان STM و افت شماتیک دامنه."
       },
       "doesNotShow": {
         "en": "No particle 'tunneling through' as a ball and no energy borrowing; alpha decay and tunnel diodes are named context only, not computed.",

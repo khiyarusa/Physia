@@ -429,9 +429,10 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
     const d = diagRef.current;
     const canvas = canvasRef.current;
     const rect = canvas?.getBoundingClientRect() ?? null;
+    const cur = docRef.current;
     (window as unknown as { __physiaRq?: Record<string, unknown> }).__physiaRq = {
       ready,
-      preset: rqExperimentIdOf(docRef.current as SceneDocument),
+      preset: cur ? rqExperimentIdOf(cur) : null,
       mode: d?.mode ?? (docRef.current?.quantum ? 'quantum' : 'relativity'),
       topic: d?.topic ?? topicRef.current,
       stepIndex: d?.stepIndex ?? 0,
@@ -440,6 +441,7 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
       beta: d?.rel?.beta ?? null,
       gamma: d?.rel?.gamma ?? null,
       labPeriodSec: d?.rel?.labPeriodSec ?? null,
+      restPeriodSec: d?.rel?.restPeriodSec ?? null,
       properTimeSec: d?.rel?.properTimeSec ?? null,
       labTimeSec: d?.rel?.labTimeSec ?? null,
       twinEarthYears: d?.rel?.twinEarthYears ?? null,
@@ -1068,6 +1070,21 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
                   numericLabel={t('rq.control.numeric', { label: t('rq.control.visibility') })}
                 />
               ) : null}
+              {advanced ? (
+                <div className="grav-card__actions">
+                  <button
+                    type="button"
+                    className="grav-chip-btn"
+                    data-testid="rq-extreme-slits"
+                    onClick={() => {
+                      applyKey('slitLambdaNm', 800);
+                      applyKey('slitDmm', 0.0002);
+                    }}
+                  >
+                    {t('rq.control.extremeSlits')}
+                  </button>
+                </div>
+              ) : null}
               <div className="wave-toggle-row">
                 <label className="wave-check">
                   <input
@@ -1558,13 +1575,13 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
                   <text x="46" y="16" className="rq-svg-label" style={{ direction: 'ltr' }}>
                     {t('rq.minkowski.ct')}
                   </text>
-                  <text x="228" y="212" className="rq-svg-label" style={{ direction: 'ltr' }}>
+                  <text x="272" y="212" className="rq-svg-label" style={{ direction: 'ltr' }}>
                     {t('rq.minkowski.x')}
                   </text>
-                  <text x="44" y="212" className="rq-svg-label">
+                  <text x="36" y="212" className="rq-svg-label">
                     {t('rq.minkowski.earth')}
                   </text>
-                  <text x="252" y="212" className="rq-svg-label">
+                  <text x="198" y="212" className="rq-svg-label">
                     {t('rq.minkowski.star')}
                   </text>
                   <text x="258" y="60" className="rq-svg-label">

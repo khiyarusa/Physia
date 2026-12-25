@@ -1324,7 +1324,7 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
           const sl = { ...(q.slit ?? {}) };
           if (key === 'slitLambdaNm' && num)
             sl.lambdaNm = Math.max(300, Math.min(800, val as number));
-          else if (key === 'slitDmm' && num) sl.dMm = Math.max(0.02, Math.min(2, val as number));
+          else if (key === 'slitDmm' && num) sl.dMm = Math.max(0.0002, Math.min(2, val as number));
           else if (key === 'slitLm' && num) sl.Lm = Math.max(0.2, Math.min(4, val as number));
           else if (key === 'slitWidthUm' && num)
             sl.slitWidthUm = Math.max(2, Math.min(300, val as number));

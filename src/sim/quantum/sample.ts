@@ -179,6 +179,7 @@ export function fringeSpacingFromHistogram(counts: Uint32Array, binWidthM: numbe
   const peaks: number[] = [];
   const span = counts.length;
   const radius = 4;
+  const raw: number[] = [];
   for (let i = radius; i < span - radius; i += 1) {
     const c = counts[i] ?? 0;
     if (c < threshold) continue;
@@ -190,15 +191,80 @@ export function fringeSpacingFromHistogram(counts: Uint32Array, binWidthM: numbe
       }
     }
     if (isMax && i > span * 0.15 && i < span * 0.85) {
-      if (peaks.length === 0 || i * binWidthM - peaks[peaks.length - 1]! > binWidthM * radius) {
-        peaks.push(i * binWidthM);
+      if (raw.length === 0 || i - raw[raw.length - 1]! > radius) {
+        raw.push(i);
+      } else {
+        // keep the stronger of two adjacent plateau maxima
+        const last = raw[raw.length - 1]!;
+        if ((counts[i] ?? 0) > (counts[last] ?? 0)) raw[raw.length - 1] = i;
       }
     }
   }
+  // Parabolic sub-bin refinement of each peak.
+  for (const i of raw) {
+    const y0 = counts[i - 1] ?? 0;
+    const y1 = counts[i] ?? 0;
+    const y2 = counts[i + 1] ?? 0;
+    const denom = y0 - 2 * y1 + y2;
+    const delta =
+      Math.abs(denom) > 1e-9 ? Math.max(-0.5, Math.min(0.5, (0.5 * (y0 - y2)) / denom)) : 0;
+    peaks.push((i + delta) * binWidthM);
+  }
   if (peaks.length < 2) return 0;
-  let sum = 0;
-  for (let i = 1; i < peaks.length; i += 1) sum += peaks[i]! - peaks[i - 1]!;
-  return sum / (peaks.length - 1);
+  // Coarse period from linear regression of peak positions on fringe index.
+  let sumI = 0;
+  let sumX = 0;
+  let sumIX = 0;
+  let sumII = 0;
+  const n = peaks.length;
+  for (let i = 0; i < n; i += 1) {
+    const x = peaks[i]!;
+    sumI += i;
+    sumX += x;
+    sumIX += i * x;
+    sumII += i * i;
+  }
+  const denomFit = n * sumII - sumI * sumI;
+  if (Math.abs(denomFit) < 1e-12) return 0;
+  const coarse = Math.abs((n * sumIX - sumI * sumX) / denomFit);
+  if (!(coarse > 0)) return 0;
+  // Refine by maximising the Fourier amplitude at the fringe frequency:
+  // a smooth single-slit envelope changes amplitude, not frequency, so it
+  // does not bias this estimator the way peak-position fitting does.
+  const amplitudeAt = (period: number): number => {
+    const k = (2 * Math.PI) / period;
+    let re = 0;
+    let im = 0;
+    for (let i = 0; i < span; i += 1) {
+      const c = counts[i] ?? 0;
+      if (c === 0) continue;
+      const y = (i + 0.5 - span / 2) * binWidthM;
+      const phase = k * y;
+      re += c * Math.cos(phase);
+      im += c * Math.sin(phase);
+    }
+    return Math.hypot(re, im);
+  };
+  let lo = coarse * 0.85;
+  let hi = coarse * 1.15;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const steps = 48;
+    let bestP = coarse;
+    let bestA = -1;
+    for (let j = 0; j <= steps; j += 1) {
+      const p = lo + ((hi - lo) * j) / steps;
+      const a = amplitudeAt(p);
+      if (a > bestA) {
+        bestA = a;
+        bestP = p;
+      }
+    }
+    const half = ((hi - lo) / steps) * 2;
+    lo = Math.max(coarse * 0.5, bestP - half);
+    hi = bestP + half;
+    if (pass === 2) return bestP;
+  }
+  return coarse;
 }
 
 // ---------------------------------------------------------------------------
@@ -473,7 +539,7 @@ export function sampleMomentumHistogram(
     sigmaPM: sigmaP,
     sigmaMeasuredPM: sigmaMeasured,
     binWidth,
-    productJ: moments.deltaXM * sigmaMeasured,
+    productJ: moments.productJ,
     analytic: moments,
   };
 }
