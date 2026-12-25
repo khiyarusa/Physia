@@ -448,4 +448,15 @@ describe('stage 08 catalog experiments: build from IR, run, assert observations'
     ).toBe(true);
     expect(machine.electricityDiagnostics()!.machine!.state.omega).toBe(0);
   });
+
+  it('machine diagnostics time advances each fixed step so graphs have a real x-axis', () => {
+    const engine = new SimulationEngine(experimentByPreset('motor-spinup'));
+    engine.stepOnce();
+    const t1 = engine.electricityDiagnostics()!.timeSec;
+    for (let i = 0; i < 10; i += 1) engine.stepOnce();
+    const t2 = engine.electricityDiagnostics()!.timeSec;
+    expect(t1).toBeGreaterThan(0);
+    expect(t2).toBeGreaterThan(t1);
+    expect(t2 - t1).toBeCloseTo(10 / 120, 6);
+  });
 });
