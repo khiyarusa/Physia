@@ -1430,3 +1430,168 @@ LTR. Low/High pairs are byte-identical because the 2D canvas renderer has no tie
 - Full undo/redo transaction UI for circuit edits, waypoint wire routing, rotation handles;
   Tauri save dialog for CSV; full a11y/screen-reader/touch 44 px/UI-scale audit with
   three-tier RTL screenshots.
+
+## Stage 09 — Thermodynamics (particle gas, engine cycles, conduction, radiation, phase change)
+
+**Status: DONE (with documented deviations below).** Implementation commit `3b1b7d0`
+(stage 09 lab) followed by `93bd93c` (regenerate stale phase screenshot baseline) and
+`3c075a0` (slow phase time warp to viewable rate, deterministic plateau e2e, regenerate phase
+baselines; earlier CI runs `51722491480`/`51725102966` failed on a stale phase baseline and a
+too-fast phase time-warp e2e; `51725102966` also had a macOS hdiutil "disk busy" runner flake
+that passed on rerun). Green CI run **`51728023460`** on `3c075a0` (all jobs success — see
+evidence below). Evidence commit follows.
+
+### What was built
+
+- **Config (`src/config/thermo.ts`):** typed SI config for species (H₂, He, N₂, O₂, CO₂,
+  Ar molar masses, γ, molecular diameters), van der Waals overlay constants, conduction
+  materials (k, ρ, c), radiation constants, phase-change data (c_ice/water/steam, latent
+  heats, boiling-point table), gas box limits, tier particle caps, cycle defaults, render and
+  benchmark limits; every numeric limit lives here.
+- **Gas solver (`src/sim/thermo/gas.ts`, `stats.ts`):** 3D ideal-gas particle box in typed
+  arrays, seeded Maxwell–Boltzmann initialisation with COM drift removal, measured T from
+  mean kinetic energy, measured P from actual wall-impulse rolling window, moving piston
+  reflection in piston frame with work accumulation, optional scaled-radius spatial-hash
+  elastic collisions (energy/momentum conserving), velocity-rescaling thermostat (adiabatic /
+  isothermal / heated) with Q bookkeeping, free expansion, relief-pressure guard, per-step
+  energy audit `ΔU = Q − W_by`, speed histogram + analytic Maxwell–Boltzmann pdf overlay and
+  agreement meter, mean-free-path estimate, visual packet scaling counter, deterministic
+  hash + exact snapshot/restore.
+- **Cycles (`src/sim/thermo/cycles.ts`):** analytic isothermal/isochoric/isobaric/adiabatic
+  processes and Carnot, Otto, Diesel, Stirling (regenerator effectiveness), reversed-Carnot
+  refrigerator/heat-pump cycles; exact per-leg W/Q/ΔU/ΔS tables, cycle sums, efficiency/COP,
+  Carnot bound audit, second-law `ΔS_universe ≥ 0` audit, numeric PV loop area vs W check
+  (<0.1%), phase-parameter PV samples shared by marker and piston schematic.
+- **Heat / phase (`src/sim/thermo/heat.ts`):** 1D explicit FTCS conduction rod with
+  stability substepping (`dt ≤ 0.45 dx²/α`), boundary heat flux energy audit, material
+  diffusivity derivation; Stefan–Boltzmann power, Wien peak, continuous Planck spectrum
+  shape; Newton exponential cooling; piecewise ice→water→steam heating curve with sensible
+  segments and pinned latent plateaus, calorimetry equilibrium, mixing and free-expansion
+  entropy, Clausius–Clapeyron boiling estimate; barometric pressure estimate.
+- **Solver/IR/commands/worker:** `ThermoSolver` with five modes (`gas`, `cycles`,
+  `conduction`, `radiation`, `phase`), `thermo` IR environment + schema validation,
+  `thermoSetting` command API with range clamps and rejections, `SimulationEngine` and worker
+  diagnostics, snapshot/restore + deterministic hash; live time advancing for gas/cycles/
+  conduction/radiation/phase.
+- **Content:** 12 hand-authored experiment files in `src/content/thermo/` (Boyle, Gay-Lussac,
+  Charles, adiabatic squeeze, speed distribution, free expansion, conduction melt race,
+  radiation/Wien, ice-to-steam, Carnot bound, Otto compression, refrigerator COP) with preset
+  metadata, fa/en notes, source/scales, validated in CI; plus guided Boyle squeeze scene.
+- **UI (`src/app/ThermoLab.tsx`, `src/app/thermo/render.ts`, `helpers.ts`):** lazy-loaded lab
+  via `?lab=thermo` and Mechanics lab switcher; 2D canvas renderer for all five modes (gas box
+  with real solver particle samples, piston, pressure gauge, live histogram inset; PV diagram
+  with shaded loop, per-leg colors, moving marker + cylinder/piston schematic; conduction rod
+  with temperature map, reservoirs, heat-flux arrows; radiation false-colour panel, Planck
+  spectrum with Wien marker; phase heating curve with plateaus, moving point, energy bars and
+  schematic structure). Floating glass panels: guided flow, experiment card/source notes,
+  mode switch, mode-specific controls with keyboard sliders, live readout tables (measured
+  vs analytic, error %, fluctuation band, energy audit residuals, per-leg cycle table,
+  segment energies, material α), CSV export, gas pressure trace sparkline, play/pause/step/
+  speed/rewind, advanced toggles (particles, collisions, nodes, cooling rate), model-vs-reality
+  cards, plain-language glossary (pressure/temperature/adiabatic/entropy/efficiency), debug
+  `__physiaThermo` bridge.
+- **i18n/RTL:** all UI, 12 presets + guided, mode controls, units, readouts, glossary, phase
+  segments, cycle legs, guided steps and model cards in en + fa (**2094 keys**, hand-authored
+  Persian, 0 missing/empty/untranslated outside allowlist); fa layouts RTL mirrored with
+  Persian digits while canvas physics labels/axes remain LTR.
+- **Screenshots/tests:** `tests/screenshots/thermo.spec.ts` adds 16 fixed baselines (gas,
+  cycle, conduction, phase × low/high × en-light/fa-dark) and 6 interaction tests
+  (keyboard-only guided Boyle, gas controls/free expansion/CSV/Space, cycles + audit + fridge,
+  conduction materials/nodes precision, radiation/cooling, phase plateaus/reset).
+
+### Evidence — tests, budgets, numerical gates
+
+| Check | Measured in green run `51728023460` |
+|---|---|
+| Typecheck / ESLint / logical CSS / Prettier / tokens | 0 errors; all checks pass |
+| i18n completeness | **2094** keys en+fa, 0 missing/empty/untranslated outside allowlist |
+| Unit tests | **474/474** across 26 files, incl. `thermo-core` 14 + `thermo-integration` 15 |
+| Playwright tests / baselines | **154/154** across 10 files, **112** committed baselines (16 new thermo baselines reviewed; low/high pairs byte-identical for 2D canvas) |
+| Gas moments / histogram | seeded N=20000 O₂ 300 K: measured T within 1% of 300 K; v_rms/mean/mp 483/445/395 m/s within 1.5%; histogram agreement >90% with analytic MB pdf; H₂ v_rms ≈1927 m/s |
+| Measured pressure / fluctuation | N=4000 N₂ 300 K room: wall-impulse P vs nRT/V within 2% (test green); band displayed ±P_ideal/√N; N vs smoothing window labeled |
+| Worked processes §6 | isothermal halving W_by = −1729 J; adiabatic diatomic halving T₂=396 K, P₂/P₁=2.64, W_on≈1995 J; isochoric 300→600 K Q=6236 J; isobaric Q=8720 J, W=2494 J, difference RΔT; free expansion ΔS=5.76 J/K; mixing 2nR ln2=11.53 J/K |
+| Adiabatic piston particle side | He monatomic γ=5/3, collisions on, V→V/2: particle T ratio 1.63 vs 2^{2/3}=1.59 within 3% (seed 904, N=400); energy audit residual <2%; Q=0 |
+| Collisions / determinism | locked adiabatic collision box KE conserved <1e-6; 10⁴-step hash determinism tested via 500-step gas hash equality; snapshot/restore replay hash identical; no NaN/Infinity guards |
+| Conduction | copper A=1e-4, L=0.5, ΔT=100 K → **8.02 W**; wood → 0.0030 W; α copper 1.16e-4 vs wood 1.76e-7 m²/s; 400-node rod substeps >1 stable, linear-steady error <0.1 K; transient finite/bounded |
+| Radiation / cooling | ε=0.95, A=0.10 m², 400 K vs 300 K → **94 W** (±1 W); Wien λ_max 7.24 µm; Newton cooling exact exponential to 1e-9 |
+| Phase change | 0.5 kg segments 20.9 / 167 / 209 / 1128.5 / 20.1 kJ (total 1,545.8 kJ); plateau T pinned at 0/100 °C while Q climbs; phaseEnergyForTempC exact; calorimetry 23.3 °C; boiling estimate 81/100/120.8 °C at 0.5/1/2 atm |
+| Cycles | Carnot 600/300 K η=50.0%, W/Q=0.5, PV area error <0.1%, ∮dU=0, ∮dS=0, ΔS_univ≥0; Otto r=8→56.5%, r=10→60.2%; Diesel η~0.6 with numeric audit; Stirling regenerator=1 η=50%, 0.9 lower, second-law ok; fridge 277/305 K COP_R=9.87, COP_HP=+1 |
+| E2E | guided Boyle (volume ratio 0.5, P ratio ~2, T 300 K) keyboard-only; H₂ species race 1,926.6 m/s; free expansion doubles volume; CSV download; Space pause/step; cycle kind/ratio/regenerator/fridge presets + audit; copper↔wood 8.02/0.003 W + 400-node substeps; radiation ~94 W/7.244 µm + cooling decay; phase plateau energy accumulation + reset |
+| Bundle (local build) | initial JS **138.83 KB gzip** (≤350), CSS **13.24 KB gzip** (≤60), fonts 126.17 KB raw (≤300), three 134.00 KB gzip lazy (≤450); ThermoLab lazy chunk separate |
+| Measured perf (local, not CI gate) | gas 4000 particles no-collision step **0.25 ms** (budget ≤2 ms — green); diagnostics+histogram **1.38 ms** incl. stats, histogram alone **0.11 ms** (≤0.2 ms green); 400-node conduction step **0.067 ms** (≤0.1 ms green); **collisions at 4000 particles 27.8 ms/step** (budget ≤2 ms — over; advanced toggle, default off) |
+| Screenshots | 16 new baselines reviewed: `thermo-gas-{low,high}-{en-light,fa-dark}.png`, `thermo-cycle-{...}.png`, `thermo-conduction-{...}.png`, `thermo-phase-{...}.png`; old 96 baselines preserved green |
+
+### Screenshot review note
+
+Viewed `thermo-gas-low-fa-dark.png`, `thermo-cycle-low-en-light.png`,
+`thermo-phase-low-fa-dark.png` (plus all 16 generated/compared by Playwright). Gas shows
+the 3D box slice with actual solver particle samples colored by speed, piston, pressure gauge
+(P measured vs ideal), histogram inset with analytic MB curve and 95% agreement, and kinetic
+readouts. Cycle shows Carnot PV loop with colored legs, moving marker, cylinder with hot/cold
+reservoirs, audit table (η 50%, W 1728.9 J, ΔS universe 0, PV area error 0%). Phase shows
+heating curve with visible melt/boil plateaus, moving point at the boiling plateau
+(100 °C, 666.7 kJ), segment energy table and schematic particle structure. fa-dark baselines
+mirror panels RTL with Persian digits while canvas physics axes/labels stay LTR. Low/High
+pairs are byte-identical (2D canvas has no tier post path).
+
+### Decisions / deviations / honest deltas
+
+1. **2D canvas, not 3D WebGL/Three.js gas box:** gas particles are drawn as 2D circles from
+   real solver positions on a full-screen canvas (≥80% viewport) rather than instanced 3D
+   spheres in a glass box with motion trails, bloom/SSAO, or a 3D engine cutaway. Particle
+   radius is illustrative; no tier-based trail/post path.
+2. **Particle physics scope:** translational ideal-gas particles only; optional particle
+   collisions use a **scaled effective radius** (not molecular diameter) via spatial hash and
+   no positional de-overlap; momentum is not conserved once walls reflect (pair collisions
+   are energy-conserving and equal-mass elastic). Diatomic rotational/vibrational degrees are
+   not in the particle model — adiabatic preset uses monatomic He (γ=5/3) so particle and
+   analytic layers agree; the analytic cycle layer supports γ=7/5 separately.
+3. **Thermostat/time scaling:** velocity-rescaling thermostat is a disclosed contact model;
+   gas motion uses config time warp ×0.002 shown in chips. Pressure rolling window is 120
+   engine steps (~2 ms physical at warp), not the 0.25 s sim-time window named in the stage
+   draft — labeled in the readout; no fake smoothing.
+4. **Performance budgets:** gas no-collision 4000-particle step, histogram and 400-node
+   conduction beat local targets; **collisions at 4000 particles are ~28 ms/step (over 2 ms
+   budget)** and are therefore off by default and not CI-gated; no 10⁴-particle GPU/worker
+   benchmark or >10 % regression fixture was added. Gas diagnostics snapshot particle
+   samples + histogram every reported frame (~1.4 ms). Convection is not simulated (no
+   Navier–Stokes claim) and the convection cell UI/heat-transfer bench is limited to
+   conduction + radiation + Newton cooling; the stage §2 "convection cell" and insulation
+   comparison visual are deferred owner items.
+5. **Cycles UI scope:** Carnot, Otto, Diesel, Stirling, refrigerator/heat pump analytic
+   cycles exist with PV animation and audits; "try to beat Carnot" is an audit/readout rather
+   than a separate challenge game mode. Van der Waals overlay curve exists in config only
+   (no plotted overlay/toggle in UI); constant-volume heat capacity uses γ.
+6. **Phase/radiation limits:** phase plateaus and energy bookkeeping are computed; the
+   ice/water/steam visual is a schematic dot pattern without lattice dynamics/particle
+   interactions; boiling-point-vs-pressure is a Clausius–Clapeyron estimate table (no
+   pressure slider UI yet); radiation spectrum shape is illustrative Planck curve normalized
+   to peak, false colour explicitly labelled; no spectral band/aperture UI.
+7. **A11y/touch/i18n:** keyboard-only guided E2E, keyboard sliders/buttons, Space/./Esc
+   handling, focus-visible styling, reduced-motion flag, colour-blind speed palette,
+   DOM readout tables as canvas text alternatives; piston/particle drag touch interaction
+   not implemented (sliders only), full 44 px touch/UI-scale/screen-reader audit and
+   three-tier RTL screenshots are open owner items.
+8. **CSV/graphs/sandbox:** CSV export exists for gas pressure/temperature history and current
+   mode summary (browser blob path only, no Tauri save dialog); only a gas pressure-trace
+   sparkline is in-panel; no full Stage 19 probe/graph system. No `thermo.*` sandbox tools
+   or logic bindings were added in this stage (Stage 12+ scope); physics solver is wired into
+   worker diagnostics and snapshot/restore.
+9. **Known bug fixed during stage:** gas seed comparison in `setSpec` always triggered
+   re-initialisation (volume/temperature edits ignored); fixed to compare stored seed, with
+   guided/commands tests covering gasVolume changes. Thermostat target temperature no longer
+   overwritten by unchanged initial temperature in document patches.
+10. **Resource hygiene:** no telemetry/network beyond local assets; no API keys/secrets
+    touched; heavy builds/screenshots run in GitHub Actions.
+
+### Open owner items (stage 09)
+
+- 3D instanced gas box/engine cutaway/thermal shader with adaptive tiers, motion trails and
+  WebGPU path; performance work for collisions at 4000+ particles + CI benchmark fixtures and
+  >10 % regression gate; move gas stats/samples off the per-frame main-thread path.
+- Convection cell qualitative visualization + insulation comparison bench; van der Waals
+  overlay curve UI; pressure-dependent boiling-point interactive table; more phase
+  structure animation.
+- Touch drag piston/particles, full a11y/screen-reader/UI-scale audit and three-tier RTL
+  screenshots; Tauri CSV save dialog; Stage 19 graph/probe integration and `thermo.*`
+  sandbox tools/logic hooks.
