@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-carnot-bound",
+  "name": "Carnot bound challenge",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 954,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Try to beat Carnot: η = 1 − T_c/T_h = 50% for 600/300 K reservoirs.",
+    "tags": ["thermo", "experiment", "carnot-bound"],
+    "preset": {
+      "id": "carnot-bound",
+      "source": "Exact analytic ideal-gas Carnot cycle integrals; per-leg W/Q/ΔU/ΔS tables; numeric PV area matches W; ΔS_universe ≥ 0 asserted.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Carnot: Th=600 K, Tc=300 K gives η=50.0%; Q_h=1000 J yields W=500 J and Q_c=500 J. The audit refuses any setup claiming η above the Carnot bound; refrigerator COP=T_c/(T_h−T_c)=1.0.",
+      "notesFa": "کارنو: با T_h=۶۰۰ کلوین و T_c=۳۰۰ کلوین بازده ۵۰٪ است؛ Q_h=۱۰۰۰ ژول کار ۵۰۰ ژول و Q_c=۵۰۰ ژول می‌دهد. ممیزی هر تنظیمی که بازده بالاتر از حد کارنو ادعا کند را رد می‌کند؛ ضریب عملکرد یخچال T_c/(T_h−T_c)=۱٫۰ است."
+    }
+  },
+  "thermo": {
+    "mode": "cycles",
+    "cycle": {
+      "kind": "carnot",
+      "thK": 600,
+      "tcK": 300,
+      "t1K": 300,
+      "p1Pa": 100000,
+      "compressionRatio": 4,
+      "gamma": 1.4,
+      "moles": 1,
+      "heatInputJ": 1000,
+      "regenerator": 0.9
+    }
+  }
+}

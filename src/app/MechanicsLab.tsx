@@ -3011,6 +3011,20 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
           <button
             type="button"
             className="sim-chip-btn mech-gravity-entry"
+            data-testid="open-thermo-lab"
+            onClick={() => {
+              const params = new URLSearchParams(window.location.search);
+              params.set('lab', 'thermo');
+              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
+            }}
+          >
+            {t('mech.lab.thermo')}
+          </button>
+        ) : null}
+        {!screenshot.active ? (
+          <button
+            type="button"
+            className="sim-chip-btn mech-gravity-entry"
             data-testid="open-electricity-lab"
             onClick={() => {
               const params = new URLSearchParams(window.location.search);

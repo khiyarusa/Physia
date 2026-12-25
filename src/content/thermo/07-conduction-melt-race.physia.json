@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-conduction-melt-race",
+  "name": "Conduction melt race — copper vs wood",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 946,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Copper and wood rods under the same 100 K difference: 8.02 W vs 0.0030 W.",
+    "tags": ["thermo", "experiment", "conduction-melt-race"],
+    "preset": {
+      "id": "conduction-melt-race",
+      "source": "1D explicit FTCS heat equation with dt stability substepping; k/ρ/c material table; steady q = kAΔT/L oracle.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Conduction: 1D FTCS heat equation with stability substepping. Copper rod A=1e-4 m², L=0.50 m, ΔT=100 K conducts 8.02 W; pine wood conducts 0.0030 W — a 660× diffusivity gap. Temperature ramp is computed; melt race schematic is qualitative.",
+      "notesFa": "رسانش: معادلهٔ گرمای یک‌بعدی FTCS با زیرگام‌های پایداری. میلهٔ مسی با A=۱۰⁻⁴ متر مربع، L=۰٫۵ متر و ΔT=۱۰۰ کلوین ۸٫۰۲ وات و چوب کاج ۰٫۰۰۳۰ وات منتقل می‌کند — تفاوت ضریب نفوذ ۶۶۰ برابر. نمودار دما محاسبه‌شده است؛ مسابقهٔ ذوب شماتیک کیفی است."
+    }
+  },
+  "thermo": {
+    "mode": "conduction",
+    "conduction": {
+      "material": "copper",
+      "nodes": 41,
+      "lengthM": 0.5,
+      "areaM2": 0.0001,
+      "hotK": 373.15,
+      "coldK": 273.15
+    }
+  }
+}

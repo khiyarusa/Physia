@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-fridge-cop",
+  "name": "Refrigerator COP & second law",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 960,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Carnot refrigerator at T_c=277 K, T_h=305 K has COP_R=9.9; real fridges ~2–3.",
+    "tags": ["thermo", "experiment", "fridge-cop"],
+    "preset": {
+      "id": "fridge-cop",
+      "source": "Reversed Carnot analytic leg integrals; COP bound audit; real-engine honesty card.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Refrigerator: T_c=277 K, T_h=305 K gives Carnot COP_R=T_c/(T_h−T_c)=9.9 and heat-pump COP=10.9. Real fridges reach ~2–3 due to finite-rate heat transfer, friction and throttling; this model is the ideal bound, not a working-fluid simulation.",
+      "notesFa": "یخچال: با T_c=۲۷۷ کلوین و T_h=۳۰۵ کلوین ضریب عملکرد کارنو COP_R=T_c/(T_h−T_c)=۹٫۹ و COP پمپ گرمایی ۱۰٫۹ است. یخچال واقعی به‌دلیل انتقال گرمای متناهی، اصطکاک و اختناق به ۲ تا ۳ می‌رسد؛ این مدل حد ایده‌آل است نه شبیه‌سازی سیال عامل."
+    }
+  },
+  "thermo": {
+    "mode": "cycles",
+    "cycle": {
+      "kind": "refrigerator",
+      "thK": 305,
+      "tcK": 277,
+      "t1K": 300,
+      "p1Pa": 100000,
+      "compressionRatio": 4,
+      "gamma": 1.4,
+      "moles": 1,
+      "heatInputJ": 1000,
+      "regenerator": 0.9
+    }
+  }
+}

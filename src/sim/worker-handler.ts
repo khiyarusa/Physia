@@ -39,6 +39,7 @@ function stateReply(
     fluid: engine.fluidDiagnostics(),
     wave: engine.waveDiagnostics(),
     electricity: engine.electricityDiagnostics(),
+    thermo: engine.thermoDiagnostics(),
     ...(includeEntities ? { entities: engine.document().entities } : {}),
   };
   return { reply, transfer: [buffers.prev.buffer, buffers.curr.buffer] };

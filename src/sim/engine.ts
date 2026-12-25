@@ -13,10 +13,12 @@ import { ProbeManager, exportCsv, type CsvExportResult } from './probes';
 import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
+import { ThermoSolver } from './thermo/solver';
 import { WaveSolver } from './waves/solver';
 import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
+import type { ThermoDiagnostics } from './thermo/solver';
 import type { WaveDiagnostics } from './waves/solver';
 
 export function documentUsesGravity(doc: SceneDocument): boolean {
@@ -54,17 +56,23 @@ export function documentUsesElectricity(doc: SceneDocument): boolean {
   return doc.lab === 'electricity' || doc.electricity !== undefined;
 }
 
+export function documentUsesThermo(doc: SceneDocument): boolean {
+  return doc.lab === 'thermo' || doc.thermo !== undefined;
+}
+
 export function documentUsesRapier(doc: SceneDocument): boolean {
   return (
     !documentUsesGravity(doc) &&
     !documentUsesFluids(doc) &&
     !documentUsesWaves(doc) &&
     !documentUsesElectricity(doc) &&
+    !documentUsesThermo(doc) &&
     doc.entities.some((entity) => entity.kind === 'rigid-body')
   );
 }
 
 function createSolverFor(doc: SceneDocument): Solver {
+  if (documentUsesThermo(doc)) return new ThermoSolver();
   if (documentUsesElectricity(doc)) return new ElectricitySolver();
   if (documentUsesWaves(doc)) return new WaveSolver();
   if (documentUsesFluids(doc)) return new FluidSolver();
@@ -731,6 +739,10 @@ export class SimulationEngine {
 
   electricityDiagnostics(): ElectricityDiagnostics | null {
     return this.solver.readElectricityDiagnostics?.() ?? null;
+  }
+
+  thermoDiagnostics(): ThermoDiagnostics | null {
+    return this.solver.readThermoDiagnostics?.() ?? null;
   }
 
   raycast(

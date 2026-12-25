@@ -1,6 +1,15 @@
 import { MECHANICS_CONFIG } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
 import {
+  CYCLE_KINDS,
+  GAS_SPECIES_IDS,
+  MATERIAL_IDS,
+  THERMO_CONFIG,
+  type CycleKind,
+  type GasSpeciesId,
+  type MaterialId,
+} from '../config/thermo';
+import {
   clampParam,
   defaultComponentParams,
   normalizedParams,
@@ -188,6 +197,11 @@ export type SimCommand =
       readonly sourceId: string;
       readonly key: string;
       readonly value: number;
+    }
+  | {
+      readonly type: 'thermoSetting';
+      readonly key: string;
+      readonly value: number | boolean | string;
     }
   | {
       readonly type: 'fluidDrop';
@@ -1058,6 +1072,195 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
             messageKey: 'sim.error.commandFailed',
           },
         };
+      }
+      break;
+    }
+    case 'thermoSetting': {
+      const env = next.thermo;
+      if (!env) {
+        return {
+          ok: false,
+          doc: null,
+          error: { path: 'thermoSetting', code: 'missing', messageKey: 'sim.error.commandFailed' },
+        };
+      }
+      const key = command.key;
+      const val = command.value;
+      const num = typeof val === 'number' && Number.isFinite(val);
+      const bad = (): CommandOutcome => ({
+        ok: false,
+        doc: null,
+        error: {
+          path: 'thermoSetting',
+          code: 'invalid-value',
+          messageKey: 'sim.error.commandFailed',
+        },
+      });
+      if (env.mode === 'gas') {
+        const g = env.gas ?? {};
+        let nextGas = { ...g };
+        if (key === 'gasSpecies' && typeof val === 'string') {
+          if (!GAS_SPECIES_IDS.includes(val as GasSpeciesId)) return bad();
+          nextGas = { ...nextGas, species: val };
+        } else if (key === 'gasParticles' && num) {
+          nextGas = {
+            ...nextGas,
+            particleCount: Math.max(
+              THERMO_CONFIG.gas.minParticles,
+              Math.min(THERMO_CONFIG.gas.maxParticles, Math.round(val as number)),
+            ),
+          };
+        } else if (key === 'gasTemperature' && num) {
+          const t = Math.max(
+            THERMO_CONFIG.gas.minTemperatureK,
+            Math.min(THERMO_CONFIG.gas.maxTemperatureK, val as number),
+          );
+          nextGas = { ...nextGas, temperatureK: t, targetTemperatureK: t };
+        } else if (key === 'gasTargetTemperature' && num) {
+          nextGas = {
+            ...nextGas,
+            targetTemperatureK: Math.max(
+              THERMO_CONFIG.gas.minTemperatureK,
+              Math.min(THERMO_CONFIG.gas.maxTemperatureK, val as number),
+            ),
+          };
+        } else if (key === 'gasMoles' && num) {
+          nextGas = {
+            ...nextGas,
+            moles: Math.max(
+              THERMO_CONFIG.gas.minMoles,
+              Math.min(THERMO_CONFIG.gas.maxMoles, val as number),
+            ),
+          };
+        } else if (key === 'gasVolume' && num) {
+          nextGas = {
+            ...nextGas,
+            volumeM3: Math.max(1e-4, Math.min(0.5, val as number)),
+          };
+        } else if (key === 'gasPistonSpeed' && num) {
+          nextGas = {
+            ...nextGas,
+            pistonSpeedMps: Math.max(
+              -THERMO_CONFIG.gas.maxPistonSpeedMps,
+              Math.min(THERMO_CONFIG.gas.maxPistonSpeedMps, val as number),
+            ),
+          };
+        } else if (key === 'gasPistonMode' && typeof val === 'string') {
+          if (!['locked', 'free', 'driven'].includes(val)) return bad();
+          nextGas = { ...nextGas, pistonMode: val as 'locked' | 'free' | 'driven' };
+        } else if (key === 'gasWallMode' && typeof val === 'string') {
+          if (!['adiabatic', 'isothermal', 'heated'].includes(val)) return bad();
+          nextGas = { ...nextGas, wallMode: val as 'adiabatic' | 'isothermal' | 'heated' };
+        } else if (key === 'gasCollisions') {
+          nextGas = { ...nextGas, collisions: val === true };
+        } else if (key === 'gasFreeExpansion') {
+          // handled by solver transient
+        } else if (key === 'gasReset') {
+          // handled by solver
+        } else {
+          return bad();
+        }
+        next.thermo = { ...env, gas: nextGas };
+      } else if (env.mode === 'cycles') {
+        const c = env.cycle ?? { kind: 'carnot' as CycleKind };
+        let nextCycle = { ...c };
+        if (key === 'cycleKind' && typeof val === 'string') {
+          if (!CYCLE_KINDS.includes(val as CycleKind)) return bad();
+          nextCycle = { ...nextCycle, kind: val as CycleKind };
+        } else if (key === 'cycleThK' && num) {
+          const th = Math.max(20, Math.min(3000, val as number));
+          const tc = Math.min(
+            (nextCycle.tcK ?? THERMO_CONFIG.cycles.defaultTcK) || THERMO_CONFIG.cycles.defaultTcK,
+            th - 1,
+          );
+          nextCycle = { ...nextCycle, thK: th, tcK: tc };
+        } else if (key === 'cycleTcK' && num) {
+          const th = nextCycle.thK ?? THERMO_CONFIG.cycles.defaultThK;
+          nextCycle = { ...nextCycle, tcK: Math.max(10, Math.min(th - 1, val as number)) };
+        } else if (key === 'cycleRatio' && num) {
+          nextCycle = {
+            ...nextCycle,
+            compressionRatio: Math.max(1.2, Math.min(20, val as number)),
+          };
+        } else if (key === 'cycleCutoff' && num) {
+          nextCycle = { ...nextCycle, cutoffRatio: Math.max(1.05, Math.min(6, val as number)) };
+        } else if (key === 'cycleGamma' && num) {
+          nextCycle = { ...nextCycle, gamma: Math.max(1.05, Math.min(1.8, val as number)) };
+        } else if (key === 'cycleMoles' && num) {
+          nextCycle = { ...nextCycle, moles: Math.max(0.05, Math.min(20, val as number)) };
+        } else if (key === 'cycleHeatInput' && num) {
+          nextCycle = { ...nextCycle, heatInputJ: Math.max(10, Math.min(1e6, val as number)) };
+        } else if (key === 'cycleRegenerator' && num) {
+          nextCycle = { ...nextCycle, regenerator: Math.max(0, Math.min(1, val as number)) };
+        } else {
+          return bad();
+        }
+        next.thermo = { ...env, cycle: nextCycle };
+      } else if (env.mode === 'conduction') {
+        const cd = env.conduction ?? {};
+        let nextCd = { ...cd };
+        if (key === 'conductionMaterial' && typeof val === 'string') {
+          if (!MATERIAL_IDS.includes(val as MaterialId)) return bad();
+          nextCd = { ...nextCd, material: val };
+        } else if (key === 'conductionNodes' && num) {
+          nextCd = {
+            ...nextCd,
+            nodes: Math.max(
+              3,
+              Math.min(THERMO_CONFIG.conduction.maxNodes, Math.round(val as number)),
+            ),
+          };
+        } else if (key === 'conductionHotK' && num) {
+          nextCd = { ...nextCd, hotK: Math.max(20, Math.min(2000, val as number)) };
+        } else if (key === 'conductionColdK' && num) {
+          nextCd = { ...nextCd, coldK: Math.max(10, Math.min(1990, val as number)) };
+        } else if (key === 'conductionLength' && num) {
+          nextCd = { ...nextCd, lengthM: Math.max(0.02, Math.min(5, val as number)) };
+        } else if (key === 'conductionArea' && num) {
+          nextCd = { ...nextCd, areaM2: Math.max(1e-6, Math.min(1, val as number)) };
+        } else if (key === 'conductionReset') {
+          // handled by solver
+        } else {
+          return bad();
+        }
+        next.thermo = { ...env, conduction: nextCd };
+      } else if (env.mode === 'radiation') {
+        const r = env.radiation ?? {};
+        let nextR = { ...r };
+        if (key === 'radiationMode' && typeof val === 'string') {
+          if (!['stefan', 'cooling'].includes(val)) return bad();
+          nextR = { ...nextR, mode: val as 'stefan' | 'cooling' };
+        } else if (key === 'radiationEmissivity' && num) {
+          nextR = { ...nextR, emissivity: Math.max(0, Math.min(1, val as number)) };
+        } else if (key === 'radiationArea' && num) {
+          nextR = { ...nextR, areaM2: Math.max(1e-4, Math.min(10, val as number)) };
+        } else if (key === 'radiationTempK' && num) {
+          nextR = { ...nextR, tempK: Math.max(1, Math.min(2000, val as number)) };
+        } else if (key === 'radiationEnvK' && num) {
+          nextR = { ...nextR, envK: Math.max(1, Math.min(2000, val as number)) };
+        } else if (key === 'radiationCoolingK' && num) {
+          nextR = { ...nextR, coolingK: Math.max(0.0001, Math.min(1, val as number)) };
+        } else {
+          return bad();
+        }
+        next.thermo = { ...env, radiation: nextR };
+      } else if (env.mode === 'phase') {
+        const ph = env.phase ?? {};
+        let nextPh = { ...ph };
+        if (key === 'phaseMassKg' && num) {
+          nextPh = { ...nextPh, massKg: Math.max(0.01, Math.min(10, val as number)) };
+        } else if (key === 'phasePowerW' && num) {
+          nextPh = { ...nextPh, heaterPowerW: Math.max(1000, Math.min(2e6, val as number)) };
+        } else if (key === 'phaseEnergyJ' && num) {
+          nextPh = { ...nextPh, energyJ: Math.max(0, val as number) };
+        } else if (key === 'phaseReset') {
+          // handled by solver
+        } else {
+          return bad();
+        }
+        next.thermo = { ...env, phase: nextPh };
+      } else {
+        return bad();
       }
       break;
     }

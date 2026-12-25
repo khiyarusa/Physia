@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-radiation-wien",
+  "name": "Radiation panel & Wien peak",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 971,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Stefan–Boltzmann power and Wien peak wavelength of a 400 K black-ish panel.",
+    "tags": ["thermo", "experiment", "radiation-wien"],
+    "preset": {
+      "id": "radiation-wien",
+      "source": "Stefan–Boltzmann and Wien laws exact analytic; Newton cooling exponential model; false colour explicitly labelled.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Radiation: ε=0.95, A=0.10 m², T=400 K, environment 300 K gives P=εσA(T⁴−T_env⁴)≈94 W and Wien peak λ_max=b/T≈7.2 µm (infrared, shown in labelled false colour). Cooling mode follows Newton's law.",
+      "notesFa": "تابش: با گسیلندگی ۰٫۹۵، مساحت ۰٫۱۰ متر مربع، دما ۴۰۰ کلوین و محیط ۳۰۰ کلوین توان P=εσA(T⁴−T_env⁴)≈۹۴ وات و قلهٔ وین λ_max=b/T≈۷٫۲ میکرومتر (فروسرخ، با رنگ کاذب برچسب‌دار) به دست می‌آید. حالت خنک‌شدن از قانون نیوتون پیروی می‌کند."
+    }
+  },
+  "thermo": {
+    "mode": "radiation",
+    "radiation": {
+      "mode": "stefan",
+      "emissivity": 0.95,
+      "areaM2": 0.1,
+      "tempK": 400,
+      "envK": 300,
+      "coolingK": 0.02
+    }
+  }
+}

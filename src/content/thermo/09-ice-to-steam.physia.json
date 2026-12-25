@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-ice-to-steam",
+  "name": "Ice-to-steam energy audit",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 996,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Heat 0.50 kg ice from −20 °C to steam: sensible segments and two plateaus.",
+    "tags": ["thermo", "experiment", "ice-to-steam"],
+    "preset": {
+      "id": "ice-to-steam",
+      "source": "Piecewise sensible + latent heat bookkeeping exact; temperature is pinned during latent plateaus; pressure dependence shown as Clausius–Clapeyron estimate table only.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Ice to steam: 0.50 kg from −20 °C needs 20.9 kJ (warm ice), 167 kJ (melt), 209 kJ (warm water), 1129 kJ (boil) and 20.1 kJ (warm steam); boiling dominates. Temperature pins at 0 °C and 100 °C plateaus while energy accumulates.",
+      "notesFa": "یخ تا بخار: ۰٫۵۰ کیلوگرم از دمای منفی ۲۰ درجه به ۲۰٫۹ کیلوژول (گرمایش یخ)، ۱۶۷ کیلوژول (ذوب)، ۲۰۹ کیلوژول (گرمایش آب)، ۱۱۲۹ کیلوژول (جوش) و ۲۰٫۱ کیلوژول (گرمایش بخار) نیاز دارد؛ جوش غالب است. دما هنگام افزایش انرژی روی فلات‌های ۰ و ۱۰۰ درجه ثابت می‌ماند."
+    }
+  },
+  "thermo": {
+    "mode": "phase",
+    "phase": {
+      "massKg": 0.5,
+      "heaterPowerW": 200000,
+      "energyJ": 0
+    }
+  }
+}

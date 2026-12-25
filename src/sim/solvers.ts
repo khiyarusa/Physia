@@ -6,6 +6,7 @@ import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { EntityIR, SceneDocument } from './ir';
+import type { ThermoDiagnostics } from './thermo/solver';
 import type { WaveDiagnostics } from './waves/solver';
 
 export const STATE_STRIDE = SIM_CONFIG.worker.stateStride;
@@ -69,6 +70,8 @@ export interface Solver {
   readWaveDiagnostics?(): WaveDiagnostics;
   /** Optional electricity diagnostics (circuit snapshot, fields, Lorentz, machine). */
   readElectricityDiagnostics?(): ElectricityDiagnostics | null;
+  /** Optional thermodynamics diagnostics (gas box, cycles, conduction, radiation, phase). */
+  readThermoDiagnostics?(): ThermoDiagnostics | null;
   setWaveToolEnabled?(id: string, enabled: boolean): boolean;
   setFluidToolEnabled?(id: string, enabled: boolean): boolean;
   setFluidToolRate?(id: string, ratePerSec: number): boolean;

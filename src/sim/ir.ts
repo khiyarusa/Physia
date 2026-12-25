@@ -530,6 +530,68 @@ export interface ElectricityEnvIR {
   readonly notes?: { readonly fa?: string; readonly en?: string };
 }
 
+export interface GasIR {
+  readonly particleCount?: number;
+  readonly species?: string;
+  readonly temperatureK?: number;
+  readonly moles?: number;
+  readonly volumeM3?: number;
+  readonly pistonMode?: 'locked' | 'free' | 'driven';
+  readonly wallMode?: 'adiabatic' | 'isothermal' | 'heated';
+  readonly targetTemperatureK?: number;
+  readonly pistonSpeedMps?: number;
+  readonly collisions?: boolean;
+  readonly seed?: number;
+}
+
+export interface CycleIR {
+  readonly kind: 'carnot' | 'otto' | 'diesel' | 'stirling' | 'refrigerator';
+  readonly thK?: number;
+  readonly tcK?: number;
+  readonly t1K?: number;
+  readonly p1Pa?: number;
+  readonly compressionRatio?: number;
+  readonly cutoffRatio?: number;
+  readonly gamma?: number;
+  readonly moles?: number;
+  readonly heatInputJ?: number;
+  readonly regenerator?: number;
+}
+
+export interface ConductionIR {
+  readonly material?: string;
+  readonly nodes?: number;
+  readonly lengthM?: number;
+  readonly areaM2?: number;
+  readonly hotK?: number;
+  readonly coldK?: number;
+}
+
+export interface RadiationIR {
+  readonly mode?: 'stefan' | 'cooling';
+  readonly emissivity?: number;
+  readonly areaM2?: number;
+  readonly tempK?: number;
+  readonly envK?: number;
+  readonly coolingK?: number;
+}
+
+export interface PhaseIR {
+  readonly massKg?: number;
+  readonly heaterPowerW?: number;
+  readonly energyJ?: number;
+}
+
+export interface ThermoEnvIR {
+  readonly mode: 'gas' | 'cycles' | 'conduction' | 'radiation' | 'phase';
+  readonly gas?: GasIR;
+  readonly cycle?: CycleIR;
+  readonly conduction?: ConductionIR;
+  readonly radiation?: RadiationIR;
+  readonly phase?: PhaseIR;
+  readonly notes?: { readonly fa?: string; readonly en?: string };
+}
+
 export interface CameraIR {
   target: Vec3;
   distance: number;
@@ -600,6 +662,7 @@ export interface SceneDocument {
   fluid?: FluidEnvIR;
   wave?: WaveEnvIR;
   electricity?: ElectricityEnvIR;
+  thermo?: ThermoEnvIR;
   groups?: GroupIR[];
   logic?: LogicNodeIR[];
   wires?: WireIR[];

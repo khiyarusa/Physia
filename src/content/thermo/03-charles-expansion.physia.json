@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-charles-expansion",
+  "name": "Charles expansion — volume tracks T",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 916,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "At constant pressure, heat the gas and watch volume grow in proportion to temperature.",
+    "tags": ["thermo", "experiment", "charles-expansion"],
+    "preset": {
+      "id": "charles-expansion",
+      "source": "Ideal gas P V = n R T; isobaric free/driven piston with wall impulse pressure estimator; model limits disclosed.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Charles expansion: at constant pressure V/T stays constant; the driven piston follows the heated gas while the measured pressure stays near 1 atm within fluctuation band.",
+      "notesFa": "انبساط شارل: در فشار ثابت نسبت V/T ثابت می‌ماند؛ پیستون رانده‌شده همراه گاز گرم می‌شود و فشار اندازه‌گیری‌شده در محدودهٔ نوسان نزدیک ۱ اتمسفر می‌ماند."
+    }
+  },
+  "thermo": {
+    "mode": "gas",
+    "gas": {
+      "species": "N2",
+      "temperatureK": 300,
+      "targetTemperatureK": 450,
+      "moles": 1,
+      "volumeM3": 0.02494,
+      "pistonMode": "locked",
+      "wallMode": "heated",
+      "particleCount": 1500,
+      "seed": 903,
+      "collisions": false
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { FLUIDS_CONFIG } from '../config/fluids';
 import { GRAVITY_CONFIG } from '../config/gravity';
 import { MECHANICS_CONFIG, MATERIAL_PRESET_IDS } from '../config/mechanics';
 import { SIM_CONFIG } from '../config/sim';
+import { CYCLE_KINDS, GAS_SPECIES_IDS, MATERIAL_IDS, THERMO_MODES } from '../config/thermo';
 import {
   isFiniteVec3,
   isFiniteVec4,
@@ -1260,6 +1261,80 @@ export function validateSceneDocument(raw: unknown): ValidationResult {
             }
           }
         }
+      }
+    }
+  }
+
+  if (raw.thermo !== undefined) {
+    if (!isRecord(raw.thermo)) {
+      errors.push(issue('thermo', 'invalid-object', 'sim.error.invalidDocument'));
+    } else {
+      const th = raw.thermo;
+      if (!THERMO_MODES.includes(th.mode as never)) {
+        errors.push(issue('thermo.mode', 'invalid-value', 'sim.error.invalidDocument'));
+      }
+      if (th.gas !== undefined) {
+        if (!isRecord(th.gas)) {
+          errors.push(issue('thermo.gas', 'invalid-object', 'sim.error.invalidDocument'));
+        } else {
+          const g = th.gas;
+          if (g.species !== undefined && !GAS_SPECIES_IDS.includes(g.species as never)) {
+            errors.push(issue('thermo.gas.species', 'invalid-value', 'sim.error.invalidDocument'));
+          }
+          for (const key of ['temperatureK', 'targetTemperatureK'] as const) {
+            if (g[key] !== undefined && (!finiteNumber(g[key]) || (g[key] as number) <= 0)) {
+              errors.push(issue(`thermo.gas.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+            }
+          }
+          for (const key of ['particleCount', 'moles', 'volumeM3'] as const) {
+            if (g[key] !== undefined && (!finiteNumber(g[key]) || (g[key] as number) <= 0)) {
+              errors.push(issue(`thermo.gas.${key}`, 'out-of-range', 'sim.error.invalidDocument'));
+            }
+          }
+          if (
+            g.pistonMode !== undefined &&
+            !['locked', 'free', 'driven'].includes(String(g.pistonMode))
+          ) {
+            errors.push(
+              issue('thermo.gas.pistonMode', 'invalid-value', 'sim.error.invalidDocument'),
+            );
+          }
+          if (
+            g.wallMode !== undefined &&
+            !['adiabatic', 'isothermal', 'heated'].includes(String(g.wallMode))
+          ) {
+            errors.push(issue('thermo.gas.wallMode', 'invalid-value', 'sim.error.invalidDocument'));
+          }
+        }
+      }
+      if (th.cycle !== undefined) {
+        if (!isRecord(th.cycle) || !CYCLE_KINDS.includes(th.cycle.kind as never)) {
+          errors.push(issue('thermo.cycle', 'invalid-value', 'sim.error.invalidDocument'));
+        } else {
+          for (const [k, v] of Object.entries(th.cycle)) {
+            if (k !== 'kind' && v !== undefined && !finiteNumber(v)) {
+              errors.push(issue(`thermo.cycle.${k}`, 'non-finite', 'sim.error.nonFiniteParam'));
+            }
+          }
+        }
+      }
+      if (th.conduction !== undefined) {
+        if (!isRecord(th.conduction)) {
+          errors.push(issue('thermo.conduction', 'invalid-object', 'sim.error.invalidDocument'));
+        } else if (
+          th.conduction.material !== undefined &&
+          !MATERIAL_IDS.includes(th.conduction.material as never)
+        ) {
+          errors.push(
+            issue('thermo.conduction.material', 'invalid-value', 'sim.error.invalidDocument'),
+          );
+        }
+      }
+      if (th.radiation !== undefined && !isRecord(th.radiation)) {
+        errors.push(issue('thermo.radiation', 'invalid-object', 'sim.error.invalidDocument'));
+      }
+      if (th.phase !== undefined && !isRecord(th.phase)) {
+        errors.push(issue('thermo.phase', 'invalid-object', 'sim.error.invalidDocument'));
       }
     }
   }

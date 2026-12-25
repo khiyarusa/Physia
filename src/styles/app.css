@@ -4469,3 +4469,19 @@ html[data-lab-glass='opaque'] .glass {
 .elec-chips {
   z-index: 4;
 }
+
+/* ── Stage 09 Thermodynamics lab ──────────────────────────────────────── */
+.thermo-stage {
+  --lab-gravity: var(--lab-thermo, #dc2626);
+}
+.thermo-inspector {
+  inset-block-start: 12.3rem;
+  max-height: calc(100dvh - 28.5rem);
+  overflow-y: auto;
+}
+.thermo-dock .mech-dock__row {
+  flex-wrap: wrap;
+}
+.thermo-chips {
+  max-height: 3.4rem;
+}

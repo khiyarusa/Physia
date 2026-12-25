@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-speed-distribution",
+  "name": "Speed distribution & species race",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 942,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Compare O₂ and H₂ Maxwell–Boltzmann speed histograms at 300 K.",
+    "tags": ["thermo", "experiment", "speed-distribution"],
+    "preset": {
+      "id": "speed-distribution",
+      "source": "Measured speeds + analytic Maxwell–Boltzmann pdf overlay; equipartition and frozen vibration disclosed.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Speed distribution: O₂ at 300 K has v_rms=483 m/s, v_mean=445 m/s, v_mp=395 m/s; H₂ has v_rms=1927 m/s. Histogram is measured from particles and the curve is the analytic Maxwell–Boltzmann pdf; χ²-style meter is computed.",
+      "notesFa": "توزیع سرعت: اکسیژن در ۳۰۰ کلوین v_rms=۴۸۳، v_mean=۴۴۵ و v_mp=۳۹۵ متر بر ثانیه دارد؛ هیدروژن v_rms=۱۹۲۷ متر بر ثانیه. هیستوگرام از ذرات اندازه‌گیری می‌شود و منحنی از تابع تحلیلی ماکسول–بولتزمان می‌آید؛ سنجهٔ χ² محاسبه می‌شود."
+    }
+  },
+  "thermo": {
+    "mode": "gas",
+    "gas": {
+      "species": "O2",
+      "temperatureK": 300,
+      "targetTemperatureK": 300,
+      "moles": 1,
+      "volumeM3": 0.02494,
+      "pistonMode": "locked",
+      "wallMode": "adiabatic",
+      "particleCount": 4000,
+      "seed": 905,
+      "collisions": false
+    }
+  }
+}

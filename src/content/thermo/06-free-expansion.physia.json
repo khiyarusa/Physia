@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-free-expansion",
+  "name": "Free expansion & entropy",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 975,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Remove the partition: gas fills double volume, T stays the same, entropy rises.",
+    "tags": ["thermo", "experiment", "free-expansion"],
+    "preset": {
+      "id": "free-expansion",
+      "source": "Ideal gas free expansion analytic ΔS=nR ln(V₂/V₁); particle box doubles piston length at fixed velocity distribution.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Free expansion: partition removed into vacuum, ideal gas T unchanged, W=Q=0, ΔS=nR ln2=5.76 J/K per mol. No scripted blending — particle motion does the mixing.",
+      "notesFa": "انبساط آزاد: با برداشتن جداکننده در خلأ، دمای گاز ایده‌آل ثابت می‌ماند، W=Q=۰ و ΔS=nR ln2=۵٫۷۶ ژول بر کلوین برای هر مول. آمیختن برنامه‌ریزی‌شده نیست و حرکت ذرات آن را انجام می‌دهد."
+    }
+  },
+  "thermo": {
+    "mode": "gas",
+    "gas": {
+      "species": "N2",
+      "temperatureK": 300,
+      "targetTemperatureK": 300,
+      "moles": 1,
+      "volumeM3": 0.01247,
+      "pistonMode": "locked",
+      "wallMode": "adiabatic",
+      "particleCount": 1500,
+      "seed": 906,
+      "collisions": false
+    }
+  }
+}

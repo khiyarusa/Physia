@@ -63,6 +63,11 @@ const LazyElectricityLab = lazy(async () => {
   return { default: module.ElectricityLab };
 });
 
+const LazyThermoLab = lazy(async () => {
+  const module = await import('./ThermoLab');
+  return { default: module.ThermoLab };
+});
+
 interface AppShellProps {
   readonly capabilities: Capabilities;
   readonly appVersion: string;
@@ -176,6 +181,9 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   const isElectricityLab =
     new URLSearchParams(window.location.search).get('lab') === 'electricity' ||
     (simScene ?? '').startsWith('elec');
+  const isThermoLab =
+    new URLSearchParams(window.location.search).get('lab') === 'thermo' ||
+    (simScene ?? '').startsWith('thermo');
   const isRenderDemo =
     simScene === 'hero' ||
     simScene === 'bench-instancing' ||
@@ -287,6 +295,8 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
             <LazyWavesLab capabilities={capabilities} />
           ) : isElectricityLab ? (
             <LazyElectricityLab capabilities={capabilities} />
+          ) : isThermoLab ? (
+            <LazyThermoLab capabilities={capabilities} />
           ) : route === 'play' ? (
             isRenderDemo ? (
               <LazyPlayLab capabilities={capabilities} />

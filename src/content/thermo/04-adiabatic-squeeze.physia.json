@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-adiabatic-squeeze",
+  "name": "Adiabatic squeeze — temperature from work",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 983,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Compress N₂ with insulated walls; no heat enters, yet T rises from piston work.",
+    "tags": ["thermo", "experiment", "adiabatic-squeeze"],
+    "preset": {
+      "id": "adiabatic-squeeze",
+      "source": "Adiabatic ideal gas relation TV^{γ−1}=const for monatomic He γ=5/3 (translational particle model, collisions on); particle box with moving piston and insulated walls; analytic comparison exact.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Adiabatic squeeze with monatomic helium (γ=5/3, collisions on so x-work equilibrates across 3D): halving volume raises ideal T by 2^{2/3}≈1.59 (300→476 K) with Q=0 and W_on=nC_VΔT≈2.20 kJ per mol. Diatomic rotation is not in the particle model; the analytic cycle layer supports γ=7/5 separately.",
+      "notesFa": "فشردن بی‌درنگ با هلیم تک‌اتمی (γ=۵/۳ و برخوردهای روشن تا کار محور x در سه بُعد متوازن شود): نصف کردن حجم دمای ایده‌آل را ۲^{۲/۳}≈۱٫۵۹ برابر می‌کند (۳۰۰→۴۷۶ کلوین) با Q=۰ و W_on=nC_VΔT≈۲٫۲۰ کیلوژول برای هر مول. چرخش دوتایی در مدل ذره‌ای نیست؛ لایهٔ تحلیلی چرخه‌ها γ=۷/۵ را جداگانه پشتیبانی می‌کند."
+    }
+  },
+  "thermo": {
+    "mode": "gas",
+    "gas": {
+      "species": "He",
+      "temperatureK": 300,
+      "targetTemperatureK": 300,
+      "moles": 1,
+      "volumeM3": 0.02494,
+      "pistonMode": "driven",
+      "pistonSpeedMps": -10,
+      "wallMode": "adiabatic",
+      "particleCount": 400,
+      "seed": 904,
+      "collisions": true
+    }
+  }
+}

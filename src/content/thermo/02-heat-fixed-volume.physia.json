@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-heat-fixed-volume",
+  "name": "Heat at fixed volume — Gay-Lussac",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 975,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Heat 1 mol of N₂ at locked volume from 300 K and watch P/T stay constant.",
+    "tags": ["thermo", "experiment", "heat-fixed-volume"],
+    "preset": {
+      "id": "heat-fixed-volume",
+      "source": "Ideal gas + kinetic theory; measured T from mean kinetic energy and P from wall impulse; thermostat relaxation disclosed.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Heat at fixed volume: 300→600 K doubles the ideal pressure at constant volume; measured wall-impulse pressure follows. Q = nC_VΔT for diatomic N₂ is shown in the energy audit.",
+      "notesFa": "گرم کردن در حجم ثابت: تغییر دما از ۳۰۰ به ۶۰۰ کلوین فشار ایده‌آل را در حجم ثابت دو برابر می‌کند و فشار ضربهٔ دیواره هم آن را دنبال می‌کند. Q = nC_VΔT برای نیتروژن دواتمی در ممیزی انرژی نمایش داده می‌شود."
+    }
+  },
+  "thermo": {
+    "mode": "gas",
+    "gas": {
+      "species": "N2",
+      "temperatureK": 300,
+      "targetTemperatureK": 300,
+      "moles": 1,
+      "volumeM3": 0.02494,
+      "pistonMode": "locked",
+      "wallMode": "heated",
+      "particleCount": 1500,
+      "seed": 902,
+      "collisions": false
+    }
+  }
+}

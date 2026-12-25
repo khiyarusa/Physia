@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-squeeze-boyle",
+  "name": "Squeeze the gas — Boyle's law",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 977,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Compress 1 mol of N₂ at 300 K and watch measured pressure double as volume halves.",
+    "tags": ["thermo", "experiment", "squeeze-boyle"],
+    "preset": {
+      "id": "squeeze-boyle",
+      "source": "Ideal-gas kinetic theory: P = nRT/V with measured wall-impulse pressure vs analytic overlay; isothermal thermostat rescaling model.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Squeeze the gas: 1 mol N₂ at 300 K in a 24.94 L box gives P = nRT/V ≈ 1.00×10⁵ Pa. Halve the volume isothermally and measured wall-impulse pressure doubles. Thermostat is a disclosed model of thermal contact.",
+      "notesFa": "فشردن گاز: ۱ مول نیتروژن در ۳۰۰ کلوین و حجم ۲۴٫۹۴ لیتر فشار ≈ ۱٫۰۰×۱۰⁵ پاسکال می‌دهد. با نصف کردن حجم به‌صورت هم‌دما، فشار اندازه‌گیری‌شده از ضربهٔ دیواره دو برابر می‌شود. ترموستات مدل اعلام‌شدهٔ تماس گرمایی است."
+    }
+  },
+  "thermo": {
+    "mode": "gas",
+    "gas": {
+      "species": "N2",
+      "temperatureK": 300,
+      "moles": 1,
+      "volumeM3": 0.02494,
+      "pistonMode": "locked",
+      "wallMode": "isothermal",
+      "targetTemperatureK": 300,
+      "particleCount": 1500,
+      "seed": 901,
+      "collisions": false
+    }
+  }
+}

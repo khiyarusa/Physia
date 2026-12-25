@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "thermo-otto-cycle",
+  "name": "Otto cycle compression ratio",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "thermo",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 994,
+    "timeScaleDefault": 1
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 10,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Otto efficiency η = 1 − r^{1−γ}: r=8 gives 56.5%, r=10 gives 60.2%.",
+    "tags": ["thermo", "experiment", "otto-cycle"],
+    "preset": {
+      "id": "otto-cycle",
+      "source": "Analytic ideal Otto cycle state points and integrals; per-leg table; PV area and ΔU=0 checks.",
+      "epoch": "bench-scale idealised",
+      "lengthScale": "box scaled for visibility; particle radii illustrative",
+      "timeScale": "gas motion slowed by stated time-warp factor shown in UI",
+      "massScale": "kg (SI)",
+      "notesEn": "Otto cycle: ideal diatomic γ=1.4, P₁=1.0×10⁵ Pa, T₁=300 K. Efficiency η=1−r^{1−γ}; r=8→56.5%, r=10→60.2%. Real car engines reach ~25–35% because of friction, finite-rate heat transfer and non-ideal gas; heat input here is a parameter, not combustion chemistry.",
+      "notesFa": "چرخهٔ اتو: گاز ایده‌آل دواتمی با γ=۱٫۴، P₁=۱۰⁵ پاسکال و T₁=۳۰۰ کلوین. بازده η=۱−r^{1−γ}؛ برای r=۸ حدود ۵۶٫۵٪ و برای r=۱۰ حدود ۶۰٫۲٪. موتور واقعی خودرو به‌خاطر اصطکاک، انتقال گرمای متناهی و گاز غیرایده‌آل به ۲۵ تا ۳۵ درصد می‌رسد؛ ورودی گرما پارامتر است نه شیمی احتراق."
+    }
+  },
+  "thermo": {
+    "mode": "cycles",
+    "cycle": {
+      "kind": "otto",
+      "thK": 1200,
+      "tcK": 300,
+      "t1K": 300,
+      "p1Pa": 100000,
+      "compressionRatio": 8,
+      "gamma": 1.4,
+      "moles": 1,
+      "heatInputJ": 1000,
+      "regenerator": 0.9
+    }
+  }
+}
