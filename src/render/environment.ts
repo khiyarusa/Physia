@@ -23,6 +23,7 @@ import { TIER_CONFIG, type QualityTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
 import { tokens } from '../design/tokens';
 import type { ShaderRegistry } from './shader-registry';
+import type { LabVisualPreset } from '../config/lab-visuals';
 
 const RGB_COMPONENTS = RENDER_CONFIG.math.rgbComponents;
 
@@ -37,13 +38,14 @@ export function createBackdrop(
   theme: 'light' | 'dark',
   accentHex: string,
   faultInject: boolean,
+  preset?: LabVisualPreset | null,
 ): BackdropHandle {
   const cfg = RENDER_CONFIG.environment;
   const neutral = tokens.color.neutral[theme];
   const base = new Color().setStyle(theme === 'dark' ? tokens.color.themes.dark.bg : neutral[300]);
   const lightUpper = new Color().setStyle(theme === 'dark' ? neutral[950] : neutral[200]);
   const accent = new Color().setStyle(accentHex);
-  const top = base
+  let top = base
     .clone()
     .lerp(lightUpper, theme === 'dark' ? 0 : RENDER_CONFIG.backdrop.lightTopLerp)
     .lerp(
@@ -52,7 +54,7 @@ export function createBackdrop(
         ? RENDER_CONFIG.backdrop.topAccentDark
         : RENDER_CONFIG.backdrop.topAccentLight,
     );
-  const horizon = base
+  let horizon = base
     .clone()
     .lerp(
       accent,
@@ -60,7 +62,7 @@ export function createBackdrop(
         ? RENDER_CONFIG.backdrop.horizonAccentDark
         : RENDER_CONFIG.backdrop.horizonAccentLight,
     );
-  const bottom = lightUpper
+  let bottom = lightUpper
     .clone()
     .lerp(
       base,
@@ -68,6 +70,11 @@ export function createBackdrop(
         ? RENDER_CONFIG.backdrop.horizonAccentDark
         : RENDER_CONFIG.backdrop.topAccentLight,
     );
+  if (preset) {
+    top = new Color().setStyle(theme === 'dark' ? preset.skyTop : preset.skyTop);
+    horizon = new Color().setStyle(preset.skyHorizon);
+    bottom = new Color().setStyle(preset.ground);
+  }
 
   let material: Material;
   try {
@@ -123,6 +130,7 @@ export function createEnvironment(
   renderer: WebGLRenderer,
   theme: 'light' | 'dark',
   accentHex: string,
+  preset?: LabVisualPreset | null,
 ): EnvironmentHandle {
   const cfg = RENDER_CONFIG.environment;
   const room = RENDER_CONFIG.environmentRoom;
@@ -132,9 +140,11 @@ export function createEnvironment(
   const domeGeo = new SphereGeometry(room.domeRadius, room.domeSegments, room.domeRings);
   const positions = domeGeo.getAttribute('position');
   const colors = new Float32Array(positions.count * RGB_COMPONENTS);
-  const top = new Color().setStyle(theme === 'dark' ? room.domeTopDark : room.domeTopLight);
+  const top = new Color().setStyle(
+    preset ? preset.skyTop : theme === 'dark' ? room.domeTopDark : room.domeTopLight,
+  );
   const horizon = new Color().setStyle(
-    theme === 'dark' ? room.domeHorizonDark : room.domeHorizonLight,
+    preset ? preset.skyHorizon : theme === 'dark' ? room.domeHorizonDark : room.domeHorizonLight,
   );
   const accent = new Color().setStyle(accentHex);
   for (let i = 0; i < positions.count; i += 1) {
@@ -171,7 +181,9 @@ export function createEnvironment(
 
   const floorGeo = new PlaneGeometry(room.floorSize, room.floorSize);
   const floorMat = new MeshBasicMaterial({
-    color: horizon.clone().multiplyScalar(room.floorColorIntensity),
+    color: (preset ? new Color().setStyle(preset.ground) : horizon.clone()).multiplyScalar(
+      room.floorColorIntensity,
+    ),
     side: DoubleSide,
     toneMapped: false,
   });
@@ -201,11 +213,24 @@ export function applyEnvironmentToScene(
   scene: Scene,
   env: EnvironmentHandle | null,
   theme: 'light' | 'dark',
+  preset?: LabVisualPreset | null,
 ): void {
   const cfg = RENDER_CONFIG.environment;
   scene.environment = env?.texture ?? null;
-  scene.environmentIntensity = theme === 'dark' ? cfg.envIntensityDark : cfg.envIntensityLight;
-  scene.background = new Color().setStyle(tokens.color.themes[theme].bg);
+  scene.environmentIntensity = preset
+    ? theme === 'dark'
+      ? cfg.envIntensityDark * 1.18
+      : cfg.envIntensityLight * 1.05
+    : theme === 'dark'
+      ? cfg.envIntensityDark
+      : cfg.envIntensityLight;
+  scene.background = new Color().setStyle(
+    preset ? preset.skyHorizon : tokens.color.themes[theme].bg,
+  );
+  if (preset) {
+    scene.fog = new FogExp2(new Color(preset.fogColor).getHex(), preset.fogDensity);
+    return;
+  }
   const horizon = new Color()
     .setStyle(tokens.color.themes[theme].bg)
     .lerp(
@@ -230,12 +255,15 @@ export function createLightRig(
   theme: 'light' | 'dark',
   accentHex: string,
   tier: QualityTier,
+  preset?: LabVisualPreset | null,
 ): LightRig {
   const cfg = RENDER_CONFIG.shadows;
-  const keyColor = new Color().setStyle(theme === 'dark' ? cfg.keyColorDark : cfg.keyColorLight);
+  const keyColor = new Color().setStyle(
+    preset ? preset.keyColor : theme === 'dark' ? cfg.keyColorDark : cfg.keyColorLight,
+  );
   const keyLight = new DirectionalLight(
     keyColor,
-    theme === 'dark' ? cfg.keyIntensityDark : cfg.keyIntensityLight,
+    preset ? preset.keyIntensity : theme === 'dark' ? cfg.keyIntensityDark : cfg.keyIntensityLight,
   );
   keyLight.position.set(
     cfg.lightDistance,

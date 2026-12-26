@@ -13,6 +13,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RENDER_CONFIG } from '../config/render';
 import { tokens } from '../design/tokens';
 import type { ShaderRegistry } from './shader-registry';
+import type { LabVisualPreset } from '../config/lab-visuals';
 import type { QualityTier } from '../config/quality';
 
 export interface FloorHandle {
@@ -31,14 +32,15 @@ export function createFloor(
   accentHex: string,
   showGrid: boolean,
   faultInject: boolean,
+  preset?: LabVisualPreset | null,
 ): FloorHandle {
   const cfg = RENDER_CONFIG.floor;
   const group = new Group();
   group.name = 'physia-floor';
   const disposables: { dispose: () => void }[] = [];
   const neutral = tokens.color.neutral[theme];
-  const floorColor = new Color().setStyle(neutral[300]);
-  if (theme === 'dark') {
+  const floorColor = new Color().setStyle(preset ? preset.floorTint : neutral[300]);
+  if (!preset && theme === 'dark') {
     floorColor.setStyle(neutral[900]);
   }
   const accent = new Color().setStyle(accentHex);
@@ -83,7 +85,10 @@ export function createFloor(
     } else {
       baseMaterial = material;
     }
-  } else if (tier === 'high' || tier === 'ultra') {
+  } else if (
+    (tier === 'high' || tier === 'ultra') &&
+    (!preset || preset.floorReflection === 'planar')
+  ) {
     const geometry = new CircleGeometry(cfg.radius, cfg.segments);
     const reflectionSize = cfg.reflectionSize;
     reflector = new Reflector(geometry, {
@@ -116,9 +121,9 @@ export function createFloor(
     const geometry = new CircleGeometry(cfg.radius, cfg.segments);
     const material = new MeshStandardMaterial({
       color: floorColor,
-      roughness: cfg.roughness.medium,
-      metalness: cfg.metalness.medium,
-      envMapIntensity: 1,
+      roughness: preset ? preset.floorRoughness : cfg.roughness.medium,
+      metalness: preset ? (preset.floorReflection === 'fake' ? 0.35 : 0.05) : cfg.metalness.medium,
+      envMapIntensity: preset ? 1.15 : 1,
     });
     const mesh = new Mesh(geometry, material);
     mesh.rotation.x = -Math.PI / 2;

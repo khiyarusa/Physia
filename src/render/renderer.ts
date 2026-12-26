@@ -8,12 +8,16 @@ import {
   SRGBColorSpace,
   Scene,
   TubeGeometry,
+  CircleGeometry,
+  type Mesh as ThreeMesh,
   Vector3,
   CatmullRomCurve3,
   WebGLRenderer,
   type Material,
   type ShaderMaterial,
 } from 'three';
+import { effectEnabled, effectsForTier, type EffectId } from '../config/effects';
+import { labFromLocationSearch, visualPreset, type VisualLabId } from '../config/lab-visuals';
 import { ADAPTIVE_QUALITY, TIER_CONFIG, type QualityTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
 import { clearActiveRenderer, setActiveRenderer } from '../state/active-lab';
@@ -36,6 +40,8 @@ import { createGeometryCatalog } from './geometry-catalog';
 import { createMaterialLibrary } from './materials';
 import { createPostChain, type PostChainHandle } from './post';
 import { createDefaultShaderRegistry } from './shader-registry';
+import { TrailSystem } from './trails';
+import { hasWebGpuApi } from './webgpu';
 import type {
   RenderStats,
   RendererHandle,
@@ -97,6 +103,21 @@ export function createRenderer(options: RendererOptions): RendererHandle {
   let descriptor: SceneDescriptor | null = null;
   let firstInteractionFired = false;
   let shadowDirty = true;
+  const initialLab: VisualLabId =
+    options.lab ??
+    labFromLocationSearch(typeof window === 'undefined' ? '' : window.location.search);
+  let currentLab: VisualLabId = initialLab;
+  let overhaul = options.overhaul === true;
+  let effectOverrides: Partial<Record<EffectId, boolean>> = { ...(options.effectOverrides ?? {}) };
+  let causticsMesh: ThreeMesh | null = null;
+  let trails: TrailSystem | null = null;
+  let lastTransforms: ReadonlyMap<
+    string,
+    {
+      readonly position: readonly [number, number, number];
+      readonly quaternion: readonly [number, number, number, number];
+    }
+  > | null = null;
 
   const frameTimes: number[] = [];
   let frameCursor = 0;
@@ -158,16 +179,20 @@ export function createRenderer(options: RendererOptions): RendererHandle {
   });
 
   const requireTier = (tier: QualityTier) => TIER_CONFIG[tier];
+  const activePreset = () => (overhaul ? visualPreset(currentLab) : null);
 
   const rebuildEnvironment = () => {
+    const preset = activePreset();
+    renderer.toneMappingExposure = preset ? preset.exposure : 1;
     environment?.dispose();
-    environment = createEnvironment(renderer, currentTheme, currentAccent);
-    applyEnvironmentToScene(scene, environment, currentTheme);
+    environment = createEnvironment(renderer, currentTheme, currentAccent, preset);
+    applyEnvironmentToScene(scene, environment, currentTheme, preset);
     const nextBackdrop = createBackdrop(
       registry,
       currentTheme,
       currentAccent,
       options.faultInjectShader === true,
+      preset,
     );
     if (backdrop) {
       rootGroup.remove(backdrop.mesh);
@@ -185,7 +210,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       lightRig.dispose();
       lightRig = null;
     }
-    lightRig = createLightRig(currentTheme, currentAccent, currentTier);
+    lightRig = createLightRig(currentTheme, currentAccent, currentTier, preset);
     scene.add(lightRig.keyLight, lightRig.keyLight.target, lightRig.fillLight, lightRig.rimLight);
   };
 
@@ -210,6 +235,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       currentAccent,
       descriptor.grid,
       options.faultInjectShader === true,
+      activePreset(),
     );
     rootGroup.add(floor.group);
     floor.resize(widthPx * effectiveDpr, heightPx * effectiveDpr);
@@ -276,6 +302,56 @@ export function createRenderer(options: RendererOptions): RendererHandle {
     }
   };
 
+  const rebuildCaustics = () => {
+    if (causticsMesh) {
+      rootGroup.remove(causticsMesh);
+      const geo = causticsMesh.geometry;
+      const mat = causticsMesh.material;
+      (Array.isArray(mat) ? mat : [mat]).forEach((m) => m.dispose());
+      geo.dispose();
+      causticsMesh = null;
+    }
+    if (!overhaul || !effectEnabled('caustics', currentTier, effectOverrides)) return;
+    try {
+      const geometry = new CircleGeometry(
+        RENDER_CONFIG.caustics.radius,
+        RENDER_CONFIG.floor.segments,
+      );
+      const material = registry.createMaterial('caustics', {
+        faultInject: options.faultInjectShader === true,
+      });
+      material.uniforms.uColor!.value.setStyle(visualPreset(currentLab).causticColor);
+      material.uniforms.uOpacity!.value = RENDER_CONFIG.caustics.opacity;
+      const mesh = new Mesh(geometry, material);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = RENDER_CONFIG.floor.gridY * 1.5;
+      mesh.renderOrder = 1;
+      mesh.name = 'physia-caustics';
+      rootGroup.add(mesh);
+      causticsMesh = mesh;
+    } catch {
+      causticsMesh = null;
+    }
+  };
+
+  const ensureTrails = () => {
+    const wanted = overhaul && effectEnabled('trails', currentTier, effectOverrides);
+    if (!wanted) {
+      if (trails) {
+        rootGroup.remove(trails.mesh);
+        trails.dispose();
+        trails = null;
+      }
+      return;
+    }
+    if (!trails) {
+      trails = new TrailSystem({ color: visualPreset(currentLab).causticColor });
+      rootGroup.add(trails.mesh);
+    } else {
+      trails.setColor(visualPreset(currentLab).causticColor);
+    }
+  };
+
   const buildPost = () => {
     post?.dispose();
     post = null;
@@ -287,12 +363,19 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       widthPx,
       heightPx,
       dpr: effectiveDpr,
-      ssaoEnabled: sacrifice.ssaoEnabled,
-      bloomScaleFactor: sacrifice.bloomScaleFactor,
+      ssaoEnabled: sacrifice.ssaoEnabled && effectEnabled('ssao', currentTier, effectOverrides),
+      bloomScaleFactor: effectEnabled('bloom', currentTier, effectOverrides)
+        ? sacrifice.bloomScaleFactor
+        : 0,
       reducedMotion,
-      grainEnabled: !screenshotMode && !reducedMotion,
+      grainEnabled:
+        !screenshotMode && !reducedMotion && effectEnabled('grain', currentTier, effectOverrides),
       focusDistance: RENDER_CONFIG.post.dofFocusDefault,
       registry,
+      volumetrics: overhaul && effectEnabled('volumetrics', currentTier, effectOverrides),
+      shaftStrength: activePreset()?.shaftStrength ?? 0,
+      dofEnabled: effectEnabled('dof', currentTier, effectOverrides),
+      vignetteEnabled: effectEnabled('vignette', currentTier, effectOverrides),
     });
     if (post) {
       post.setSeed(screenshotMode ? 0 : frameIndex);
@@ -415,9 +498,16 @@ export function createRenderer(options: RendererOptions): RendererHandle {
     materialLibrary.setTier(currentTier);
     bodyManager.setMaterialLibrary(materialLibrary);
     bodyManager.refreshMaterials();
-    bodyManager.setBlobShadows(currentTier === 'potato');
+    bodyManager.setBlobShadows(
+      currentTier === 'potato' ||
+        (overhaul &&
+          currentTier === 'low' &&
+          effectEnabled('contactShadows', currentTier, effectOverrides)),
+    );
     lightRig?.applyTier(currentTier);
     rebuildFloor();
+    rebuildCaustics();
+    ensureTrails();
     applySize();
     buildPost();
     shadowDirty = true;
@@ -455,6 +545,16 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       return;
     }
     renderer.info.reset();
+    if (causticsMesh) {
+      const mat = causticsMesh.material;
+      if (!Array.isArray(mat) && 'uniforms' in mat) {
+        const uniforms = (mat as { uniforms: Record<string, { value: number }> }).uniforms;
+        if (uniforms.uTime) uniforms.uTime.value = elapsed;
+      }
+    }
+    if (trails && lastTransforms) {
+      trails.update(lastTransforms, dtSeconds);
+    }
     updateShadowForFrame();
     if (post && !postFailed) {
       try {
@@ -629,6 +729,8 @@ export function createRenderer(options: RendererOptions): RendererHandle {
     measureCanvas();
     applySize();
     rebuildEnvironment();
+    rebuildCaustics();
+    ensureTrails();
     buildPost();
     configureShadowMap();
   };
@@ -718,7 +820,9 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       }
       bodyManager.setBodies(nextDescriptor.bodies);
       buildProps(nextDescriptor.props);
+      trails?.clear();
       rebuildFloor();
+      rebuildCaustics();
       bodyManager.setBlobShadows(currentTier === 'potato');
       if (nextDescriptor.camera) {
         rig.setView({
@@ -734,7 +838,54 @@ export function createRenderer(options: RendererOptions): RendererHandle {
     },
     setTransforms(transforms) {
       bodyManager.setTransforms(transforms);
+      lastTransforms = transforms;
       shadowDirty = true;
+    },
+    setVisualLab(lab) {
+      if (lab === currentLab) return;
+      currentLab = lab;
+      if (overhaul) {
+        rebuildEnvironment();
+        rebuildFloor();
+        rebuildCaustics();
+        ensureTrails();
+        buildPost();
+      } else {
+        ensureTrails();
+      }
+      shadowDirty = true;
+    },
+    setOverhaul(enabled) {
+      if (enabled === overhaul) return;
+      overhaul = enabled;
+      rebuildEnvironment();
+      rebuildFloor();
+      rebuildCaustics();
+      ensureTrails();
+      applySize();
+      buildPost();
+      shadowDirty = true;
+    },
+    setEffectOverrides(overrides) {
+      effectOverrides = { ...overrides };
+      buildPost();
+      rebuildCaustics();
+      ensureTrails();
+      shadowDirty = true;
+    },
+    activeEffects() {
+      return effectsForTier(currentTier, effectOverrides);
+    },
+    visualLab() {
+      return currentLab;
+    },
+    backendInfo() {
+      return {
+        backend: 'webgl2',
+        webgpuApi: hasWebGpuApi(),
+        lab: currentLab,
+        overhaul,
+      };
     },
     setTier(tier) {
       if (tier === currentTier) {
@@ -834,6 +985,14 @@ export function createRenderer(options: RendererOptions): RendererHandle {
         window.removeEventListener('resize', windowResizeHandler);
       }
       post?.dispose();
+      trails?.dispose();
+      trails = null;
+      if (causticsMesh) {
+        causticsMesh.geometry.dispose();
+        const mats = causticsMesh.material;
+        (Array.isArray(mats) ? mats : [mats]).forEach((m) => m.dispose());
+        causticsMesh = null;
+      }
       bodyManager.dispose();
       disposeProps();
       floor?.dispose();

@@ -171,6 +171,16 @@ export const RENDER_CONFIG = {
     blobGradientMidStop: 0.55,
     blobGradientMidAlpha: 0.4,
   },
+  trails: {
+    maxBodies: 48,
+    segmentsPerBody: 20,
+    sampleIntervalSec: 0.04,
+    opacity: 0.55,
+  },
+  caustics: {
+    radius: 16,
+    opacity: 0.32,
+  },
   environment: {
     envIntensityLight: 0.8,
     envIntensityDark: 0.55,

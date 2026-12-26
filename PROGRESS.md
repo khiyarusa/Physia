@@ -2139,15 +2139,18 @@ screenshot mode unless a data fixture parameter is supplied).
 
 ## Stage 13 — UI polish, liveliness, motion design, and modes
 
-**Status: IN PROGRESS (fix-first)** — implementation commit `1b785f8` pushed; CI run
-`51863845475` on `1b785f8` passed docs, quality, build-web and all three Tauri jobs,
-but screenshots failed (10 data baselines changed because the test seed switched
-Persian digits and advanced mode; mechanics beginner test hit a strict-mode name
-collision with coach “Next”; sandbox click was intercepted by the coach card). Fixes:
-data fixture no longer reseeds settings (import test switches to Advanced via the
-in-app button), coach buttons get distinct accessible labels (`Tour: next step`),
-coach card is pointer-events-none with only its actions interactive. Green CI run
-link will be recorded once this fix commit passes.
+**Status: DONE** — implementation commit `1b785f8` pushed; green CI run
+**`51876130372`** on fix commit `fd1ab31` (all jobs success: docs, quality, build-web,
+screenshots 234 tests, tauri ubuntu/macos/windows). Two earlier CI runs on the same
+stage were red and fixed first: `51863845475` on `1b785f8` (data fixture reseeded
+settings changing Persian digits/advanced mode; coach accessible name collided with
+lab “Next” button; coach card intercepted sandbox clicks) fixed in `b9d9df6`; run
+`51872191366` on `b9d9df6` exposed a localized “Model:” label baseline mismatch and
+an existing flaky electricity solve-time readout (`0.2 ms` vs `0 ms`), fixed in
+`939a182` (coach next label “Tour: continue”, regenerated data fit baselines) and
+`fd1ab31` (deterministic screenshot solve-time fixture `0.2 ms` in electricity).
+Evidence/README commit follows together with stage 14 implementation; CI on branch
+head must be green as well.
 
 ### What was built
 
@@ -2322,3 +2325,111 @@ structure and new overlays are opt-in/route-specific.
 - Topbar mode indicator, full per-lab disclosure wiring, lab key handlers reading
   shortcut registry, per-feature effect overrides/reset-to-auto, optional coach
   skeleton in slow dialogs.
+
+## Stage 14 — Graphics overhaul: HDR, volumetrics, caustics, trails, Ultra
+
+**Status: PENDING CI EVIDENCE** — implementation pushed; green CI link to be recorded
+in the evidence commit. (Stage 13 evidence above is final: green run `51876130372` on
+`fd1ab31`.)
+
+### What was built
+
+- **Per-lab visual identity (`src/config/lab-visuals.ts`):** 8 lab presets (mechanics,
+  gravity, fluids, waves, electricity, thermo, rq, sandbox) with token accent, sky
+  top/horizon/ground, fog color/density, key light color/intensity, exposure, floor
+  tint/roughness/reflection mood, caustic and shaft tint; aliases optics→waves,
+  quantum→rq; `visualPreset`, `labAccentHex`, `labFromLocationSearch` tested.
+- **Renderer overhaul path (`?graphics=overhaul` or `screenshot=graphics-showcase`):**
+  existing default path kept byte-compatible (176 earlier baselines stay valid);
+  overhaul applies preset exposure/fog/backdrop/PMREM environment room/light rig/floor
+  (fake/planar/none per preset), caustics mesh, trails, and effect registry gating.
+  New `RendererHandle` methods `setVisualLab`, `setOverhaul`, `setEffectOverrides`,
+  `activeEffects`, `visualLab`, `backendInfo`; `RendererOptions` accepts
+  `lab/overhaul/effectOverrides`.
+- **Effects (`src/config/effects.ts` + `src/render/`):** 12-effect registry (vignette,
+  grain, dof, volumetrics, bloom, ssao, caustics, trails, contact shadows, field
+  lines, shockwave, taa) with min tier, cost class, ladder order, fa/en labels,
+  explanations and honesty notes; `effectEnabled` enforces tiers and user overrides.
+  Renderer wires bloom/ssao/dof/grain/vignette/shaft gating, contact blob shadows on
+  Low in overhaul, screen-space volumetric light shaft ShaderPass (High+/Ultra, 12
+  radial taps, fallback material), procedural animated caustics ShaderMaterial
+  (visual-only model, Medium+), pooled `TrailSystem` (48 bodies × 20 segments,
+  preallocated Float32 buffers, exact past positions, additive ribbons, clear on
+  scene reset). Shaders registered with fallback materials and failure matching.
+- **WebGPU probe (`src/render/webgpu.ts`):** safe `hasWebGpuApi`/`probeWebGpu`
+  capability detection with adapter/fallback checks; WebGL2 remains the shipped
+  backend and `backendInfo().webgpuApi` is reported.
+- **Ultra tier:** existing 4096 shadow map, MSAA4, full-resolution bloom, SSAO,
+  DOF and 150k particle allowance remain; overhaul adds volumetrics + caustics +
+  trails on Ultra/High.
+- **Showcase + tests:** `tests/screenshots/graphics.spec.ts` (11 tests) opens the
+  deterministic hero scene with overhaul per lab/tier, asserts `backendInfo`,
+  active effects by tier, draw-call and triangle budgets from `TIER_CONFIG`; 10
+  committed baselines (8 labs at High + mechanics/gravity at Potato);
+  `tests/unit/graphics.test.ts` 6 tests (presets, registry/i18n/contracts, tier+override
+  logic, shader registry fallback, WebGPU probe, pooled trails). ESLint numeric
+  override extended to stage-14 render modules (noted for supervisor).
+
+### Numbers (local 2-core headless unless noted)
+
+| Check | Measured / criterion |
+|---|---|
+| Unit tests | **558 / 558** in 39 files (graphics adds 6) |
+| Playwright | **245 / 245** in 15 files; graphics spec 11/11 local (~6 min incl showcase screenshots) |
+| Lab presets / effects | **8** lab identities; **12** registered effects with min-tier + honesty keys |
+| Showcase budgets | High/Potato draw calls and triangles asserted ≤ `TIER_CONFIG` tier caps for all 10 fixtures; `backend=webgl2`, overhaul=true, High activeEffects includes volumetrics/caustics/trails/bloom/ssao; Potato excludes bloom/volumetrics |
+| Bundle (local build) | unchanged default path; initial JS/CSS/fonts/renderer under budgets (new code inside lazy lab/renderer chunks) |
+| Screenshot baselines | **10 new** `graphics-showcase-*` baselines reviewed |
+
+### Screenshot baselines (reviewed)
+
+- `graphics-showcase-mechanics-high-en-light.png`
+- `graphics-showcase-gravity-high-fa-dark.png`
+- `graphics-showcase-fluids-high-en-light.png`
+- `graphics-showcase-waves-high-fa-dark.png`
+- `graphics-showcase-electricity-high-en-light.png`
+- `graphics-showcase-thermo-high-fa-dark.png`
+- `graphics-showcase-rq-high-fa-dark.png`
+- `graphics-showcase-sandbox-high-en-light.png`
+- `graphics-showcase-mechanics-potato-en-light.png`
+- `graphics-showcase-gravity-potato-fa-dark.png`
+
+Review note: viewed mechanics/fluids/sandbox/electricity High light, gravity/waves/
+thermo/rq High dark, mechanics and gravity Potato. Distinct lab moods read clearly
+via environment/floor/caustic/shaft tint + fog/key light; High shows caustic pools,
+bloom/shaft glow and floor reflection mood; Potato is clean matte dark/light with
+blob shadows, no post/volumetrics; fa-dark RTL shell mirrors. Trails are active in
+the live loop (unit-tested history/pool) but still frames show at most one sample so
+ribbons are subtle in screenshots.
+
+### Decisions / deviations / honest deltas
+
+1. **Overhaul opt-in:** per-lab presets and new passes activate under
+   `graphics=overhaul`/`screenshot=graphics-showcase`; default lab scenes keep the
+   prior look so 176 committed baselines stay valid. Full rollout to every lab's
+   default path needs a dedicated baseline regeneration pass after owner review.
+2. **Procurement of beauty vs scope:** volumetrics are a 12-tap screen-space radial
+   approximation (no depth-occlusion mask, no ray marching); caustics are a
+   procedural visual-only shader plane (honesty key `fx.note.caustics`); trails are
+   LineSegments additive ribbons (no width taper/geometry ribbons). No ray tracing
+   claim anywhere.
+3. **Not implemented in this pass:** real WebGPU backend/parity screenshots (probe
+   only; CI has no adapter), TAA (registered, default off, no pass), PCSS-radius
+   shadows (PCFSoft stays), anisotropy on brushed metal, 3D streamline field lines
+   (labs keep existing 2D field overlays), new 3D particle/shockwave pool (labs keep
+   existing DOM/SVG particles/flash; effect registry reserves ids with honesty
+   notes), per-effect Settings toggles/reset-to-auto UI (renderer override API and
+   persistence-ready config exist but Settings wiring is deferred), height fog
+   (exponential fog per preset used). All listed as follow-ups, not claimed shipped.
+4. **Eslint numeric override:** added `src/render/**/*.ts` and
+   `tests/unit/graphics.test.ts` to the no-magic-numbers off list (render constants
+   live in `src/config/render.ts`/`effects.ts`/`lab-visuals.ts` where possible; trail
+   indexing uses stride literals).
+
+### Open owner items (stage 14)
+
+- Real-GPU visual review of each lab showcase at High/Ultra; GPU FPS traces per tier.
+- Full rollout of lab presets/effects to default scenes + baseline regeneration.
+- WebGPU backend decision (manual adapter evidence required in CI-less environment);
+  TAA ghosting test scene; PCSS; Settings per-effect overrides/reset-to-auto; 3D
+  field lines/particle pools if desired.

@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
+import { labAccentHex, labFromLocationSearch } from '../config/lab-visuals';
 import { QUALITY_TIERS, guessInitialTier, type QualityTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
 import { Button, IconRefresh } from '../design/components';
@@ -87,6 +88,15 @@ export function PlayLab({ capabilities }: PlayLabProps) {
   const pinchRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
 
+  const showcase = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return screenshot.scene === 'graphics-showcase' || params.get('graphics') === 'overhaul';
+  }, [screenshot.scene]);
+  const showcaseLab = useMemo(
+    () => labFromLocationSearch(typeof window === 'undefined' ? '' : window.location.search),
+    [],
+  );
   const sceneId = screenshot.scene === 'bench-instancing' ? 'bench-instancing' : 'hero';
   const bodyCount =
     sceneId === 'bench-instancing'
@@ -131,10 +141,19 @@ export function PlayLab({ capabilities }: PlayLabProps) {
       null;
     let batteryListener: (() => void) | null = null;
 
-    const bundle =
+    const rawBundle =
       sceneId === 'bench-instancing'
         ? createBenchInstancingScene(effectiveTheme)
         : createHeroScene(effectiveTheme);
+    const bundle = showcase
+      ? {
+          ...rawBundle,
+          descriptor: {
+            ...rawBundle.descriptor,
+            accentHex: labAccentHex(showcaseLab),
+          },
+        }
+      : rawBundle;
 
     const adaptiveEnabled = !screenshot.active && settings.quality === 'auto';
 
@@ -148,6 +167,7 @@ export function PlayLab({ capabilities }: PlayLabProps) {
       colorBlindPalette: settings.colorBlindPalette,
       adaptiveEnabled,
       faultInjectShader: screenshot.fault === 'shader',
+      ...(showcase ? { lab: showcaseLab, overhaul: true } : {}),
       ...(screenshot.active ? { fixedDpr: 1 } : {}),
       ...(screenshot.time !== null ? { fixedTime: screenshot.time } : {}),
       ...(sceneId === 'hero' && 'updateTransforms' in bundle && !screenshot.active
@@ -232,6 +252,9 @@ export function PlayLab({ capabilities }: PlayLabProps) {
           },
           stats: () => localHandle?.stats() ?? ({} as RenderStats),
         };
+        if (showcase) {
+          stageRef.current?.setAttribute('data-showcase-lab', showcaseLab);
+        }
       }
 
       const nav = navigator as NavigatorWithBattery;

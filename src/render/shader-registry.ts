@@ -317,5 +317,83 @@ export function createDefaultShaderRegistry(): ShaderRegistry {
     },
   });
 
+  registry.register({
+    id: 'volumetrics',
+    labelKey: 'render.shader.volumetrics',
+    tierFloor: 'high',
+    createUniforms: () => ({
+      tDiffuse: { value: null },
+      uStrength: { value: 0.22 },
+      uLight: { value: [0.68, 0.78] },
+    }),
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float uStrength;
+      uniform vec2 uLight;
+      varying vec2 vUv;
+      void main() {
+        vec4 base = texture2D(tDiffuse, vUv);
+        vec2 dir = (uLight - vUv);
+        float dist = length(dir);
+        vec2 stepV = dir * (0.06 / max(dist, 0.001));
+        vec3 shafts = vec3(0.0);
+        float weight = 1.0;
+        vec2 sampleUv = vUv;
+        for (int i = 0; i < 12; i++) {
+          sampleUv += stepV * 0.45;
+          vec3 s = texture2D(tDiffuse, clamp(sampleUv, 0.0, 1.0)).rgb;
+          float luma = dot(s, vec3(0.2126, 0.7152, 0.0722));
+          shafts += s * smoothstep(0.75, 1.6, luma) * weight;
+          weight *= 0.86;
+        }
+        gl_FragColor = vec4(base.rgb + shafts * (uStrength * 0.18), base.a);
+      }
+    `,
+    createFallback: () => new MeshBasicMaterial({ transparent: true, opacity: 0 }),
+  });
+
+  registry.register({
+    id: 'caustics',
+    labelKey: 'render.shader.caustics',
+    tierFloor: 'medium',
+    createUniforms: () => ({
+      uColor: { value: new Color() },
+      uTime: { value: 0 },
+      uOpacity: { value: 0.35 },
+    }),
+    vertexShader: `
+      varying vec3 vWorld;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec3 vWorld;
+      void main() {
+        vec2 p = vWorld.xz * 0.35;
+        float t = uTime * 0.6;
+        float a = sin(p.x * 2.3 + sin(p.y * 1.7 + t) * 1.4 + t);
+        float b = sin(p.y * 2.9 + cos(p.x * 2.1 - t * 0.8) * 1.2);
+        float c = sin((p.x + p.y) * 1.9 + t * 0.5);
+        float caustic = pow(max(0.0, (a + b + c) / 3.0), 3.0) * 3.2;
+        float fade = 1.0 - smoothstep(4.0, 16.0, length(vWorld.xz));
+        gl_FragColor = vec4(uColor * caustic, caustic * fade * uOpacity);
+      }
+    `,
+    createFallback: () => new MeshBasicMaterial({ transparent: true, opacity: 0 }),
+  });
+
   return registry;
 }

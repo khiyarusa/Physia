@@ -1,3 +1,5 @@
+import type { EffectId } from '../config/effects';
+import type { VisualLabId } from '../config/lab-visuals';
 import type { LabId } from '../labs/types';
 
 export type MaterialId =
@@ -113,6 +115,9 @@ export interface RendererOptions {
   readonly onContextLost?: () => void;
   readonly onContextRestored?: (restoreMs: number) => void;
   readonly onBeforeFrame?: (timeSeconds: number, dtSeconds: number) => void;
+  readonly lab?: VisualLabId;
+  readonly overhaul?: boolean;
+  readonly effectOverrides?: Readonly<Partial<Record<EffectId, boolean>>>;
 }
 
 export interface RendererHandle {
@@ -138,6 +143,17 @@ export interface RendererHandle {
   controllerLog(): readonly unknown[];
   isAttractIdle(): boolean;
   setSelectedForDof(id: string | null): void;
+  setVisualLab(lab: VisualLabId): void;
+  setOverhaul(enabled: boolean): void;
+  setEffectOverrides(overrides: Readonly<Partial<Record<EffectId, boolean>>>): void;
+  activeEffects(): readonly EffectId[];
+  visualLab(): VisualLabId;
+  backendInfo(): {
+    readonly backend: 'webgl2';
+    readonly webgpuApi: boolean;
+    readonly lab: VisualLabId;
+    readonly overhaul: boolean;
+  };
   getCanvas(): HTMLCanvasElement;
   projectToScreen(
     point: readonly [number, number, number],

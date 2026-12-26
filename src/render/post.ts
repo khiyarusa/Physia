@@ -23,6 +23,10 @@ export interface PostChainOptions {
   readonly grainEnabled: boolean;
   readonly focusDistance: number;
   readonly registry: ShaderRegistry;
+  readonly volumetrics?: boolean;
+  readonly shaftStrength?: number;
+  readonly dofEnabled?: boolean;
+  readonly vignetteEnabled?: boolean;
 }
 
 export interface PostChainHandle {
@@ -107,8 +111,22 @@ export function createPostChain(
     passes.push({ name: 'bloom', pass: bloomPass as never });
   }
 
+  let volumetricsPass: ShaderPass | null = null;
+  if (options.volumetrics && (tier === 'high' || tier === 'ultra')) {
+    try {
+      const shaftMaterial = options.registry.createMaterial('volumetrics');
+      shaftMaterial.uniforms.uStrength!.value = options.shaftStrength ?? 0.22;
+      volumetricsPass = new ShaderPass(shaftMaterial);
+      composer.addPass(volumetricsPass as never);
+      passNames.push('volumetrics');
+      passes.push({ name: 'volumetrics', pass: volumetricsPass as never });
+    } catch {
+      volumetricsPass = null;
+    }
+  }
+
   let bokehPass: BokehPass | null = null;
-  if (tierConfig.dof && tier === 'ultra') {
+  if (tierConfig.dof && tier === 'ultra' && options.dofEnabled !== false) {
     bokehPass = new BokehPass(scene, camera, {
       focus: options.focusDistance,
       aperture: cfg.dofAperture,
@@ -125,7 +143,8 @@ export function createPostChain(
   passes.push({ name: 'output', pass: outputPass as never });
 
   const compositeMaterial = options.registry.createMaterial('composite');
-  compositeMaterial.uniforms.uVignette!.value = cfg.vignette;
+  compositeMaterial.uniforms.uVignette!.value =
+    options.vignetteEnabled === false ? 0 : cfg.vignette;
   compositeMaterial.uniforms.uGrain!.value =
     options.reducedMotion || !options.grainEnabled ? 0 : cfg.grain;
   compositeMaterial.uniforms.uSeed!.value = 0;

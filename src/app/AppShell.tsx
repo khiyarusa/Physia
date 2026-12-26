@@ -366,6 +366,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     (simScene ?? '').startsWith('rq-');
   const isRenderDemo =
     simScene === 'hero' ||
+    simScene === 'graphics-showcase' ||
     simScene === 'bench-instancing' ||
     new URLSearchParams(window.location.search).get('demo') === 'hero';
   const suggestedTier = guessInitialTier(toTierProbe(capabilities));
@@ -472,6 +473,8 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         >
           {isSimDemo ? (
             <LazySimLab capabilities={capabilities} />
+          ) : isRenderDemo ? (
+            <LazyPlayLab capabilities={capabilities} />
           ) : isGravityLab ? (
             <LazyGravityLab capabilities={capabilities} />
           ) : isFluidsLab ? (
@@ -485,11 +488,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
           ) : isRqLab ? (
             <LazyRqLab capabilities={capabilities} />
           ) : route === 'play' ? (
-            isRenderDemo ? (
-              <LazyPlayLab capabilities={capabilities} />
-            ) : (
-              <LazyMechanicsLab capabilities={capabilities} mode="play" />
-            )
+            <LazyMechanicsLab capabilities={capabilities} mode="play" />
           ) : route === 'learn' ? (
             <LazyLearnLab />
           ) : (
