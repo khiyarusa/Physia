@@ -3273,3 +3273,59 @@ Tauri builds green.
   click-through except their own action/dismiss buttons so transient feedback can never
   block controls (also fixed the mission stuck-reset flow); photo/cinematic camera
   remains stage 23; no 2D WebGL-less fallback shipped (copy states the limitation).
+
+## Stage 23 — 3D graphics detail overhaul — premium lab look, adaptive quality
+
+**Status: IN PROGRESS** — implementation commit `fd8ca6a` (gravity showcase live
+orbital scene, volumetric shaft banding fix, floor-free caustics guard, renderer-stage
+photo mode, ultra showcase fixture, tests/inventory). CI refresh run `52017601614`
+on `fd8ca6a`: `quality` green, `audit-matrix` green (stage 22 gates + new stage 23
+audit test), `build-web` + all Tauri green, `refresh-baselines` **261 / 261** passed
+(25.0 m) and uploaded **191** baseline PNGs committed here. Final push CI
+verification appended before DONE.
+
+### What changed (stage 23)
+
+- **Gravity showcase is now a real miniature solar system, not the generic hero prop
+  ring** (owner finding V2-20-002): `createGravityShowcaseScene` in
+  `src/render/scenes.ts` driven by typed `RENDER_CONFIG.showcase.gravity` — emissive
+  sun, five planets on inclined eccentric orbits (matte/glossy/metal/glass), a moon
+  orbiting Ochre, a 42-body asteroid belt with differential rotation, and a 72-star
+  far-field backdrop; `updateTransforms(t)` is deterministic and animates orbits/moon/
+  belt live in the app, while screenshots render a fixed frame at `t`. Floor/grid are
+  disabled for space, and floor caustics are skipped when no floor exists
+  (`renderer.ts`). Old hero-props mockup removed for this scene; before/after baselines:
+  `tests/screenshots/baselines/graphics-showcase-gravity-high-fa-dark.png` (before was
+  generic primitives + floor blobs) → refreshed after (starfield + planets + belt);
+  same for potato `graphics-showcase-gravity-potato-fa-dark.png` and new ultra
+  `graphics-showcase-gravity-ultra-en-dark.png`. Unit tests assert deterministic
+  transforms, motion, body roles and bounds (`tests/unit/graphics.test.ts`).
+- **Volumetric light shaft banding fix:** the 12-tap radial shader produced discrete
+  orange sun discs on bright emissive scenes; now 24 taps with golden jitter, smooth
+  decay and reduced energy preserve shafts without artifact (`shader-registry.ts`).
+- **Photo/cinematic mode (renderer stage):** `P` or the Photo button on the
+  renderer stage enters photo mode — shell chrome fades out via
+  `html[data-photo-mode]`, in-scene badge/hint/perf pill hidden, orbit presets
+  (3/4, front, top) stay available, and **Save PNG 2×** exports the live canvas at 2×
+  resolution (`handle.screenshot`), with fa/en strings and keyboard toggle
+  (`PlayLab.tsx`, `tests/audit/stage23.spec.ts`). DOF remains available at Ultra tier
+  through the existing post chain; the 2.0 feature is scoped to the Three.js renderer
+  stage (hero/showcase) — the 2D-canvas lab views keep their own overlays and were
+  not given a separate photo pipeline (honest delta tracked for stage 26/27).
+- **Existing stage-14 overhaul retained and verified in CI:** PBR material families
+  with PMREM studio environment and clearcoat, key/fill/rim rigs per lab preset,
+  PCF soft shadows + contact shadows + cascade ladder, ACES/bloom/SSAO/FXAA/MSAA/
+  vignette post chain bypassed on Potato, GPU points/trails/volumetrics/caustics,
+  adaptive quality EMA with hysteresis + toast override, WebGL2 baseline with WebGPU
+  probe. New gravity ultra fixture runs the ultra tier through budgets.
+- **Measured CI numbers (run `52017601614`, refresh job):** leak audit
+  `LEAK_GROWTH {"tierGrowth":-0.00046,"sceneGrowth":-0.00092}` (no GPU growth across
+  tier switches/scene rebuilds); instancing bench `INSTANCING_BENCH` drawCalls 8,
+  triangles 342,315, fps 240, p95 3.4 ms on Low (budgets passed); screenshot suite
+  261/261 with 191 baselines; audit matrix 135/135 (new stage 23 audit test included);
+  bundle budgets passed in quality/build-web.
+- Decisions/deviations: volumetric shader loop count increase only affects high/ultra
+  tiers (medium still gets bloom only); gravity showcase stars are far-field emissive
+  spheres (no extra texture assets, offline); photo mode does not alter simulation
+  state or camera controls outside its own presets; 2x PNG export uses the existing
+  renderer screenshot path (no external libraries).
