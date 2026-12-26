@@ -3113,7 +3113,7 @@ export const en = {
   'coach.record.body':
     'Press Record while the simulation runs, fit a model in Analysis, then export CSV or a printable report.',
   'coach.next': 'Next',
-  'coach.nextA11y': 'Tour: next step',
+  'coach.nextA11y': 'Tour: continue',
   'coach.doneA11y': 'Tour: finish',
   'coach.done': 'Done',
   'coach.skip': 'Skip tour',

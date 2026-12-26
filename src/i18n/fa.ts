@@ -3091,7 +3091,7 @@ export const fa: TranslationDictionary = {
   'coach.record.body':
     'هنگام اجرای شبیه‌سازی ثبت را بزن، در تحلیل مدل را برازش کن و سپس CSV یا گزارش چاپی بگیر.',
   'coach.next': 'بعدی',
-  'coach.nextA11y': 'تور: گام بعدی',
+  'coach.nextA11y': 'تور: ادامه',
   'coach.doneA11y': 'تور: پایان',
   'coach.done': 'تمام',
   'coach.skip': 'رد کردن تور',
