@@ -24,6 +24,7 @@ import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { defaultComponentParams } from '../sim/electricity/components';
 import { SimulationEngine } from '../sim/engine';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -48,6 +49,7 @@ import {
 } from './electricity/helpers';
 import { GlossaryCard, ModePanel, type HistorySample } from './electricity/panels';
 import { drawElectricityScene, fieldScreenProjection } from './electricity/render';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import type { ElectricityDiagnostics } from '../sim/electricity/solver';
@@ -167,6 +169,9 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
   }, [diag, screenshot.active]);
   const diagRef = useRef<ElectricityDiagnostics | null>(null);
   const [ready, setReady] = useState(false);
+  const [leftOpen, setLeftOpen] = useLabPanelState('electricity', 'left');
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('electricity', 'inspector');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('electricity', 'tools');
   const [paused, setPaused] = useState(true);
   const pausedRef = useRef(true);
   const [speed, setSpeed] = useState(1);
@@ -1241,153 +1246,181 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
         </div>
       ) : null}
 
-      <aside className="grav-left wave-left" data-testid="elec-left">
-        {guidedOn ? (
-          <section className="grav-card fluid-card" data-testid="elec-guided-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('electricity.guided.title')}</h2>
-              <span className="grav-muted num">
-                {t('electricity.guided.progress', {
-                  step: number(Math.min(ELECTRICITY_CONFIG.guided.steps, guidedStep + 1)),
-                  total: number(ELECTRICITY_CONFIG.guided.steps),
-                })}
-              </span>
-            </header>
-            {guidedDone || guidedStep >= 4 ? (
-              <p className="grav-card__ok" data-testid="elec-guided-complete">
-                {t('electricity.guided.complete')}
-              </p>
-            ) : (
-              <>
-                <div
-                  className="grav-steps"
-                  role="progressbar"
-                  aria-valuenow={guidedStep + 1}
-                  aria-valuemin={1}
-                  aria-valuemax={ELECTRICITY_CONFIG.guided.steps}
-                >
-                  {Array.from({ length: ELECTRICITY_CONFIG.guided.steps }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
-                    >
-                      {number(i + 1)}
-                    </span>
-                  ))}
-                </div>
-                <h3 className="grav-card__subtitle" data-testid="elec-guided-title">
-                  {t(guidedDef.title as TranslationKey)}
-                </h3>
-                <p className="grav-card__body" data-testid="elec-guided-body">
-                  {t(guidedDef.body as TranslationKey)}
+      {leftOpen ? (
+        <aside className="grav-left wave-left glass lab-panel-open" data-testid="elec-left">
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-electricity-left"
+            onClose={() => setLeftOpen(false)}
+          />
+          {guidedOn ? (
+            <section className="grav-card fluid-card" data-testid="elec-guided-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('electricity.guided.title')}</h2>
+                <span className="grav-muted num">
+                  {t('electricity.guided.progress', {
+                    step: number(Math.min(ELECTRICITY_CONFIG.guided.steps, guidedStep + 1)),
+                    total: number(ELECTRICITY_CONFIG.guided.steps),
+                  })}
+                </span>
+              </header>
+              {guidedDone || guidedStep >= 4 ? (
+                <p className="grav-card__ok" data-testid="elec-guided-complete">
+                  {t('electricity.guided.complete')}
                 </p>
-                {guidedMessage ? (
-                  <p className="grav-card__err" role="alert" data-testid="elec-guided-message">
-                    {guidedMessage}
-                  </p>
-                ) : null}
-                <div className="grav-card__actions">
-                  <button
-                    type="button"
-                    className="grav-primary-btn"
-                    data-testid="elec-guided-action"
-                    onClick={guidedAction}
+              ) : (
+                <>
+                  <div
+                    className="grav-steps"
+                    role="progressbar"
+                    aria-valuenow={guidedStep + 1}
+                    aria-valuemin={1}
+                    aria-valuemax={ELECTRICITY_CONFIG.guided.steps}
                   >
-                    {t(guidedDef.action as TranslationKey)}
-                  </button>
-                </div>
-              </>
-            )}
-            {guidedVerified ? (
-              <p className="grav-card__ok" data-testid="elec-guided-verified">
-                {t('electricity.guided.verified')}
-              </p>
-            ) : (
-              <span className="sr-only" data-testid="elec-guided-verified">
-                false
-              </span>
-            )}
-            <div className="grav-card__actions">
-              <Button variant="ghost" onClick={startGuided}>
-                {t('electricity.guided.restart')}
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <section className="grav-card fluid-card" data-testid="elec-preset-card">
+                    {Array.from({ length: ELECTRICITY_CONFIG.guided.steps }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
+                      >
+                        {number(i + 1)}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 className="grav-card__subtitle" data-testid="elec-guided-title">
+                    {t(guidedDef.title as TranslationKey)}
+                  </h3>
+                  <p className="grav-card__body" data-testid="elec-guided-body">
+                    {t(guidedDef.body as TranslationKey)}
+                  </p>
+                  {guidedMessage ? (
+                    <p className="grav-card__err" role="alert" data-testid="elec-guided-message">
+                      {guidedMessage}
+                    </p>
+                  ) : null}
+                  <div className="grav-card__actions">
+                    <button
+                      type="button"
+                      className="grav-primary-btn"
+                      data-testid="elec-guided-action"
+                      onClick={guidedAction}
+                    >
+                      {t(guidedDef.action as TranslationKey)}
+                    </button>
+                  </div>
+                </>
+              )}
+              {guidedVerified ? (
+                <p className="grav-card__ok" data-testid="elec-guided-verified">
+                  {t('electricity.guided.verified')}
+                </p>
+              ) : (
+                <span className="sr-only" data-testid="elec-guided-verified">
+                  false
+                </span>
+              )}
+              <div className="grav-card__actions">
+                <Button variant="ghost" onClick={startGuided}>
+                  {t('electricity.guided.restart')}
+                </Button>
+              </div>
+            </section>
+          ) : (
+            <section className="grav-card fluid-card" data-testid="elec-preset-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="elec-presets-open"
+                  onClick={() => {
+                    setFailedFile(null);
+                    setPresetsOpen(true);
+                  }}
+                >
+                  {t('electricity.presets.open')}
+                </button>
+              </header>
+              <p className="grav-card__body">{experimentDesc(experimentId)}</p>
+              {presetMeta ? (
+                <details className="grav-details">
+                  <summary>{t('electricity.presets.notes')}</summary>
+                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
+                </details>
+              ) : null}
+              {presetMeta?.source ? (
+                <details className="grav-details">
+                  <summary>{t('electricity.presets.source')}</summary>
+                  <p>{presetMeta.source}</p>
+                  {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
+                </details>
+              ) : null}
+              <div className="grav-card__actions">
+                <Button variant="primary" onClick={startGuided}>
+                  {t('electricity.tool.guided')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          <section className="grav-card fluid-card" data-testid="elec-experiment-card">
             <header className="grav-card__head">
               <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="elec-presets-open"
-                onClick={() => {
-                  setFailedFile(null);
-                  setPresetsOpen(true);
-                }}
-              >
-                {t('electricity.presets.open')}
-              </button>
+              <span className="grav-muted num">{modeLabel}</span>
             </header>
-            <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-            {presetMeta ? (
-              <details className="grav-details">
-                <summary>{t('electricity.presets.notes')}</summary>
-                <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-              </details>
-            ) : null}
-            {presetMeta?.source ? (
-              <details className="grav-details">
-                <summary>{t('electricity.presets.source')}</summary>
-                <p>{presetMeta.source}</p>
-                {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
-              </details>
-            ) : null}
-            <div className="grav-card__actions">
-              <Button variant="primary" onClick={startGuided}>
-                {t('electricity.tool.guided')}
-              </Button>
-            </div>
+            <p className="field-description">{experimentDesc(experimentId)}</p>
+            <p className="field-description num">
+              {t('electricity.time.clock', {
+                time: `${number(diag?.timeSec ?? 0, { maximumFractionDigits: 3 })} s`,
+              })}
+            </p>
           </section>
-        )}
-
-        <section className="grav-card fluid-card" data-testid="elec-experiment-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-            <span className="grav-muted num">{modeLabel}</span>
-          </header>
-          <p className="field-description">{experimentDesc(experimentId)}</p>
-          <p className="field-description num">
-            {t('electricity.time.clock', {
-              time: `${number(diag?.timeSec ?? 0, { maximumFractionDigits: 3 })} s`,
-            })}
-          </p>
-        </section>
-      </aside>
-
-      <aside
-        className="sim-inspector grav-inspector glass elec-inspector"
-        data-testid="elec-inspector"
-      >
-        <ModePanel
-          doc={docState}
-          diag={displayDiag}
-          t={t}
-          number={number}
-          language={language}
-          advanced={advanced}
-          applyCmd={applyCmd}
-          selectedId={selectedId}
-          setSelectedId={setSelectedId}
-          history={history}
-          tier={tier}
-          colorBlindSafe={settings.colorBlindPalette}
-          wireFrom={wireFrom}
-          onTerminalClick={handleTerminal}
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('lab.scenes')}
+          side="start"
+          testId="lab-tab-electricity-left"
+          onOpen={() => setLeftOpen(true)}
         />
+      )}
 
-        <GlossaryCard t={t} mode={mode} advanced={advanced} />
-      </aside>
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector grav-inspector glass elec-inspector lab-panel-open"
+          data-testid="elec-inspector"
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-electricity-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
+          <ModePanel
+            doc={docState}
+            diag={displayDiag}
+            t={t}
+            number={number}
+            language={language}
+            advanced={advanced}
+            applyCmd={applyCmd}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
+            history={history}
+            tier={tier}
+            colorBlindSafe={settings.colorBlindPalette}
+            wireFrom={wireFrom}
+            onTerminalClick={handleTerminal}
+          />
+
+          <GlossaryCard t={t} mode={mode} advanced={advanced} />
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('electricity.inspector.title')}
+          side="end"
+          testId="lab-tab-electricity-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
 
       <section
         className={`time-cluster grav-time-cluster fluid-time-cluster glass${paused ? ' time-cluster--paused' : ''}`}
@@ -1397,30 +1430,12 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
         <div className="time-cluster__row">
           <button
             type="button"
-            className="icon-btn"
-            aria-label={t('electricity.time.rewind')}
-            data-testid="elec-rewind"
-            onClick={rewind}
-          >
-            ⟲
-          </button>
-          <button
-            type="button"
             className="icon-btn icon-btn--primary"
             aria-label={paused ? t('electricity.time.play') : t('electricity.time.pause')}
             data-testid="elec-play-pause"
             onClick={togglePlay}
           >
             {paused ? '▶' : '❚❚'}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t('electricity.time.step')}
-            data-testid="elec-step"
-            onClick={stepOnce}
-          >
-            ▸
           </button>
           <label className="grav-speed-select">
             <span className="field-label">{t('electricity.time.speed')}</span>
@@ -1437,6 +1452,15 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('electricity.tool.reset')}
+            data-testid="elec-reset"
+            onClick={resetScene}
+          >
+            ⟲
+          </button>
           <output className="time-cluster__clock num" data-testid="elec-clock">
             {t('electricity.time.clock', {
               time: `${number(diag?.timeSec ?? 0, { maximumFractionDigits: 2 })} s`,
@@ -1445,102 +1469,126 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
         </div>
       </section>
 
-      <div
-        className="grav-dock wave-dock glass elec-dock"
-        data-testid="elec-dock"
-        role="toolbar"
-        aria-label={t('electricity.lab')}
-      >
-        <div className="mech-dock__row">
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="elec-presets-dock"
-            onClick={() => {
-              setFailedFile(null);
-              setPresetsOpen(true);
-            }}
-          >
-            {t('electricity.tool.presets')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="elec-guided-dock"
-            onClick={startGuided}
-          >
-            {t('electricity.tool.guided')}
-          </button>
-          <button
-            type="button"
-            className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
-            aria-pressed={advanced}
-            data-testid="elec-advanced-toggle"
-            onClick={() => setAdvanced((v) => !v)}
-          >
-            {advanced ? t('electricity.parts.advanced') : t('electricity.parts.advanced')}
-          </button>
-          {mode === 'circuit'
-            ? coreKinds.map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  className={`mech-tool-btn${placeKind === kind ? ' mech-tool-btn--active' : ''}`}
-                  aria-pressed={placeKind === kind}
-                  data-testid={`elec-comp-${kind}`}
-                  onClick={() => {
-                    setPlaceKind((cur) => (cur === kind ? null : kind));
-                    setWireFrom(null);
-                    wireFromRef.current = null;
-                  }}
-                >
-                  {t(`electricity.part.${kind}` as TranslationKey)}
-                </button>
-              ))
-            : null}
-          {mode === 'circuit' && selectedId ? (
+      {toolsOpen ? (
+        <div
+          className="grav-dock wave-dock glass elec-dock lab-panel-open"
+          data-testid="elec-dock"
+          role="toolbar"
+          aria-label={t('electricity.lab')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-electricity-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('electricity.time.rewind')}
+              data-testid="elec-rewind"
+              onClick={rewind}
+            >
+              ⟲
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('electricity.time.step')}
+              data-testid="elec-step"
+              onClick={stepOnce}
+            >
+              ▸
+            </button>
             <button
               type="button"
               className="mech-tool-btn"
-              data-testid="elec-delete"
-              onClick={deleteSelected}
+              data-testid="elec-presets-dock"
+              onClick={() => {
+                setFailedFile(null);
+                setPresetsOpen(true);
+              }}
             >
-              {t('electricity.parts.remove')}
+              {t('electricity.tool.presets')}
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="elec-csv"
-            onClick={exportCsv}
-          >
-            {t('electricity.tool.csv')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="elec-reset"
-            onClick={resetScene}
-          >
-            {t('electricity.tool.reset')}
-          </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="elec-guided-dock"
+              onClick={startGuided}
+            >
+              {t('electricity.tool.guided')}
+            </button>
+            <button
+              type="button"
+              className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
+              aria-pressed={advanced}
+              data-testid="elec-advanced-toggle"
+              onClick={() => setAdvanced((v) => !v)}
+            >
+              {advanced ? t('electricity.parts.advanced') : t('electricity.parts.advanced')}
+            </button>
+            {mode === 'circuit'
+              ? coreKinds.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className={`mech-tool-btn${placeKind === kind ? ' mech-tool-btn--active' : ''}`}
+                    aria-pressed={placeKind === kind}
+                    data-testid={`elec-comp-${kind}`}
+                    onClick={() => {
+                      setPlaceKind((cur) => (cur === kind ? null : kind));
+                      setWireFrom(null);
+                      wireFromRef.current = null;
+                    }}
+                  >
+                    {t(`electricity.part.${kind}` as TranslationKey)}
+                  </button>
+                ))
+              : null}
+            {mode === 'circuit' && selectedId ? (
+              <button
+                type="button"
+                className="mech-tool-btn"
+                data-testid="elec-delete"
+                onClick={deleteSelected}
+              >
+                {t('electricity.parts.remove')}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="elec-csv"
+              onClick={exportCsv}
+            >
+              {t('electricity.tool.csv')}
+            </button>
+          </div>
+          <p className="field-description wave-dock__hint" data-testid="elec-dock-hint">
+            {mode === 'circuit'
+              ? placeKind
+                ? t('electricity.tool.placeHint')
+                : wireFrom
+                  ? t('electricity.wire.active', { terminal: wireFrom })
+                  : t('electricity.caption.circuit')
+              : mode === 'fields'
+                ? t('electricity.caption.fields')
+                : mode === 'magnet'
+                  ? t('electricity.caption.magnet')
+                  : mode === 'induction'
+                    ? t('electricity.caption.induction')
+                    : t('electricity.caption.machine')}
+          </p>
         </div>
-        <p className="field-description wave-dock__hint" data-testid="elec-dock-hint">
-          {mode === 'circuit'
-            ? placeKind
-              ? t('electricity.tool.placeHint')
-              : wireFrom
-                ? t('electricity.wire.active', { terminal: wireFrom })
-                : t('electricity.caption.circuit')
-            : mode === 'fields'
-              ? t('electricity.caption.fields')
-              : mode === 'magnet'
-                ? t('electricity.caption.magnet')
-                : mode === 'induction'
-                  ? t('electricity.caption.induction')
-                  : t('electricity.caption.machine')}
-        </p>
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('lab.tools')}
+          side="startBottom"
+          testId="lab-tab-electricity-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       <Dialog
         open={presetsOpen}

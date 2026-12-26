@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 
 type Tier = 'low' | 'high';
@@ -91,6 +92,8 @@ test.describe('stage 07 waves screenshots', () => {
         expect(bridge?.preset).toBe(scene.preset);
         expect(bridge?.mode).toBe(scene.mode);
         expect(bridge?.stepIndex).toBeGreaterThan(0);
+        await openPanel(page, 'waves', 'left');
+        await openPanel(page, 'waves', 'tools');
         await expect(page.locator('[data-testid="wave-badge"]')).toBeVisible();
         await expect(page.locator('[data-testid="wave-mode-chip"]')).toBeVisible();
         await expect(page.locator('[data-testid="wave-experiment-card"]')).toBeVisible();
@@ -161,6 +164,8 @@ async function waitWaveReady(page: Page, preset?: string) {
     preset ?? null,
     { timeout: 60_000 },
   );
+  await openPanel(page, 'waves', 'left');
+  await openPanel(page, 'waves', 'tools');
 }
 
 test.describe('stage 07 waves interactions', () => {

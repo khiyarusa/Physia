@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 
 type Tier = 'low' | 'high';
@@ -64,6 +65,12 @@ async function waitElecReady(page: Page, preset?: string) {
   );
 }
 
+async function openElecPanels(page: Page) {
+  await openPanel(page, 'electricity', 'left');
+  await openPanel(page, 'electricity', 'inspector');
+  await openPanel(page, 'electricity', 'tools');
+}
+
 async function openElecScreenshot(
   page: Page,
   options: {
@@ -124,6 +131,8 @@ test.describe('stage 08 electricity screenshots', () => {
           locale: fixture.locale,
           theme: fixture.theme,
         });
+        await openPanel(page, 'electricity', 'left');
+        await openPanel(page, 'electricity', 'inspector');
         expect(errors).toEqual([]);
         const b = await bridge(page);
         expect(b?.ready).toBe(true);
@@ -172,6 +181,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity#/play');
     await waitElecReady(page, 'guided');
+    await openElecPanels(page);
     await expect(page.locator('[data-testid="elec-guided-title"]')).toContainText(
       'Close the switch',
     );
@@ -208,6 +218,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity#/play');
     await waitElecReady(page, 'guided');
+    await openElecPanels(page);
     await page.locator('[data-testid="elec-comp-resistor"]').click();
     await expect(page.locator('[data-testid="elec-comp-resistor"]')).toHaveAttribute(
       'aria-pressed',
@@ -247,6 +258,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity&preset=short-circuit-fuse#/play');
     await waitElecReady(page, 'short-circuit-fuse');
+    await openElecPanels(page);
     await page.locator('[data-testid="elec-play-pause"]').click();
     await expect
       .poll(async () => (await bridge(page))?.fuseBlown ?? false, { timeout: 30_000 })
@@ -274,6 +286,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity&preset=plates-test-charge#/play');
     await waitElecReady(page, 'plates-test-charge');
+    await openElecPanels(page);
     await expect(page.locator('[data-testid="elec-fields-panel"]')).toBeVisible();
     await expect(page.locator('[data-testid="elec-probe-e"]')).not.toContainText('—');
     const before = (await bridge(page))?.probeMagnitude ?? 0;
@@ -303,6 +316,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity&preset=cyclotron-circle#/play');
     await waitElecReady(page, 'cyclotron-circle');
+    await openElecPanels(page);
     await page.locator('[data-testid="elec-play-pause"]').click();
     await expect
       .poll(
@@ -343,6 +357,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity&preset=induction-lenz#/play');
     await waitElecReady(page, 'induction-lenz');
+    await openElecPanels(page);
     await page.locator('[data-testid="elec-play-pause"]').click();
     await expect
       .poll(async () => (await bridge(page))?.stepIndex ?? 0, { timeout: 30_000 })
@@ -356,6 +371,7 @@ test.describe('stage 08 electricity interactions', () => {
     );
     await page.locator('[data-testid="elec-preset-transformer-turns"]').click();
     await waitElecReady(page, 'transformer-turns');
+    await openElecPanels(page);
     await expect(page.locator('[data-testid="elec-transformer-ratio"]')).toContainText(/0[.,٫]052/);
     const vsText = (await page.locator('[data-testid="elec-transformer-vs"]').textContent()) ?? '';
     const vsMatch = vsText.match(/[0-9۰-۹]+[.,٫][0-9۰-۹]+/);
@@ -382,6 +398,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity&preset=motor-spinup#/play');
     await waitElecReady(page, 'motor-spinup');
+    await openElecPanels(page);
     const startOmega = (await bridge(page))?.omega ?? 0;
     await page.locator('[data-testid="elec-play-pause"]').click();
     await expect
@@ -392,6 +409,7 @@ test.describe('stage 08 electricity interactions', () => {
     await page.locator('[data-testid="elec-presets-dock"]').click();
     await page.locator('[data-testid="elec-preset-generator-braking"]').click();
     await waitElecReady(page, 'generator-braking');
+    await openElecPanels(page);
     await page.locator('[data-testid="elec-play-pause"]').click();
     await expect
       .poll(async () => Math.abs((await bridge(page))?.machineCurrent ?? 0), { timeout: 30_000 })
@@ -415,6 +433,7 @@ test.describe('stage 08 electricity interactions', () => {
     });
     await page.goto('/?debug=1&lab=electricity&preset=rc-charge#/play');
     await waitElecReady(page, 'rc-charge');
+    await openElecPanels(page);
     await page.locator('[data-testid="elec-row-resistor"]').click();
     await expect(page.locator('[data-testid="elec-param-resistance"]')).toBeVisible();
     const slider = page.locator('[data-testid="elec-param-resistance"]');

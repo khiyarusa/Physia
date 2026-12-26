@@ -25,6 +25,7 @@ import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
 import { betaFromGamma } from '../sim/relativity/sr';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -33,6 +34,7 @@ import {
 } from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { buildRqCsv, cloneDoc, RQ_EXPERIMENTS, rqExperimentIdOf, summarizeRq } from './rq/helpers';
 import { drawRqScene } from './rq/render';
@@ -145,6 +147,9 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
   const [diag, setDiag] = useState<RqDiagnostics | null>(null);
   const diagRef = useRef<RqDiagnostics | null>(null);
   const [ready, setReady] = useState(false);
+  const [leftOpen, setLeftOpen] = useLabPanelState('rq', 'left');
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('rq', 'inspector');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('rq', 'tools');
   const [paused, setPaused] = useState(true);
   const pausedRef = useRef(true);
   const [speed, setSpeed] = useState(1);
@@ -808,1169 +813,1210 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
         </div>
       ) : null}
 
-      <aside className="grav-left wave-left rq-left" data-testid="rq-left">
-        <section className="grav-card fluid-card" data-testid="rq-experiment-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{t(`rq.preset.${experimentId}` as TranslationKey)}</h2>
-            <button
-              type="button"
-              className="sim-chip-btn"
-              data-testid="rq-presets-open"
-              onClick={() => {
-                setFailedFile(null);
-                setPresetsOpen(true);
-              }}
-            >
-              {t('rq.presets.open')}
-            </button>
-          </header>
-          <p className="grav-card__body" data-testid="rq-goal">
-            {loc(content?.goal)}
-          </p>
-          {presetMeta ? (
-            <details className="grav-details">
-              <summary>{t('rq.presets.notes')}</summary>
-              <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-            </details>
-          ) : null}
-          {presetMeta?.source ? (
-            <details className="grav-details">
-              <summary>{t('rq.presets.source')}</summary>
-              <p>{presetMeta.source}</p>
-            </details>
-          ) : null}
-        </section>
-
-        <section className="grav-card fluid-card" data-testid="rq-topic-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{t('rq.section.controls')}</h2>
-            <span className="grav-muted num">{topicLabel}</span>
-          </header>
-          <h3 className="grav-card__subtitle">{t('rq.mode.relativity')}</h3>
-          <div className="grav-card__actions">
-            {RQ_REL_TOPICS.map((tp) => (
+      {leftOpen ? (
+        <aside className="grav-left wave-left rq-left glass lab-panel-open" data-testid="rq-left">
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-rq-left"
+            onClose={() => setLeftOpen(false)}
+          />
+          <section className="grav-card fluid-card" data-testid="rq-experiment-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">
+                {t(`rq.preset.${experimentId}` as TranslationKey)}
+              </h2>
               <button
-                key={tp}
                 type="button"
-                className={`grav-chip-btn${topic === tp ? ' grav-chip-btn--active' : ''}`}
-                aria-pressed={topic === tp}
-                data-testid={`rq-topic-${tp}`}
-                onClick={() => loadTopic(tp)}
+                className="sim-chip-btn"
+                data-testid="rq-presets-open"
+                onClick={() => {
+                  setFailedFile(null);
+                  setPresetsOpen(true);
+                }}
               >
-                {t(`rq.topic.${tp}` as TranslationKey)}
+                {t('rq.presets.open')}
               </button>
-            ))}
-          </div>
-          <h3 className="grav-card__subtitle">{t('rq.mode.quantum')}</h3>
-          <div className="grav-card__actions">
-            {RQ_QUANTUM_TOPICS.map((tp) => (
-              <button
-                key={tp}
-                type="button"
-                className={`grav-chip-btn${topic === tp ? ' grav-chip-btn--active' : ''}`}
-                aria-pressed={topic === tp}
-                data-testid={`rq-topic-${tp}`}
-                onClick={() => loadTopic(tp)}
-              >
-                {t(`rq.topic.${tp}` as TranslationKey)}
-              </button>
-            ))}
-          </div>
-        </section>
+            </header>
+            <p className="grav-card__body" data-testid="rq-goal">
+              {loc(content?.goal)}
+            </p>
+            {presetMeta ? (
+              <details className="grav-details">
+                <summary>{t('rq.presets.notes')}</summary>
+                <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
+              </details>
+            ) : null}
+            {presetMeta?.source ? (
+              <details className="grav-details">
+                <summary>{t('rq.presets.source')}</summary>
+                <p>{presetMeta.source}</p>
+              </details>
+            ) : null}
+          </section>
 
-        <section className="grav-card fluid-card" data-testid="rq-controls-card">
-          {mode === 'relativity' ? (
-            <>
-              {topic === 'energy' ? (
+          <section className="grav-card fluid-card" data-testid="rq-topic-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{t('rq.section.controls')}</h2>
+              <span className="grav-muted num">{topicLabel}</span>
+            </header>
+            <h3 className="grav-card__subtitle">{t('rq.mode.relativity')}</h3>
+            <div className="grav-card__actions">
+              {RQ_REL_TOPICS.map((tp) => (
+                <button
+                  key={tp}
+                  type="button"
+                  className={`grav-chip-btn${topic === tp ? ' grav-chip-btn--active' : ''}`}
+                  aria-pressed={topic === tp}
+                  data-testid={`rq-topic-${tp}`}
+                  onClick={() => loadTopic(tp)}
+                >
+                  {t(`rq.topic.${tp}` as TranslationKey)}
+                </button>
+              ))}
+            </div>
+            <h3 className="grav-card__subtitle">{t('rq.mode.quantum')}</h3>
+            <div className="grav-card__actions">
+              {RQ_QUANTUM_TOPICS.map((tp) => (
+                <button
+                  key={tp}
+                  type="button"
+                  className={`grav-chip-btn${topic === tp ? ' grav-chip-btn--active' : ''}`}
+                  aria-pressed={topic === tp}
+                  data-testid={`rq-topic-${tp}`}
+                  onClick={() => loadTopic(tp)}
+                >
+                  {t(`rq.topic.${tp}` as TranslationKey)}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="grav-card fluid-card" data-testid="rq-controls-card">
+            {mode === 'relativity' ? (
+              <>
+                {topic === 'energy' ? (
+                  <RqSlider
+                    id="rq-gamma"
+                    testId="rq-gamma"
+                    label={t('rq.control.gamma')}
+                    value={dRel?.gamma ?? 1}
+                    min={1}
+                    max={50}
+                    step={0.01}
+                    digits={2}
+                    onChange={(v) => applyKey('relBeta', betaFromGamma(v))}
+                    numericLabel={t('rq.control.numeric', { label: t('rq.control.gamma') })}
+                  />
+                ) : (
+                  <RqSlider
+                    id="rq-beta"
+                    testId="rq-beta"
+                    label={t('rq.control.beta')}
+                    value={relSpec?.beta ?? 0.8}
+                    min={0}
+                    max={0.999}
+                    step={0.001}
+                    digits={4}
+                    onChange={(v) => applyKey('relBeta', v)}
+                    numericLabel={t('rq.control.numeric', { label: t('rq.control.beta') })}
+                  />
+                )}
+                <p className="field-description num" data-testid="rq-beta-plain">
+                  {t('rq.control.betaPlain', { pct: betaPercentText })}
+                </p>
+                {topic === 'velocity' ? (
+                  <RqSlider
+                    id="rq-probe-beta"
+                    testId="rq-probe-beta"
+                    label={t('rq.control.probeBeta')}
+                    value={relSpec?.probeBeta ?? 0.5}
+                    min={-0.999}
+                    max={0.999}
+                    step={0.001}
+                    digits={3}
+                    onChange={(v) => applyKey('relProbeBeta', v)}
+                    numericLabel={t('rq.control.numeric', { label: t('rq.control.probeBeta') })}
+                  />
+                ) : null}
+                {topic === 'doppler' ? (
+                  <div
+                    className="grav-card__actions"
+                    role="group"
+                    aria-label={t('rq.control.approach')}
+                  >
+                    <button
+                      type="button"
+                      className={`grav-chip-btn${relSpec?.approach !== false ? ' grav-chip-btn--active' : ''}`}
+                      aria-pressed={relSpec?.approach !== false}
+                      data-testid="rq-approach"
+                      onClick={() => applyKey('relApproach', true)}
+                    >
+                      {t('rq.approach')}
+                    </button>
+                    <button
+                      type="button"
+                      className={`grav-chip-btn${relSpec?.approach === false ? ' grav-chip-btn--active' : ''}`}
+                      aria-pressed={relSpec?.approach === false}
+                      data-testid="rq-recede"
+                      onClick={() => applyKey('relApproach', false)}
+                    >
+                      {t('rq.recede')}
+                    </button>
+                  </div>
+                ) : null}
+                {topic === 'twin' ? (
+                  <>
+                    <RqSlider
+                      id="rq-distance"
+                      testId="rq-distance"
+                      label={t('rq.control.distance')}
+                      value={relSpec?.distanceLy ?? 4}
+                      min={1}
+                      max={10}
+                      step={0.5}
+                      digits={1}
+                      suffix=" ly"
+                      onChange={(v) => applyKey('relDistanceLy', v)}
+                      numericLabel={t('rq.control.numeric', { label: t('rq.control.distance') })}
+                    />
+                    <RqSlider
+                      id="rq-phase"
+                      testId="rq-phase"
+                      label={t('rq.control.phase')}
+                      value={dRel?.phase ?? 0}
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      digits={2}
+                      onChange={(v) => applyKey('relPhase', v)}
+                      numericLabel={t('rq.control.numeric', { label: t('rq.control.phase') })}
+                    />
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className={`grav-chip-btn${relSpec?.smoothTurnaround === true ? ' grav-chip-btn--active' : ''}`}
+                        aria-pressed={relSpec?.smoothTurnaround === true}
+                        data-testid="rq-smooth-turn"
+                        onClick={() =>
+                          applyKey('relSmoothTurn', !(relSpec?.smoothTurnaround === true))
+                        }
+                      >
+                        {t('rq.control.smoothTurn')}
+                      </button>
+                    </div>
+                  </>
+                ) : null}
+                {advanced ? (
+                  <p className="field-description" data-testid="rq-beta-max-note">
+                    {t('rq.warn.betaMax')}
+                  </p>
+                ) : null}
+                <p className="field-description">{t('rq.note.specialRel')}</p>
+              </>
+            ) : null}
+
+            {mode === 'quantum' && topic === 'slit' ? (
+              <>
                 <RqSlider
-                  id="rq-gamma"
-                  testId="rq-gamma"
-                  label={t('rq.control.gamma')}
-                  value={dRel?.gamma ?? 1}
-                  min={1}
-                  max={50}
+                  id="rq-slit-lambda"
+                  testId="rq-slit-lambda"
+                  label={t('rq.control.lambda')}
+                  value={quantumSpec?.slit?.lambdaNm ?? 500}
+                  min={300}
+                  max={800}
+                  step={1}
+                  digits={0}
+                  suffix=" nm"
+                  onChange={(v) => applyKey('slitLambdaNm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.lambda') })}
+                />
+                <RqSlider
+                  id="rq-slit-d"
+                  testId="rq-slit-d"
+                  label={t('rq.control.d')}
+                  value={quantumSpec?.slit?.dMm ?? 0.25}
+                  min={0.02}
+                  max={2}
                   step={0.01}
                   digits={2}
-                  onChange={(v) => applyKey('relBeta', betaFromGamma(v))}
-                  numericLabel={t('rq.control.numeric', { label: t('rq.control.gamma') })}
+                  suffix=" mm"
+                  onChange={(v) => applyKey('slitDmm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.d') })}
                 />
-              ) : (
                 <RqSlider
-                  id="rq-beta"
-                  testId="rq-beta"
-                  label={t('rq.control.beta')}
-                  value={relSpec?.beta ?? 0.8}
-                  min={0}
-                  max={0.999}
-                  step={0.001}
-                  digits={4}
-                  onChange={(v) => applyKey('relBeta', v)}
-                  numericLabel={t('rq.control.numeric', { label: t('rq.control.beta') })}
+                  id="rq-slit-L"
+                  testId="rq-slit-L"
+                  label={t('rq.control.L')}
+                  value={quantumSpec?.slit?.Lm ?? 1}
+                  min={0.2}
+                  max={4}
+                  step={0.05}
+                  digits={2}
+                  suffix=" m"
+                  onChange={(v) => applyKey('slitLm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.L') })}
                 />
-              )}
-              <p className="field-description num" data-testid="rq-beta-plain">
-                {t('rq.control.betaPlain', { pct: betaPercentText })}
-              </p>
-              {topic === 'velocity' ? (
                 <RqSlider
-                  id="rq-probe-beta"
-                  testId="rq-probe-beta"
-                  label={t('rq.control.probeBeta')}
-                  value={relSpec?.probeBeta ?? 0.5}
-                  min={-0.999}
-                  max={0.999}
-                  step={0.001}
-                  digits={3}
-                  onChange={(v) => applyKey('relProbeBeta', v)}
-                  numericLabel={t('rq.control.numeric', { label: t('rq.control.probeBeta') })}
+                  id="rq-slit-width"
+                  testId="rq-slit-width"
+                  label={t('rq.control.slitWidth')}
+                  value={quantumSpec?.slit?.slitWidthUm ?? 60}
+                  min={2}
+                  max={300}
+                  step={1}
+                  digits={0}
+                  suffix=" µm"
+                  onChange={(v) => applyKey('slitWidthUm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.slitWidth') })}
                 />
-              ) : null}
-              {topic === 'doppler' ? (
-                <div
-                  className="grav-card__actions"
-                  role="group"
-                  aria-label={t('rq.control.approach')}
-                >
+                <RqSlider
+                  id="rq-slit-speed"
+                  testId="rq-slit-speed"
+                  label={t('rq.control.speed')}
+                  value={quantumSpec?.slit?.speedHz ?? 120}
+                  min={10}
+                  max={600}
+                  step={10}
+                  digits={0}
+                  suffix=" Hz"
+                  onChange={(v) => applyKey('slitSpeedHz', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.speed') })}
+                />
+                <div className="grav-card__actions">
                   <button
                     type="button"
-                    className={`grav-chip-btn${relSpec?.approach !== false ? ' grav-chip-btn--active' : ''}`}
-                    aria-pressed={relSpec?.approach !== false}
-                    data-testid="rq-approach"
-                    onClick={() => applyKey('relApproach', true)}
+                    className={`grav-chip-btn${quantumSpec?.slit?.detector === true ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={quantumSpec?.slit?.detector === true}
+                    data-testid="rq-detector-toggle"
+                    onClick={() =>
+                      applyKey('slitDetector', !(quantumSpec?.slit?.detector === true))
+                    }
                   >
-                    {t('rq.approach')}
+                    {quantumSpec?.slit?.detector === true
+                      ? t('rq.detectorOn')
+                      : t('rq.detectorOff')}
                   </button>
                   <button
                     type="button"
-                    className={`grav-chip-btn${relSpec?.approach === false ? ' grav-chip-btn--active' : ''}`}
-                    aria-pressed={relSpec?.approach === false}
-                    data-testid="rq-recede"
-                    onClick={() => applyKey('relApproach', false)}
+                    className="grav-chip-btn"
+                    data-testid="rq-slit-reset"
+                    onClick={() => applyKey('slitReset', 1)}
                   >
-                    {t('rq.recede')}
+                    {t('rq.control.resetDots')}
                   </button>
                 </div>
-              ) : null}
-              {topic === 'twin' ? (
-                <>
+                {advanced ? (
                   <RqSlider
-                    id="rq-distance"
-                    testId="rq-distance"
-                    label={t('rq.control.distance')}
-                    value={relSpec?.distanceLy ?? 4}
-                    min={1}
-                    max={10}
-                    step={0.5}
-                    digits={1}
-                    suffix=" ly"
-                    onChange={(v) => applyKey('relDistanceLy', v)}
-                    numericLabel={t('rq.control.numeric', { label: t('rq.control.distance') })}
-                  />
-                  <RqSlider
-                    id="rq-phase"
-                    testId="rq-phase"
-                    label={t('rq.control.phase')}
-                    value={dRel?.phase ?? 0}
+                    id="rq-slit-visibility"
+                    testId="rq-slit-visibility"
+                    label={t('rq.control.visibility')}
+                    value={quantumSpec?.slit?.visibility ?? 0}
                     min={0}
                     max={1}
                     step={0.01}
                     digits={2}
-                    onChange={(v) => applyKey('relPhase', v)}
-                    numericLabel={t('rq.control.numeric', { label: t('rq.control.phase') })}
+                    onChange={(v) => applyKey('slitVisibility', v)}
+                    numericLabel={t('rq.control.numeric', { label: t('rq.control.visibility') })}
                   />
+                ) : null}
+                {advanced ? (
                   <div className="grav-card__actions">
                     <button
                       type="button"
-                      className={`grav-chip-btn${relSpec?.smoothTurnaround === true ? ' grav-chip-btn--active' : ''}`}
-                      aria-pressed={relSpec?.smoothTurnaround === true}
-                      data-testid="rq-smooth-turn"
-                      onClick={() =>
-                        applyKey('relSmoothTurn', !(relSpec?.smoothTurnaround === true))
-                      }
+                      className="grav-chip-btn"
+                      data-testid="rq-extreme-slits"
+                      onClick={() => {
+                        applyKey('slitLambdaNm', 800);
+                        applyKey('slitDmm', 0.0002);
+                      }}
                     >
-                      {t('rq.control.smoothTurn')}
+                      {t('rq.control.extremeSlits')}
                     </button>
                   </div>
-                </>
-              ) : null}
-              {advanced ? (
-                <p className="field-description" data-testid="rq-beta-max-note">
-                  {t('rq.warn.betaMax')}
-                </p>
-              ) : null}
-              <p className="field-description">{t('rq.note.specialRel')}</p>
-            </>
-          ) : null}
+                ) : null}
+                <div className="wave-toggle-row">
+                  <label className="wave-check">
+                    <input
+                      type="checkbox"
+                      checked={showCurve}
+                      data-testid="rq-show-curve"
+                      onChange={(e) => setShowCurve(e.target.checked)}
+                    />
+                    <span>{t('rq.toggle.curve')}</span>
+                  </label>
+                </div>
+                {dSlit && !dSlit.validFringeRegime ? (
+                  <p className="grav-card__err" role="status" data-testid="rq-no-fringe">
+                    {t('rq.noFringe')}
+                  </p>
+                ) : null}
+                {quantumSpec?.slit?.detector === true ? (
+                  <p className="field-description" data-testid="rq-detector-note">
+                    {t('rq.detectorNote')}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
 
-          {mode === 'quantum' && topic === 'slit' ? (
-            <>
-              <RqSlider
-                id="rq-slit-lambda"
-                testId="rq-slit-lambda"
-                label={t('rq.control.lambda')}
-                value={quantumSpec?.slit?.lambdaNm ?? 500}
-                min={300}
-                max={800}
-                step={1}
-                digits={0}
-                suffix=" nm"
-                onChange={(v) => applyKey('slitLambdaNm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.lambda') })}
-              />
-              <RqSlider
-                id="rq-slit-d"
-                testId="rq-slit-d"
-                label={t('rq.control.d')}
-                value={quantumSpec?.slit?.dMm ?? 0.25}
-                min={0.02}
-                max={2}
-                step={0.01}
-                digits={2}
-                suffix=" mm"
-                onChange={(v) => applyKey('slitDmm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.d') })}
-              />
-              <RqSlider
-                id="rq-slit-L"
-                testId="rq-slit-L"
-                label={t('rq.control.L')}
-                value={quantumSpec?.slit?.Lm ?? 1}
-                min={0.2}
-                max={4}
-                step={0.05}
-                digits={2}
-                suffix=" m"
-                onChange={(v) => applyKey('slitLm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.L') })}
-              />
-              <RqSlider
-                id="rq-slit-width"
-                testId="rq-slit-width"
-                label={t('rq.control.slitWidth')}
-                value={quantumSpec?.slit?.slitWidthUm ?? 60}
-                min={2}
-                max={300}
-                step={1}
-                digits={0}
-                suffix=" µm"
-                onChange={(v) => applyKey('slitWidthUm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.slitWidth') })}
-              />
-              <RqSlider
-                id="rq-slit-speed"
-                testId="rq-slit-speed"
-                label={t('rq.control.speed')}
-                value={quantumSpec?.slit?.speedHz ?? 120}
-                min={10}
-                max={600}
-                step={10}
-                digits={0}
-                suffix=" Hz"
-                onChange={(v) => applyKey('slitSpeedHz', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.speed') })}
-              />
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className={`grav-chip-btn${quantumSpec?.slit?.detector === true ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={quantumSpec?.slit?.detector === true}
-                  data-testid="rq-detector-toggle"
-                  onClick={() => applyKey('slitDetector', !(quantumSpec?.slit?.detector === true))}
-                >
-                  {quantumSpec?.slit?.detector === true ? t('rq.detectorOn') : t('rq.detectorOff')}
-                </button>
-                <button
-                  type="button"
-                  className="grav-chip-btn"
-                  data-testid="rq-slit-reset"
-                  onClick={() => applyKey('slitReset', 1)}
-                >
-                  {t('rq.control.resetDots')}
-                </button>
-              </div>
-              {advanced ? (
+            {mode === 'quantum' && topic === 'box' ? (
+              <>
                 <RqSlider
-                  id="rq-slit-visibility"
-                  testId="rq-slit-visibility"
-                  label={t('rq.control.visibility')}
-                  value={quantumSpec?.slit?.visibility ?? 0}
+                  id="rq-box-length"
+                  testId="rq-box-length"
+                  label={t('rq.control.boxLength')}
+                  value={quantumSpec?.box?.lengthNm ?? 1}
+                  min={0.3}
+                  max={5}
+                  step={0.01}
+                  digits={2}
+                  suffix=" nm"
+                  onChange={(v) => applyKey('boxLengthNm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.boxLength') })}
+                />
+                <RqSlider
+                  id="rq-box-n"
+                  testId="rq-box-n"
+                  label={t('rq.control.boxN')}
+                  value={quantumSpec?.box?.n ?? 1}
+                  min={1}
+                  max={8}
+                  step={1}
+                  digits={0}
+                  onChange={(v) => applyKey('boxN', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.boxN') })}
+                />
+                <div className="grav-card__actions">
+                  <button
+                    type="button"
+                    className={`grav-chip-btn${quantumSpec?.box?.superpose === true ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={quantumSpec?.box?.superpose === true}
+                    data-testid="rq-box-superpose"
+                    onClick={() =>
+                      applyKey('boxSuperpose', !(quantumSpec?.box?.superpose === true))
+                    }
+                  >
+                    {t('rq.control.superpose')}
+                  </button>
+                </div>
+                {advanced ? (
+                  <RqSlider
+                    id="rq-box-phase"
+                    testId="rq-box-phase"
+                    label={t('rq.control.boxPhase')}
+                    value={quantumSpec?.box?.phase ?? 0}
+                    min={0}
+                    max={6.28}
+                    step={0.05}
+                    digits={2}
+                    suffix=" rad"
+                    onChange={(v) => applyKey('boxPhase', v)}
+                    numericLabel={t('rq.control.numeric', { label: t('rq.control.boxPhase') })}
+                  />
+                ) : null}
+              </>
+            ) : null}
+
+            {mode === 'quantum' && topic === 'tunneling' ? (
+              <>
+                <RqSlider
+                  id="rq-tunnel-energy"
+                  testId="rq-tunnel-energy"
+                  label={t('rq.control.energy')}
+                  value={quantumSpec?.tunneling?.energyEv ?? 1}
+                  min={0.1}
+                  max={4}
+                  step={0.05}
+                  digits={2}
+                  suffix=" eV"
+                  onChange={(v) => applyKey('tunnelEnergyEv', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.energy') })}
+                />
+                <RqSlider
+                  id="rq-tunnel-barrier"
+                  testId="rq-tunnel-barrier"
+                  label={t('rq.control.barrier')}
+                  value={quantumSpec?.tunneling?.barrierEv ?? 2}
+                  min={0.5}
+                  max={6}
+                  step={0.05}
+                  digits={2}
+                  suffix=" eV"
+                  onChange={(v) => applyKey('tunnelBarrierEv', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.barrier') })}
+                />
+                <RqSlider
+                  id="rq-tunnel-width"
+                  testId="rq-tunnel-width"
+                  label={t('rq.control.width')}
+                  value={quantumSpec?.tunneling?.widthNm ?? 0.5}
+                  min={0.05}
+                  max={2}
+                  step={0.01}
+                  digits={2}
+                  suffix=" nm"
+                  onChange={(v) => applyKey('tunnelWidthNm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.width') })}
+                />
+              </>
+            ) : null}
+
+            {mode === 'quantum' && topic === 'orbital' ? (
+              <>
+                <div
+                  className="grav-card__actions"
+                  role="group"
+                  aria-label={t('rq.control.orbitalState')}
+                >
+                  {ORBITAL_STATES.map((st) => {
+                    const active = dOrb?.n === st.n && dOrb?.l === st.l && dOrb?.m === st.m;
+                    return (
+                      <button
+                        key={st.label}
+                        type="button"
+                        className={`grav-chip-btn${active ? ' grav-chip-btn--active' : ''}`}
+                        aria-pressed={active}
+                        data-testid={`rq-orbital-state-${st.label}`}
+                        onClick={() => applyKey('orbitalState', `${st.n}:${st.l}:${st.m}`)}
+                      >
+                        <bdi dir="ltr">{st.label}</bdi>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="wave-toggle-row">
+                  <label className="wave-check">
+                    <input
+                      type="checkbox"
+                      checked={phaseColor}
+                      data-testid="rq-phase-color"
+                      onChange={(e) => setPhaseColor(e.target.checked)}
+                    />
+                    <span>{t('rq.toggle.phaseColor')}</span>
+                  </label>
+                </div>
+                {phaseColor ? (
+                  <p className="field-description" data-testid="rq-phase-legend">
+                    {t('rq.phaseLegend')}
+                  </p>
+                ) : null}
+                <p className="field-description">{t('rq.control.viewHint')}</p>
+              </>
+            ) : null}
+
+            {mode === 'quantum' && topic === 'balmer' ? (
+              <>
+                <RqSlider
+                  id="rq-balmer-upper"
+                  testId="rq-balmer-upper"
+                  label={t('rq.control.balmerUpper')}
+                  value={quantumSpec?.balmer?.nUpper ?? 3}
+                  min={3}
+                  max={8}
+                  step={1}
+                  digits={0}
+                  onChange={(v) => applyKey('balmerUpper', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.balmerUpper') })}
+                />
+                <RqSlider
+                  id="rq-balmer-lower"
+                  testId="rq-balmer-lower"
+                  label={t('rq.control.balmerLower')}
+                  value={quantumSpec?.balmer?.nLower ?? 2}
+                  min={1}
+                  max={2}
+                  step={1}
+                  digits={0}
+                  onChange={(v) => applyKey('balmerLower', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.balmerLower') })}
+                />
+              </>
+            ) : null}
+
+            {mode === 'quantum' && topic === 'photoelectric' ? (
+              <>
+                <div
+                  className="grav-card__actions"
+                  role="group"
+                  aria-label={t('rq.control.photoMetal')}
+                >
+                  {RQ_METALS.map((m: RQMetal) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={`grav-chip-btn${(quantumSpec?.photoelectric?.metal ?? 'Zn') === m ? ' grav-chip-btn--active' : ''}`}
+                      aria-pressed={(quantumSpec?.photoelectric?.metal ?? 'Zn') === m}
+                      data-testid={`rq-photo-metal-${m}`}
+                      onClick={() => applyKey('photoMetal', m)}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+                <RqSlider
+                  id="rq-photo-lambda"
+                  testId="rq-photo-lambda"
+                  label={t('rq.control.photoLambda')}
+                  value={quantumSpec?.photoelectric?.lambdaNm ?? 250}
+                  min={150}
+                  max={700}
+                  step={1}
+                  digits={0}
+                  suffix=" nm"
+                  onChange={(v) => applyKey('photoLambdaNm', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.photoLambda') })}
+                />
+                <RqSlider
+                  id="rq-photo-intensity"
+                  testId="rq-photo-intensity"
+                  label={t('rq.control.photoIntensity')}
+                  value={quantumSpec?.photoelectric?.intensity ?? 0.5}
                   min={0}
                   max={1}
                   step={0.01}
                   digits={2}
-                  onChange={(v) => applyKey('slitVisibility', v)}
-                  numericLabel={t('rq.control.numeric', { label: t('rq.control.visibility') })}
+                  onChange={(v) => applyKey('photoIntensity', v)}
+                  numericLabel={t('rq.control.numeric', { label: t('rq.control.photoIntensity') })}
                 />
-              ) : null}
-              {advanced ? (
-                <div className="grav-card__actions">
-                  <button
-                    type="button"
-                    className="grav-chip-btn"
-                    data-testid="rq-extreme-slits"
-                    onClick={() => {
-                      applyKey('slitLambdaNm', 800);
-                      applyKey('slitDmm', 0.0002);
-                    }}
+              </>
+            ) : null}
+
+            {mode === 'quantum' && topic === 'uncertainty' ? (
+              <RqSlider
+                id="rq-sigma-x"
+                testId="rq-sigma-x"
+                label={t('rq.control.sigmaX')}
+                value={quantumSpec?.uncertainty?.sigmaXPm ?? 100}
+                min={20}
+                max={1000}
+                step={1}
+                digits={0}
+                suffix=" pm"
+                onChange={(v) => applyKey('uncSigmaXPm', v)}
+                numericLabel={t('rq.control.numeric', { label: t('rq.control.sigmaX') })}
+              />
+            ) : null}
+
+            {content ? (
+              <details className="grav-details" data-testid="rq-content-details">
+                <summary>{t('rq.section.content')}</summary>
+                <h4 className="grav-card__subtitle">{t('rq.section.setup')}</h4>
+                <p className="field-description">{loc(content.setup)}</p>
+                <h4 className="grav-card__subtitle">{t('rq.section.expected')}</h4>
+                <p className="field-description">{loc(content.expected)}</p>
+                <h4 className="grav-card__subtitle">{t('rq.section.law')}</h4>
+                <p className="field-description">{loc(content.law)}</p>
+                <h4 className="grav-card__subtitle">{t('rq.section.limits')}</h4>
+                <p className="field-description">{loc(content.limits)}</p>
+                <h4 className="grav-card__subtitle">{t('rq.section.hints')}</h4>
+                <ol className="field-description">
+                  {content.hints.map((h, i) => (
+                    <li key={i}>{loc(h)}</li>
+                  ))}
+                </ol>
+                <h4 className="grav-card__subtitle">{t('rq.section.solution')}</h4>
+                <p className="field-description">{loc(content.solution)}</p>
+                <p className="field-description small">
+                  {t('rq.section.validationRef')}: {content.validationRef}
+                </p>
+              </details>
+            ) : null}
+            <p className="field-description">{t('rq.note.quantumScope')}</p>
+          </section>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('lab.scenes')}
+          side="start"
+          testId="lab-tab-rq-left"
+          onOpen={() => setLeftOpen(true)}
+        />
+      )}
+
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector grav-inspector glass thermo-inspector rq-inspector lab-panel-open"
+          data-testid="rq-inspector"
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-rq-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
+          <header className="grav-card__head">
+            <h2 className="sim-panel__title">{t('rq.section.readouts')}</h2>
+            <span className="grav-muted num">{topicLabel}</span>
+          </header>
+
+          {dRel ? (
+            <section className="grav-card fluid-card" data-testid="rq-rel-readouts">
+              <table className="fluid-table num" data-testid="rq-rel-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('rq.readout.beta')}</th>
+                    <td data-testid="rq-read-beta">{fmt(dRel.beta, 4)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.gamma')}</th>
+                    <td data-testid="rq-read-gamma">{fmt(dRel.gamma, 4)}</td>
+                  </tr>
+                  {topic === 'light-clock' ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('rq.readout.clockRate')}</th>
+                        <td data-testid="rq-read-clock-rate">{fmt(dRel.clockRate, 4)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.restPeriod')}</th>
+                        <td data-testid="rq-read-rest-period">{`${dRel.restPeriodSec.toExponential(3)} s`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.labPeriod')}</th>
+                        <td data-testid="rq-read-lab-period">{`${dRel.labPeriodSec.toExponential(3)} s`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.properTime')}</th>
+                        <td data-testid="rq-read-proper-time">{`${fmt(dRel.properTimeSec, 2)} s`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.labTime')}</th>
+                        <td data-testid="rq-read-lab-time">{`${fmt(dRel.labTimeSec, 2)} s`}</td>
+                      </tr>
+                    </>
+                  ) : null}
+                  {topic === 'length' ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('rq.readout.restLength')}</th>
+                        <td data-testid="rq-read-rest-length">{`${fmt(dRel.properLengthM, 1)} m`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.labLength')}</th>
+                        <td data-testid="rq-read-lab-length">{`${fmt(dRel.labLengthM, 2)} m`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.transverse')}</th>
+                        <td data-testid="rq-read-transverse">
+                          {`${fmt(dRel.transverseLengthM, 1)} m (${pct(
+                            dRel.transverseLengthM / Math.max(1e-9, dRel.properLengthM),
+                            0,
+                          )})`}
+                        </td>
+                      </tr>
+                    </>
+                  ) : null}
+                  {topic === 'velocity' ? (
+                    <tr>
+                      <th scope="row">{t('rq.readout.probeLab')}</th>
+                      <td data-testid="rq-read-probe-lab">{fmt(dRel.probeLabBeta, 5)}</td>
+                    </tr>
+                  ) : null}
+                  {topic === 'doppler' ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('rq.readout.dopplerFactor')}</th>
+                        <td data-testid="rq-read-doppler-factor">{fmt(dRel.dopplerFactor, 4)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.restLine')}</th>
+                        <td>{`${fmt(dRel.restLineNm, 1)} nm`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.shiftedLine')}</th>
+                        <td data-testid="rq-read-shifted-line">{`${fmt(dRel.shiftedLineNm, 1)} nm`}</td>
+                      </tr>
+                    </>
+                  ) : null}
+                  {topic === 'twin' ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('rq.readout.labYears')}</th>
+                        <td data-testid="rq-read-earth-years">{`${fmt(dRel.twinEarthYears, 2)} y`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.travelerYears')}</th>
+                        <td data-testid="rq-read-traveler-years">{`${fmt(dRel.twinTravelerYears, 2)} y`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.position')}</th>
+                        <td data-testid="rq-read-position">{`${fmt(dRel.twinTravelerPositionLy, 2)} ly`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.simultaneous')}</th>
+                        <td data-testid="rq-read-simultaneous">{`${fmt(dRel.twinEarthSimultaneousY, 2)} y`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.jump')}</th>
+                        <td data-testid="rq-read-jump">{`${fmt(dRel.twinSimJumpYears, 2)} y`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.smoothTravel')}</th>
+                        <td data-testid="rq-read-smooth-traveler">{`${fmt(dRel.twinSmoothTravelerYears, 2)} y`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.interval')}</th>
+                        <td data-testid="rq-read-interval">
+                          {`${dRel.intervalLab.toExponential(3)} m²`}
+                        </td>
+                      </tr>
+                    </>
+                  ) : null}
+                  {topic === 'energy' ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('rq.readout.kinetic')}</th>
+                        <td data-testid="rq-read-kinetic">
+                          {`${fmt(dRel.kineticEnergyJ / 1.602176634e-19 / 1e6, 3)} MeV`}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.totalEnergy')}</th>
+                        <td>{`${fmt(dRel.totalEnergyJ / 1.602176634e-19 / 1e6, 3)} MeV`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.momentum')}</th>
+                        <td>{`${dRel.momentumKgMps.toExponential(3)} kg·m/s`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.restEnergy')}</th>
+                        <td>{`${fmt(dRel.restEnergyJ / 1.602176634e-19 / 1e3, 1)} keV`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.massEnergy')}</th>
+                        <td>{`${dRel.massEnergyJ.toExponential(3)} J`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.readout.tnt')}</th>
+                        <td>{`${fmt(dRel.tntKg / 1e6, 1)} kt TNT`}</td>
+                      </tr>
+                    </>
+                  ) : null}
+                </tbody>
+              </table>
+              {topic === 'twin' ? (
+                <div data-testid="rq-minkowski-panel">
+                  <svg
+                    className="rq-minkowski"
+                    viewBox="0 0 340 220"
+                    role="img"
+                    aria-label={t('rq.minkowski.title')}
+                    data-testid="rq-minkowski"
                   >
-                    {t('rq.control.extremeSlits')}
-                  </button>
+                    <rect x="1" y="1" width="338" height="218" rx="12" className="rq-svg-bg" />
+                    {/* light cone */}
+                    <line x1="40" y1="200" x2="240" y2="0" className="rq-svg-cone" />
+                    <line x1="40" y1="200" x2="240" y2="200" className="rq-svg-axis" />
+                    <line x1="40" y1="200" x2="40" y2="14" className="rq-svg-axis" />
+                    {/* earth and star worldlines */}
+                    <line x1="40" y1="200" x2="40" y2="14" className="rq-svg-earth" />
+                    <line x1="220" y1="200" x2="220" y2="14" className="rq-svg-star" />
+                    {/* traveler */}
+                    <polyline
+                      points="40,200 220,109 40,14"
+                      className="rq-svg-traveler"
+                      fill="none"
+                    />
+                    {(() => {
+                      const maxX = Math.max(1e-9, dRel.twinStarLy);
+                      const maxT = Math.max(1e-9, dRel.twinLabTotalYears);
+                      const px = (x: number) => 40 + (x / maxX) * 180;
+                      const py = (tY: number) => 200 - (tY / maxT) * 186;
+                      const ex = px(dRel.twinTravelerPositionLy);
+                      const et = py(dRel.twinEarthYears);
+                      return (
+                        <>
+                          <line
+                            x1={px(0)}
+                            y1={py(dRel.twinEarthSimultaneousY)}
+                            x2={ex}
+                            y2={et}
+                            className="rq-svg-sim"
+                          />
+                          <circle cx={ex} cy={et} r="4.5" className="rq-svg-event" />
+                          <circle
+                            cx={px(0)}
+                            cy={py(dRel.twinEarthSimultaneousY)}
+                            r="3"
+                            className="rq-svg-sim"
+                          />
+                        </>
+                      );
+                    })()}
+                    <text x="46" y="16" className="rq-svg-label" style={{ direction: 'ltr' }}>
+                      {t('rq.minkowski.ct')}
+                    </text>
+                    <text x="272" y="212" className="rq-svg-label" style={{ direction: 'ltr' }}>
+                      {t('rq.minkowski.x')}
+                    </text>
+                    <text x="36" y="212" className="rq-svg-label">
+                      {t('rq.minkowski.earth')}
+                    </text>
+                    <text x="198" y="212" className="rq-svg-label">
+                      {t('rq.minkowski.star')}
+                    </text>
+                    <text x="258" y="60" className="rq-svg-label">
+                      {t('rq.minkowski.traveler')}
+                    </text>
+                  </svg>
+                  <p className="field-description small">{t('rq.minkowski.noJump')}</p>
+                  <p className="field-description small" data-testid="rq-journey-summary">
+                    {t('rq.a11y.summary', {
+                      earth: fmt(relYears, 2),
+                      traveler: fmt(travYears, 2),
+                    })}
+                  </p>
+                  <p className="field-description small">{t('rq.minkowski.intervalSame')}</p>
+                  <table className="fluid-table num">
+                    <caption className="sr-only">{t('rq.minkowski.table')}</caption>
+                    <tbody>
+                      <tr>
+                        <th scope="row">{t('rq.minkowski.earth')}</th>
+                        <td>{`${fmt(dRel.twinEarthYears, 2)} y · x 0 ly`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('rq.minkowski.traveler')}</th>
+                        <td>{`${fmt(dRel.twinTravelerYears, 2)} y · x ${fmt(dRel.twinTravelerPositionLy, 2)} ly`}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               ) : null}
-              <div className="wave-toggle-row">
-                <label className="wave-check">
-                  <input
-                    type="checkbox"
-                    checked={showCurve}
-                    data-testid="rq-show-curve"
-                    onChange={(e) => setShowCurve(e.target.checked)}
-                  />
-                  <span>{t('rq.toggle.curve')}</span>
-                </label>
-              </div>
-              {dSlit && !dSlit.validFringeRegime ? (
-                <p className="grav-card__err" role="status" data-testid="rq-no-fringe">
-                  {t('rq.noFringe')}
-                </p>
-              ) : null}
-              {quantumSpec?.slit?.detector === true ? (
-                <p className="field-description" data-testid="rq-detector-note">
-                  {t('rq.detectorNote')}
-                </p>
-              ) : null}
-            </>
+            </section>
           ) : null}
 
-          {mode === 'quantum' && topic === 'box' ? (
-            <>
-              <RqSlider
-                id="rq-box-length"
-                testId="rq-box-length"
-                label={t('rq.control.boxLength')}
-                value={quantumSpec?.box?.lengthNm ?? 1}
-                min={0.3}
-                max={5}
-                step={0.01}
-                digits={2}
-                suffix=" nm"
-                onChange={(v) => applyKey('boxLengthNm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.boxLength') })}
-              />
-              <RqSlider
-                id="rq-box-n"
-                testId="rq-box-n"
-                label={t('rq.control.boxN')}
-                value={quantumSpec?.box?.n ?? 1}
-                min={1}
-                max={8}
-                step={1}
-                digits={0}
-                onChange={(v) => applyKey('boxN', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.boxN') })}
-              />
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className={`grav-chip-btn${quantumSpec?.box?.superpose === true ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={quantumSpec?.box?.superpose === true}
-                  data-testid="rq-box-superpose"
-                  onClick={() => applyKey('boxSuperpose', !(quantumSpec?.box?.superpose === true))}
-                >
-                  {t('rq.control.superpose')}
-                </button>
-              </div>
-              {advanced ? (
-                <RqSlider
-                  id="rq-box-phase"
-                  testId="rq-box-phase"
-                  label={t('rq.control.boxPhase')}
-                  value={quantumSpec?.box?.phase ?? 0}
-                  min={0}
-                  max={6.28}
-                  step={0.05}
-                  digits={2}
-                  suffix=" rad"
-                  onChange={(v) => applyKey('boxPhase', v)}
-                  numericLabel={t('rq.control.numeric', { label: t('rq.control.boxPhase') })}
-                />
-              ) : null}
-            </>
-          ) : null}
-
-          {mode === 'quantum' && topic === 'tunneling' ? (
-            <>
-              <RqSlider
-                id="rq-tunnel-energy"
-                testId="rq-tunnel-energy"
-                label={t('rq.control.energy')}
-                value={quantumSpec?.tunneling?.energyEv ?? 1}
-                min={0.1}
-                max={4}
-                step={0.05}
-                digits={2}
-                suffix=" eV"
-                onChange={(v) => applyKey('tunnelEnergyEv', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.energy') })}
-              />
-              <RqSlider
-                id="rq-tunnel-barrier"
-                testId="rq-tunnel-barrier"
-                label={t('rq.control.barrier')}
-                value={quantumSpec?.tunneling?.barrierEv ?? 2}
-                min={0.5}
-                max={6}
-                step={0.05}
-                digits={2}
-                suffix=" eV"
-                onChange={(v) => applyKey('tunnelBarrierEv', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.barrier') })}
-              />
-              <RqSlider
-                id="rq-tunnel-width"
-                testId="rq-tunnel-width"
-                label={t('rq.control.width')}
-                value={quantumSpec?.tunneling?.widthNm ?? 0.5}
-                min={0.05}
-                max={2}
-                step={0.01}
-                digits={2}
-                suffix=" nm"
-                onChange={(v) => applyKey('tunnelWidthNm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.width') })}
-              />
-            </>
-          ) : null}
-
-          {mode === 'quantum' && topic === 'orbital' ? (
-            <>
-              <div
-                className="grav-card__actions"
-                role="group"
-                aria-label={t('rq.control.orbitalState')}
-              >
-                {ORBITAL_STATES.map((st) => {
-                  const active = dOrb?.n === st.n && dOrb?.l === st.l && dOrb?.m === st.m;
-                  return (
-                    <button
-                      key={st.label}
-                      type="button"
-                      className={`grav-chip-btn${active ? ' grav-chip-btn--active' : ''}`}
-                      aria-pressed={active}
-                      data-testid={`rq-orbital-state-${st.label}`}
-                      onClick={() => applyKey('orbitalState', `${st.n}:${st.l}:${st.m}`)}
-                    >
-                      <bdi dir="ltr">{st.label}</bdi>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="wave-toggle-row">
-                <label className="wave-check">
-                  <input
-                    type="checkbox"
-                    checked={phaseColor}
-                    data-testid="rq-phase-color"
-                    onChange={(e) => setPhaseColor(e.target.checked)}
-                  />
-                  <span>{t('rq.toggle.phaseColor')}</span>
-                </label>
-              </div>
-              {phaseColor ? (
-                <p className="field-description" data-testid="rq-phase-legend">
-                  {t('rq.phaseLegend')}
-                </p>
-              ) : null}
-              <p className="field-description">{t('rq.control.viewHint')}</p>
-            </>
-          ) : null}
-
-          {mode === 'quantum' && topic === 'balmer' ? (
-            <>
-              <RqSlider
-                id="rq-balmer-upper"
-                testId="rq-balmer-upper"
-                label={t('rq.control.balmerUpper')}
-                value={quantumSpec?.balmer?.nUpper ?? 3}
-                min={3}
-                max={8}
-                step={1}
-                digits={0}
-                onChange={(v) => applyKey('balmerUpper', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.balmerUpper') })}
-              />
-              <RqSlider
-                id="rq-balmer-lower"
-                testId="rq-balmer-lower"
-                label={t('rq.control.balmerLower')}
-                value={quantumSpec?.balmer?.nLower ?? 2}
-                min={1}
-                max={2}
-                step={1}
-                digits={0}
-                onChange={(v) => applyKey('balmerLower', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.balmerLower') })}
-              />
-            </>
-          ) : null}
-
-          {mode === 'quantum' && topic === 'photoelectric' ? (
-            <>
-              <div
-                className="grav-card__actions"
-                role="group"
-                aria-label={t('rq.control.photoMetal')}
-              >
-                {RQ_METALS.map((m: RQMetal) => (
-                  <button
-                    key={m}
-                    type="button"
-                    className={`grav-chip-btn${(quantumSpec?.photoelectric?.metal ?? 'Zn') === m ? ' grav-chip-btn--active' : ''}`}
-                    aria-pressed={(quantumSpec?.photoelectric?.metal ?? 'Zn') === m}
-                    data-testid={`rq-photo-metal-${m}`}
-                    onClick={() => applyKey('photoMetal', m)}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-              <RqSlider
-                id="rq-photo-lambda"
-                testId="rq-photo-lambda"
-                label={t('rq.control.photoLambda')}
-                value={quantumSpec?.photoelectric?.lambdaNm ?? 250}
-                min={150}
-                max={700}
-                step={1}
-                digits={0}
-                suffix=" nm"
-                onChange={(v) => applyKey('photoLambdaNm', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.photoLambda') })}
-              />
-              <RqSlider
-                id="rq-photo-intensity"
-                testId="rq-photo-intensity"
-                label={t('rq.control.photoIntensity')}
-                value={quantumSpec?.photoelectric?.intensity ?? 0.5}
-                min={0}
-                max={1}
-                step={0.01}
-                digits={2}
-                onChange={(v) => applyKey('photoIntensity', v)}
-                numericLabel={t('rq.control.numeric', { label: t('rq.control.photoIntensity') })}
-              />
-            </>
-          ) : null}
-
-          {mode === 'quantum' && topic === 'uncertainty' ? (
-            <RqSlider
-              id="rq-sigma-x"
-              testId="rq-sigma-x"
-              label={t('rq.control.sigmaX')}
-              value={quantumSpec?.uncertainty?.sigmaXPm ?? 100}
-              min={20}
-              max={1000}
-              step={1}
-              digits={0}
-              suffix=" pm"
-              onChange={(v) => applyKey('uncSigmaXPm', v)}
-              numericLabel={t('rq.control.numeric', { label: t('rq.control.sigmaX') })}
-            />
-          ) : null}
-
-          {content ? (
-            <details className="grav-details" data-testid="rq-content-details">
-              <summary>{t('rq.section.content')}</summary>
-              <h4 className="grav-card__subtitle">{t('rq.section.setup')}</h4>
-              <p className="field-description">{loc(content.setup)}</p>
-              <h4 className="grav-card__subtitle">{t('rq.section.expected')}</h4>
-              <p className="field-description">{loc(content.expected)}</p>
-              <h4 className="grav-card__subtitle">{t('rq.section.law')}</h4>
-              <p className="field-description">{loc(content.law)}</p>
-              <h4 className="grav-card__subtitle">{t('rq.section.limits')}</h4>
-              <p className="field-description">{loc(content.limits)}</p>
-              <h4 className="grav-card__subtitle">{t('rq.section.hints')}</h4>
-              <ol className="field-description">
-                {content.hints.map((h, i) => (
-                  <li key={i}>{loc(h)}</li>
-                ))}
-              </ol>
-              <h4 className="grav-card__subtitle">{t('rq.section.solution')}</h4>
-              <p className="field-description">{loc(content.solution)}</p>
-              <p className="field-description small">
-                {t('rq.section.validationRef')}: {content.validationRef}
-              </p>
-            </details>
-          ) : null}
-          <p className="field-description">{t('rq.note.quantumScope')}</p>
-        </section>
-      </aside>
-
-      <aside
-        className="sim-inspector grav-inspector glass thermo-inspector rq-inspector"
-        data-testid="rq-inspector"
-      >
-        <header className="grav-card__head">
-          <h2 className="sim-panel__title">{t('rq.section.readouts')}</h2>
-          <span className="grav-muted num">{topicLabel}</span>
-        </header>
-
-        {dRel ? (
-          <section className="grav-card fluid-card" data-testid="rq-rel-readouts">
-            <table className="fluid-table num" data-testid="rq-rel-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.beta')}</th>
-                  <td data-testid="rq-read-beta">{fmt(dRel.beta, 4)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.gamma')}</th>
-                  <td data-testid="rq-read-gamma">{fmt(dRel.gamma, 4)}</td>
-                </tr>
-                {topic === 'light-clock' ? (
-                  <>
-                    <tr>
-                      <th scope="row">{t('rq.readout.clockRate')}</th>
-                      <td data-testid="rq-read-clock-rate">{fmt(dRel.clockRate, 4)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.restPeriod')}</th>
-                      <td data-testid="rq-read-rest-period">{`${dRel.restPeriodSec.toExponential(3)} s`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.labPeriod')}</th>
-                      <td data-testid="rq-read-lab-period">{`${dRel.labPeriodSec.toExponential(3)} s`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.properTime')}</th>
-                      <td data-testid="rq-read-proper-time">{`${fmt(dRel.properTimeSec, 2)} s`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.labTime')}</th>
-                      <td data-testid="rq-read-lab-time">{`${fmt(dRel.labTimeSec, 2)} s`}</td>
-                    </tr>
-                  </>
-                ) : null}
-                {topic === 'length' ? (
-                  <>
-                    <tr>
-                      <th scope="row">{t('rq.readout.restLength')}</th>
-                      <td data-testid="rq-read-rest-length">{`${fmt(dRel.properLengthM, 1)} m`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.labLength')}</th>
-                      <td data-testid="rq-read-lab-length">{`${fmt(dRel.labLengthM, 2)} m`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.transverse')}</th>
-                      <td data-testid="rq-read-transverse">
-                        {`${fmt(dRel.transverseLengthM, 1)} m (${pct(
-                          dRel.transverseLengthM / Math.max(1e-9, dRel.properLengthM),
-                          0,
-                        )})`}
-                      </td>
-                    </tr>
-                  </>
-                ) : null}
-                {topic === 'velocity' ? (
+          {dSlit ? (
+            <section className="grav-card fluid-card" data-testid="rq-slit-readouts">
+              <table className="fluid-table num" data-testid="rq-slit-table">
+                <tbody>
                   <tr>
-                    <th scope="row">{t('rq.readout.probeLab')}</th>
-                    <td data-testid="rq-read-probe-lab">{fmt(dRel.probeLabBeta, 5)}</td>
+                    <th scope="row">{t('rq.readout.fringeSpacing')}</th>
+                    <td data-testid="rq-read-fringe">{`${fmt(dSlit.fringeSpacingM * 1000, 3)} mm`}</td>
                   </tr>
-                ) : null}
-                {topic === 'doppler' ? (
-                  <>
-                    <tr>
-                      <th scope="row">{t('rq.readout.dopplerFactor')}</th>
-                      <td data-testid="rq-read-doppler-factor">{fmt(dRel.dopplerFactor, 4)}</td>
+                  <tr>
+                    <th scope="row">{t('rq.readout.measuredFringe')}</th>
+                    <td data-testid="rq-read-measured-fringe">
+                      {`${fmt(dSlit.measuredFringeSpacingM * 1000, 3)} mm`}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.totalHits')}</th>
+                    <td data-testid="rq-read-hits">{number(dSlit.totalHits)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.dotCount')}</th>
+                    <td>{number(dSlit.dotCount)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.visibilitySet')}</th>
+                    <td>{fmt(dSlit.visibility, 2)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.detectorState')}</th>
+                    <td data-testid="rq-read-visibility">{fmt(dSlit.measuredVisibility, 3)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.debroglie')}</th>
+                    <td>{`${fmt(dSlit.deBroglieNm ?? 0, 3)} nm`}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <details className="grav-details">
+                <summary>{t('rq.readout.histTable')}</summary>
+                {dSlit.totalHits > 0 ? (
+                  <table className="fluid-table num" data-testid="rq-slit-histogram-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('rq.readout.wavelengthNm')}</th>
+                        <th scope="col">{t('rq.readout.bins')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Array.from(dSlit.histogramCounts).map((c, i) =>
+                        c > 0 ? (
+                          <tr key={i}>
+                            <td>{fmt((dSlit.histogramCenters[i] ?? 0) * 1000, 2)}</td>
+                            <td>{number(c)}</td>
+                          </tr>
+                        ) : null,
+                      )}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="field-description">{t('rq.readout.emptyTable')}</p>
+                )}
+              </details>
+            </section>
+          ) : null}
+
+          {dBox ? (
+            <section className="grav-card fluid-card" data-testid="rq-box-readouts">
+              <table className="fluid-table num">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('rq.readout.energyN')}</th>
+                    <td data-testid="rq-read-box-energy">{`${fmt(dBox.energiesEv[dBox.n - 1] ?? 0, 3)} eV`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.nodes')}</th>
+                    <td data-testid="rq-read-box-nodes">
+                      {number(dBox.nodesM.length)}
+                      {dBox.nodesM.length > 0
+                        ? ` (${dBox.nodesM
+                            .map((m) => fmt((m / (dBox.lengthNm * 1e-9)) * 100, 1))
+                            .join('%, ')}%)`
+                        : ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.photon21')}</th>
+                    <td data-testid="rq-read-box-photon">{`${fmt(dBox.photon21Ev, 3)} eV · ${fmt(dBox.photon21Nm, 0)} nm`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.beat')}</th>
+                    <td data-testid="rq-read-box-beat">{`${fmt(dBox.beatPeriodSec * 1e15, 3)} fs`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.slowFactor')}</th>
+                    <td>{`×${dBox.timeSlowFactor.toExponential(0)}`}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          {dTunnel ? (
+            <section className="grav-card fluid-card" data-testid="rq-tunnel-readouts">
+              <table className="fluid-table num">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('rq.readout.kappa')}</th>
+                    <td data-testid="rq-read-kappa">{`${(dTunnel.kappaPerM / 1e9).toExponential(3)}×10⁹ m⁻¹`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.tApprox')}</th>
+                    <td data-testid="rq-read-t-approx">
+                      {dTunnel.transmissionApprox.toExponential(3)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.tExact')}</th>
+                    <td data-testid="rq-read-t-exact">
+                      {dTunnel.transmissionExact.toExponential(3)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.stmStep')}</th>
+                    <td>{`×${Math.exp(-2 * dTunnel.kappaPerM * 0.1e-9).toFixed(3)}`}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          {dOrb ? (
+            <section className="grav-card fluid-card" data-testid="rq-orbital-readouts">
+              <table className="fluid-table num">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('rq.readout.orbitalLabel')}</th>
+                    <td data-testid="rq-read-orbital-label">
+                      <bdi dir="ltr">{dOrb.label}</bdi>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.energyN')}</th>
+                    <td>{`${fmt(dOrb.energyEv, 3)} eV`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.meanR')}</th>
+                    <td data-testid="rq-read-orbital-mean">{`${fmt(dOrb.meanRA0, 3)} a₀`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.peakR')}</th>
+                    <td data-testid="rq-read-orbital-peak">{`${fmt(dOrb.peakRA0, 3)} a₀`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.insideA0')}</th>
+                    <td data-testid="rq-read-orbital-inside">{pct(dOrb.fractionInsideA0, 2)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.points')}</th>
+                    <td>{number(dOrb.cloud?.count ?? 0)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.generationMs')}</th>
+                    <td data-testid="rq-read-orbital-gen">{`${fmt(dOrb.generationMs, 1)} ms`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.cacheHit')}</th>
+                    <td>
+                      {dOrb.cacheHit ? t('rq.readout.cacheHitYes') : t('rq.readout.cacheHitNo')}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="field-description" data-testid="rq-orbital-desc">
+                {t(`rq.orbital.desc.${dOrb.label}` as TranslationKey)}
+              </p>
+            </section>
+          ) : null}
+
+          {dBalmer ? (
+            <section className="grav-card fluid-card" data-testid="rq-balmer-readouts">
+              <table className="fluid-table num" data-testid="rq-balmer-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('rq.readout.line')}</th>
+                    <th scope="col">{t('rq.readout.wavelengthNm')}</th>
+                    <th scope="col">{t('rq.readout.energyEv')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dBalmer.lines.map((line) => (
+                    <tr key={line.nUpper}>
+                      <th scope="row">{`${line.nUpper}→${line.nLower}`}</th>
+                      <td>{fmt(line.wavelengthNm, 2)}</td>
+                      <td>{fmt(line.energyEv, 3)}</td>
                     </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.restLine')}</th>
-                      <td>{`${fmt(dRel.restLineNm, 1)} nm`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.shiftedLine')}</th>
-                      <td data-testid="rq-read-shifted-line">{`${fmt(dRel.shiftedLineNm, 1)} nm`}</td>
-                    </tr>
-                  </>
-                ) : null}
-                {topic === 'twin' ? (
-                  <>
-                    <tr>
-                      <th scope="row">{t('rq.readout.labYears')}</th>
-                      <td data-testid="rq-read-earth-years">{`${fmt(dRel.twinEarthYears, 2)} y`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.travelerYears')}</th>
-                      <td data-testid="rq-read-traveler-years">{`${fmt(dRel.twinTravelerYears, 2)} y`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.position')}</th>
-                      <td data-testid="rq-read-position">{`${fmt(dRel.twinTravelerPositionLy, 2)} ly`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.simultaneous')}</th>
-                      <td data-testid="rq-read-simultaneous">{`${fmt(dRel.twinEarthSimultaneousY, 2)} y`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.jump')}</th>
-                      <td data-testid="rq-read-jump">{`${fmt(dRel.twinSimJumpYears, 2)} y`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.smoothTravel')}</th>
-                      <td data-testid="rq-read-smooth-traveler">{`${fmt(dRel.twinSmoothTravelerYears, 2)} y`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.interval')}</th>
-                      <td data-testid="rq-read-interval">
-                        {`${dRel.intervalLab.toExponential(3)} m²`}
-                      </td>
-                    </tr>
-                  </>
-                ) : null}
-                {topic === 'energy' ? (
-                  <>
-                    <tr>
-                      <th scope="row">{t('rq.readout.kinetic')}</th>
-                      <td data-testid="rq-read-kinetic">
-                        {`${fmt(dRel.kineticEnergyJ / 1.602176634e-19 / 1e6, 3)} MeV`}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.totalEnergy')}</th>
-                      <td>{`${fmt(dRel.totalEnergyJ / 1.602176634e-19 / 1e6, 3)} MeV`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.momentum')}</th>
-                      <td>{`${dRel.momentumKgMps.toExponential(3)} kg·m/s`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.restEnergy')}</th>
-                      <td>{`${fmt(dRel.restEnergyJ / 1.602176634e-19 / 1e3, 1)} keV`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.massEnergy')}</th>
-                      <td>{`${dRel.massEnergyJ.toExponential(3)} J`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.readout.tnt')}</th>
-                      <td>{`${fmt(dRel.tntKg / 1e6, 1)} kt TNT`}</td>
-                    </tr>
-                  </>
-                ) : null}
-              </tbody>
-            </table>
-            {topic === 'twin' ? (
-              <div data-testid="rq-minkowski-panel">
-                <svg
-                  className="rq-minkowski"
-                  viewBox="0 0 340 220"
-                  role="img"
-                  aria-label={t('rq.minkowski.title')}
-                  data-testid="rq-minkowski"
-                >
-                  <rect x="1" y="1" width="338" height="218" rx="12" className="rq-svg-bg" />
-                  {/* light cone */}
-                  <line x1="40" y1="200" x2="240" y2="0" className="rq-svg-cone" />
-                  <line x1="40" y1="200" x2="240" y2="200" className="rq-svg-axis" />
-                  <line x1="40" y1="200" x2="40" y2="14" className="rq-svg-axis" />
-                  {/* earth and star worldlines */}
-                  <line x1="40" y1="200" x2="40" y2="14" className="rq-svg-earth" />
-                  <line x1="220" y1="200" x2="220" y2="14" className="rq-svg-star" />
-                  {/* traveler */}
-                  <polyline points="40,200 220,109 40,14" className="rq-svg-traveler" fill="none" />
-                  {(() => {
-                    const maxX = Math.max(1e-9, dRel.twinStarLy);
-                    const maxT = Math.max(1e-9, dRel.twinLabTotalYears);
-                    const px = (x: number) => 40 + (x / maxX) * 180;
-                    const py = (tY: number) => 200 - (tY / maxT) * 186;
-                    const ex = px(dRel.twinTravelerPositionLy);
-                    const et = py(dRel.twinEarthYears);
-                    return (
-                      <>
-                        <line
-                          x1={px(0)}
-                          y1={py(dRel.twinEarthSimultaneousY)}
-                          x2={ex}
-                          y2={et}
-                          className="rq-svg-sim"
-                        />
-                        <circle cx={ex} cy={et} r="4.5" className="rq-svg-event" />
-                        <circle
-                          cx={px(0)}
-                          cy={py(dRel.twinEarthSimultaneousY)}
-                          r="3"
-                          className="rq-svg-sim"
-                        />
-                      </>
-                    );
-                  })()}
-                  <text x="46" y="16" className="rq-svg-label" style={{ direction: 'ltr' }}>
-                    {t('rq.minkowski.ct')}
-                  </text>
-                  <text x="272" y="212" className="rq-svg-label" style={{ direction: 'ltr' }}>
-                    {t('rq.minkowski.x')}
-                  </text>
-                  <text x="36" y="212" className="rq-svg-label">
-                    {t('rq.minkowski.earth')}
-                  </text>
-                  <text x="198" y="212" className="rq-svg-label">
-                    {t('rq.minkowski.star')}
-                  </text>
-                  <text x="258" y="60" className="rq-svg-label">
-                    {t('rq.minkowski.traveler')}
-                  </text>
-                </svg>
-                <p className="field-description small">{t('rq.minkowski.noJump')}</p>
-                <p className="field-description small" data-testid="rq-journey-summary">
-                  {t('rq.a11y.summary', {
-                    earth: fmt(relYears, 2),
-                    traveler: fmt(travYears, 2),
-                  })}
+                  ))}
+                  <tr data-testid="rq-read-balmer-selected">
+                    <th scope="row">{t('rq.readout.selected')}</th>
+                    <td>{`${fmt(dBalmer.selectedNm, 2)} nm`}</td>
+                    <td>{`${fmt(dBalmer.selectedEnergyEv, 3)} eV`}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          {dPhoto ? (
+            <section className="grav-card fluid-card" data-testid="rq-photo-readouts">
+              <table className="fluid-table num">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('rq.readout.workFunction')}</th>
+                    <td>{`${fmt(dPhoto.workFunctionEv, 2)} eV (${dPhoto.metal})`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.photonEnergy')}</th>
+                    <td data-testid="rq-read-photon-energy">{`${fmt(dPhoto.photonEnergyEv, 3)} eV`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.kMax')}</th>
+                    <td data-testid="rq-read-kmax">
+                      {dPhoto.emitting ? `${fmt(dPhoto.kMaxEv, 3)} eV` : '—'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.stopping')}</th>
+                    <td data-testid="rq-read-stopping">
+                      {dPhoto.emitting ? `${fmt(dPhoto.stoppingV, 3)} V` : '—'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.threshold')}</th>
+                    <td data-testid="rq-read-threshold">{`${fmt(dPhoto.thresholdWavelengthNm, 1)} nm`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.emitting')}</th>
+                    <td data-testid="rq-read-emitting">
+                      {dPhoto.emitting ? t('rq.readout.emittingYes') : t('rq.readout.emittingNo')}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.countRate')}</th>
+                    <td>{`${fmt(dPhoto.countRate, 1)} /s`}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          {dUnc ? (
+            <section className="grav-card fluid-card" data-testid="rq-uncertainty-readouts">
+              <table className="fluid-table num">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('rq.readout.sigmaX')}</th>
+                    <td data-testid="rq-read-dx">{`${fmt(dUnc.deltaXM * 1e12, 2)} pm`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.sigmaP')}</th>
+                    <td data-testid="rq-read-dp">{`${dUnc.deltaPM.toExponential(3)} kg·m/s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.product')}</th>
+                    <td data-testid="rq-read-product">{`${dUnc.productJ.toExponential(3)} J·s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.minProduct')}</th>
+                    <td>{`${dUnc.minProductJ.toExponential(3)} J·s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.measuredSigma')}</th>
+                    <td data-testid="rq-read-sigma-measured">{`${dUnc.sigmaMeasuredPM.toExponential(3)} kg·m/s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('rq.readout.bins')}</th>
+                    <td>{number(dUnc.momentumCounts.length)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          <section className="grav-card fluid-card" data-testid="rq-model-card">
+            <header className="grav-card__head">
+              <h3 className="grav-card__subtitle">{t('rq.section.modelCard')}</h3>
+            </header>
+            {content ? (
+              <>
+                <p className="field-description" data-testid="rq-model-shows">
+                  <strong>{t('rq.section.shows')}:</strong> {loc(content.modelCard.shows)}
                 </p>
-                <p className="field-description small">{t('rq.minkowski.intervalSame')}</p>
-                <table className="fluid-table num">
-                  <caption className="sr-only">{t('rq.minkowski.table')}</caption>
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('rq.minkowski.earth')}</th>
-                      <td>{`${fmt(dRel.twinEarthYears, 2)} y · x 0 ly`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('rq.minkowski.traveler')}</th>
-                      <td>{`${fmt(dRel.twinTravelerYears, 2)} y · x ${fmt(dRel.twinTravelerPositionLy, 2)} ly`}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+                <p className="field-description" data-testid="rq-model-note">
+                  <strong>{t('rq.section.doesNotShow')}:</strong>{' '}
+                  {loc(content.modelCard.doesNotShow)}
+                </p>
+                <p className="field-description num" data-testid="rq-model-formula">
+                  <strong>{t('rq.section.formula')}:</strong>{' '}
+                  <bdi dir="ltr">{content.modelCard.formula}</bdi>
+                </p>
+                <p className="field-description">
+                  <strong>{t('rq.section.scale')}:</strong> {loc(content.modelCard.scale)}
+                </p>
+                <p className="field-description">
+                  <strong>{t('rq.section.tryThis')}:</strong> {loc(content.modelCard.tryThis)}
+                </p>
+              </>
             ) : null}
           </section>
-        ) : null}
 
-        {dSlit ? (
-          <section className="grav-card fluid-card" data-testid="rq-slit-readouts">
-            <table className="fluid-table num" data-testid="rq-slit-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.fringeSpacing')}</th>
-                  <td data-testid="rq-read-fringe">{`${fmt(dSlit.fringeSpacingM * 1000, 3)} mm`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.measuredFringe')}</th>
-                  <td data-testid="rq-read-measured-fringe">
-                    {`${fmt(dSlit.measuredFringeSpacingM * 1000, 3)} mm`}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.totalHits')}</th>
-                  <td data-testid="rq-read-hits">{number(dSlit.totalHits)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.dotCount')}</th>
-                  <td>{number(dSlit.dotCount)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.visibilitySet')}</th>
-                  <td>{fmt(dSlit.visibility, 2)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.detectorState')}</th>
-                  <td data-testid="rq-read-visibility">{fmt(dSlit.measuredVisibility, 3)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.debroglie')}</th>
-                  <td>{`${fmt(dSlit.deBroglieNm ?? 0, 3)} nm`}</td>
-                </tr>
-              </tbody>
-            </table>
-            <details className="grav-details">
-              <summary>{t('rq.readout.histTable')}</summary>
-              {dSlit.totalHits > 0 ? (
-                <table className="fluid-table num" data-testid="rq-slit-histogram-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('rq.readout.wavelengthNm')}</th>
-                      <th scope="col">{t('rq.readout.bins')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Array.from(dSlit.histogramCounts).map((c, i) =>
-                      c > 0 ? (
-                        <tr key={i}>
-                          <td>{fmt((dSlit.histogramCenters[i] ?? 0) * 1000, 2)}</td>
-                          <td>{number(c)}</td>
-                        </tr>
-                      ) : null,
-                    )}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="field-description">{t('rq.readout.emptyTable')}</p>
-              )}
+          <section className="grav-card fluid-card" data-testid="rq-glossary-card">
+            <details className="grav-details" open={advanced}>
+              <summary>{t('rq.glossary.title')}</summary>
+              <dl className="field-description">
+                <dt>{t('rq.glossary.frame')}</dt>
+                <dd>{t('rq.glossary.frameDef')}</dd>
+                <dt>{t('rq.glossary.properTime')}</dt>
+                <dd>{t('rq.glossary.properTimeDef')}</dd>
+                <dt>{t('rq.glossary.probability')}</dt>
+                <dd>{t('rq.glossary.probabilityDef')}</dd>
+                <dt>{t('rq.glossary.wavefunction')}</dt>
+                <dd>{t('rq.glossary.wavefunctionDef')}</dd>
+                <dt>{t('rq.glossary.photon')}</dt>
+                <dd>{t('rq.glossary.photonDef')}</dd>
+              </dl>
             </details>
           </section>
-        ) : null}
-
-        {dBox ? (
-          <section className="grav-card fluid-card" data-testid="rq-box-readouts">
-            <table className="fluid-table num">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.energyN')}</th>
-                  <td data-testid="rq-read-box-energy">{`${fmt(dBox.energiesEv[dBox.n - 1] ?? 0, 3)} eV`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.nodes')}</th>
-                  <td data-testid="rq-read-box-nodes">
-                    {number(dBox.nodesM.length)}
-                    {dBox.nodesM.length > 0
-                      ? ` (${dBox.nodesM
-                          .map((m) => fmt((m / (dBox.lengthNm * 1e-9)) * 100, 1))
-                          .join('%, ')}%)`
-                      : ''}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.photon21')}</th>
-                  <td data-testid="rq-read-box-photon">{`${fmt(dBox.photon21Ev, 3)} eV · ${fmt(dBox.photon21Nm, 0)} nm`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.beat')}</th>
-                  <td data-testid="rq-read-box-beat">{`${fmt(dBox.beatPeriodSec * 1e15, 3)} fs`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.slowFactor')}</th>
-                  <td>{`×${dBox.timeSlowFactor.toExponential(0)}`}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {dTunnel ? (
-          <section className="grav-card fluid-card" data-testid="rq-tunnel-readouts">
-            <table className="fluid-table num">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.kappa')}</th>
-                  <td data-testid="rq-read-kappa">{`${(dTunnel.kappaPerM / 1e9).toExponential(3)}×10⁹ m⁻¹`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.tApprox')}</th>
-                  <td data-testid="rq-read-t-approx">
-                    {dTunnel.transmissionApprox.toExponential(3)}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.tExact')}</th>
-                  <td data-testid="rq-read-t-exact">
-                    {dTunnel.transmissionExact.toExponential(3)}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.stmStep')}</th>
-                  <td>{`×${Math.exp(-2 * dTunnel.kappaPerM * 0.1e-9).toFixed(3)}`}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {dOrb ? (
-          <section className="grav-card fluid-card" data-testid="rq-orbital-readouts">
-            <table className="fluid-table num">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.orbitalLabel')}</th>
-                  <td data-testid="rq-read-orbital-label">
-                    <bdi dir="ltr">{dOrb.label}</bdi>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.energyN')}</th>
-                  <td>{`${fmt(dOrb.energyEv, 3)} eV`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.meanR')}</th>
-                  <td data-testid="rq-read-orbital-mean">{`${fmt(dOrb.meanRA0, 3)} a₀`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.peakR')}</th>
-                  <td data-testid="rq-read-orbital-peak">{`${fmt(dOrb.peakRA0, 3)} a₀`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.insideA0')}</th>
-                  <td data-testid="rq-read-orbital-inside">{pct(dOrb.fractionInsideA0, 2)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.points')}</th>
-                  <td>{number(dOrb.cloud?.count ?? 0)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.generationMs')}</th>
-                  <td data-testid="rq-read-orbital-gen">{`${fmt(dOrb.generationMs, 1)} ms`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.cacheHit')}</th>
-                  <td>
-                    {dOrb.cacheHit ? t('rq.readout.cacheHitYes') : t('rq.readout.cacheHitNo')}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <p className="field-description" data-testid="rq-orbital-desc">
-              {t(`rq.orbital.desc.${dOrb.label}` as TranslationKey)}
-            </p>
-          </section>
-        ) : null}
-
-        {dBalmer ? (
-          <section className="grav-card fluid-card" data-testid="rq-balmer-readouts">
-            <table className="fluid-table num" data-testid="rq-balmer-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('rq.readout.line')}</th>
-                  <th scope="col">{t('rq.readout.wavelengthNm')}</th>
-                  <th scope="col">{t('rq.readout.energyEv')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dBalmer.lines.map((line) => (
-                  <tr key={line.nUpper}>
-                    <th scope="row">{`${line.nUpper}→${line.nLower}`}</th>
-                    <td>{fmt(line.wavelengthNm, 2)}</td>
-                    <td>{fmt(line.energyEv, 3)}</td>
-                  </tr>
-                ))}
-                <tr data-testid="rq-read-balmer-selected">
-                  <th scope="row">{t('rq.readout.selected')}</th>
-                  <td>{`${fmt(dBalmer.selectedNm, 2)} nm`}</td>
-                  <td>{`${fmt(dBalmer.selectedEnergyEv, 3)} eV`}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {dPhoto ? (
-          <section className="grav-card fluid-card" data-testid="rq-photo-readouts">
-            <table className="fluid-table num">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.workFunction')}</th>
-                  <td>{`${fmt(dPhoto.workFunctionEv, 2)} eV (${dPhoto.metal})`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.photonEnergy')}</th>
-                  <td data-testid="rq-read-photon-energy">{`${fmt(dPhoto.photonEnergyEv, 3)} eV`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.kMax')}</th>
-                  <td data-testid="rq-read-kmax">
-                    {dPhoto.emitting ? `${fmt(dPhoto.kMaxEv, 3)} eV` : '—'}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.stopping')}</th>
-                  <td data-testid="rq-read-stopping">
-                    {dPhoto.emitting ? `${fmt(dPhoto.stoppingV, 3)} V` : '—'}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.threshold')}</th>
-                  <td data-testid="rq-read-threshold">{`${fmt(dPhoto.thresholdWavelengthNm, 1)} nm`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.emitting')}</th>
-                  <td data-testid="rq-read-emitting">
-                    {dPhoto.emitting ? t('rq.readout.emittingYes') : t('rq.readout.emittingNo')}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.countRate')}</th>
-                  <td>{`${fmt(dPhoto.countRate, 1)} /s`}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {dUnc ? (
-          <section className="grav-card fluid-card" data-testid="rq-uncertainty-readouts">
-            <table className="fluid-table num">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('rq.readout.sigmaX')}</th>
-                  <td data-testid="rq-read-dx">{`${fmt(dUnc.deltaXM * 1e12, 2)} pm`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.sigmaP')}</th>
-                  <td data-testid="rq-read-dp">{`${dUnc.deltaPM.toExponential(3)} kg·m/s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.product')}</th>
-                  <td data-testid="rq-read-product">{`${dUnc.productJ.toExponential(3)} J·s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.minProduct')}</th>
-                  <td>{`${dUnc.minProductJ.toExponential(3)} J·s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.measuredSigma')}</th>
-                  <td data-testid="rq-read-sigma-measured">{`${dUnc.sigmaMeasuredPM.toExponential(3)} kg·m/s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('rq.readout.bins')}</th>
-                  <td>{number(dUnc.momentumCounts.length)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        <section className="grav-card fluid-card" data-testid="rq-model-card">
-          <header className="grav-card__head">
-            <h3 className="grav-card__subtitle">{t('rq.section.modelCard')}</h3>
-          </header>
-          {content ? (
-            <>
-              <p className="field-description" data-testid="rq-model-shows">
-                <strong>{t('rq.section.shows')}:</strong> {loc(content.modelCard.shows)}
-              </p>
-              <p className="field-description" data-testid="rq-model-note">
-                <strong>{t('rq.section.doesNotShow')}:</strong> {loc(content.modelCard.doesNotShow)}
-              </p>
-              <p className="field-description num" data-testid="rq-model-formula">
-                <strong>{t('rq.section.formula')}:</strong>{' '}
-                <bdi dir="ltr">{content.modelCard.formula}</bdi>
-              </p>
-              <p className="field-description">
-                <strong>{t('rq.section.scale')}:</strong> {loc(content.modelCard.scale)}
-              </p>
-              <p className="field-description">
-                <strong>{t('rq.section.tryThis')}:</strong> {loc(content.modelCard.tryThis)}
-              </p>
-            </>
-          ) : null}
-        </section>
-
-        <section className="grav-card fluid-card" data-testid="rq-glossary-card">
-          <details className="grav-details" open={advanced}>
-            <summary>{t('rq.glossary.title')}</summary>
-            <dl className="field-description">
-              <dt>{t('rq.glossary.frame')}</dt>
-              <dd>{t('rq.glossary.frameDef')}</dd>
-              <dt>{t('rq.glossary.properTime')}</dt>
-              <dd>{t('rq.glossary.properTimeDef')}</dd>
-              <dt>{t('rq.glossary.probability')}</dt>
-              <dd>{t('rq.glossary.probabilityDef')}</dd>
-              <dt>{t('rq.glossary.wavefunction')}</dt>
-              <dd>{t('rq.glossary.wavefunctionDef')}</dd>
-              <dt>{t('rq.glossary.photon')}</dt>
-              <dd>{t('rq.glossary.photonDef')}</dd>
-            </dl>
-          </details>
-        </section>
-      </aside>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('grav.inspector.title')}
+          side="end"
+          testId="lab-tab-rq-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
 
       <section
         className={`time-cluster grav-time-cluster fluid-time-cluster glass${paused ? ' time-cluster--paused' : ''}`}
@@ -1980,30 +2026,12 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
         <div className="time-cluster__row">
           <button
             type="button"
-            className="icon-btn"
-            aria-label={t('rq.time.rewind')}
-            data-testid="rq-rewind"
-            onClick={rewind}
-          >
-            ⟲
-          </button>
-          <button
-            type="button"
             className="icon-btn icon-btn--primary"
             aria-label={paused ? t('rq.time.play') : t('rq.time.pause')}
             data-testid="rq-play-pause"
             onClick={togglePlay}
           >
             {paused ? '▶' : '❚❚'}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t('rq.time.step')}
-            data-testid="rq-step"
-            onClick={stepOnce}
-          >
-            ▸
           </button>
           <label className="grav-speed-select">
             <span className="field-label">{t('rq.time.speed')}</span>
@@ -2020,55 +2048,93 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('rq.tool.reset')}
+            data-testid="rq-reset"
+            onClick={resetScene}
+          >
+            ⟲
+          </button>
           <output className="time-cluster__clock num" data-testid="rq-clock">
             {t('rq.time.clock', { time: `${fmt(diag?.timeSec ?? 0, 2)} s` })}
           </output>
         </div>
       </section>
 
-      <div
-        className="grav-dock wave-dock glass thermo-dock rq-dock"
-        data-testid="rq-dock"
-        role="toolbar"
-        aria-label={t('rq.lab')}
-      >
-        <div className="mech-dock__row">
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="rq-presets-dock"
-            onClick={() => {
-              setFailedFile(null);
-              setPresetsOpen(true);
-            }}
-          >
-            {t('rq.tool.presets')}
-          </button>
-          <button
-            type="button"
-            className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
-            aria-pressed={advanced}
-            data-testid="rq-advanced-toggle"
-            onClick={() => setAdvanced((v) => !v)}
-          >
-            {t('rq.tool.advanced')}
-          </button>
-          <button type="button" className="mech-tool-btn" data-testid="rq-csv" onClick={exportCsv}>
-            {t('rq.tool.csv')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="rq-reset"
-            onClick={resetScene}
-          >
-            {t('rq.tool.reset')}
-          </button>
+      {toolsOpen ? (
+        <div
+          className="grav-dock wave-dock glass thermo-dock rq-dock lab-panel-open"
+          data-testid="rq-dock"
+          role="toolbar"
+          aria-label={t('rq.lab')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-rq-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('rq.time.rewind')}
+              data-testid="rq-rewind"
+              onClick={rewind}
+            >
+              ⟲
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('rq.time.step')}
+              data-testid="rq-step"
+              onClick={stepOnce}
+            >
+              ▸
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="rq-presets-dock"
+              onClick={() => {
+                setFailedFile(null);
+                setPresetsOpen(true);
+              }}
+            >
+              {t('rq.tool.presets')}
+            </button>
+            <button
+              type="button"
+              className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
+              aria-pressed={advanced}
+              data-testid="rq-advanced-toggle"
+              onClick={() => setAdvanced((v) => !v)}
+            >
+              {t('rq.tool.advanced')}
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="rq-csv"
+              onClick={exportCsv}
+            >
+              {t('rq.tool.csv')}
+            </button>
+          </div>
+          <p className="field-description wave-dock__hint" data-testid="rq-dock-hint">
+            {loc(content?.goal)}
+          </p>
         </div>
-        <p className="field-description wave-dock__hint" data-testid="rq-dock-hint">
-          {loc(content?.goal)}
-        </p>
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('lab.tools')}
+          side="startBottom"
+          testId="lab-tab-rq-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       <Dialog
         open={presetsOpen}

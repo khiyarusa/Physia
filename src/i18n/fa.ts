@@ -102,7 +102,7 @@ export const fa: TranslationDictionary = {
 
   'capability.blockedTitle': 'گرافیک این دستگاه آماده نیست',
   'capability.blockedBody':
-    'فیزیا به WebGL 2 نیاز دارد، اما این مرورگر یا درایور گرافیک آن را در اختیار نگذاشت. آزمایش‌های سه‌بعدی تعاملی هنوز اینجا اجرا نمی‌شوند.',
+    'فیزیا به WebGL 2 نیاز دارد، اما این مرورگر یا درایور گرافیک آن را در اختیار نگذاشت. آزمایش‌های سه‌بعدی تعاملی هنوز اینجا اجرا نمی‌شوند و جایگزین دوبعدی در این نسخه نیست؛ راهنما و واژه‌نامه آفلاین خواندنی می‌مانند.',
   'capability.blockedTry':
     'مرورگر یا درایور گرافیک را به‌روز کن و فیزیا را دوباره باز کن. در ویندوز، نصب آخرین نسخهٔ WebView2 هم کمک می‌کند.',
   'capability.blockedReload': 'دوباره تلاش کن',
@@ -1741,7 +1741,7 @@ export const fa: TranslationDictionary = {
   'wave.error.worker': 'خطای ورکر: {reason}',
   'mech.lab.waves': 'موج‌ها و اپتیک',
   'a11y.canvasDescription':
-    'پس‌زمینهٔ شفق فیزیا — یک گرادیان آرام و متحرک. بوم تعاملی آزمایشگاه در گام بعدی اضافه می‌شود.',
+    'پس‌زمینهٔ زندهٔ تزئینی: شفق نرم و در صفحهٔ خانه یک شبیه‌سازی واقعی و کوچک مدار با سیاره‌های درخشان. این فقط فضاسازی دیداری است و ورودی نمی‌گیرد.',
   'a11y.skipToContent': 'رفتن به محتوا',
   'a11y.creatorLinks': 'پیوندهای سازنده',
 
@@ -3190,4 +3190,32 @@ export const fa: TranslationDictionary = {
   'gallery.swatch.amber': 'کهربایی',
   'gallery.swatch.teal': 'سبزآبی',
   'gallery.swatch.green': 'سبز',
+  'nav.menu': 'منو',
+  'nav.labs': 'آزمایشگاه‌ها',
+  'nav.switchLab': 'تغییر آزمایشگاه',
+  'home.continue': 'از همان‌جا که رها کردی ادامه بده',
+  'home.recent': 'آزمایش‌های اخیر',
+  'settings.section.language': 'زبان و خواندن',
+  'settings.section.graphics': 'گرافیک و کارایی',
+  'settings.section.motion': 'حرکت و دسترس\u200cپذیری',
+  'settings.section.learning': 'یادگیری و تور',
+  'settings.section.data': 'داده\u200cها',
+  'settings.searchPlaceholder': 'جست\u200cوجوی تنظیمات…',
+  'settings.searchEmpty': 'هیچ تنظیمی با این جست\u200cوجو پیدا نشد.',
+  'settings.resetSection': 'بازنشانی این بخش',
+  'settings.resetAll': 'بازنشانی همهٔ تنظیمات',
+  'settings.sectionReset': '«{section}» به حالت پیش\u200cفرض برگشت.',
+  'settings.dataTitle': 'داده\u200cهایت روی همین دستگاه می\u200cماند',
+  'settings.dataDesc':
+    'تنظیمات، پیشرفت و صحنه\u200cها فقط در همین برنامه ذخیره می\u200cشوند. هر وقت بخواهی می\u200cتوانی تنظیمات را بازنشانی یا فعالیت محلی را پاک کنی.',
+  'settings.clearLocal': 'پاک کردن فعالیت محلی',
+  'settings.clearLocalConfirm': 'برای پاک کردن دوباره کلیک کن',
+  'settings.dataCleared': 'فعالیت محلی پاک شد.',
+  'lab.tools': 'ابزارها',
+  'lab.scenes': 'صحنه\u200cها و جسم\u200cها',
+  'lab.display': 'نمایش',
+  'lab.time': 'زمان',
+  'lab.moreOptions': 'گزینه\u200cهای بیشتر',
+  'palette.groups.experiment': 'آزمایش\u200cها',
+  'palette.suggestions': 'شاید این\u200cها را می\u200cگفتی…',
 };

@@ -1,8 +1,23 @@
+import { HOME_HERO_CONFIG, type HomeHeroTier } from '../config/home';
 import { useI18n } from '../i18n';
+import { HomeHeroScene } from './HomeHeroScene';
 
-/** Full-viewport living aurora background (CSS only — no rAF loop). */
-export function AppBackground() {
+interface AppBackgroundProps {
+  readonly home?: boolean;
+  readonly paused?: boolean;
+  readonly reducedMotion?: boolean;
+  readonly tier?: HomeHeroTier;
+}
+
+/** Full-viewport background: living aurora + real orbital simulation on home. */
+export function AppBackground({
+  home = false,
+  paused = false,
+  reducedMotion = false,
+  tier = 'medium',
+}: AppBackgroundProps) {
   const { t } = useI18n();
+  const heroTier: HomeHeroTier = tier in HOME_HERO_CONFIG.bodyCount ? tier : 'medium';
   return (
     <div
       className="canvas-region"
@@ -17,6 +32,9 @@ export function AppBackground() {
         <span className="aurora__glow" />
       </div>
       <div className="aurora__grid" aria-hidden="true" />
+      {home ? (
+        <HomeHeroScene paused={paused} reducedMotion={reducedMotion} tier={heroTier} />
+      ) : null}
     </div>
   );
 }

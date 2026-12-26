@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 
 type Tier = 'low' | 'high';
@@ -72,6 +73,9 @@ async function waitThermoReady(page: Page, preset?: string) {
     preset ?? null,
     { timeout: 30_000 },
   );
+  await openPanel(page, 'thermo', 'left');
+  await openPanel(page, 'thermo', 'inspector');
+  await openPanel(page, 'thermo', 'tools');
 }
 
 async function openThermoScreenshot(
@@ -145,6 +149,9 @@ test.describe('stage 09 thermodynamics screenshots', () => {
         expect(b?.ready).toBe(true);
         expect(b?.preset).toBe(scene.preset);
         expect(b?.mode).toBe(scene.mode);
+        await openPanel(page, 'thermo', 'left');
+        await openPanel(page, 'thermo', 'inspector');
+        await openPanel(page, 'thermo', 'tools');
         await expect(page.locator('[data-testid="thermo-badge"]')).toBeVisible();
         await expect(page.locator('[data-testid="thermo-mode-chip"]')).toBeVisible();
         await expect(page.locator('[data-testid="thermo-experiment-card"]')).toBeVisible();

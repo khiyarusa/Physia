@@ -112,8 +112,8 @@ test.describe('stage 04 sandbox screenshots', () => {
       expect(bridge).not.toBeNull();
       expect(bridge?.logicValid).toBe(true);
       if (shot.scene === 'sandbox-starter') {
-        await expect(page.locator('[data-testid="sandbox-palette"]')).toBeVisible();
-        await expect(page.locator('[data-testid="sandbox-inspector"]')).toBeVisible();
+        await expect(page.locator('[data-testid="sandbox-palette-toggle"]')).toBeVisible();
+        await expect(page.locator('[data-testid="lab-tab-sandbox-inspector"]')).toBeVisible();
         await expect(page.locator('[data-testid="sandbox-badge"]')).toBeVisible();
       } else if (shot.scene === 'sandbox-wiring') {
         await expect(page.locator('.sandbox-logic-chip')).toHaveCount(2);
@@ -167,6 +167,7 @@ test.describe('stage 04 sandbox interactions', () => {
     await expect(page.locator('[data-testid="coach-mark"]')).toHaveCount(0);
     const beforeObjects = await page.locator('[data-testid="sandbox-objects"]').textContent();
     // Search + keyboard/click placement.
+    await page.locator('[data-testid="sandbox-palette-toggle"]').click();
     await page.locator('[data-testid="sandbox-search"]').fill('cone');
     await expect(page.locator('[data-tool-id="mech.cone"]')).toBeVisible();
     await page.locator('[data-tool-id="mech.cone"]').click();

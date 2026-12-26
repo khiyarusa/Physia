@@ -18,6 +18,7 @@ import { startMissionForLab } from '../missions/loader';
 import { toTierProbe, type Capabilities } from '../platform/capabilities';
 import { SimulationClient } from '../sim/client';
 import { SimulationEngine } from '../sim/engine';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -43,6 +44,7 @@ import {
   type FluidProbeRow,
 } from './fluids/helpers';
 import { drawFluidScene, fitFluidTank, type ProbeMarker } from './fluids/render';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import type { SimCommand } from '../sim/commands';
@@ -269,6 +271,9 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
   const colorBlindRef = useRef(false);
   colorBlindRef.current = colorBlindSafe || settings.colorBlindPalette;
   const [presetsOpen, setPresetsOpen] = useState(false);
+  const [leftOpen, setLeftOpen] = useLabPanelState('fluids', 'left');
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('fluids', 'inspector');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('fluids', 'tools');
   const [presetLoading, setPresetLoading] = useState(false);
   const [presetError, setPresetError] = useState<string | null>(null);
   const [failedFile, setFailedFile] = useState<string | null>(null);
@@ -1493,1012 +1498,1052 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
         </div>
       ) : null}
 
-      <aside className="grav-left fluid-left" data-testid="fluid-left">
-        {guidedOn ? (
-          <section className="grav-card fluid-card" data-testid="fluid-guided-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('fluid.guided.title')}</h2>
-              <span className="grav-muted num">
-                {t('fluid.guided.progress', {
-                  step: number(Math.min(FLUIDS_CONFIG.guided.steps, guidedStep + 1)),
-                  total: number(FLUIDS_CONFIG.guided.steps),
-                })}
-              </span>
-            </header>
-            {guidedDone || guidedStep >= 5 ? (
-              <p className="grav-card__ok" data-testid="fluid-guided-complete">
-                {t('fluid.guided.complete')}
-              </p>
-            ) : (
-              <>
-                <div
-                  className="grav-steps"
-                  role="progressbar"
-                  aria-valuenow={guidedStep + 1}
-                  aria-valuemin={1}
-                  aria-valuemax={FLUIDS_CONFIG.guided.steps}
-                >
-                  {Array.from({ length: FLUIDS_CONFIG.guided.steps }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
-                    >
-                      {number(i + 1)}
-                    </span>
-                  ))}
-                </div>
-                <h3 className="grav-card__subtitle" data-testid="fluid-guided-title">
-                  {t(guidedDef.title as TranslationKey)}
-                </h3>
-                <p className="grav-card__body" data-testid="fluid-guided-body">
-                  {t(guidedDef.body as TranslationKey)}
-                </p>
-                {guidedMessage ? (
-                  <p className="grav-card__err" role="alert" data-testid="fluid-guided-message">
-                    {guidedMessage}
-                  </p>
-                ) : null}
-                {guidedStep === 0 ? (
-                  <div className="grav-card__actions">
-                    <button
-                      type="button"
-                      className="grav-primary-btn"
-                      data-testid="fluid-guided-action"
-                      onClick={guidedPour}
-                    >
-                      {t('fluid.guided.step1.action')}
-                    </button>
-                  </div>
-                ) : null}
-                {guidedStep === 0 && !paused ? (
-                  <p className="field-description">{t('fluid.guided.pourRunning')}</p>
-                ) : null}
-                {guidedStep === 0 && paused && levelM > 0.05 ? (
-                  <p className="field-description">{t('fluid.guided.waiting')}</p>
-                ) : null}
-                {guidedStep === 1 ? (
-                  <div className="grav-card__actions">
-                    <button
-                      type="button"
-                      className="grav-chip-btn"
-                      data-testid="fluid-guided-predict-float"
-                      onClick={() => guidedPredict('wood', 'float')}
-                    >
-                      {t('fluid.experiment.float')}
-                    </button>
-                    <button
-                      type="button"
-                      className="grav-chip-btn"
-                      data-testid="fluid-guided-predict-sink"
-                      onClick={() => guidedPredict('wood', 'sink')}
-                    >
-                      {t('fluid.experiment.sink')}
-                    </button>
-                  </div>
-                ) : null}
-                {guidedStep === 2 ? (
-                  <div className="grav-card__actions">
-                    <button
-                      type="button"
-                      className="grav-primary-btn"
-                      data-testid="fluid-guided-action"
-                      onClick={() => guidedDrop('wood')}
-                    >
-                      {t('fluid.guided.step3.action')}
-                    </button>
-                  </div>
-                ) : null}
-                {guidedStep === 3 ? (
-                  <div className="grav-card__actions">
-                    <button
-                      type="button"
-                      className="grav-chip-btn"
-                      data-testid="fluid-guided-predict-steel-float"
-                      onClick={() => guidedPredict('steel', 'float')}
-                    >
-                      {t('fluid.experiment.float')}
-                    </button>
-                    <button
-                      type="button"
-                      className="grav-chip-btn"
-                      data-testid="fluid-guided-predict-steel-sink"
-                      onClick={() => guidedPredict('steel', 'sink')}
-                    >
-                      {t('fluid.experiment.sink')}
-                    </button>
-                  </div>
-                ) : null}
-                {guidedStep === 4 ? (
-                  <div className="grav-card__actions">
-                    <button
-                      type="button"
-                      className="grav-primary-btn"
-                      data-testid="fluid-guided-action"
-                      onClick={() => guidedDrop('steel')}
-                    >
-                      {t('fluid.guided.step5.action')}
-                    </button>
-                  </div>
-                ) : null}
-                {guidedStep === 2 && guidedWood ? (
-                  <p className="field-description num" data-testid="fluid-guided-wood-check">
-                    {t('fluid.guided.woodChecked', {
-                      draft: number(guidedWood.submergedFraction * 100, {
-                        maximumFractionDigits: 1,
-                      }),
-                    })}
-                  </p>
-                ) : null}
-                <p className="field-description">{t('fluid.inspector.moleculeNote')}</p>
-              </>
-            )}
-            {guidedVerified ? (
-              <p className="grav-card__ok" data-testid="fluid-guided-verified">
-                {t('fluid.guided.verified')}
-              </p>
-            ) : (
-              <span className="sr-only" data-testid="fluid-guided-verified">
-                false
-              </span>
-            )}
-            <div className="grav-card__actions">
-              <Button variant="ghost" onClick={startGuided}>
-                {t('fluid.guided.restart')}
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <section className="grav-card fluid-card" data-testid="fluid-preset-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="fluid-presets-open"
-                onClick={() => {
-                  setFailedFile(null);
-                  setPresetsOpen(true);
-                }}
-              >
-                {t('fluid.presets.open')}
-              </button>
-            </header>
-            <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-            {presetMeta ? (
-              <details className="grav-details">
-                <summary>{t('fluid.presets.notes')}</summary>
-                <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-              </details>
-            ) : null}
-            {presetMeta?.source ? (
-              <details className="grav-details">
-                <summary>{t('fluid.presets.source')}</summary>
-                <p>{presetMeta.source}</p>
-                {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
-              </details>
-            ) : null}
-            <div className="grav-card__actions">
-              <Button variant="primary" onClick={startGuided}>
-                {t('fluid.tool.guided')}
-              </Button>
-            </div>
-          </section>
-        )}
-
-        <section className="grav-card fluid-card" data-testid="fluid-experiment-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-            <span className="grav-muted num">{mode}</span>
-          </header>
-
-          {experimentId === 'float-or-sink' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-float">
-              <h3 className="grav-section__title">{t('fluid.experiment.predictTitle')}</h3>
-              <div className="fluid-material-row" role="group" aria-label={t('fluid.tool.drop')}>
-                {MATERIAL_OPTIONS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`grav-chip-btn${selectedMaterial === m.id ? ' grav-chip-btn--active' : ''}`}
-                    data-testid={`fluid-material-${m.id}`}
-                    aria-pressed={selectedMaterial === m.id}
-                    onClick={() => {
-                      setSelectedMaterial(m.id);
-                      setPrediction(null);
-                    }}
-                  >
-                    {m.id}
-                  </button>
-                ))}
-              </div>
-              <p className="field-description num" data-testid="fluid-density-readout">
-                {selectedMaterialInfo.id} · {densityLabel(selectedMaterialInfo.density)} ·{' '}
-                {t('fluid.experiment.densityReadout', {
-                  ratio: number(selectedMaterialInfo.density / 1000, { maximumFractionDigits: 2 }),
-                  draft: number(predicted.draftFraction * 100, { maximumFractionDigits: 1 }),
-                })}
-              </p>
-              <p className="field-description" data-testid="fluid-predict-prompt">
-                {t('fluid.experiment.predictPrompt', {
-                  density: densityLabel(selectedMaterialInfo.density),
-                })}
-              </p>
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className={`grav-chip-btn${prediction?.material === selectedMaterial && prediction.choice === 'float' ? ' grav-chip-btn--active' : ''}`}
-                  data-testid="fluid-predict-float"
-                  onClick={() => setPrediction({ material: selectedMaterial, choice: 'float' })}
-                >
-                  ● {t('fluid.experiment.float')}
-                </button>
-                <button
-                  type="button"
-                  className={`grav-chip-btn${prediction?.material === selectedMaterial && prediction.choice === 'sink' ? ' grav-chip-btn--active' : ''}`}
-                  data-testid="fluid-predict-sink"
-                  onClick={() => setPrediction({ material: selectedMaterial, choice: 'sink' })}
-                >
-                  ↓ {t('fluid.experiment.sink')}
-                </button>
-              </div>
-              {prediction ? (
-                <p
-                  className={predictionCorrect ? 'grav-card__ok' : 'grav-card__err'}
-                  data-testid="fluid-predict-result"
-                  role="status"
-                >
-                  {predictionCorrect ? t('fluid.experiment.correct') : t('fluid.experiment.wrong')}
+      {leftOpen ? (
+        <aside className="grav-left fluid-left glass lab-panel-open" data-testid="fluid-left">
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-fluids-left"
+            onClose={() => setLeftOpen(false)}
+          />
+          {guidedOn ? (
+            <section className="grav-card fluid-card" data-testid="fluid-guided-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('fluid.guided.title')}</h2>
+                <span className="grav-muted num">
+                  {t('fluid.guided.progress', {
+                    step: number(Math.min(FLUIDS_CONFIG.guided.steps, guidedStep + 1)),
+                    total: number(FLUIDS_CONFIG.guided.steps),
+                  })}
+                </span>
+              </header>
+              {guidedDone || guidedStep >= 5 ? (
+                <p className="grav-card__ok" data-testid="fluid-guided-complete">
+                  {t('fluid.guided.complete')}
                 </p>
               ) : (
-                <p className="field-description">{t('fluid.experiment.predictionNoChoice')}</p>
+                <>
+                  <div
+                    className="grav-steps"
+                    role="progressbar"
+                    aria-valuenow={guidedStep + 1}
+                    aria-valuemin={1}
+                    aria-valuemax={FLUIDS_CONFIG.guided.steps}
+                  >
+                    {Array.from({ length: FLUIDS_CONFIG.guided.steps }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
+                      >
+                        {number(i + 1)}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 className="grav-card__subtitle" data-testid="fluid-guided-title">
+                    {t(guidedDef.title as TranslationKey)}
+                  </h3>
+                  <p className="grav-card__body" data-testid="fluid-guided-body">
+                    {t(guidedDef.body as TranslationKey)}
+                  </p>
+                  {guidedMessage ? (
+                    <p className="grav-card__err" role="alert" data-testid="fluid-guided-message">
+                      {guidedMessage}
+                    </p>
+                  ) : null}
+                  {guidedStep === 0 ? (
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className="grav-primary-btn"
+                        data-testid="fluid-guided-action"
+                        onClick={guidedPour}
+                      >
+                        {t('fluid.guided.step1.action')}
+                      </button>
+                    </div>
+                  ) : null}
+                  {guidedStep === 0 && !paused ? (
+                    <p className="field-description">{t('fluid.guided.pourRunning')}</p>
+                  ) : null}
+                  {guidedStep === 0 && paused && levelM > 0.05 ? (
+                    <p className="field-description">{t('fluid.guided.waiting')}</p>
+                  ) : null}
+                  {guidedStep === 1 ? (
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className="grav-chip-btn"
+                        data-testid="fluid-guided-predict-float"
+                        onClick={() => guidedPredict('wood', 'float')}
+                      >
+                        {t('fluid.experiment.float')}
+                      </button>
+                      <button
+                        type="button"
+                        className="grav-chip-btn"
+                        data-testid="fluid-guided-predict-sink"
+                        onClick={() => guidedPredict('wood', 'sink')}
+                      >
+                        {t('fluid.experiment.sink')}
+                      </button>
+                    </div>
+                  ) : null}
+                  {guidedStep === 2 ? (
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className="grav-primary-btn"
+                        data-testid="fluid-guided-action"
+                        onClick={() => guidedDrop('wood')}
+                      >
+                        {t('fluid.guided.step3.action')}
+                      </button>
+                    </div>
+                  ) : null}
+                  {guidedStep === 3 ? (
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className="grav-chip-btn"
+                        data-testid="fluid-guided-predict-steel-float"
+                        onClick={() => guidedPredict('steel', 'float')}
+                      >
+                        {t('fluid.experiment.float')}
+                      </button>
+                      <button
+                        type="button"
+                        className="grav-chip-btn"
+                        data-testid="fluid-guided-predict-steel-sink"
+                        onClick={() => guidedPredict('steel', 'sink')}
+                      >
+                        {t('fluid.experiment.sink')}
+                      </button>
+                    </div>
+                  ) : null}
+                  {guidedStep === 4 ? (
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className="grav-primary-btn"
+                        data-testid="fluid-guided-action"
+                        onClick={() => guidedDrop('steel')}
+                      >
+                        {t('fluid.guided.step5.action')}
+                      </button>
+                    </div>
+                  ) : null}
+                  {guidedStep === 2 && guidedWood ? (
+                    <p className="field-description num" data-testid="fluid-guided-wood-check">
+                      {t('fluid.guided.woodChecked', {
+                        draft: number(guidedWood.submergedFraction * 100, {
+                          maximumFractionDigits: 1,
+                        }),
+                      })}
+                    </p>
+                  ) : null}
+                  <p className="field-description">{t('fluid.inspector.moleculeNote')}</p>
+                </>
               )}
-              <Button variant="primary" onClick={dropSelected} data-testid="fluid-drop-selected">
-                {t('fluid.experiment.dropSelected')}
-              </Button>
-              <p className="field-description">{t('fluid.experiment.dropHint')}</p>
-              <h3 className="grav-section__title">{t('fluid.experiment.bodiesTitle')}</h3>
-              <table className="fluid-table num" data-testid="fluid-bodies-table">
-                <thead>
-                  <tr>
-                    <th>{t('fluid.experiment.measured')}</th>
-                    <th>{t('fluid.experiment.analytic')}</th>
-                    <th>{t('fluid.experiment.error')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bodies.map((b) => {
-                    const theory = predictedDraft(b.density);
-                    return (
-                      <tr key={b.id} data-testid={`fluid-body-row-${b.id}`}>
+              {guidedVerified ? (
+                <p className="grav-card__ok" data-testid="fluid-guided-verified">
+                  {t('fluid.guided.verified')}
+                </p>
+              ) : (
+                <span className="sr-only" data-testid="fluid-guided-verified">
+                  false
+                </span>
+              )}
+              <div className="grav-card__actions">
+                <Button variant="ghost" onClick={startGuided}>
+                  {t('fluid.guided.restart')}
+                </Button>
+              </div>
+            </section>
+          ) : (
+            <section className="grav-card fluid-card" data-testid="fluid-preset-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="fluid-presets-open"
+                  onClick={() => {
+                    setFailedFile(null);
+                    setPresetsOpen(true);
+                  }}
+                >
+                  {t('fluid.presets.open')}
+                </button>
+              </header>
+              <p className="grav-card__body">{experimentDesc(experimentId)}</p>
+              {presetMeta ? (
+                <details className="grav-details">
+                  <summary>{t('fluid.presets.notes')}</summary>
+                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
+                </details>
+              ) : null}
+              {presetMeta?.source ? (
+                <details className="grav-details">
+                  <summary>{t('fluid.presets.source')}</summary>
+                  <p>{presetMeta.source}</p>
+                  {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
+                </details>
+              ) : null}
+              <div className="grav-card__actions">
+                <Button variant="primary" onClick={startGuided}>
+                  {t('fluid.tool.guided')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          <section className="grav-card fluid-card" data-testid="fluid-experiment-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
+              <span className="grav-muted num">{mode}</span>
+            </header>
+
+            {experimentId === 'float-or-sink' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-float">
+                <h3 className="grav-section__title">{t('fluid.experiment.predictTitle')}</h3>
+                <div className="fluid-material-row" role="group" aria-label={t('fluid.tool.drop')}>
+                  {MATERIAL_OPTIONS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`grav-chip-btn${selectedMaterial === m.id ? ' grav-chip-btn--active' : ''}`}
+                      data-testid={`fluid-material-${m.id}`}
+                      aria-pressed={selectedMaterial === m.id}
+                      onClick={() => {
+                        setSelectedMaterial(m.id);
+                        setPrediction(null);
+                      }}
+                    >
+                      {m.id}
+                    </button>
+                  ))}
+                </div>
+                <p className="field-description num" data-testid="fluid-density-readout">
+                  {selectedMaterialInfo.id} · {densityLabel(selectedMaterialInfo.density)} ·{' '}
+                  {t('fluid.experiment.densityReadout', {
+                    ratio: number(selectedMaterialInfo.density / 1000, {
+                      maximumFractionDigits: 2,
+                    }),
+                    draft: number(predicted.draftFraction * 100, { maximumFractionDigits: 1 }),
+                  })}
+                </p>
+                <p className="field-description" data-testid="fluid-predict-prompt">
+                  {t('fluid.experiment.predictPrompt', {
+                    density: densityLabel(selectedMaterialInfo.density),
+                  })}
+                </p>
+                <div className="grav-card__actions">
+                  <button
+                    type="button"
+                    className={`grav-chip-btn${prediction?.material === selectedMaterial && prediction.choice === 'float' ? ' grav-chip-btn--active' : ''}`}
+                    data-testid="fluid-predict-float"
+                    onClick={() => setPrediction({ material: selectedMaterial, choice: 'float' })}
+                  >
+                    ● {t('fluid.experiment.float')}
+                  </button>
+                  <button
+                    type="button"
+                    className={`grav-chip-btn${prediction?.material === selectedMaterial && prediction.choice === 'sink' ? ' grav-chip-btn--active' : ''}`}
+                    data-testid="fluid-predict-sink"
+                    onClick={() => setPrediction({ material: selectedMaterial, choice: 'sink' })}
+                  >
+                    ↓ {t('fluid.experiment.sink')}
+                  </button>
+                </div>
+                {prediction ? (
+                  <p
+                    className={predictionCorrect ? 'grav-card__ok' : 'grav-card__err'}
+                    data-testid="fluid-predict-result"
+                    role="status"
+                  >
+                    {predictionCorrect
+                      ? t('fluid.experiment.correct')
+                      : t('fluid.experiment.wrong')}
+                  </p>
+                ) : (
+                  <p className="field-description">{t('fluid.experiment.predictionNoChoice')}</p>
+                )}
+                <Button variant="primary" onClick={dropSelected} data-testid="fluid-drop-selected">
+                  {t('fluid.experiment.dropSelected')}
+                </Button>
+                <p className="field-description">{t('fluid.experiment.dropHint')}</p>
+                <h3 className="grav-section__title">{t('fluid.experiment.bodiesTitle')}</h3>
+                <table className="fluid-table num" data-testid="fluid-bodies-table">
+                  <thead>
+                    <tr>
+                      <th>{t('fluid.experiment.measured')}</th>
+                      <th>{t('fluid.experiment.analytic')}</th>
+                      <th>{t('fluid.experiment.error')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bodies.map((b) => {
+                      const theory = predictedDraft(b.density);
+                      return (
+                        <tr key={b.id} data-testid={`fluid-body-row-${b.id}`}>
+                          <td>
+                            {b.id} · {Math.round(b.density)} ·{' '}
+                            {predictedDraft(b.density).floats
+                              ? t('fluid.experiment.float')
+                              : t('fluid.experiment.sink')}
+                            {b.onFloor ? ' (floor)' : ''}
+                          </td>
+                          <td>
+                            {theory.floats ? `${Math.round(theory.draftFraction * 100)}%` : 'sink'}
+                          </td>
+                          <td>
+                            {theory.floats
+                              ? `${number((b.submergedFraction - theory.draftFraction) * 100, { maximumFractionDigits: 1 })} pts`
+                              : b.submergedFraction > 0.9
+                                ? t('fluid.experiment.correct')
+                                : '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+
+            {experimentId === 'pressure-vs-depth' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-pressure">
+                <h3 className="grav-section__title">{t('fluid.experiment.depthTitle')}</h3>
+                <svg
+                  className="fluid-graph"
+                  viewBox="0 0 240 88"
+                  role="img"
+                  aria-label={t('fluid.experiment.depthTitle')}
+                  data-testid="fluid-pressure-graph"
+                >
+                  <rect x="0" y="0" width="240" height="88" rx="8" className="grav-graph-bg" />
+                  <line x1="20" y1="72" x2="224" y2="72" className="fluid-axis" />
+                  <line x1="20" y1="10" x2="20" y2="72" className="fluid-axis" />
+                  <line
+                    x1="20"
+                    y1="72"
+                    x2={20 + (1.0 / pressureDepthMax) * 200}
+                    y2={72 - (9810 / (1000 * 9.81 * 1.1)) * 60}
+                    className="fluid-line-analytic"
+                  />
+                  {pressureReadingsSvg.map((pt, i) => (
+                    <circle key={i} cx={pt.x} cy={pt.y} r="4" className="fluid-dot-measured" />
+                  ))}
+                  <text x="26" y="83" className="fluid-graph-label">
+                    0…1 m depth
+                  </text>
+                  <text x="154" y="18" className="fluid-graph-label">
+                    0…10.8 kPa
+                  </text>
+                </svg>
+                <table className="fluid-table num" data-testid="fluid-pressure-table">
+                  <thead>
+                    <tr>
+                      <th>{t('fluid.experiment.measured')}</th>
+                      <th>{t('fluid.experiment.analytic')}</th>
+                      <th>{t('fluid.experiment.error')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pressureRows.map((row) => (
+                      <tr key={row.depth}>
                         <td>
-                          {b.id} · {Math.round(b.density)} ·{' '}
-                          {predictedDraft(b.density).floats
-                            ? t('fluid.experiment.float')
-                            : t('fluid.experiment.sink')}
-                          {b.onFloor ? ' (floor)' : ''}
+                          {t('fluid.experiment.depth', {
+                            value: `${number(row.depth, { maximumFractionDigits: 2 })} m`,
+                          })}{' '}
+                          · {pressurePaLabel(row.reading.pressurePa)}
                         </td>
+                        <td>{pressurePaLabel(row.expected)}</td>
                         <td>
-                          {theory.floats ? `${Math.round(theory.draftFraction * 100)}%` : 'sink'}
-                        </td>
-                        <td>
-                          {theory.floats
-                            ? `${number((b.submergedFraction - theory.draftFraction) * 100, { maximumFractionDigits: 1 })} pts`
-                            : b.submergedFraction > 0.9
-                              ? t('fluid.experiment.correct')
-                              : '—'}
+                          {errorLabel((row.reading.pressurePa - row.expected) / row.expected)}
                         </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
+                    ))}
+                  </tbody>
+                </table>
+                <p className="field-description">{t('fluid.inspector.soundNote')}</p>
+              </div>
+            ) : null}
 
-          {experimentId === 'pressure-vs-depth' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-pressure">
-              <h3 className="grav-section__title">{t('fluid.experiment.depthTitle')}</h3>
-              <svg
-                className="fluid-graph"
-                viewBox="0 0 240 88"
-                role="img"
-                aria-label={t('fluid.experiment.depthTitle')}
-                data-testid="fluid-pressure-graph"
-              >
-                <rect x="0" y="0" width="240" height="88" rx="8" className="grav-graph-bg" />
-                <line x1="20" y1="72" x2="224" y2="72" className="fluid-axis" />
-                <line x1="20" y1="10" x2="20" y2="72" className="fluid-axis" />
-                <line
-                  x1="20"
-                  y1="72"
-                  x2={20 + (1.0 / pressureDepthMax) * 200}
-                  y2={72 - (9810 / (1000 * 9.81 * 1.1)) * 60}
-                  className="fluid-line-analytic"
-                />
-                {pressureReadingsSvg.map((pt, i) => (
-                  <circle key={i} cx={pt.x} cy={pt.y} r="4" className="fluid-dot-measured" />
-                ))}
-                <text x="26" y="83" className="fluid-graph-label">
-                  0…1 m depth
-                </text>
-                <text x="154" y="18" className="fluid-graph-label">
-                  0…10.8 kPa
-                </text>
-              </svg>
-              <table className="fluid-table num" data-testid="fluid-pressure-table">
-                <thead>
-                  <tr>
-                    <th>{t('fluid.experiment.measured')}</th>
-                    <th>{t('fluid.experiment.analytic')}</th>
-                    <th>{t('fluid.experiment.error')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pressureRows.map((row) => (
-                    <tr key={row.depth}>
-                      <td>
-                        {t('fluid.experiment.depth', {
-                          value: `${number(row.depth, { maximumFractionDigits: 2 })} m`,
-                        })}{' '}
-                        · {pressurePaLabel(row.reading.pressurePa)}
-                      </td>
-                      <td>{pressurePaLabel(row.expected)}</td>
-                      <td>{errorLabel((row.reading.pressurePa - row.expected) / row.expected)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="field-description">{t('fluid.inspector.soundNote')}</p>
-            </div>
-          ) : null}
-
-          {experimentId === 'archimedes' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-archimedes">
-              <h3 className="grav-section__title">{t('fluid.experiment.archTitle')}</h3>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.overflowVolume')}</dt>
-                  <dd data-testid="fluid-overflow-volume">
-                    {archData ? `${archData.overflowVolume.toExponential(3)} m³` : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.submergedVolume')}</dt>
-                  <dd data-testid="fluid-submerged-volume">
-                    {archData ? `${archData.submergedVolume.toExponential(3)} m³` : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.error')}</dt>
-                  <dd data-testid="fluid-arch-error">
-                    {archData ? errorLabel(archData.error) : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.measured')}</dt>
-                  <dd>
-                    {archData
-                      ? `${number((bodies.find((b) => b.id === 'wood')?.submergedFraction ?? 0) * 100, { maximumFractionDigits: 1 })}% draft`
-                      : '—'}
-                  </dd>
-                </div>
-              </dl>
-              <p className="field-description">{t('fluid.inspector.moleculeNote')}</p>
-            </div>
-          ) : null}
-
-          {experimentId === 'bernoulli-venturi' && diag?.venturi ? (
-            <div className="fluid-stack" data-testid="fluid-panel-venturi">
-              <h3 className="grav-section__title">{t('fluid.experiment.venturiTitle')}</h3>
-              <p className="field-description num">
-                {t('fluid.experiment.venturiFormula')}: ½·1000·(2² − 1²) = 1500 Pa
-              </p>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.measured')}</dt>
-                  <dd data-testid="fluid-venturi-measured">
-                    {diag.venturi.pressureDropPa.toFixed(1)} Pa
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.spread')}</dt>
-                  <dd data-testid="fluid-venturi-spread">
-                    ± {diag.venturi.pressureDropSpreadPa.toFixed(1)} Pa
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.analytic')}</dt>
-                  <dd data-testid="fluid-venturi-analytic">
-                    {diag.venturi.analyticDropPa.toFixed(1)} Pa
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.error')}</dt>
-                  <dd data-testid="fluid-venturi-error">
-                    {errorLabel(diag.venturi.errorFraction)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>v₁ / v₂</dt>
-                  <dd>
-                    {number(diag.venturi.inletVelocityMps, { maximumFractionDigits: 2 })} /{' '}
-                    {number(diag.venturi.throatVelocityMps, { maximumFractionDigits: 2 })} m/s
-                  </dd>
-                </div>
-              </dl>
-              <p className="field-description">
-                {t('fluid.inspector.reduceTitle')} · 1D quasi-steady streamline model; samples:{' '}
-                {number(diag.venturi.samples)}
-              </p>
-            </div>
-          ) : null}
-
-          {experimentId === 'torricelli' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-torricelli">
-              <h3 className="grav-section__title">{t('fluid.experiment.torrTitle')}</h3>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.jetCore')}</dt>
-                  <dd data-testid="fluid-torr-core">
-                    {torrAvg ? `${number(torrAvg.core, { maximumFractionDigits: 2 })} m/s` : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.jetMean')}</dt>
-                  <dd data-testid="fluid-torr-mean">
-                    {torrAvg ? `${number(torrAvg.mean, { maximumFractionDigits: 2 })} m/s` : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>
-                    {t('fluid.experiment.torrExpected', {
-                      h: `${number(torrLive?.head ?? 0, { maximumFractionDigits: 2 })} m`,
-                    })}
-                  </dt>
-                  <dd data-testid="fluid-torr-expected">
-                    {torrAvg
-                      ? `${number(torrAvg.expected, { maximumFractionDigits: 2 })} m/s`
-                      : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.error')}</dt>
-                  <dd data-testid="fluid-torr-error">
-                    {torrAvg
-                      ? errorLabel(
-                          (torrAvg.core - torrAvg.expected) / Math.max(0.01, torrAvg.expected),
-                        )
-                      : '—'}
-                  </dd>
-                </div>
-              </dl>
-              <svg
-                className="fluid-graph"
-                viewBox="0 0 240 84"
-                role="img"
-                aria-label={t('fluid.experiment.torrTitle')}
-                data-testid="fluid-torr-graph"
-              >
-                <rect x="0" y="0" width="240" height="84" rx="8" className="grav-graph-bg" />
-                <path d={torrGraph.expected} fill="none" className="fluid-line-analytic" />
-                <path d={torrGraph.core} fill="none" className="fluid-line-measured" />
-              </svg>
-              <p className="field-description">{t('fluid.experiment.venaNote')}</p>
-            </div>
-          ) : null}
-
-          {experimentId === 'communicating-vessels' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-communicating">
-              <h3 className="grav-section__title">{t('fluid.experiment.commTitle')}</h3>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.leftLevel')}</dt>
-                  <dd>{number(commLevels.leftLevel, { maximumFractionDigits: 3 })} m</dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.rightLevel')}</dt>
-                  <dd>{number(commLevels.rightLevel, { maximumFractionDigits: 3 })} m</dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.levelDiff')}</dt>
-                  <dd data-testid="fluid-comm-diff">
-                    {number(Math.abs(commLevels.leftLevel - commLevels.rightLevel), {
-                      maximumFractionDigits: 3,
-                    })}{' '}
-                    m
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.oneSpacing')}</dt>
-                  <dd>{number(spacing, { maximumFractionDigits: 3 })} m</dd>
-                </div>
-              </dl>
-              <p
-                className={
-                  Math.abs(commLevels.leftLevel - commLevels.rightLevel) < spacing
-                    ? 'grav-card__ok'
-                    : 'field-description'
-                }
-                data-testid="fluid-comm-status"
-              >
-                {Math.abs(commLevels.leftLevel - commLevels.rightLevel) < spacing
-                  ? t('fluid.experiment.equalized')
-                  : t('fluid.experiment.notYet')}
-              </p>
-              <p className="field-description">{t('fluid.experiment.unequalNote')}</p>
-            </div>
-          ) : null}
-
-          {experimentId === 'wave-pool' && diag?.heightfield ? (
-            <div className="fluid-stack" data-testid="fluid-panel-wave">
-              <h3 className="grav-section__title">{t('fluid.experiment.waveTitle')}</h3>
-              <svg
-                className="fluid-graph"
-                viewBox="0 0 240 58"
-                role="img"
-                aria-label={t('fluid.experiment.waveTitle')}
-                data-testid="fluid-wave-graph"
-              >
-                <rect x="0" y="0" width="240" height="58" rx="8" className="grav-graph-bg" />
-                <path d={waveGraphPath.a} fill="none" className="fluid-line-analytic" />
-                <path d={waveGraphPath.b} fill="none" className="fluid-line-measured" />
-              </svg>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.celerityMeasured')}</dt>
-                  <dd data-testid="fluid-wave-measured">
-                    {waveReading?.measured
-                      ? `${number(waveReading.measured, { maximumFractionDigits: 2 })} m/s`
-                      : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.celerityTheory')}</dt>
-                  <dd data-testid="fluid-wave-theory">
-                    {number(
-                      waveReading?.theory ??
-                        Math.sqrt(9.81 * (docState.fluid?.heightfield?.depthM ?? 0.5)),
-                      { maximumFractionDigits: 2 },
-                    )}{' '}
-                    m/s
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.error')}</dt>
-                  <dd>
-                    {waveReading?.measured
-                      ? errorLabel((waveReading.measured - waveReading.theory) / waveReading.theory)
-                      : '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>
-                    {t('fluid.experiment.waveMakerOn', {
-                      freq: number(diag.heightfield.waveMakerFrequency, {
-                        maximumFractionDigits: 1,
-                      }),
-                      amp: number(diag.heightfield.waveMakerAmplitude, {
-                        maximumFractionDigits: 2,
-                      }),
-                    })}
-                  </dt>
-                  <dd>{diag.heightfield.waveMakerOn ? 'on' : 'off'}</dd>
-                </div>
-              </dl>
-              <h4 className="field-label">{t('fluid.experiment.floatDraft')}</h4>
-              <dl className="grav-readout num">
-                {diag.heightfield.floats.map((f) => (
-                  <div key={f.id}>
-                    <dt>
-                      {f.id} · {Math.round(f.density)} kg/m³
-                    </dt>
-                    <dd>
-                      {number(f.submergedFraction * 100, { maximumFractionDigits: 1 })}% /{' '}
-                      {number((f.density / 1000) * 100, { maximumFractionDigits: 1 })}%
+            {experimentId === 'archimedes' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-archimedes">
+                <h3 className="grav-section__title">{t('fluid.experiment.archTitle')}</h3>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.overflowVolume')}</dt>
+                    <dd data-testid="fluid-overflow-volume">
+                      {archData ? `${archData.overflowVolume.toExponential(3)} m³` : '—'}
                     </dd>
                   </div>
-                ))}
-              </dl>
-              <p className="field-description">{t('fluid.inspector.heightfieldLimits')}</p>
-            </div>
-          ) : null}
-
-          {experimentId === 'laminar-turbulent' && diag?.pipe ? (
-            <div className="fluid-stack" data-testid="fluid-panel-pipe">
-              <h3 className="grav-section__title">{t('fluid.experiment.pipeTitle')}</h3>
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className={`grav-chip-btn${diag.pipe.deltaPressurePa >= 10 ? ' grav-chip-btn--active' : ''}`}
-                  data-testid="fluid-pipe-water"
-                  onClick={() => switchPipeFluid('water')}
-                >
-                  {t('fluid.experiment.waterHighRe')}
-                </button>
-                <button
-                  type="button"
-                  className={`grav-chip-btn${diag.pipe.deltaPressurePa < 10 ? ' grav-chip-btn--active' : ''}`}
-                  data-testid="fluid-pipe-oil"
-                  onClick={() => switchPipeFluid('oil')}
-                >
-                  {t('fluid.experiment.oilLaminar')}
-                </button>
+                  <div>
+                    <dt>{t('fluid.experiment.submergedVolume')}</dt>
+                    <dd data-testid="fluid-submerged-volume">
+                      {archData ? `${archData.submergedVolume.toExponential(3)} m³` : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.error')}</dt>
+                    <dd data-testid="fluid-arch-error">
+                      {archData ? errorLabel(archData.error) : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.measured')}</dt>
+                    <dd>
+                      {archData
+                        ? `${number((bodies.find((b) => b.id === 'wood')?.submergedFraction ?? 0) * 100, { maximumFractionDigits: 1 })}% draft`
+                        : '—'}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="field-description">{t('fluid.inspector.moleculeNote')}</p>
               </div>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.flowRate')}</dt>
-                  <dd data-testid="fluid-pipe-measured">
-                    {diag.pipe.flowRateM3S.toExponential(3)} m³/s
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.poiseuille')}</dt>
-                  <dd data-testid="fluid-pipe-analytic">
-                    {diag.pipe.analyticFlowRateM3S.toExponential(3)} m³/s
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.error')}</dt>
-                  <dd data-testid="fluid-pipe-error">{errorLabel(diag.pipe.errorFraction)}</dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.reynolds')}</dt>
-                  <dd data-testid="fluid-reynolds">
-                    {number(diag.pipe.reynolds, { maximumFractionDigits: 0 })}
-                  </dd>
-                </div>
-              </dl>
-              <p
-                className={diag.pipe.regime === 'laminar' ? 'grav-card__ok' : 'grav-card__err'}
-                data-testid="fluid-pipe-regime"
-              >
-                {diag.pipe.regime === 'laminar'
-                  ? t('fluid.experiment.regimeLaminar')
-                  : diag.pipe.regime === 'transitional'
-                    ? t('fluid.experiment.regimeTransitional')
-                    : t('fluid.experiment.regimeTurbulent')}
-              </p>
-              <p className="field-description">{t('fluid.experiment.pipeSwitchNote')}</p>
-            </div>
-          ) : null}
+            ) : null}
 
-          {experimentId === 'dam-break' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-dam">
-              <h3 className="grav-section__title">{t('fluid.experiment.damTitle')}</h3>
-              <svg
-                className="fluid-graph"
-                viewBox="0 0 240 88"
-                role="img"
-                aria-label={t('fluid.experiment.damTitle')}
-                data-testid="fluid-dam-graph"
-              >
-                <rect x="0" y="0" width="240" height="88" rx="8" className="grav-graph-bg" />
-                <path d={damGraph.band} className="fluid-band" />
-                <path d={damGraph.ritter} fill="none" className="fluid-line-analytic" />
-                <path d={damGraph.measured} fill="none" className="fluid-line-measured" />
-                <text x="24" y="84" className="fluid-graph-label">
-                  t · x front
-                </text>
-              </svg>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.frontNow')}</dt>
-                  <dd data-testid="fluid-dam-front">
-                    {number(damNow.front, { maximumFractionDigits: 3 })} m
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.ritterLine')}</dt>
-                  <dd data-testid="fluid-dam-ritter">
-                    {number(damNow.ritter, { maximumFractionDigits: 3 })} m
-                  </dd>
-                </div>
-                <div>
-                  <dt>front / Ritter</dt>
-                  <dd data-testid="fluid-dam-ratio">
-                    {number(damNow.ratio, { maximumFractionDigits: 2 })}
-                  </dd>
-                </div>
-              </dl>
-              <p className="field-description">{t('fluid.experiment.bandLabel')}</p>
-            </div>
-          ) : null}
+            {experimentId === 'bernoulli-venturi' && diag?.venturi ? (
+              <div className="fluid-stack" data-testid="fluid-panel-venturi">
+                <h3 className="grav-section__title">{t('fluid.experiment.venturiTitle')}</h3>
+                <p className="field-description num">
+                  {t('fluid.experiment.venturiFormula')}: ½·1000·(2² − 1²) = 1500 Pa
+                </p>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.measured')}</dt>
+                    <dd data-testid="fluid-venturi-measured">
+                      {diag.venturi.pressureDropPa.toFixed(1)} Pa
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.spread')}</dt>
+                    <dd data-testid="fluid-venturi-spread">
+                      ± {diag.venturi.pressureDropSpreadPa.toFixed(1)} Pa
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.analytic')}</dt>
+                    <dd data-testid="fluid-venturi-analytic">
+                      {diag.venturi.analyticDropPa.toFixed(1)} Pa
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.error')}</dt>
+                    <dd data-testid="fluid-venturi-error">
+                      {errorLabel(diag.venturi.errorFraction)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>v₁ / v₂</dt>
+                    <dd>
+                      {number(diag.venturi.inletVelocityMps, { maximumFractionDigits: 2 })} /{' '}
+                      {number(diag.venturi.throatVelocityMps, { maximumFractionDigits: 2 })} m/s
+                    </dd>
+                  </div>
+                </dl>
+                <p className="field-description">
+                  {t('fluid.inspector.reduceTitle')} · 1D quasi-steady streamline model; samples:{' '}
+                  {number(diag.venturi.samples)}
+                </p>
+              </div>
+            ) : null}
 
-          {experimentId === 'sandbox-pump' ? (
-            <div className="fluid-stack" data-testid="fluid-panel-pump">
-              <h3 className="grav-section__title">{t('fluid.experiment.pumpTitle')}</h3>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.experiment.levelNow')}</dt>
-                  <dd data-testid="fluid-pump-level">
-                    {number(levelM, { maximumFractionDigits: 3 })} m
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.threshold')}</dt>
-                  <dd>0.34 m</dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.sensorTripped')}</dt>
-                  <dd data-testid="fluid-sensor-state">
-                    {levelM > 0.34 ? t('fluid.experiment.stateOn') : t('fluid.experiment.stateOff')}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.pumpState')}</dt>
-                  <dd data-testid="fluid-pump-state">
-                    {tools.find((tl) => tl.kind === 'pump')?.enabled ? 'on' : 'off'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.experiment.emitterState')}</dt>
-                  <dd data-testid="fluid-emitter-state">
-                    {tools.find((tl) => tl.kind === 'emitter')?.enabled ? 'on' : 'off'}
-                  </dd>
-                </div>
-              </dl>
-              <p className="grav-card__ok" data-testid="fluid-pump-note">
-                {t('fluid.experiment.levelHeld')}
-              </p>
-            </div>
-          ) : null}
-        </section>
-      </aside>
-
-      <aside
-        className="sim-inspector grav-inspector fluid-inspector glass"
-        data-testid="fluid-inspector"
-        aria-label={t('fluid.inspector.title')}
-      >
-        <header className="grav-card__head">
-          <h2 className="sim-panel__title">{t('fluid.inspector.title')}</h2>
-          <span className="grav-muted num">{mode.toUpperCase()}</span>
-        </header>
-        <section className="grav-section" data-testid="fluid-probe-section">
-          <header className="grav-card__head">
-            <h3 className="grav-section__title">{t('fluid.probe.title')}</h3>
-            <div className="grav-card__actions">
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="fluid-probe-pin"
-                onClick={pinProbe}
-              >
-                {t('fluid.tool.pin')}
-              </button>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="fluid-probe-csv"
-                disabled={probeHistoryRef.current.length === 0}
-                onClick={exportProbeCsv}
-              >
-                {t('fluid.probe.exportCsv')}
-              </button>
-            </div>
-          </header>
-          {mode === 'sph' ? (
-            <>
-              <label className="sim-field">
-                <span className="field-label">{t('fluid.probe.x')}</span>
-                <input
-                  className="fluid-slider"
-                  type="range"
-                  min={0}
-                  max={dims.widthM}
-                  step={spacing * 0.5}
-                  value={probe.x}
-                  data-testid="fluid-probe-x"
-                  onChange={(event) => {
-                    const x = Number(event.target.value);
-                    const next = { x, y: probeRef.current.y };
-                    probeRef.current = next;
-                    setProbe(next);
-                  }}
-                />
-              </label>
-              <label className="sim-field">
-                <span className="field-label">{t('fluid.probe.depth')}</span>
-                <input
-                  className="fluid-slider"
-                  type="range"
-                  min={0}
-                  max={Math.max(0.05, levelM)}
-                  step={spacing * 0.25}
-                  value={Math.max(0, Math.min(levelM, levelM - probe.y))}
-                  data-testid="fluid-probe-depth"
-                  onChange={(event) => {
-                    const depth = Number(event.target.value);
-                    const next = { x: probeRef.current.x, y: Math.max(0, levelM - depth) };
-                    probeRef.current = next;
-                    setProbe(next);
-                  }}
-                />
-              </label>
-              <p className="field-description">
-                {probeReading.sampleCount > 0
-                  ? t('fluid.probe.sampleCount', {
-                      count: number(probeReading.sampleCount),
-                      history: number(probeHistoryRef.current.length),
-                    })
-                  : t('fluid.probe.dry')}
-              </p>
-              <dl className="grav-readout num">
-                <div>
-                  <dt>{t('fluid.probe.pressure')}</dt>
-                  <dd data-testid="fluid-probe-pressure">
-                    {pressurePaLabel(probeReading.pressurePa)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.probe.density')}</dt>
-                  <dd data-testid="fluid-probe-density">
-                    {number(probeReading.densityKgM3, { maximumFractionDigits: 1 })} kg/m³
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.probe.speed')}</dt>
-                  <dd data-testid="fluid-probe-speed">
-                    {number(probeReading.speedMps, { maximumFractionDigits: 2 })} m/s
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('fluid.probe.flowRate')}</dt>
-                  <dd data-testid="fluid-probe-flow">
-                    {flowX !== null ? flowLabel(flowSmooth) : '—'}
-                  </dd>
-                </div>
-              </dl>
-              {probeGraphPath ? (
+            {experimentId === 'torricelli' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-torricelli">
+                <h3 className="grav-section__title">{t('fluid.experiment.torrTitle')}</h3>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.jetCore')}</dt>
+                    <dd data-testid="fluid-torr-core">
+                      {torrAvg ? `${number(torrAvg.core, { maximumFractionDigits: 2 })} m/s` : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.jetMean')}</dt>
+                    <dd data-testid="fluid-torr-mean">
+                      {torrAvg ? `${number(torrAvg.mean, { maximumFractionDigits: 2 })} m/s` : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {t('fluid.experiment.torrExpected', {
+                        h: `${number(torrLive?.head ?? 0, { maximumFractionDigits: 2 })} m`,
+                      })}
+                    </dt>
+                    <dd data-testid="fluid-torr-expected">
+                      {torrAvg
+                        ? `${number(torrAvg.expected, { maximumFractionDigits: 2 })} m/s`
+                        : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.error')}</dt>
+                    <dd data-testid="fluid-torr-error">
+                      {torrAvg
+                        ? errorLabel(
+                            (torrAvg.core - torrAvg.expected) / Math.max(0.01, torrAvg.expected),
+                          )
+                        : '—'}
+                    </dd>
+                  </div>
+                </dl>
                 <svg
                   className="fluid-graph"
                   viewBox="0 0 240 84"
                   role="img"
-                  aria-label={t('fluid.probe.graph')}
-                  data-testid="fluid-probe-graph"
+                  aria-label={t('fluid.experiment.torrTitle')}
+                  data-testid="fluid-torr-graph"
                 >
                   <rect x="0" y="0" width="240" height="84" rx="8" className="grav-graph-bg" />
-                  <path d={probeGraphPath} fill="none" className="fluid-line-measured" />
+                  <path d={torrGraph.expected} fill="none" className="fluid-line-analytic" />
+                  <path d={torrGraph.core} fill="none" className="fluid-line-measured" />
                 </svg>
-              ) : null}
-              {pinned.length > 0 ? (
-                <div data-testid="fluid-pinned-probes">
-                  <span className="field-label">{t('fluid.probe.pinned')}</span>
-                  {pinnedReadings.map(({ marker, reading }) => (
-                    <p key={marker.id} className="field-description num">
-                      {marker.id} · {pressurePaLabel(reading.pressurePa)} ·{' '}
-                      {number(reading.depthM, { maximumFractionDigits: 2 })} m
-                    </p>
+                <p className="field-description">{t('fluid.experiment.venaNote')}</p>
+              </div>
+            ) : null}
+
+            {experimentId === 'communicating-vessels' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-communicating">
+                <h3 className="grav-section__title">{t('fluid.experiment.commTitle')}</h3>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.leftLevel')}</dt>
+                    <dd>{number(commLevels.leftLevel, { maximumFractionDigits: 3 })} m</dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.rightLevel')}</dt>
+                    <dd>{number(commLevels.rightLevel, { maximumFractionDigits: 3 })} m</dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.levelDiff')}</dt>
+                    <dd data-testid="fluid-comm-diff">
+                      {number(Math.abs(commLevels.leftLevel - commLevels.rightLevel), {
+                        maximumFractionDigits: 3,
+                      })}{' '}
+                      m
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.oneSpacing')}</dt>
+                    <dd>{number(spacing, { maximumFractionDigits: 3 })} m</dd>
+                  </div>
+                </dl>
+                <p
+                  className={
+                    Math.abs(commLevels.leftLevel - commLevels.rightLevel) < spacing
+                      ? 'grav-card__ok'
+                      : 'field-description'
+                  }
+                  data-testid="fluid-comm-status"
+                >
+                  {Math.abs(commLevels.leftLevel - commLevels.rightLevel) < spacing
+                    ? t('fluid.experiment.equalized')
+                    : t('fluid.experiment.notYet')}
+                </p>
+                <p className="field-description">{t('fluid.experiment.unequalNote')}</p>
+              </div>
+            ) : null}
+
+            {experimentId === 'wave-pool' && diag?.heightfield ? (
+              <div className="fluid-stack" data-testid="fluid-panel-wave">
+                <h3 className="grav-section__title">{t('fluid.experiment.waveTitle')}</h3>
+                <svg
+                  className="fluid-graph"
+                  viewBox="0 0 240 58"
+                  role="img"
+                  aria-label={t('fluid.experiment.waveTitle')}
+                  data-testid="fluid-wave-graph"
+                >
+                  <rect x="0" y="0" width="240" height="58" rx="8" className="grav-graph-bg" />
+                  <path d={waveGraphPath.a} fill="none" className="fluid-line-analytic" />
+                  <path d={waveGraphPath.b} fill="none" className="fluid-line-measured" />
+                </svg>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.celerityMeasured')}</dt>
+                    <dd data-testid="fluid-wave-measured">
+                      {waveReading?.measured
+                        ? `${number(waveReading.measured, { maximumFractionDigits: 2 })} m/s`
+                        : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.celerityTheory')}</dt>
+                    <dd data-testid="fluid-wave-theory">
+                      {number(
+                        waveReading?.theory ??
+                          Math.sqrt(9.81 * (docState.fluid?.heightfield?.depthM ?? 0.5)),
+                        { maximumFractionDigits: 2 },
+                      )}{' '}
+                      m/s
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.error')}</dt>
+                    <dd>
+                      {waveReading?.measured
+                        ? errorLabel(
+                            (waveReading.measured - waveReading.theory) / waveReading.theory,
+                          )
+                        : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {t('fluid.experiment.waveMakerOn', {
+                        freq: number(diag.heightfield.waveMakerFrequency, {
+                          maximumFractionDigits: 1,
+                        }),
+                        amp: number(diag.heightfield.waveMakerAmplitude, {
+                          maximumFractionDigits: 2,
+                        }),
+                      })}
+                    </dt>
+                    <dd>{diag.heightfield.waveMakerOn ? 'on' : 'off'}</dd>
+                  </div>
+                </dl>
+                <h4 className="field-label">{t('fluid.experiment.floatDraft')}</h4>
+                <dl className="grav-readout num">
+                  {diag.heightfield.floats.map((f) => (
+                    <div key={f.id}>
+                      <dt>
+                        {f.id} · {Math.round(f.density)} kg/m³
+                      </dt>
+                      <dd>
+                        {number(f.submergedFraction * 100, { maximumFractionDigits: 1 })}% /{' '}
+                        {number((f.density / 1000) * 100, { maximumFractionDigits: 1 })}%
+                      </dd>
+                    </div>
                   ))}
+                </dl>
+                <p className="field-description">{t('fluid.inspector.heightfieldLimits')}</p>
+              </div>
+            ) : null}
+
+            {experimentId === 'laminar-turbulent' && diag?.pipe ? (
+              <div className="fluid-stack" data-testid="fluid-panel-pipe">
+                <h3 className="grav-section__title">{t('fluid.experiment.pipeTitle')}</h3>
+                <div className="grav-card__actions">
                   <button
                     type="button"
-                    className="sim-chip-btn"
-                    data-testid="fluid-probe-clear"
-                    onClick={() => setPinned([])}
+                    className={`grav-chip-btn${diag.pipe.deltaPressurePa >= 10 ? ' grav-chip-btn--active' : ''}`}
+                    data-testid="fluid-pipe-water"
+                    onClick={() => switchPipeFluid('water')}
                   >
-                    {t('fluid.tool.clearProbes')}
+                    {t('fluid.experiment.waterHighRe')}
+                  </button>
+                  <button
+                    type="button"
+                    className={`grav-chip-btn${diag.pipe.deltaPressurePa < 10 ? ' grav-chip-btn--active' : ''}`}
+                    data-testid="fluid-pipe-oil"
+                    onClick={() => switchPipeFluid('oil')}
+                  >
+                    {t('fluid.experiment.oilLaminar')}
                   </button>
                 </div>
-              ) : null}
-              {flowX !== null ? (
-                <p className="field-description">
-                  {t('fluid.probe.flowWindow', {
-                    window: number(FLUIDS_CONFIG.probes.flowWindowSec, {
-                      maximumFractionDigits: 1,
-                    }),
-                  })}
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.flowRate')}</dt>
+                    <dd data-testid="fluid-pipe-measured">
+                      {diag.pipe.flowRateM3S.toExponential(3)} m³/s
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.poiseuille')}</dt>
+                    <dd data-testid="fluid-pipe-analytic">
+                      {diag.pipe.analyticFlowRateM3S.toExponential(3)} m³/s
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.error')}</dt>
+                    <dd data-testid="fluid-pipe-error">{errorLabel(diag.pipe.errorFraction)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.reynolds')}</dt>
+                    <dd data-testid="fluid-reynolds">
+                      {number(diag.pipe.reynolds, { maximumFractionDigits: 0 })}
+                    </dd>
+                  </div>
+                </dl>
+                <p
+                  className={diag.pipe.regime === 'laminar' ? 'grav-card__ok' : 'grav-card__err'}
+                  data-testid="fluid-pipe-regime"
+                >
+                  {diag.pipe.regime === 'laminar'
+                    ? t('fluid.experiment.regimeLaminar')
+                    : diag.pipe.regime === 'transitional'
+                      ? t('fluid.experiment.regimeTransitional')
+                      : t('fluid.experiment.regimeTurbulent')}
                 </p>
-              ) : null}
-            </>
-          ) : (
-            <p className="field-description">{t('fluid.probe.empty')}</p>
-          )}
-        </section>
+                <p className="field-description">{t('fluid.experiment.pipeSwitchNote')}</p>
+              </div>
+            ) : null}
 
-        <section className="grav-section" data-testid="fluid-inspector-model">
-          <h3 className="grav-section__title">{t('fluid.inspector.modelVsReal')}</h3>
-          <dl className="grav-readout num">
-            <div>
-              <dt>{t('fluid.inspector.restDensity')}</dt>
-              <dd>{FLUIDS_CONFIG.water.restDensity} kg/m³</dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.spacing')}</dt>
-              <dd>{spacing.toFixed(3)} m</dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.soundSpeed')}</dt>
-              <dd>
-                {number(docState.fluid?.tank?.c0 ?? FLUIDS_CONFIG.sph.defaultC0, {
-                  maximumFractionDigits: 1,
-                })}{' '}
-                m/s
-              </dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.realSound')}</dt>
-              <dd>{FLUIDS_CONFIG.water.realSoundSpeed} m/s</dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.viscosityModel')}</dt>
-              <dd>
-                {docState.fluid?.viscosityModel ?? 'artificial'} (α ={' '}
-                {number(docState.fluid?.tank?.alpha ?? FLUIDS_CONFIG.sph.defaultAlpha, {
-                  maximumFractionDigits: 2,
-                })}
-                )
-              </dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.viscosityReal')}</dt>
-              <dd>{FLUIDS_CONFIG.water.realViscosity.toExponential(1)} Pa·s</dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.surfaceTension')}</dt>
-              <dd>
-                {number(
-                  docState.fluid?.tank?.surfaceTension ?? FLUIDS_CONFIG.sph.defaultSigmaModel,
-                  { maximumFractionDigits: 3 },
-                )}{' '}
-                N/m
-              </dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.realSigma')}</dt>
-              <dd>{FLUIDS_CONFIG.water.realSurfaceTension} N/m</dd>
-            </div>
-            <div>
-              <dt>{t('fluid.inspector.fluctuation')}</dt>
-              <dd>{diag?.sph ? errorLabel(diag.sph.densityFluctuationRms) : '—'}</dd>
-            </div>
-          </dl>
-          <p className="field-description">{t('fluid.inspector.moleculeNote')}</p>
-          <p className="field-description">{t('fluid.inspector.soundNote')}</p>
-          <p className="field-description">{t('fluid.inspector.capillaryNote')}</p>
-          <p className="field-description">{t('fluid.inspector.xsphNote')}</p>
-          {mode === 'heightfield' ? (
-            <>
-              <p className="field-description">{t('fluid.inspector.heightfieldLimits')}</p>
-              <p className="field-description">{t('fluid.inspector.heightfieldFloatNote')}</p>
-            </>
-          ) : null}
-          {mode === 'pipe' ? (
-            <p className="field-description">{t('fluid.inspector.pipeNote')}</p>
-          ) : null}
-          {mode === 'venturi' ? (
-            <p className="field-description">{t('fluid.inspector.reduceTitle')}</p>
-          ) : null}
-        </section>
-      </aside>
+            {experimentId === 'dam-break' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-dam">
+                <h3 className="grav-section__title">{t('fluid.experiment.damTitle')}</h3>
+                <svg
+                  className="fluid-graph"
+                  viewBox="0 0 240 88"
+                  role="img"
+                  aria-label={t('fluid.experiment.damTitle')}
+                  data-testid="fluid-dam-graph"
+                >
+                  <rect x="0" y="0" width="240" height="88" rx="8" className="grav-graph-bg" />
+                  <path d={damGraph.band} className="fluid-band" />
+                  <path d={damGraph.ritter} fill="none" className="fluid-line-analytic" />
+                  <path d={damGraph.measured} fill="none" className="fluid-line-measured" />
+                  <text x="24" y="84" className="fluid-graph-label">
+                    t · x front
+                  </text>
+                </svg>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.frontNow')}</dt>
+                    <dd data-testid="fluid-dam-front">
+                      {number(damNow.front, { maximumFractionDigits: 3 })} m
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.ritterLine')}</dt>
+                    <dd data-testid="fluid-dam-ritter">
+                      {number(damNow.ritter, { maximumFractionDigits: 3 })} m
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>front / Ritter</dt>
+                    <dd data-testid="fluid-dam-ratio">
+                      {number(damNow.ratio, { maximumFractionDigits: 2 })}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="field-description">{t('fluid.experiment.bandLabel')}</p>
+              </div>
+            ) : null}
 
-      <div
-        className="fluid-view-bar glass"
-        data-testid="fluid-view-bar"
-        role="group"
-        aria-label={t('fluid.visual.title')}
-      >
-        {VISUAL_MODES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            className={`grav-chip-btn${visualMode === m ? ' grav-chip-btn--active' : ''}`}
-            aria-pressed={visualMode === m}
-            data-testid={`fluid-visual-${m}`}
-            onClick={() => setVisualMode(m)}
-          >
-            {t(colorMapLabel(m))}
-          </button>
-        ))}
-        <button
-          type="button"
-          className={`grav-chip-btn${colorBlindSafe ? ' grav-chip-btn--active' : ''}`}
-          aria-pressed={colorBlindSafe}
-          data-testid="fluid-colourblind"
-          onClick={() => setColorBlindSafe((v) => !v)}
+            {experimentId === 'sandbox-pump' ? (
+              <div className="fluid-stack" data-testid="fluid-panel-pump">
+                <h3 className="grav-section__title">{t('fluid.experiment.pumpTitle')}</h3>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.experiment.levelNow')}</dt>
+                    <dd data-testid="fluid-pump-level">
+                      {number(levelM, { maximumFractionDigits: 3 })} m
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.threshold')}</dt>
+                    <dd>0.34 m</dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.sensorTripped')}</dt>
+                    <dd data-testid="fluid-sensor-state">
+                      {levelM > 0.34
+                        ? t('fluid.experiment.stateOn')
+                        : t('fluid.experiment.stateOff')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.pumpState')}</dt>
+                    <dd data-testid="fluid-pump-state">
+                      {tools.find((tl) => tl.kind === 'pump')?.enabled ? 'on' : 'off'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.experiment.emitterState')}</dt>
+                    <dd data-testid="fluid-emitter-state">
+                      {tools.find((tl) => tl.kind === 'emitter')?.enabled ? 'on' : 'off'}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="grav-card__ok" data-testid="fluid-pump-note">
+                  {t('fluid.experiment.levelHeld')}
+                </p>
+              </div>
+            ) : null}
+          </section>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('lab.scenes')}
+          side="start"
+          testId="lab-tab-fluids-left"
+          onOpen={() => setLeftOpen(true)}
+        />
+      )}
+
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector grav-inspector fluid-inspector glass lab-panel-open"
+          data-testid="fluid-inspector"
+          aria-label={t('fluid.inspector.title')}
         >
-          {t('fluid.visual.colorBlind')}
-        </button>
-      </div>
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-fluids-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
+          <header className="grav-card__head">
+            <h2 className="sim-panel__title">{t('fluid.inspector.title')}</h2>
+            <span className="grav-muted num">{mode.toUpperCase()}</span>
+          </header>
+          <section className="grav-section" data-testid="fluid-probe-section">
+            <header className="grav-card__head">
+              <h3 className="grav-section__title">{t('fluid.probe.title')}</h3>
+              <div className="grav-card__actions">
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="fluid-probe-pin"
+                  onClick={pinProbe}
+                >
+                  {t('fluid.tool.pin')}
+                </button>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="fluid-probe-csv"
+                  disabled={probeHistoryRef.current.length === 0}
+                  onClick={exportProbeCsv}
+                >
+                  {t('fluid.probe.exportCsv')}
+                </button>
+              </div>
+            </header>
+            {mode === 'sph' ? (
+              <>
+                <label className="sim-field">
+                  <span className="field-label">{t('fluid.probe.x')}</span>
+                  <input
+                    className="fluid-slider"
+                    type="range"
+                    min={0}
+                    max={dims.widthM}
+                    step={spacing * 0.5}
+                    value={probe.x}
+                    data-testid="fluid-probe-x"
+                    onChange={(event) => {
+                      const x = Number(event.target.value);
+                      const next = { x, y: probeRef.current.y };
+                      probeRef.current = next;
+                      setProbe(next);
+                    }}
+                  />
+                </label>
+                <label className="sim-field">
+                  <span className="field-label">{t('fluid.probe.depth')}</span>
+                  <input
+                    className="fluid-slider"
+                    type="range"
+                    min={0}
+                    max={Math.max(0.05, levelM)}
+                    step={spacing * 0.25}
+                    value={Math.max(0, Math.min(levelM, levelM - probe.y))}
+                    data-testid="fluid-probe-depth"
+                    onChange={(event) => {
+                      const depth = Number(event.target.value);
+                      const next = { x: probeRef.current.x, y: Math.max(0, levelM - depth) };
+                      probeRef.current = next;
+                      setProbe(next);
+                    }}
+                  />
+                </label>
+                <p className="field-description">
+                  {probeReading.sampleCount > 0
+                    ? t('fluid.probe.sampleCount', {
+                        count: number(probeReading.sampleCount),
+                        history: number(probeHistoryRef.current.length),
+                      })
+                    : t('fluid.probe.dry')}
+                </p>
+                <dl className="grav-readout num">
+                  <div>
+                    <dt>{t('fluid.probe.pressure')}</dt>
+                    <dd data-testid="fluid-probe-pressure">
+                      {pressurePaLabel(probeReading.pressurePa)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.probe.density')}</dt>
+                    <dd data-testid="fluid-probe-density">
+                      {number(probeReading.densityKgM3, { maximumFractionDigits: 1 })} kg/m³
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.probe.speed')}</dt>
+                    <dd data-testid="fluid-probe-speed">
+                      {number(probeReading.speedMps, { maximumFractionDigits: 2 })} m/s
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('fluid.probe.flowRate')}</dt>
+                    <dd data-testid="fluid-probe-flow">
+                      {flowX !== null ? flowLabel(flowSmooth) : '—'}
+                    </dd>
+                  </div>
+                </dl>
+                {probeGraphPath ? (
+                  <svg
+                    className="fluid-graph"
+                    viewBox="0 0 240 84"
+                    role="img"
+                    aria-label={t('fluid.probe.graph')}
+                    data-testid="fluid-probe-graph"
+                  >
+                    <rect x="0" y="0" width="240" height="84" rx="8" className="grav-graph-bg" />
+                    <path d={probeGraphPath} fill="none" className="fluid-line-measured" />
+                  </svg>
+                ) : null}
+                {pinned.length > 0 ? (
+                  <div data-testid="fluid-pinned-probes">
+                    <span className="field-label">{t('fluid.probe.pinned')}</span>
+                    {pinnedReadings.map(({ marker, reading }) => (
+                      <p key={marker.id} className="field-description num">
+                        {marker.id} · {pressurePaLabel(reading.pressurePa)} ·{' '}
+                        {number(reading.depthM, { maximumFractionDigits: 2 })} m
+                      </p>
+                    ))}
+                    <button
+                      type="button"
+                      className="sim-chip-btn"
+                      data-testid="fluid-probe-clear"
+                      onClick={() => setPinned([])}
+                    >
+                      {t('fluid.tool.clearProbes')}
+                    </button>
+                  </div>
+                ) : null}
+                {flowX !== null ? (
+                  <p className="field-description">
+                    {t('fluid.probe.flowWindow', {
+                      window: number(FLUIDS_CONFIG.probes.flowWindowSec, {
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <p className="field-description">{t('fluid.probe.empty')}</p>
+            )}
+          </section>
+
+          <section className="grav-section" data-testid="fluid-inspector-model">
+            <h3 className="grav-section__title">{t('fluid.inspector.modelVsReal')}</h3>
+            <dl className="grav-readout num">
+              <div>
+                <dt>{t('fluid.inspector.restDensity')}</dt>
+                <dd>{FLUIDS_CONFIG.water.restDensity} kg/m³</dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.spacing')}</dt>
+                <dd>{spacing.toFixed(3)} m</dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.soundSpeed')}</dt>
+                <dd>
+                  {number(docState.fluid?.tank?.c0 ?? FLUIDS_CONFIG.sph.defaultC0, {
+                    maximumFractionDigits: 1,
+                  })}{' '}
+                  m/s
+                </dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.realSound')}</dt>
+                <dd>{FLUIDS_CONFIG.water.realSoundSpeed} m/s</dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.viscosityModel')}</dt>
+                <dd>
+                  {docState.fluid?.viscosityModel ?? 'artificial'} (α ={' '}
+                  {number(docState.fluid?.tank?.alpha ?? FLUIDS_CONFIG.sph.defaultAlpha, {
+                    maximumFractionDigits: 2,
+                  })}
+                  )
+                </dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.viscosityReal')}</dt>
+                <dd>{FLUIDS_CONFIG.water.realViscosity.toExponential(1)} Pa·s</dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.surfaceTension')}</dt>
+                <dd>
+                  {number(
+                    docState.fluid?.tank?.surfaceTension ?? FLUIDS_CONFIG.sph.defaultSigmaModel,
+                    { maximumFractionDigits: 3 },
+                  )}{' '}
+                  N/m
+                </dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.realSigma')}</dt>
+                <dd>{FLUIDS_CONFIG.water.realSurfaceTension} N/m</dd>
+              </div>
+              <div>
+                <dt>{t('fluid.inspector.fluctuation')}</dt>
+                <dd>{diag?.sph ? errorLabel(diag.sph.densityFluctuationRms) : '—'}</dd>
+              </div>
+            </dl>
+            <p className="field-description">{t('fluid.inspector.moleculeNote')}</p>
+            <p className="field-description">{t('fluid.inspector.soundNote')}</p>
+            <p className="field-description">{t('fluid.inspector.capillaryNote')}</p>
+            <p className="field-description">{t('fluid.inspector.xsphNote')}</p>
+            {mode === 'heightfield' ? (
+              <>
+                <p className="field-description">{t('fluid.inspector.heightfieldLimits')}</p>
+                <p className="field-description">{t('fluid.inspector.heightfieldFloatNote')}</p>
+              </>
+            ) : null}
+            {mode === 'pipe' ? (
+              <p className="field-description">{t('fluid.inspector.pipeNote')}</p>
+            ) : null}
+            {mode === 'venturi' ? (
+              <p className="field-description">{t('fluid.inspector.reduceTitle')}</p>
+            ) : null}
+          </section>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('fluid.inspector.title')}
+          side="end"
+          testId="lab-tab-fluids-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
+
+      {toolsOpen ? (
+        <div
+          className="fluid-view-bar glass lab-panel-open"
+          data-testid="fluid-view-bar"
+          role="group"
+          aria-label={t('fluid.visual.title')}
+        >
+          {VISUAL_MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              className={`grav-chip-btn${visualMode === m ? ' grav-chip-btn--active' : ''}`}
+              aria-pressed={visualMode === m}
+              data-testid={`fluid-visual-${m}`}
+              onClick={() => setVisualMode(m)}
+            >
+              {t(colorMapLabel(m))}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`grav-chip-btn${colorBlindSafe ? ' grav-chip-btn--active' : ''}`}
+            aria-pressed={colorBlindSafe}
+            data-testid="fluid-colourblind"
+            onClick={() => setColorBlindSafe((v) => !v)}
+          >
+            {t('fluid.visual.colorBlind')}
+          </button>
+        </div>
+      ) : null}
 
       {visualMode === 'pressure' || visualMode === 'velocity' || visualMode === 'dye' ? (
         <div className="fluid-legend glass" data-testid="fluid-legend">
@@ -2530,30 +2575,12 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
         <div className="time-cluster__row">
           <button
             type="button"
-            className="icon-btn"
-            aria-label={t('fluid.time.rewind')}
-            data-testid="fluid-rewind"
-            onClick={rewind}
-          >
-            ⟲
-          </button>
-          <button
-            type="button"
             className="icon-btn icon-btn--primary"
             aria-label={paused ? t('fluid.time.play') : t('fluid.time.pause')}
             data-testid="fluid-play-pause"
             onClick={togglePlay}
           >
             {paused ? '▶' : '❚❚'}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t('fluid.time.step')}
-            data-testid="fluid-step"
-            onClick={stepOnce}
-          >
-            ▸
           </button>
           <label className="grav-speed-select">
             <span className="field-label">{t('fluid.time.speed')}</span>
@@ -2570,205 +2597,238 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('fluid.tool.reset')}
+            data-testid="fluid-reset"
+            onClick={resetScene}
+          >
+            ⟲
+          </button>
           <output className="time-cluster__clock num" data-testid="fluid-clock">
             {t('fluid.time.clock', { time: timeLabel(diag?.timeSec ?? 0) })}
           </output>
         </div>
       </section>
 
-      <div
-        className="grav-dock fluid-dock glass"
-        data-testid="fluid-dock"
-        role="toolbar"
-        aria-label={t('fluid.lab')}
-      >
-        <div className="mech-dock__row">
-          {mode === 'sph' ? (
-            <>
+      {toolsOpen ? (
+        <div
+          className="grav-dock fluid-dock glass lab-panel-open"
+          data-testid="fluid-dock"
+          role="toolbar"
+          aria-label={t('fluid.lab')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-fluids-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('fluid.time.rewind')}
+              data-testid="fluid-rewind"
+              onClick={rewind}
+            >
+              ⟲
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('fluid.time.step')}
+              data-testid="fluid-step"
+              onClick={stepOnce}
+            >
+              ▸
+            </button>
+            {mode === 'sph' ? (
+              <>
+                <button
+                  type="button"
+                  className={`mech-tool-btn${activeTool === 'probe' ? ' mech-tool-btn--active' : ''}`}
+                  aria-pressed={activeTool === 'probe'}
+                  data-testid="fluid-tool-probe"
+                  title={t('fluid.tool.probeTip')}
+                  onClick={() => setActiveTool((v) => (v === 'probe' ? null : 'probe'))}
+                >
+                  {t('fluid.tool.probe')}
+                </button>
+                <button
+                  type="button"
+                  className={`mech-tool-btn${activeTool === 'flow' ? ' mech-tool-btn--active' : ''}`}
+                  aria-pressed={activeTool === 'flow'}
+                  data-testid="fluid-tool-flow"
+                  title={t('fluid.tool.flowTip')}
+                  onClick={() => setActiveTool((v) => (v === 'flow' ? null : 'flow'))}
+                >
+                  {t('fluid.tool.flow')}
+                </button>
+              </>
+            ) : null}
+            {tools
+              .filter((tl) => tl.kind === 'emitter')
+              .slice(0, 1)
+              .map((tl) => (
+                <button
+                  key={tl.id}
+                  type="button"
+                  className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
+                  data-testid="fluid-tool-pour"
+                  aria-pressed={tl.enabled}
+                  onClick={() => toggleTool(tl.id, tl.kind)}
+                >
+                  {t('fluid.tool.pour')}
+                </button>
+              ))}
+            {mode !== 'sph' && mode !== 'heightfield' ? null : experimentId !== 'guided' ? (
               <button
                 type="button"
-                className={`mech-tool-btn${activeTool === 'probe' ? ' mech-tool-btn--active' : ''}`}
-                aria-pressed={activeTool === 'probe'}
-                data-testid="fluid-tool-probe"
-                title={t('fluid.tool.probeTip')}
-                onClick={() => setActiveTool((v) => (v === 'probe' ? null : 'probe'))}
+                className="mech-tool-btn"
+                data-testid="fluid-tool-drop"
+                onClick={dropSelected}
               >
-                {t('fluid.tool.probe')}
+                {t('fluid.tool.drop')}
               </button>
+            ) : null}
+            {tools
+              .filter((tl) => tl.kind === 'drain')
+              .slice(0, 1)
+              .map((tl) => (
+                <button
+                  key={tl.id}
+                  type="button"
+                  className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
+                  data-testid="fluid-tool-drain"
+                  aria-pressed={tl.enabled}
+                  onClick={() => toggleTool(tl.id, tl.kind)}
+                >
+                  {t('fluid.tool.drain')}
+                </button>
+              ))}
+            {experimentId !== 'sandbox-pump'
+              ? tools
+                  .filter((tl) => tl.kind === 'pump')
+                  .slice(0, 1)
+                  .map((tl) => (
+                    <button
+                      key={tl.id}
+                      type="button"
+                      className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
+                      data-testid="fluid-tool-pump"
+                      aria-pressed={tl.enabled}
+                      onClick={() => toggleTool(tl.id, tl.kind)}
+                    >
+                      {t('fluid.tool.pump')}
+                    </button>
+                  ))
+              : null}
+            {tools
+              .filter((tl) => tl.kind === 'stirrer')
+              .slice(0, 1)
+              .map((tl) => (
+                <button
+                  key={tl.id}
+                  type="button"
+                  className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
+                  data-testid="fluid-tool-stir"
+                  aria-pressed={tl.enabled}
+                  onClick={() => toggleTool(tl.id, tl.kind)}
+                >
+                  {t('fluid.tool.stir')}
+                </button>
+              ))}
+            {tools
+              .filter((tl) => tl.kind === 'rain')
+              .slice(0, 1)
+              .map((tl) => (
+                <button
+                  key={tl.id}
+                  type="button"
+                  className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
+                  data-testid="fluid-tool-rain"
+                  aria-pressed={tl.enabled}
+                  onClick={() => toggleTool(tl.id, tl.kind)}
+                >
+                  {t('fluid.tool.rain')}
+                </button>
+              ))}
+            {tools
+              .filter((tl) => tl.kind === 'waveMaker')
+              .slice(0, 1)
+              .map((tl) => (
+                <button
+                  key={tl.id}
+                  type="button"
+                  className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
+                  data-testid="fluid-tool-wave"
+                  aria-pressed={tl.enabled}
+                  onClick={() => toggleTool(tl.id, tl.kind)}
+                >
+                  {t('fluid.tool.wave')}
+                </button>
+              ))}
+            {mode === 'heightfield' ? (
               <button
                 type="button"
-                className={`mech-tool-btn${activeTool === 'flow' ? ' mech-tool-btn--active' : ''}`}
-                aria-pressed={activeTool === 'flow'}
-                data-testid="fluid-tool-flow"
-                title={t('fluid.tool.flowTip')}
-                onClick={() => setActiveTool((v) => (v === 'flow' ? null : 'flow'))}
+                className="mech-tool-btn"
+                data-testid="fluid-pulse"
+                onClick={() =>
+                  applyCmd({
+                    type: 'fluidPulse',
+                    x: (docState.fluid?.heightfield?.sizeM ?? 4) / 2,
+                    y: (docState.fluid?.heightfield?.sizeM ?? 4) / 2,
+                    amplitude: 0.035,
+                    radiusM: 0.4,
+                  })
+                }
               >
-                {t('fluid.tool.flow')}
+                Pulse
               </button>
-            </>
-          ) : null}
-          {tools
-            .filter((tl) => tl.kind === 'emitter')
-            .slice(0, 1)
-            .map((tl) => (
-              <button
-                key={tl.id}
-                type="button"
-                className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
-                data-testid="fluid-tool-pour"
-                aria-pressed={tl.enabled}
-                onClick={() => toggleTool(tl.id, tl.kind)}
-              >
-                {t('fluid.tool.pour')}
-              </button>
-            ))}
-          {mode !== 'sph' && mode !== 'heightfield' ? null : experimentId !== 'guided' ? (
+            ) : null}
             <button
               type="button"
               className="mech-tool-btn"
-              data-testid="fluid-tool-drop"
-              onClick={dropSelected}
+              data-testid="fluid-presets-dock"
+              onClick={() => {
+                setFailedFile(null);
+                setPresetsOpen(true);
+              }}
             >
-              {t('fluid.tool.drop')}
+              {t('fluid.tool.presets')}
             </button>
-          ) : null}
-          {tools
-            .filter((tl) => tl.kind === 'drain')
-            .slice(0, 1)
-            .map((tl) => (
-              <button
-                key={tl.id}
-                type="button"
-                className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
-                data-testid="fluid-tool-drain"
-                aria-pressed={tl.enabled}
-                onClick={() => toggleTool(tl.id, tl.kind)}
-              >
-                {t('fluid.tool.drain')}
-              </button>
-            ))}
-          {experimentId !== 'sandbox-pump'
-            ? tools
-                .filter((tl) => tl.kind === 'pump')
-                .slice(0, 1)
-                .map((tl) => (
-                  <button
-                    key={tl.id}
-                    type="button"
-                    className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
-                    data-testid="fluid-tool-pump"
-                    aria-pressed={tl.enabled}
-                    onClick={() => toggleTool(tl.id, tl.kind)}
-                  >
-                    {t('fluid.tool.pump')}
-                  </button>
-                ))
-            : null}
-          {tools
-            .filter((tl) => tl.kind === 'stirrer')
-            .slice(0, 1)
-            .map((tl) => (
-              <button
-                key={tl.id}
-                type="button"
-                className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
-                data-testid="fluid-tool-stir"
-                aria-pressed={tl.enabled}
-                onClick={() => toggleTool(tl.id, tl.kind)}
-              >
-                {t('fluid.tool.stir')}
-              </button>
-            ))}
-          {tools
-            .filter((tl) => tl.kind === 'rain')
-            .slice(0, 1)
-            .map((tl) => (
-              <button
-                key={tl.id}
-                type="button"
-                className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
-                data-testid="fluid-tool-rain"
-                aria-pressed={tl.enabled}
-                onClick={() => toggleTool(tl.id, tl.kind)}
-              >
-                {t('fluid.tool.rain')}
-              </button>
-            ))}
-          {tools
-            .filter((tl) => tl.kind === 'waveMaker')
-            .slice(0, 1)
-            .map((tl) => (
-              <button
-                key={tl.id}
-                type="button"
-                className={`mech-tool-btn${tl.enabled ? ' mech-tool-btn--active' : ''}`}
-                data-testid="fluid-tool-wave"
-                aria-pressed={tl.enabled}
-                onClick={() => toggleTool(tl.id, tl.kind)}
-              >
-                {t('fluid.tool.wave')}
-              </button>
-            ))}
-          {mode === 'heightfield' ? (
             <button
               type="button"
               className="mech-tool-btn"
-              data-testid="fluid-pulse"
-              onClick={() =>
-                applyCmd({
-                  type: 'fluidPulse',
-                  x: (docState.fluid?.heightfield?.sizeM ?? 4) / 2,
-                  y: (docState.fluid?.heightfield?.sizeM ?? 4) / 2,
-                  amplitude: 0.035,
-                  radiusM: 0.4,
-                })
-              }
+              data-testid="fluid-guided-dock"
+              onClick={startGuided}
             >
-              Pulse
+              {t('fluid.tool.guided')}
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="fluid-presets-dock"
-            onClick={() => {
-              setFailedFile(null);
-              setPresetsOpen(true);
-            }}
-          >
-            {t('fluid.tool.presets')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="fluid-guided-dock"
-            onClick={startGuided}
-          >
-            {t('fluid.tool.guided')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="fluid-reset"
-            onClick={resetScene}
-          >
-            {t('fluid.tool.reset')}
-          </button>
+          </div>
+          <p className="field-description fluid-dock__hint">
+            {mode === 'sph'
+              ? activeTool === 'probe'
+                ? t('fluid.tool.probeTip')
+                : activeTool === 'flow'
+                  ? t('fluid.tool.flowTip')
+                  : t('fluid.legend.particles')
+              : mode === 'heightfield'
+                ? t('fluid.inspector.heightfieldLimits')
+                : mode === 'venturi'
+                  ? t('fluid.inspector.reduceTitle')
+                  : t('fluid.experiment.pipeSwitchNote')}
+          </p>
         </div>
-        <p className="field-description fluid-dock__hint">
-          {mode === 'sph'
-            ? activeTool === 'probe'
-              ? t('fluid.tool.probeTip')
-              : activeTool === 'flow'
-                ? t('fluid.tool.flowTip')
-                : t('fluid.legend.particles')
-            : mode === 'heightfield'
-              ? t('fluid.inspector.heightfieldLimits')
-              : mode === 'venturi'
-                ? t('fluid.inspector.reduceTitle')
-                : t('fluid.experiment.pipeSwitchNote')}
-        </p>
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('lab.tools')}
+          side="startBottom"
+          testId="lab-tab-fluids-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       <Dialog
         open={presetsOpen}

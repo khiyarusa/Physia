@@ -307,6 +307,25 @@ test.describe('stage 20 clutter audit', () => {
         byGroup: data.groups,
         samples: data.samples,
       });
+      const isLab = screen.id !== 'home' && screen.id !== 'learn';
+      if (isLab) {
+        // Stage 22 progressive disclosure gate: every lab <= 12 visible controls by default.
+        expect(data.total, `${screen.id} visible controls`).toBeLessThanOrEqual(12);
+        // Stage 22 canvas-first gate: with every panel opened, canvas stays >= 75% of viewport.
+        for (let i = 0; i < 6; i += 1) {
+          const tabs = page.locator('.lab-panel-tab');
+          if ((await tabs.count()) === 0) break;
+          await tabs.first().click();
+          await page.waitForTimeout(120);
+        }
+        const canvasRatio = await page.evaluate(() => {
+          const canvas = document.querySelector<HTMLCanvasElement>('canvas.lab-canvas');
+          if (!canvas) return 0;
+          const rect = canvas.getBoundingClientRect();
+          return (rect.width * rect.height) / (window.innerWidth * window.innerHeight);
+        });
+        expect(canvasRatio, `${screen.id} canvas area`).toBeGreaterThanOrEqual(0.75);
+      }
     }
     fs.mkdirSync(path.dirname(CLUTTER_FILE), { recursive: true });
     fs.writeFileSync(

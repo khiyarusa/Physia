@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 import { EXPERIMENTS } from '../../src/labs/mechanics/experiments';
 
@@ -74,9 +75,9 @@ test.describe('stage 03 mechanics screenshots', () => {
       expect(bridge?.stepIndex).toBe(Math.round(0.8 * 120));
       await expect(page.locator('[data-testid="mech-badge"]')).toBeVisible();
       await expect(page.locator('[data-testid="time-cluster"]')).toBeVisible();
-      await expect(page.locator('[data-testid="mech-inspector"]')).toBeVisible();
+      await expect(page.locator('[data-testid="lab-tab-mechanics-inspector"]')).toBeVisible();
       await expect(page.locator('[data-testid="mech-energy"]')).toBeVisible();
-      await expect(page.locator('[data-testid="mech-tool-dock"]')).toBeVisible();
+      await expect(page.locator('[data-testid="lab-tab-mechanics-tools"]')).toBeVisible();
       await expect(page).toHaveScreenshot(
         `mech-starter-${fixture.tier}-${fixture.locale}-${fixture.theme}.png`,
         { fullPage: false },
@@ -103,7 +104,7 @@ test.describe('stage 03 mechanics screenshots', () => {
       expect(bridge?.stepIndex).toBe(Math.round(time * 120));
       await expect(page.locator('[data-testid="mech-experiment-card"]')).toBeVisible();
       await expect(page.locator('[data-testid="mech-checks"]')).toBeVisible();
-      await expect(page.locator('[data-testid="mech-inspector"]')).toBeVisible();
+      await expect(page.locator('[data-testid="lab-tab-mechanics-inspector"]')).toBeVisible();
       await expect(page.locator('[data-testid="mech-energy"]')).toBeVisible();
       await expect(page).toHaveScreenshot(`mech-exp-${experiment.id}.png`, { fullPage: false });
     });
@@ -213,7 +214,7 @@ test.describe('stage 03 mechanics interactions', () => {
       { timeout: 60_000 },
     );
     // Slow motion keeps the ball near its queried screen position on SwiftShader CI runners.
-    await page.getByRole('radio', { name: '0.1×' }).click();
+    await page.locator('[data-testid="mech-speed"]').selectOption('0.1');
     await page.waitForTimeout(400);
     const point = await page.evaluate(
       () => window.__physiaMechanics?.project?.('starter-ball-0') ?? null,

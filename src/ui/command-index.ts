@@ -23,6 +23,7 @@ export interface CommandHost {
   readonly navigate: (route: AppRoute) => void;
   readonly navigateLab: (lab: string) => void;
   readonly navigateMission: (lab: string, missionId: string) => void;
+  readonly navigatePreset: (lab: string, presetId: string) => void;
   readonly openSettings: () => void;
   readonly openAbout: () => void;
   readonly openHelp: (termId?: string, query?: string) => void;

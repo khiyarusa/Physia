@@ -2,13 +2,13 @@
   "generatedBy": "scripts/audit-inventory.mjs",
   "appVersion": "1.0.0",
   "source": {
-    "tsTsxFiles": 238,
-    "tsTsxLines": 106802,
+    "tsTsxFiles": 247,
+    "tsTsxLines": 108760,
     "cssFiles": 8,
-    "cssLines": 7943,
+    "cssLines": 8494,
     "rustFiles": 3,
     "rustLines": 35,
-    "unitTestFiles": 47,
+    "unitTestFiles": 48,
     "screenshotSpecFiles": 19,
     "committedBaselines": 190
   },
@@ -21,7 +21,7 @@
   "dialogsAndPanels": [
     {
       "file": "src/app/SettingsDialog.tsx",
-      "lines": 295
+      "lines": 534
     },
     {
       "file": "src/app/AboutDialog.tsx",
@@ -41,7 +41,7 @@
     },
     {
       "file": "src/app/CommandPalette.tsx",
-      "lines": 330
+      "lines": 383
     },
     {
       "file": "src/app/CoachMarks.tsx",
@@ -193,8 +193,8 @@
     ]
   },
   "i18n": {
-    "enKeys": 2885,
-    "faKeys": 2885,
+    "enKeys": 2912,
+    "faKeys": 2912,
     "keysNotLiteralInUi": []
   },
   "settings": {

@@ -308,3 +308,59 @@ export function fuzzySearchPrepared<T>(
   hits.sort((a, b) => b.score - a.score || a.index - b.index);
   return hits.slice(0, limit);
 }
+
+function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  let prev = new Array<number>(b.length + 1);
+  let curr = new Array<number>(b.length + 1);
+  for (let j = 0; j <= b.length; j += 1) prev[j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min((prev[j] ?? 0) + 1, (curr[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
+    }
+    [prev, curr] = [curr, prev];
+  }
+  return prev[b.length] ?? 0;
+}
+
+function closestWordDistance(needle: string, field: string): number {
+  if (field.includes(needle)) return 0;
+  let best = editDistance(needle, field);
+  for (const word of field.split(/[\s\-_/]+/)) {
+    if (word.length < 2) continue;
+    const d = editDistance(needle, word);
+    if (d < best) best = d;
+    if (word.startsWith(needle) || needle.startsWith(word)) return Math.min(best, 1);
+  }
+  return best;
+}
+
+/** Closest suggestions for a zero-result search (fa/en normalized). */
+export function closestMatches<T>(
+  query: string,
+  items: readonly T[],
+  fields: (item: T) => readonly string[],
+  limit = 3,
+): readonly T[] {
+  const needle = cachedNormalize(query);
+  if (needle.length === 0) return [];
+  const scored: { item: T; score: number; index: number }[] = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i]!;
+    let best = Number.POSITIVE_INFINITY;
+    for (const field of fields(item)) {
+      const hay = cachedNormalize(field);
+      if (hay.length === 0) continue;
+      const d = closestWordDistance(needle, hay);
+      const normalized = d / Math.max(needle.length, Math.min(hay.length, needle.length + 4), 1);
+      if (normalized < best) best = normalized;
+    }
+    if (Number.isFinite(best) && best <= 0.7) scored.push({ item, score: best, index: i });
+  }
+  scored.sort((a, b) => a.score - b.score || a.index - b.index);
+  return scored.slice(0, limit).map((entry) => entry.item);
+}

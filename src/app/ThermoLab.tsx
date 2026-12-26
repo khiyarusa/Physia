@@ -23,6 +23,7 @@ import { startMissionForLab } from '../missions/loader';
 import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -31,6 +32,7 @@ import {
 } from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import {
@@ -135,6 +137,9 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
   const [history, setHistory] = useState<readonly { t: number; p: number; temp: number }[]>([]);
   const historyRef = useRef<{ t: number; p: number; temp: number }[]>([]);
   const [ready, setReady] = useState(false);
+  const [leftOpen, setLeftOpen] = useLabPanelState('thermo', 'left');
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('thermo', 'inspector');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('thermo', 'tools');
   const [paused, setPaused] = useState(true);
   const pausedRef = useRef(true);
   const [speed, setSpeed] = useState(1);
@@ -791,983 +796,1013 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
         </div>
       ) : null}
 
-      <aside className="grav-left wave-left" data-testid="thermo-left">
-        {guidedOn ? (
-          <section className="grav-card fluid-card" data-testid="thermo-guided-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('thermo.guided.title')}</h2>
-              <span className="grav-muted num">
-                {t('thermo.guided.progress', {
-                  step: number(Math.min(THERMO_CONFIG.guided.steps, guidedStep + 1)),
-                  total: number(THERMO_CONFIG.guided.steps),
-                })}
-              </span>
-            </header>
-            {guidedDone || guidedStep >= 4 ? (
-              <p className="grav-card__ok" data-testid="thermo-guided-complete">
-                {t('thermo.guided.complete')}
-              </p>
-            ) : (
-              <>
-                <div
-                  className="grav-steps"
-                  role="progressbar"
-                  aria-valuenow={guidedStep + 1}
-                  aria-valuemin={1}
-                  aria-valuemax={THERMO_CONFIG.guided.steps}
-                >
-                  {Array.from({ length: THERMO_CONFIG.guided.steps }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
-                    >
-                      {number(i + 1)}
-                    </span>
-                  ))}
-                </div>
-                <h3 className="grav-card__subtitle" data-testid="thermo-guided-title">
-                  {t(guidedDef.title as TranslationKey)}
-                </h3>
-                <p className="grav-card__body" data-testid="thermo-guided-body">
-                  {t(guidedDef.body as TranslationKey)}
+      {leftOpen ? (
+        <aside className="grav-left wave-left glass lab-panel-open" data-testid="thermo-left">
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-thermo-left"
+            onClose={() => setLeftOpen(false)}
+          />
+          {guidedOn ? (
+            <section className="grav-card fluid-card" data-testid="thermo-guided-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('thermo.guided.title')}</h2>
+                <span className="grav-muted num">
+                  {t('thermo.guided.progress', {
+                    step: number(Math.min(THERMO_CONFIG.guided.steps, guidedStep + 1)),
+                    total: number(THERMO_CONFIG.guided.steps),
+                  })}
+                </span>
+              </header>
+              {guidedDone || guidedStep >= 4 ? (
+                <p className="grav-card__ok" data-testid="thermo-guided-complete">
+                  {t('thermo.guided.complete')}
                 </p>
-                {guidedMessage ? (
-                  <p className="grav-card__err" role="alert" data-testid="thermo-guided-message">
-                    {guidedMessage}
-                  </p>
-                ) : null}
-                <div className="grav-card__actions">
-                  <button
-                    type="button"
-                    className="grav-primary-btn"
-                    data-testid="thermo-guided-action"
-                    onClick={guidedAction}
+              ) : (
+                <>
+                  <div
+                    className="grav-steps"
+                    role="progressbar"
+                    aria-valuenow={guidedStep + 1}
+                    aria-valuemin={1}
+                    aria-valuemax={THERMO_CONFIG.guided.steps}
                   >
-                    {t(guidedDef.action as TranslationKey)}
-                  </button>
-                </div>
-              </>
-            )}
-            {guidedVerified ? (
-              <p className="grav-card__ok" data-testid="thermo-guided-verified">
-                {t('thermo.guided.verified')}
-              </p>
-            ) : (
-              <span className="sr-only" data-testid="thermo-guided-verified">
-                false
-              </span>
-            )}
-            <div className="grav-card__actions">
-              <Button variant="ghost" onClick={startGuided}>
-                {t('thermo.guided.restart')}
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <section className="grav-card fluid-card" data-testid="thermo-preset-card">
+                    {Array.from({ length: THERMO_CONFIG.guided.steps }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
+                      >
+                        {number(i + 1)}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 className="grav-card__subtitle" data-testid="thermo-guided-title">
+                    {t(guidedDef.title as TranslationKey)}
+                  </h3>
+                  <p className="grav-card__body" data-testid="thermo-guided-body">
+                    {t(guidedDef.body as TranslationKey)}
+                  </p>
+                  {guidedMessage ? (
+                    <p className="grav-card__err" role="alert" data-testid="thermo-guided-message">
+                      {guidedMessage}
+                    </p>
+                  ) : null}
+                  <div className="grav-card__actions">
+                    <button
+                      type="button"
+                      className="grav-primary-btn"
+                      data-testid="thermo-guided-action"
+                      onClick={guidedAction}
+                    >
+                      {t(guidedDef.action as TranslationKey)}
+                    </button>
+                  </div>
+                </>
+              )}
+              {guidedVerified ? (
+                <p className="grav-card__ok" data-testid="thermo-guided-verified">
+                  {t('thermo.guided.verified')}
+                </p>
+              ) : (
+                <span className="sr-only" data-testid="thermo-guided-verified">
+                  false
+                </span>
+              )}
+              <div className="grav-card__actions">
+                <Button variant="ghost" onClick={startGuided}>
+                  {t('thermo.guided.restart')}
+                </Button>
+              </div>
+            </section>
+          ) : (
+            <section className="grav-card fluid-card" data-testid="thermo-preset-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="thermo-presets-open"
+                  onClick={() => {
+                    setFailedFile(null);
+                    setPresetsOpen(true);
+                  }}
+                >
+                  {t('thermo.presets.open')}
+                </button>
+              </header>
+              <p className="grav-card__body">{experimentDesc(experimentId)}</p>
+              {presetMeta ? (
+                <details className="grav-details">
+                  <summary>{t('thermo.presets.notes')}</summary>
+                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
+                </details>
+              ) : null}
+              {presetMeta?.source ? (
+                <details className="grav-details">
+                  <summary>{t('thermo.presets.source')}</summary>
+                  <p>{presetMeta.source}</p>
+                </details>
+              ) : null}
+              <div className="grav-card__actions">
+                <Button variant="primary" onClick={startGuided}>
+                  {t('thermo.tool.guided')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          <section className="grav-card fluid-card" data-testid="thermo-experiment-card">
             <header className="grav-card__head">
               <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="thermo-presets-open"
-                onClick={() => {
-                  setFailedFile(null);
-                  setPresetsOpen(true);
-                }}
-              >
-                {t('thermo.presets.open')}
-              </button>
+              <span className="grav-muted num">{modeLabel}</span>
             </header>
-            <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-            {presetMeta ? (
-              <details className="grav-details">
-                <summary>{t('thermo.presets.notes')}</summary>
-                <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-              </details>
-            ) : null}
-            {presetMeta?.source ? (
-              <details className="grav-details">
-                <summary>{t('thermo.presets.source')}</summary>
-                <p>{presetMeta.source}</p>
-              </details>
-            ) : null}
+            <p className="field-description">{experimentDesc(experimentId)}</p>
+            <p className="field-description num">
+              {t('thermo.time.clock', { time: `${fmt(diag?.timeSec ?? 0, 3)} s` })}
+            </p>
+          </section>
+
+          <section className="grav-card fluid-card" data-testid="thermo-mode-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{t('thermo.mode.switch')}</h2>
+            </header>
             <div className="grav-card__actions">
-              <Button variant="primary" onClick={startGuided}>
-                {t('thermo.tool.guided')}
-              </Button>
+              {THERMO_MODES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`grav-chip-btn${mode === m ? ' grav-chip-btn--active' : ''}`}
+                  aria-pressed={mode === m}
+                  data-testid={`thermo-mode-${m}`}
+                  onClick={() => loadModeExample(m)}
+                >
+                  {t(`thermo.mode.${m}` as TranslationKey)}
+                </button>
+              ))}
             </div>
           </section>
-        )}
 
-        <section className="grav-card fluid-card" data-testid="thermo-experiment-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-            <span className="grav-muted num">{modeLabel}</span>
-          </header>
-          <p className="field-description">{experimentDesc(experimentId)}</p>
-          <p className="field-description num">
-            {t('thermo.time.clock', { time: `${fmt(diag?.timeSec ?? 0, 3)} s` })}
-          </p>
-        </section>
-
-        <section className="grav-card fluid-card" data-testid="thermo-mode-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{t('thermo.mode.switch')}</h2>
-          </header>
-          <div className="grav-card__actions">
-            {THERMO_MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`grav-chip-btn${mode === m ? ' grav-chip-btn--active' : ''}`}
-                aria-pressed={mode === m}
-                data-testid={`thermo-mode-${m}`}
-                onClick={() => loadModeExample(m)}
-              >
-                {t(`thermo.mode.${m}` as TranslationKey)}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {mode === 'gas' ? (
-          <section className="grav-card fluid-card" data-testid="thermo-panel-gas">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('thermo.gas.title')}</h2>
-            </header>
-            <div className="grav-card__actions">
-              {GAS_SPECIES_IDS.map((sp) => (
+          {mode === 'gas' ? (
+            <section className="grav-card fluid-card" data-testid="thermo-panel-gas">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('thermo.gas.title')}</h2>
+              </header>
+              <div className="grav-card__actions">
+                {GAS_SPECIES_IDS.map((sp) => (
+                  <button
+                    key={sp}
+                    type="button"
+                    className={`grav-chip-btn${gasSpec?.species === sp ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={gasSpec?.species === sp}
+                    data-testid={`thermo-species-${sp}`}
+                    onClick={() => applyKey('gasSpecies', sp)}
+                  >
+                    {sp}
+                  </button>
+                ))}
+              </div>
+              <ParamSlider
+                id="thermo-gas-temp"
+                testId="thermo-gas-temp"
+                label={t('thermo.gas.tempTarget')}
+                value={gasSpec?.targetTemperatureK ?? gasSpec?.temperatureK ?? 300}
+                min={50}
+                max={1000}
+                step={5}
+                digits={0}
+                suffix=" K"
+                onChange={(v) => applyKey('gasTargetTemperature', v)}
+              />
+              <ParamSlider
+                id="thermo-gas-moles"
+                testId="thermo-gas-moles"
+                label={t('thermo.gas.moles')}
+                value={gasSpec?.moles ?? 1}
+                min={0.1}
+                max={5}
+                step={0.1}
+                digits={1}
+                suffix=" mol"
+                onChange={(v) => applyKey('gasMoles', v)}
+              />
+              <ParamSlider
+                id="thermo-gas-volume"
+                testId="thermo-gas-volume"
+                label={t('thermo.gas.volume')}
+                value={(gasSpec?.volumeM3 ?? 0.02494) * 1000}
+                min={3}
+                max={50}
+                step={0.5}
+                digits={1}
+                suffix=" L"
+                onChange={(v) => applyKey('gasVolume', v / 1000)}
+              />
+              <div className="grav-card__actions">
+                {(['adiabatic', 'isothermal', 'heated'] as const).map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    className={`grav-chip-btn${(gasSpec?.wallMode ?? 'adiabatic') === w ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={(gasSpec?.wallMode ?? 'adiabatic') === w}
+                    data-testid={`thermo-wall-${w}`}
+                    onClick={() => applyKey('gasWallMode', w)}
+                  >
+                    {t(`thermo.gas.wall.${w}` as TranslationKey)}
+                  </button>
+                ))}
+              </div>
+              <div className="grav-card__actions">
+                {(['locked', 'driven'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`grav-chip-btn${(gasSpec?.pistonMode ?? 'locked') === p ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={(gasSpec?.pistonMode ?? 'locked') === p}
+                    data-testid={`thermo-piston-${p}`}
+                    onClick={() => applyKey('gasPistonMode', p)}
+                  >
+                    {t(`thermo.gas.piston.${p}` as TranslationKey)}
+                  </button>
+                ))}
                 <button
-                  key={sp}
                   type="button"
-                  className={`grav-chip-btn${gasSpec?.species === sp ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={gasSpec?.species === sp}
-                  data-testid={`thermo-species-${sp}`}
-                  onClick={() => applyKey('gasSpecies', sp)}
+                  className="grav-chip-btn"
+                  data-testid="thermo-free-expansion"
+                  onClick={() => applyKey('gasFreeExpansion', true)}
                 >
-                  {sp}
+                  {t('thermo.gas.freeExpansion')}
                 </button>
-              ))}
-            </div>
-            <ParamSlider
-              id="thermo-gas-temp"
-              testId="thermo-gas-temp"
-              label={t('thermo.gas.tempTarget')}
-              value={gasSpec?.targetTemperatureK ?? gasSpec?.temperatureK ?? 300}
-              min={50}
-              max={1000}
-              step={5}
-              digits={0}
-              suffix=" K"
-              onChange={(v) => applyKey('gasTargetTemperature', v)}
-            />
-            <ParamSlider
-              id="thermo-gas-moles"
-              testId="thermo-gas-moles"
-              label={t('thermo.gas.moles')}
-              value={gasSpec?.moles ?? 1}
-              min={0.1}
-              max={5}
-              step={0.1}
-              digits={1}
-              suffix=" mol"
-              onChange={(v) => applyKey('gasMoles', v)}
-            />
-            <ParamSlider
-              id="thermo-gas-volume"
-              testId="thermo-gas-volume"
-              label={t('thermo.gas.volume')}
-              value={(gasSpec?.volumeM3 ?? 0.02494) * 1000}
-              min={3}
-              max={50}
-              step={0.5}
-              digits={1}
-              suffix=" L"
-              onChange={(v) => applyKey('gasVolume', v / 1000)}
-            />
-            <div className="grav-card__actions">
-              {(['adiabatic', 'isothermal', 'heated'] as const).map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  className={`grav-chip-btn${(gasSpec?.wallMode ?? 'adiabatic') === w ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={(gasSpec?.wallMode ?? 'adiabatic') === w}
-                  data-testid={`thermo-wall-${w}`}
-                  onClick={() => applyKey('gasWallMode', w)}
-                >
-                  {t(`thermo.gas.wall.${w}` as TranslationKey)}
-                </button>
-              ))}
-            </div>
-            <div className="grav-card__actions">
-              {(['locked', 'driven'] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={`grav-chip-btn${(gasSpec?.pistonMode ?? 'locked') === p ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={(gasSpec?.pistonMode ?? 'locked') === p}
-                  data-testid={`thermo-piston-${p}`}
-                  onClick={() => applyKey('gasPistonMode', p)}
-                >
-                  {t(`thermo.gas.piston.${p}` as TranslationKey)}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="grav-chip-btn"
-                data-testid="thermo-free-expansion"
-                onClick={() => applyKey('gasFreeExpansion', true)}
-              >
-                {t('thermo.gas.freeExpansion')}
-              </button>
-            </div>
-            <ParamSlider
-              id="thermo-gas-piston-speed"
-              testId="thermo-gas-piston-speed"
-              label={t('thermo.gas.pistonSpeed')}
-              value={gasSpec?.pistonSpeedMps ?? THERMO_CONFIG.gas.defaultPistonSpeedMps}
-              min={-THERMO_CONFIG.gas.maxPistonSpeedMps}
-              max={THERMO_CONFIG.gas.maxPistonSpeedMps}
-              step={0.5}
-              digits={1}
-              suffix=" m/s"
-              onChange={(v) => applyKey('gasPistonSpeed', v)}
-            />
-            {advanced ? (
-              <>
-                <ParamSlider
-                  id="thermo-gas-particles"
-                  testId="thermo-gas-particles"
-                  label={t('thermo.gas.particles')}
-                  value={gasSpec?.particleCount ?? THERMO_CONFIG.gas.defaultParticleCount}
-                  min={100}
-                  max={4000}
-                  step={100}
-                  digits={0}
-                  onChange={(v) => applyKey('gasParticles', v)}
-                />
-                <div className="wave-toggle-row">
-                  <label className="wave-check">
-                    <input
-                      type="checkbox"
-                      checked={gasSpec?.collisions === true}
-                      data-testid="thermo-gas-collisions"
-                      onChange={(e) => applyKey('gasCollisions', e.target.checked)}
-                    />
-                    <span>{t('thermo.gas.collisions')}</span>
-                  </label>
-                </div>
-              </>
-            ) : null}
-            <div className="grav-card__actions">
-              <button
-                type="button"
-                className="grav-chip-btn"
-                data-testid="thermo-gas-reset"
-                onClick={() => applyKey('gasReset', 1)}
-              >
-                {t('thermo.tool.reset')}
-              </button>
-            </div>
-            <p className="field-description">{t('thermo.gas.dragHint')}</p>
-          </section>
-        ) : null}
-
-        {mode === 'cycles' ? (
-          <section className="grav-card fluid-card" data-testid="thermo-panel-cycles">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('thermo.cycle.title')}</h2>
-            </header>
-            <div className="grav-card__actions">
-              {CYCLE_KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  className={`grav-chip-btn${(cycleSpec?.kind ?? 'carnot') === k ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={(cycleSpec?.kind ?? 'carnot') === k}
-                  data-testid={`thermo-cycle-${k}`}
-                  onClick={() => applyKey('cycleKind', k)}
-                >
-                  {t(`thermo.cycle.kind.${k}` as TranslationKey)}
-                </button>
-              ))}
-            </div>
-            {cycle?.params.kind === 'carnot' ||
-            cycle?.params.kind === 'stirling' ||
-            cycle?.params.kind === 'refrigerator' ? (
-              <>
-                <ParamSlider
-                  id="thermo-cycle-th"
-                  testId="thermo-cycle-th"
-                  label={t('thermo.cycle.th')}
-                  value={cycle?.params.thK ?? 600}
-                  min={100}
-                  max={1500}
-                  step={10}
-                  digits={0}
-                  suffix=" K"
-                  onChange={(v) => applyKey('cycleThK', v)}
-                />
-                <ParamSlider
-                  id="thermo-cycle-tc"
-                  testId="thermo-cycle-tc"
-                  label={t('thermo.cycle.tc')}
-                  value={cycle?.params.tcK ?? 300}
-                  min={50}
-                  max={900}
-                  step={10}
-                  digits={0}
-                  suffix=" K"
-                  onChange={(v) => applyKey('cycleTcK', v)}
-                />
-                <ParamSlider
-                  id="thermo-cycle-ratio"
-                  testId="thermo-cycle-ratio"
-                  label={t('thermo.cycle.volumeRatio')}
-                  value={cycle?.params.compressionRatio ?? 4}
-                  min={1.5}
-                  max={10}
-                  step={0.1}
-                  digits={1}
-                  onChange={(v) => applyKey('cycleRatio', v)}
-                />
-              </>
-            ) : null}
-            {cycle?.params.kind === 'otto' || cycle?.params.kind === 'diesel' ? (
-              <>
-                <ParamSlider
-                  id="thermo-cycle-r"
-                  testId="thermo-cycle-compression"
-                  label={t('thermo.cycle.compressionRatio')}
-                  value={cycle?.params.compressionRatio ?? 8}
-                  min={2}
-                  max={20}
-                  step={0.5}
-                  digits={1}
-                  onChange={(v) => applyKey('cycleRatio', v)}
-                />
-                {cycle?.params.kind === 'diesel' ? (
+              </div>
+              <ParamSlider
+                id="thermo-gas-piston-speed"
+                testId="thermo-gas-piston-speed"
+                label={t('thermo.gas.pistonSpeed')}
+                value={gasSpec?.pistonSpeedMps ?? THERMO_CONFIG.gas.defaultPistonSpeedMps}
+                min={-THERMO_CONFIG.gas.maxPistonSpeedMps}
+                max={THERMO_CONFIG.gas.maxPistonSpeedMps}
+                step={0.5}
+                digits={1}
+                suffix=" m/s"
+                onChange={(v) => applyKey('gasPistonSpeed', v)}
+              />
+              {advanced ? (
+                <>
                   <ParamSlider
-                    id="thermo-cycle-cutoff"
-                    testId="thermo-cycle-cutoff"
-                    label={t('thermo.cycle.cutoffRatio')}
-                    value={cycle?.params.cutoffRatio ?? 2}
-                    min={1.1}
-                    max={5}
+                    id="thermo-gas-particles"
+                    testId="thermo-gas-particles"
+                    label={t('thermo.gas.particles')}
+                    value={gasSpec?.particleCount ?? THERMO_CONFIG.gas.defaultParticleCount}
+                    min={100}
+                    max={4000}
+                    step={100}
+                    digits={0}
+                    onChange={(v) => applyKey('gasParticles', v)}
+                  />
+                  <div className="wave-toggle-row">
+                    <label className="wave-check">
+                      <input
+                        type="checkbox"
+                        checked={gasSpec?.collisions === true}
+                        data-testid="thermo-gas-collisions"
+                        onChange={(e) => applyKey('gasCollisions', e.target.checked)}
+                      />
+                      <span>{t('thermo.gas.collisions')}</span>
+                    </label>
+                  </div>
+                </>
+              ) : null}
+              <div className="grav-card__actions">
+                <button
+                  type="button"
+                  className="grav-chip-btn"
+                  data-testid="thermo-gas-reset"
+                  onClick={() => applyKey('gasReset', 1)}
+                >
+                  {t('thermo.tool.reset')}
+                </button>
+              </div>
+              <p className="field-description">{t('thermo.gas.dragHint')}</p>
+            </section>
+          ) : null}
+
+          {mode === 'cycles' ? (
+            <section className="grav-card fluid-card" data-testid="thermo-panel-cycles">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('thermo.cycle.title')}</h2>
+              </header>
+              <div className="grav-card__actions">
+                {CYCLE_KINDS.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`grav-chip-btn${(cycleSpec?.kind ?? 'carnot') === k ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={(cycleSpec?.kind ?? 'carnot') === k}
+                    data-testid={`thermo-cycle-${k}`}
+                    onClick={() => applyKey('cycleKind', k)}
+                  >
+                    {t(`thermo.cycle.kind.${k}` as TranslationKey)}
+                  </button>
+                ))}
+              </div>
+              {cycle?.params.kind === 'carnot' ||
+              cycle?.params.kind === 'stirling' ||
+              cycle?.params.kind === 'refrigerator' ? (
+                <>
+                  <ParamSlider
+                    id="thermo-cycle-th"
+                    testId="thermo-cycle-th"
+                    label={t('thermo.cycle.th')}
+                    value={cycle?.params.thK ?? 600}
+                    min={100}
+                    max={1500}
+                    step={10}
+                    digits={0}
+                    suffix=" K"
+                    onChange={(v) => applyKey('cycleThK', v)}
+                  />
+                  <ParamSlider
+                    id="thermo-cycle-tc"
+                    testId="thermo-cycle-tc"
+                    label={t('thermo.cycle.tc')}
+                    value={cycle?.params.tcK ?? 300}
+                    min={50}
+                    max={900}
+                    step={10}
+                    digits={0}
+                    suffix=" K"
+                    onChange={(v) => applyKey('cycleTcK', v)}
+                  />
+                  <ParamSlider
+                    id="thermo-cycle-ratio"
+                    testId="thermo-cycle-ratio"
+                    label={t('thermo.cycle.volumeRatio')}
+                    value={cycle?.params.compressionRatio ?? 4}
+                    min={1.5}
+                    max={10}
                     step={0.1}
                     digits={1}
-                    onChange={(v) => applyKey('cycleCutoff', v)}
+                    onChange={(v) => applyKey('cycleRatio', v)}
                   />
-                ) : null}
+                </>
+              ) : null}
+              {cycle?.params.kind === 'otto' || cycle?.params.kind === 'diesel' ? (
+                <>
+                  <ParamSlider
+                    id="thermo-cycle-r"
+                    testId="thermo-cycle-compression"
+                    label={t('thermo.cycle.compressionRatio')}
+                    value={cycle?.params.compressionRatio ?? 8}
+                    min={2}
+                    max={20}
+                    step={0.5}
+                    digits={1}
+                    onChange={(v) => applyKey('cycleRatio', v)}
+                  />
+                  {cycle?.params.kind === 'diesel' ? (
+                    <ParamSlider
+                      id="thermo-cycle-cutoff"
+                      testId="thermo-cycle-cutoff"
+                      label={t('thermo.cycle.cutoffRatio')}
+                      value={cycle?.params.cutoffRatio ?? 2}
+                      min={1.1}
+                      max={5}
+                      step={0.1}
+                      digits={1}
+                      onChange={(v) => applyKey('cycleCutoff', v)}
+                    />
+                  ) : null}
+                  <ParamSlider
+                    id="thermo-cycle-heat"
+                    testId="thermo-cycle-heat"
+                    label={t('thermo.cycle.heatInput')}
+                    value={cycle?.params.heatInputJ ?? 1000}
+                    min={100}
+                    max={5000}
+                    step={50}
+                    digits={0}
+                    suffix=" J"
+                    onChange={(v) => applyKey('cycleHeatInput', v)}
+                  />
+                </>
+              ) : null}
+              {cycle?.params.kind === 'stirling' ? (
                 <ParamSlider
-                  id="thermo-cycle-heat"
-                  testId="thermo-cycle-heat"
-                  label={t('thermo.cycle.heatInput')}
-                  value={cycle?.params.heatInputJ ?? 1000}
-                  min={100}
-                  max={5000}
-                  step={50}
-                  digits={0}
-                  suffix=" J"
-                  onChange={(v) => applyKey('cycleHeatInput', v)}
+                  id="thermo-cycle-regen"
+                  testId="thermo-cycle-regenerator"
+                  label={t('thermo.cycle.regenerator')}
+                  value={cycle?.params.regenerator ?? 0.9}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  digits={2}
+                  onChange={(v) => applyKey('cycleRegenerator', v)}
                 />
-              </>
-            ) : null}
-            {cycle?.params.kind === 'stirling' ? (
+              ) : null}
               <ParamSlider
-                id="thermo-cycle-regen"
-                testId="thermo-cycle-regenerator"
-                label={t('thermo.cycle.regenerator')}
-                value={cycle?.params.regenerator ?? 0.9}
+                id="thermo-cycle-gamma"
+                testId="thermo-cycle-gamma"
+                label={t('thermo.cycle.gamma')}
+                value={cycle?.params.gamma ?? 1.4}
+                min={1.1}
+                max={1.67}
+                step={0.01}
+                digits={2}
+                onChange={(v) => applyKey('cycleGamma', v)}
+              />
+              <p className="field-description">{t('thermo.cycle.honesty')}</p>
+            </section>
+          ) : null}
+
+          {mode === 'conduction' ? (
+            <section className="grav-card fluid-card" data-testid="thermo-panel-conduction">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('thermo.conduction.title')}</h2>
+              </header>
+              <div className="grav-card__actions">
+                {MATERIAL_IDS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`grav-chip-btn${(condSpec?.material ?? 'copper') === m ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={(condSpec?.material ?? 'copper') === m}
+                    data-testid={`thermo-material-${m}`}
+                    onClick={() => applyKey('conductionMaterial', m)}
+                  >
+                    {t(`thermo.material.${m}` as TranslationKey)}
+                  </button>
+                ))}
+              </div>
+              <ParamSlider
+                id="thermo-cond-hot"
+                testId="thermo-cond-hot"
+                label={t('thermo.conduction.hot')}
+                value={(condSpec?.hotK ?? 373.15) - 273.15}
+                min={0}
+                max={900}
+                step={1}
+                digits={0}
+                suffix=" °C"
+                onChange={(v) => applyKey('conductionHotK', v + 273.15)}
+              />
+              <ParamSlider
+                id="thermo-cond-cold"
+                testId="thermo-cond-cold"
+                label={t('thermo.conduction.cold')}
+                value={(condSpec?.coldK ?? 273.15) - 273.15}
+                min={-200}
+                max={800}
+                step={1}
+                digits={0}
+                suffix=" °C"
+                onChange={(v) => applyKey('conductionColdK', v + 273.15)}
+              />
+              {advanced ? (
+                <ParamSlider
+                  id="thermo-cond-nodes"
+                  testId="thermo-cond-nodes"
+                  label={t('thermo.conduction.nodes')}
+                  value={condSpec?.nodes ?? 41}
+                  min={5}
+                  max={400}
+                  step={1}
+                  digits={0}
+                  onChange={(v) => applyKey('conductionNodes', v)}
+                />
+              ) : null}
+              <div className="grav-card__actions">
+                <button
+                  type="button"
+                  className="grav-chip-btn"
+                  data-testid="thermo-conduction-reset"
+                  onClick={() => applyKey('conductionReset', 1)}
+                >
+                  {t('thermo.tool.reset')}
+                </button>
+              </div>
+            </section>
+          ) : null}
+
+          {mode === 'radiation' ? (
+            <section className="grav-card fluid-card" data-testid="thermo-panel-radiation">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('thermo.radiation.title')}</h2>
+              </header>
+              <div className="grav-card__actions">
+                {(['stefan', 'cooling'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`grav-chip-btn${(radSpec?.mode ?? 'stefan') === m ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={(radSpec?.mode ?? 'stefan') === m}
+                    data-testid={`thermo-radiation-${m}`}
+                    onClick={() => applyKey('radiationMode', m)}
+                  >
+                    {t(`thermo.radiation.mode.${m}` as TranslationKey)}
+                  </button>
+                ))}
+              </div>
+              <ParamSlider
+                id="thermo-rad-temp"
+                testId="thermo-rad-temp"
+                label={t('thermo.radiation.temp')}
+                value={radSpec?.tempK ?? 400}
+                min={100}
+                max={1200}
+                step={5}
+                digits={0}
+                suffix=" K"
+                onChange={(v) => applyKey('radiationTempK', v)}
+              />
+              <ParamSlider
+                id="thermo-rad-env"
+                testId="thermo-rad-env"
+                label={t('thermo.radiation.env')}
+                value={radSpec?.envK ?? 300}
+                min={50}
+                max={800}
+                step={5}
+                digits={0}
+                suffix=" K"
+                onChange={(v) => applyKey('radiationEnvK', v)}
+              />
+              <ParamSlider
+                id="thermo-rad-emissivity"
+                testId="thermo-rad-emissivity"
+                label={t('thermo.radiation.emissivity')}
+                value={radSpec?.emissivity ?? 0.95}
                 min={0}
                 max={1}
                 step={0.01}
                 digits={2}
-                onChange={(v) => applyKey('cycleRegenerator', v)}
+                onChange={(v) => applyKey('radiationEmissivity', v)}
               />
-            ) : null}
-            <ParamSlider
-              id="thermo-cycle-gamma"
-              testId="thermo-cycle-gamma"
-              label={t('thermo.cycle.gamma')}
-              value={cycle?.params.gamma ?? 1.4}
-              min={1.1}
-              max={1.67}
-              step={0.01}
-              digits={2}
-              onChange={(v) => applyKey('cycleGamma', v)}
-            />
-            <p className="field-description">{t('thermo.cycle.honesty')}</p>
-          </section>
-        ) : null}
-
-        {mode === 'conduction' ? (
-          <section className="grav-card fluid-card" data-testid="thermo-panel-conduction">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('thermo.conduction.title')}</h2>
-            </header>
-            <div className="grav-card__actions">
-              {MATERIAL_IDS.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`grav-chip-btn${(condSpec?.material ?? 'copper') === m ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={(condSpec?.material ?? 'copper') === m}
-                  data-testid={`thermo-material-${m}`}
-                  onClick={() => applyKey('conductionMaterial', m)}
-                >
-                  {t(`thermo.material.${m}` as TranslationKey)}
-                </button>
-              ))}
-            </div>
-            <ParamSlider
-              id="thermo-cond-hot"
-              testId="thermo-cond-hot"
-              label={t('thermo.conduction.hot')}
-              value={(condSpec?.hotK ?? 373.15) - 273.15}
-              min={0}
-              max={900}
-              step={1}
-              digits={0}
-              suffix=" °C"
-              onChange={(v) => applyKey('conductionHotK', v + 273.15)}
-            />
-            <ParamSlider
-              id="thermo-cond-cold"
-              testId="thermo-cond-cold"
-              label={t('thermo.conduction.cold')}
-              value={(condSpec?.coldK ?? 273.15) - 273.15}
-              min={-200}
-              max={800}
-              step={1}
-              digits={0}
-              suffix=" °C"
-              onChange={(v) => applyKey('conductionColdK', v + 273.15)}
-            />
-            {advanced ? (
               <ParamSlider
-                id="thermo-cond-nodes"
-                testId="thermo-cond-nodes"
-                label={t('thermo.conduction.nodes')}
-                value={condSpec?.nodes ?? 41}
-                min={5}
-                max={400}
+                id="thermo-rad-area"
+                testId="thermo-rad-area"
+                label={t('thermo.radiation.area')}
+                value={radSpec?.areaM2 ?? 0.1}
+                min={0.01}
+                max={2}
+                step={0.01}
+                digits={2}
+                suffix=" m²"
+                onChange={(v) => applyKey('radiationArea', v)}
+              />
+              {advanced ? (
+                <ParamSlider
+                  id="thermo-rad-cool"
+                  testId="thermo-rad-cooling"
+                  label={t('thermo.radiation.coolingK')}
+                  value={radSpec?.coolingK ?? 0.02}
+                  min={0.002}
+                  max={0.2}
+                  step={0.002}
+                  digits={3}
+                  suffix=" 1/s"
+                  onChange={(v) => applyKey('radiationCoolingK', v)}
+                />
+              ) : null}
+            </section>
+          ) : null}
+
+          {mode === 'phase' ? (
+            <section className="grav-card fluid-card" data-testid="thermo-panel-phase">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('thermo.phase.title')}</h2>
+              </header>
+              <ParamSlider
+                id="thermo-phase-energy"
+                testId="thermo-phase-energy"
+                label={t('thermo.phase.energy')}
+                value={(phase?.energyJ ?? 0) / 1000}
+                min={0}
+                max={(phase?.totalEnergyJ ?? 1545800) / 1000}
                 step={1}
-                digits={0}
-                onChange={(v) => applyKey('conductionNodes', v)}
+                digits={1}
+                suffix=" kJ"
+                onChange={(v) => applyKey('phaseEnergyJ', v * 1000)}
               />
-            ) : null}
-            <div className="grav-card__actions">
-              <button
-                type="button"
-                className="grav-chip-btn"
-                data-testid="thermo-conduction-reset"
-                onClick={() => applyKey('conductionReset', 1)}
-              >
-                {t('thermo.tool.reset')}
-              </button>
-            </div>
-          </section>
-        ) : null}
-
-        {mode === 'radiation' ? (
-          <section className="grav-card fluid-card" data-testid="thermo-panel-radiation">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('thermo.radiation.title')}</h2>
-            </header>
-            <div className="grav-card__actions">
-              {(['stefan', 'cooling'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`grav-chip-btn${(radSpec?.mode ?? 'stefan') === m ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={(radSpec?.mode ?? 'stefan') === m}
-                  data-testid={`thermo-radiation-${m}`}
-                  onClick={() => applyKey('radiationMode', m)}
-                >
-                  {t(`thermo.radiation.mode.${m}` as TranslationKey)}
-                </button>
-              ))}
-            </div>
-            <ParamSlider
-              id="thermo-rad-temp"
-              testId="thermo-rad-temp"
-              label={t('thermo.radiation.temp')}
-              value={radSpec?.tempK ?? 400}
-              min={100}
-              max={1200}
-              step={5}
-              digits={0}
-              suffix=" K"
-              onChange={(v) => applyKey('radiationTempK', v)}
-            />
-            <ParamSlider
-              id="thermo-rad-env"
-              testId="thermo-rad-env"
-              label={t('thermo.radiation.env')}
-              value={radSpec?.envK ?? 300}
-              min={50}
-              max={800}
-              step={5}
-              digits={0}
-              suffix=" K"
-              onChange={(v) => applyKey('radiationEnvK', v)}
-            />
-            <ParamSlider
-              id="thermo-rad-emissivity"
-              testId="thermo-rad-emissivity"
-              label={t('thermo.radiation.emissivity')}
-              value={radSpec?.emissivity ?? 0.95}
-              min={0}
-              max={1}
-              step={0.01}
-              digits={2}
-              onChange={(v) => applyKey('radiationEmissivity', v)}
-            />
-            <ParamSlider
-              id="thermo-rad-area"
-              testId="thermo-rad-area"
-              label={t('thermo.radiation.area')}
-              value={radSpec?.areaM2 ?? 0.1}
-              min={0.01}
-              max={2}
-              step={0.01}
-              digits={2}
-              suffix=" m²"
-              onChange={(v) => applyKey('radiationArea', v)}
-            />
-            {advanced ? (
               <ParamSlider
-                id="thermo-rad-cool"
-                testId="thermo-rad-cooling"
-                label={t('thermo.radiation.coolingK')}
-                value={radSpec?.coolingK ?? 0.02}
-                min={0.002}
-                max={0.2}
-                step={0.002}
-                digits={3}
-                suffix=" 1/s"
-                onChange={(v) => applyKey('radiationCoolingK', v)}
+                id="thermo-phase-power"
+                testId="thermo-phase-power"
+                label={t('thermo.phase.power')}
+                value={phaseSpec?.heaterPowerW ?? THERMO_CONFIG.phase.defaultPowerW}
+                min={20000}
+                max={1000000}
+                step={10000}
+                digits={0}
+                suffix=" W"
+                onChange={(v) => applyKey('phasePowerW', v)}
               />
-            ) : null}
-          </section>
-        ) : null}
-
-        {mode === 'phase' ? (
-          <section className="grav-card fluid-card" data-testid="thermo-panel-phase">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('thermo.phase.title')}</h2>
-            </header>
-            <ParamSlider
-              id="thermo-phase-energy"
-              testId="thermo-phase-energy"
-              label={t('thermo.phase.energy')}
-              value={(phase?.energyJ ?? 0) / 1000}
-              min={0}
-              max={(phase?.totalEnergyJ ?? 1545800) / 1000}
-              step={1}
-              digits={1}
-              suffix=" kJ"
-              onChange={(v) => applyKey('phaseEnergyJ', v * 1000)}
-            />
-            <ParamSlider
-              id="thermo-phase-power"
-              testId="thermo-phase-power"
-              label={t('thermo.phase.power')}
-              value={phaseSpec?.heaterPowerW ?? THERMO_CONFIG.phase.defaultPowerW}
-              min={20000}
-              max={1000000}
-              step={10000}
-              digits={0}
-              suffix=" W"
-              onChange={(v) => applyKey('phasePowerW', v)}
-            />
-            <ParamSlider
-              id="thermo-phase-mass"
-              testId="thermo-phase-mass"
-              label={t('thermo.phase.mass')}
-              value={phaseSpec?.massKg ?? 0.5}
-              min={0.05}
-              max={2}
-              step={0.05}
-              digits={2}
-              suffix=" kg"
-              onChange={(v) => applyKey('phaseMassKg', v)}
-            />
-            <div className="grav-card__actions">
-              <button
-                type="button"
-                className="grav-chip-btn"
-                data-testid="thermo-phase-reset"
-                onClick={() => applyKey('phaseReset', 1)}
-              >
-                {t('thermo.tool.reset')}
-              </button>
-            </div>
-            <p className="field-description">{t('thermo.phase.pressureNote')}</p>
-          </section>
-        ) : null}
-      </aside>
-
-      <aside
-        className="sim-inspector grav-inspector glass thermo-inspector"
-        data-testid="thermo-inspector"
-      >
-        <header className="grav-card__head">
-          <h2 className="sim-panel__title">{t('thermo.inspector.title')}</h2>
-          <span className="grav-muted num">{modeLabel}</span>
-        </header>
-
-        {mode === 'gas' && gas ? (
-          <section className="grav-card fluid-card" data-testid="thermo-gas-readouts">
-            <header className="grav-card__head">
-              <h3 className="grav-card__subtitle">{t('thermo.gas.readouts')}</h3>
-            </header>
-            <table className="fluid-table num" data-testid="thermo-gas-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('thermo.gas.tMeasured')}</th>
-                  <td data-testid="thermo-gas-temperature">{`${fmt(gas.temperatureK, 1)} K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.pMeasured')}</th>
-                  <td data-testid="thermo-gas-pmeasured">{`${fmt(gas.pressureMeasuredPa, 0)} Pa`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.pIdeal')}</th>
-                  <td data-testid="thermo-gas-pideal">{`${fmt(gas.pressureIdealPa, 0)} Pa`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.pError')}</th>
-                  <td data-testid="thermo-gas-perror">
-                    {pct(
-                      Math.abs(gas.pressureMeasuredPa - gas.pressureIdealPa) /
-                        Math.max(1, gas.pressureIdealPa),
-                      2,
-                    )}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.volumeV')}</th>
-                  <td data-testid="thermo-gas-volume-readout">{`${fmt(gas.volumeM3 * 1000, 2)} L`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.vOverT')}</th>
-                  <td>{`${(gas.volumeM3 / Math.max(1e-9, gas.temperatureK)).toExponential(2)} m³/K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.moles')}</th>
-                  <td>{`${fmt(gas.moles, 2)} mol · ${gas.species}`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.moleculesPerDot')}</th>
-                  <td>{gas.moleculesPerDot.toExponential(2)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.vRms')}</th>
-                  <td data-testid="thermo-gas-vrms">{`${fmt(gas.vRms, 1)} m/s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.vMean')}</th>
-                  <td>{`${fmt(gas.vMean, 1)} m/s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.vMp')}</th>
-                  <td>{`${fmt(gas.vMp, 1)} m/s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.meanFreePath')}</th>
-                  <td>{`${gas.meanFreePathM.toExponential(2)} m`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.pressureWindow')}</th>
-                  <td>{`${fmt(gas.pressureWindowSec * 1e3, 3)} ms · band ±${fmt(gas.pressureBandPa, 0)} Pa`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.workBy')}</th>
-                  <td data-testid="thermo-gas-work">{`${fmt(gas.workByJ, 1)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.heatIn')}</th>
-                  <td>{`${fmt(gas.heatInJ, 1)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.auditResidual')}</th>
-                  <td data-testid="thermo-gas-residual">{`${fmt(gas.energyResidualJ, 2)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.gas.agreement')}</th>
-                  <td data-testid="thermo-gas-agreement">{pct(gas.agreement, 0)}</td>
-                </tr>
-              </tbody>
-            </table>
-            {gas.quasiStaticWarning ? (
-              <p className="grav-card__err" data-testid="thermo-quasistatic-warning">
-                {t('thermo.gas.quasiStatic')}
-              </p>
-            ) : null}
-            {gasHistory.length > 1 ? (
-              <MiniSparkline
-                testId="thermo-gas-graph"
-                title={t('thermo.gas.trace')}
-                points={gasHistory.map((h) => [h.t, h.p] as const)}
-                color="#f59e0b"
+              <ParamSlider
+                id="thermo-phase-mass"
+                testId="thermo-phase-mass"
+                label={t('thermo.phase.mass')}
+                value={phaseSpec?.massKg ?? 0.5}
+                min={0.05}
+                max={2}
+                step={0.05}
+                digits={2}
+                suffix=" kg"
+                onChange={(v) => applyKey('phaseMassKg', v)}
               />
-            ) : null}
-          </section>
-        ) : null}
+              <div className="grav-card__actions">
+                <button
+                  type="button"
+                  className="grav-chip-btn"
+                  data-testid="thermo-phase-reset"
+                  onClick={() => applyKey('phaseReset', 1)}
+                >
+                  {t('thermo.tool.reset')}
+                </button>
+              </div>
+              <p className="field-description">{t('thermo.phase.pressureNote')}</p>
+            </section>
+          ) : null}
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('lab.scenes')}
+          side="start"
+          testId="lab-tab-thermo-left"
+          onOpen={() => setLeftOpen(true)}
+        />
+      )}
 
-        {mode === 'cycles' && cycle ? (
-          <section className="grav-card fluid-card" data-testid="thermo-cycle-readouts">
-            <header className="grav-card__head">
-              <h3 className="grav-card__subtitle">{t('thermo.cycle.readouts')}</h3>
-            </header>
-            <table className="fluid-table num" data-testid="thermo-cycle-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.efficiency')}</th>
-                  <td data-testid="thermo-cycle-efficiency">{pct(cycle.efficiency, 2)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.carnotBound')}</th>
-                  <td data-testid="thermo-cycle-carnot">{pct(cycle.carnotEfficiency, 2)}</td>
-                </tr>
-                {cycle.params.kind === 'refrigerator' ? (
-                  <>
-                    <tr>
-                      <th scope="row">{t('thermo.cycle.copR')}</th>
-                      <td data-testid="thermo-cycle-cop">{fmt(cycle.copRefrigerator, 2)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('thermo.cycle.copHP')}</th>
-                      <td>{fmt(cycle.copHeatPump, 2)}</td>
-                    </tr>
-                  </>
-                ) : null}
-                <tr>
-                  <th scope="row">{t('thermo.cycle.workNet')}</th>
-                  <td data-testid="thermo-cycle-work">{`${fmt(cycle.workByNetJ, 1)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.heatHot')}</th>
-                  <td data-testid="thermo-cycle-qin">{`${fmt(cycle.heatInJ, 1)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.heatCold')}</th>
-                  <td data-testid="thermo-cycle-qout">{`${fmt(cycle.heatOutJ, 1)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.dUGas')}</th>
-                  <td>{`${cycle.dUGasJ.toExponential(2)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.dSGas')}</th>
-                  <td>{`${cycle.dSGasJ.toExponential(2)} J/K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.dSUniverse')}</th>
-                  <td data-testid="thermo-cycle-dsuniverse">{`${fmt(cycle.dSUniverseJ, 3)} J/K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.pvAreaError')}</th>
-                  <td data-testid="thermo-cycle-pv-error">{pct(cycle.pvAreaError, 3)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.cycle.audit')}</th>
-                  <td data-testid="thermo-cycle-audit">
-                    {cycle.secondLawOk && cycle.carnotBoundOk && cycle.numericOk
-                      ? t('thermo.cycle.auditOk')
-                      : t('thermo.cycle.auditFail')}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <table className="fluid-table num" data-testid="thermo-cycle-legs">
-              <thead>
-                <tr>
-                  <th scope="col">{t('thermo.cycle.leg')}</th>
-                  <th scope="col">W</th>
-                  <th scope="col">Q</th>
-                  <th scope="col">ΔU</th>
-                  <th scope="col">ΔS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cycle.legs.map((leg, i) => (
-                  <tr key={leg.id} data-testid={`thermo-leg-${i}`}>
-                    <th scope="row">{t(`thermo.cycle.legName.${leg.label}` as TranslationKey)}</th>
-                    <td>{fmt(leg.wByJ, 0)}</td>
-                    <td>{fmt(leg.qJ, 0)}</td>
-                    <td>{fmt(leg.dUJ, 0)}</td>
-                    <td>{fmt(leg.dSJ, 2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="field-description">{t('thermo.cycle.playNote')}</p>
-          </section>
-        ) : null}
-
-        {mode === 'conduction' && rod ? (
-          <section className="grav-card fluid-card" data-testid="thermo-conduction-readouts">
-            <header className="grav-card__head">
-              <h3 className="grav-card__subtitle">{t('thermo.conduction.readouts')}</h3>
-            </header>
-            <table className="fluid-table num" data-testid="thermo-conduction-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.material')}</th>
-                  <td data-testid="thermo-conduction-material">{rod.material}</td>
-                </tr>
-                <tr>
-                  <th scope="row">k</th>
-                  <td>{`${fmt(rod.conductivity, 3)} W/(m·K)`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">α = k/(ρc)</th>
-                  <td data-testid="thermo-conduction-alpha">{`${rod.diffusivity.toExponential(3)} m²/s`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.rate')}</th>
-                  <td data-testid="thermo-conduction-rate">{`${fmt(rod.heatRateW, 4)} W`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.linearError')}</th>
-                  <td data-testid="thermo-conduction-linear">{`${fmt(rod.steadyLinearErrorK, 3)} K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.substeps')}</th>
-                  <td data-testid="thermo-conduction-substeps">{number(rod.substepsLast)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.energyIn')}</th>
-                  <td>{`${fmt(rod.energyInJ / 1000, 3)} kJ`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.energyOut')}</th>
-                  <td>{`${fmt(rod.energyOutJ / 1000, 3)} kJ`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.residual')}</th>
-                  <td data-testid="thermo-conduction-residual">{`${fmt(rod.energyResidualJ, 4)} J`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.conduction.centerT')}</th>
-                  <td data-testid="thermo-conduction-center">{`${fmt((rod.profile[Math.floor(rod.nodes / 2)] ?? 0) - 273.15, 2)} °C`}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {mode === 'radiation' && rad ? (
-          <section className="grav-card fluid-card" data-testid="thermo-radiation-readouts">
-            <header className="grav-card__head">
-              <h3 className="grav-card__subtitle">{t('thermo.radiation.readouts')}</h3>
-            </header>
-            <table className="fluid-table num" data-testid="thermo-radiation-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('thermo.radiation.temp')}</th>
-                  <td data-testid="thermo-rad-temp-readout">{`${fmt(rad.tempK, 1)} K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.radiation.env')}</th>
-                  <td>{`${fmt(rad.envK, 1)} K`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.radiation.power')}</th>
-                  <td data-testid="thermo-rad-power">{`${fmt(rad.powerW, 3)} W`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.radiation.wien')}</th>
-                  <td data-testid="thermo-rad-wien">{`${fmt(rad.wienPeakNm, 0)} nm`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.radiation.modeLabel')}</th>
-                  <td>{t(`thermo.radiation.mode.${rad.mode}` as TranslationKey)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {mode === 'phase' && phase ? (
-          <section className="grav-card fluid-card" data-testid="thermo-phase-readouts">
-            <header className="grav-card__head">
-              <h3 className="grav-card__subtitle">{t('thermo.phase.readouts')}</h3>
-            </header>
-            <table className="fluid-table num" data-testid="thermo-phase-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('thermo.phase.temp')}</th>
-                  <td data-testid="thermo-phase-temp">{`${fmt(phase.tempC, 2)} °C`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.phase.energyReadout')}</th>
-                  <td data-testid="thermo-phase-energy-readout">{`${fmt(phase.energyJ / 1000, 1)} kJ`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.phase.total')}</th>
-                  <td>{`${fmt(phase.totalEnergyJ / 1000, 1)} kJ`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.phase.segment')}</th>
-                  <td data-testid="thermo-phase-segment">
-                    {phase.plateau
-                      ? t('thermo.phase.plateau')
-                      : t(`thermo.phase.seg.${phase.segmentId}` as TranslationKey)}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('thermo.phase.fraction')}</th>
-                  <td>{`${pct(phase.fraction, 1)}`}</td>
-                </tr>
-              </tbody>
-            </table>
-            <table className="fluid-table num">
-              <tbody>
-                {phase.segments.map((seg) => (
-                  <tr key={seg.id}>
-                    <th scope="row">{t(`thermo.phase.seg.${seg.id}` as TranslationKey)}</th>
-                    <td>{`${fmt(seg.energyJ / 1000, 1)} kJ`}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        <section className="grav-card fluid-card" data-testid="thermo-inspector-card">
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector grav-inspector glass thermo-inspector lab-panel-open"
+          data-testid="thermo-inspector"
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-thermo-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
           <header className="grav-card__head">
-            <h3 className="grav-card__subtitle">{t('thermo.inspector.modelVsReal')}</h3>
+            <h2 className="sim-panel__title">{t('thermo.inspector.title')}</h2>
+            <span className="grav-muted num">{modeLabel}</span>
           </header>
-          <p className="field-description" data-testid="thermo-model-note">
-            {t(`thermo.inspector.${mode}Note` as TranslationKey)}
-          </p>
-          <details className="grav-details" open={advanced}>
-            <summary>{t('thermo.glossary.title')}</summary>
-            <dl className="field-description">
-              <dt>{t('thermo.glossary.pressure')}</dt>
-              <dd>{t('thermo.glossary.pressureDef')}</dd>
-              <dt>{t('thermo.glossary.temperature')}</dt>
-              <dd>{t('thermo.glossary.temperatureDef')}</dd>
-              <dt>{t('thermo.glossary.adiabatic')}</dt>
-              <dd>{t('thermo.glossary.adiabaticDef')}</dd>
-              <dt>{t('thermo.glossary.entropy')}</dt>
-              <dd>{t('thermo.glossary.entropyDef')}</dd>
-              <dt>{t('thermo.glossary.efficiency')}</dt>
-              <dd>{t('thermo.glossary.efficiencyDef')}</dd>
-            </dl>
-          </details>
-          <details className="grav-details">
-            <summary>{t('thermo.inspector.limitsTitle')}</summary>
-            <p className="field-description">{t('thermo.inspector.limitsNote')}</p>
-            <p className="field-description">{t('thermo.inspector.scalingNote')}</p>
-          </details>
-        </section>
-      </aside>
+
+          {mode === 'gas' && gas ? (
+            <section className="grav-card fluid-card" data-testid="thermo-gas-readouts">
+              <header className="grav-card__head">
+                <h3 className="grav-card__subtitle">{t('thermo.gas.readouts')}</h3>
+              </header>
+              <table className="fluid-table num" data-testid="thermo-gas-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.tMeasured')}</th>
+                    <td data-testid="thermo-gas-temperature">{`${fmt(gas.temperatureK, 1)} K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.pMeasured')}</th>
+                    <td data-testid="thermo-gas-pmeasured">{`${fmt(gas.pressureMeasuredPa, 0)} Pa`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.pIdeal')}</th>
+                    <td data-testid="thermo-gas-pideal">{`${fmt(gas.pressureIdealPa, 0)} Pa`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.pError')}</th>
+                    <td data-testid="thermo-gas-perror">
+                      {pct(
+                        Math.abs(gas.pressureMeasuredPa - gas.pressureIdealPa) /
+                          Math.max(1, gas.pressureIdealPa),
+                        2,
+                      )}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.volumeV')}</th>
+                    <td data-testid="thermo-gas-volume-readout">{`${fmt(gas.volumeM3 * 1000, 2)} L`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.vOverT')}</th>
+                    <td>{`${(gas.volumeM3 / Math.max(1e-9, gas.temperatureK)).toExponential(2)} m³/K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.moles')}</th>
+                    <td>{`${fmt(gas.moles, 2)} mol · ${gas.species}`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.moleculesPerDot')}</th>
+                    <td>{gas.moleculesPerDot.toExponential(2)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.vRms')}</th>
+                    <td data-testid="thermo-gas-vrms">{`${fmt(gas.vRms, 1)} m/s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.vMean')}</th>
+                    <td>{`${fmt(gas.vMean, 1)} m/s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.vMp')}</th>
+                    <td>{`${fmt(gas.vMp, 1)} m/s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.meanFreePath')}</th>
+                    <td>{`${gas.meanFreePathM.toExponential(2)} m`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.pressureWindow')}</th>
+                    <td>{`${fmt(gas.pressureWindowSec * 1e3, 3)} ms · band ±${fmt(gas.pressureBandPa, 0)} Pa`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.workBy')}</th>
+                    <td data-testid="thermo-gas-work">{`${fmt(gas.workByJ, 1)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.heatIn')}</th>
+                    <td>{`${fmt(gas.heatInJ, 1)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.auditResidual')}</th>
+                    <td data-testid="thermo-gas-residual">{`${fmt(gas.energyResidualJ, 2)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.gas.agreement')}</th>
+                    <td data-testid="thermo-gas-agreement">{pct(gas.agreement, 0)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              {gas.quasiStaticWarning ? (
+                <p className="grav-card__err" data-testid="thermo-quasistatic-warning">
+                  {t('thermo.gas.quasiStatic')}
+                </p>
+              ) : null}
+              {gasHistory.length > 1 ? (
+                <MiniSparkline
+                  testId="thermo-gas-graph"
+                  title={t('thermo.gas.trace')}
+                  points={gasHistory.map((h) => [h.t, h.p] as const)}
+                  color="#f59e0b"
+                />
+              ) : null}
+            </section>
+          ) : null}
+
+          {mode === 'cycles' && cycle ? (
+            <section className="grav-card fluid-card" data-testid="thermo-cycle-readouts">
+              <header className="grav-card__head">
+                <h3 className="grav-card__subtitle">{t('thermo.cycle.readouts')}</h3>
+              </header>
+              <table className="fluid-table num" data-testid="thermo-cycle-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.efficiency')}</th>
+                    <td data-testid="thermo-cycle-efficiency">{pct(cycle.efficiency, 2)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.carnotBound')}</th>
+                    <td data-testid="thermo-cycle-carnot">{pct(cycle.carnotEfficiency, 2)}</td>
+                  </tr>
+                  {cycle.params.kind === 'refrigerator' ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('thermo.cycle.copR')}</th>
+                        <td data-testid="thermo-cycle-cop">{fmt(cycle.copRefrigerator, 2)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('thermo.cycle.copHP')}</th>
+                        <td>{fmt(cycle.copHeatPump, 2)}</td>
+                      </tr>
+                    </>
+                  ) : null}
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.workNet')}</th>
+                    <td data-testid="thermo-cycle-work">{`${fmt(cycle.workByNetJ, 1)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.heatHot')}</th>
+                    <td data-testid="thermo-cycle-qin">{`${fmt(cycle.heatInJ, 1)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.heatCold')}</th>
+                    <td data-testid="thermo-cycle-qout">{`${fmt(cycle.heatOutJ, 1)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.dUGas')}</th>
+                    <td>{`${cycle.dUGasJ.toExponential(2)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.dSGas')}</th>
+                    <td>{`${cycle.dSGasJ.toExponential(2)} J/K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.dSUniverse')}</th>
+                    <td data-testid="thermo-cycle-dsuniverse">{`${fmt(cycle.dSUniverseJ, 3)} J/K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.pvAreaError')}</th>
+                    <td data-testid="thermo-cycle-pv-error">{pct(cycle.pvAreaError, 3)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.cycle.audit')}</th>
+                    <td data-testid="thermo-cycle-audit">
+                      {cycle.secondLawOk && cycle.carnotBoundOk && cycle.numericOk
+                        ? t('thermo.cycle.auditOk')
+                        : t('thermo.cycle.auditFail')}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <table className="fluid-table num" data-testid="thermo-cycle-legs">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('thermo.cycle.leg')}</th>
+                    <th scope="col">W</th>
+                    <th scope="col">Q</th>
+                    <th scope="col">ΔU</th>
+                    <th scope="col">ΔS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cycle.legs.map((leg, i) => (
+                    <tr key={leg.id} data-testid={`thermo-leg-${i}`}>
+                      <th scope="row">
+                        {t(`thermo.cycle.legName.${leg.label}` as TranslationKey)}
+                      </th>
+                      <td>{fmt(leg.wByJ, 0)}</td>
+                      <td>{fmt(leg.qJ, 0)}</td>
+                      <td>{fmt(leg.dUJ, 0)}</td>
+                      <td>{fmt(leg.dSJ, 2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="field-description">{t('thermo.cycle.playNote')}</p>
+            </section>
+          ) : null}
+
+          {mode === 'conduction' && rod ? (
+            <section className="grav-card fluid-card" data-testid="thermo-conduction-readouts">
+              <header className="grav-card__head">
+                <h3 className="grav-card__subtitle">{t('thermo.conduction.readouts')}</h3>
+              </header>
+              <table className="fluid-table num" data-testid="thermo-conduction-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.material')}</th>
+                    <td data-testid="thermo-conduction-material">{rod.material}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">k</th>
+                    <td>{`${fmt(rod.conductivity, 3)} W/(m·K)`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">α = k/(ρc)</th>
+                    <td data-testid="thermo-conduction-alpha">{`${rod.diffusivity.toExponential(3)} m²/s`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.rate')}</th>
+                    <td data-testid="thermo-conduction-rate">{`${fmt(rod.heatRateW, 4)} W`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.linearError')}</th>
+                    <td data-testid="thermo-conduction-linear">{`${fmt(rod.steadyLinearErrorK, 3)} K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.substeps')}</th>
+                    <td data-testid="thermo-conduction-substeps">{number(rod.substepsLast)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.energyIn')}</th>
+                    <td>{`${fmt(rod.energyInJ / 1000, 3)} kJ`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.energyOut')}</th>
+                    <td>{`${fmt(rod.energyOutJ / 1000, 3)} kJ`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.residual')}</th>
+                    <td data-testid="thermo-conduction-residual">{`${fmt(rod.energyResidualJ, 4)} J`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.conduction.centerT')}</th>
+                    <td data-testid="thermo-conduction-center">{`${fmt((rod.profile[Math.floor(rod.nodes / 2)] ?? 0) - 273.15, 2)} °C`}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          {mode === 'radiation' && rad ? (
+            <section className="grav-card fluid-card" data-testid="thermo-radiation-readouts">
+              <header className="grav-card__head">
+                <h3 className="grav-card__subtitle">{t('thermo.radiation.readouts')}</h3>
+              </header>
+              <table className="fluid-table num" data-testid="thermo-radiation-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('thermo.radiation.temp')}</th>
+                    <td data-testid="thermo-rad-temp-readout">{`${fmt(rad.tempK, 1)} K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.radiation.env')}</th>
+                    <td>{`${fmt(rad.envK, 1)} K`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.radiation.power')}</th>
+                    <td data-testid="thermo-rad-power">{`${fmt(rad.powerW, 3)} W`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.radiation.wien')}</th>
+                    <td data-testid="thermo-rad-wien">{`${fmt(rad.wienPeakNm, 0)} nm`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.radiation.modeLabel')}</th>
+                    <td>{t(`thermo.radiation.mode.${rad.mode}` as TranslationKey)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          {mode === 'phase' && phase ? (
+            <section className="grav-card fluid-card" data-testid="thermo-phase-readouts">
+              <header className="grav-card__head">
+                <h3 className="grav-card__subtitle">{t('thermo.phase.readouts')}</h3>
+              </header>
+              <table className="fluid-table num" data-testid="thermo-phase-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('thermo.phase.temp')}</th>
+                    <td data-testid="thermo-phase-temp">{`${fmt(phase.tempC, 2)} °C`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.phase.energyReadout')}</th>
+                    <td data-testid="thermo-phase-energy-readout">{`${fmt(phase.energyJ / 1000, 1)} kJ`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.phase.total')}</th>
+                    <td>{`${fmt(phase.totalEnergyJ / 1000, 1)} kJ`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.phase.segment')}</th>
+                    <td data-testid="thermo-phase-segment">
+                      {phase.plateau
+                        ? t('thermo.phase.plateau')
+                        : t(`thermo.phase.seg.${phase.segmentId}` as TranslationKey)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('thermo.phase.fraction')}</th>
+                    <td>{`${pct(phase.fraction, 1)}`}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <table className="fluid-table num">
+                <tbody>
+                  {phase.segments.map((seg) => (
+                    <tr key={seg.id}>
+                      <th scope="row">{t(`thermo.phase.seg.${seg.id}` as TranslationKey)}</th>
+                      <td>{`${fmt(seg.energyJ / 1000, 1)} kJ`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ) : null}
+
+          <section className="grav-card fluid-card" data-testid="thermo-inspector-card">
+            <header className="grav-card__head">
+              <h3 className="grav-card__subtitle">{t('thermo.inspector.modelVsReal')}</h3>
+            </header>
+            <p className="field-description" data-testid="thermo-model-note">
+              {t(`thermo.inspector.${mode}Note` as TranslationKey)}
+            </p>
+            <details className="grav-details" open={advanced}>
+              <summary>{t('thermo.glossary.title')}</summary>
+              <dl className="field-description">
+                <dt>{t('thermo.glossary.pressure')}</dt>
+                <dd>{t('thermo.glossary.pressureDef')}</dd>
+                <dt>{t('thermo.glossary.temperature')}</dt>
+                <dd>{t('thermo.glossary.temperatureDef')}</dd>
+                <dt>{t('thermo.glossary.adiabatic')}</dt>
+                <dd>{t('thermo.glossary.adiabaticDef')}</dd>
+                <dt>{t('thermo.glossary.entropy')}</dt>
+                <dd>{t('thermo.glossary.entropyDef')}</dd>
+                <dt>{t('thermo.glossary.efficiency')}</dt>
+                <dd>{t('thermo.glossary.efficiencyDef')}</dd>
+              </dl>
+            </details>
+            <details className="grav-details">
+              <summary>{t('thermo.inspector.limitsTitle')}</summary>
+              <p className="field-description">{t('thermo.inspector.limitsNote')}</p>
+              <p className="field-description">{t('thermo.inspector.scalingNote')}</p>
+            </details>
+          </section>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('thermo.inspector.title')}
+          side="end"
+          testId="lab-tab-thermo-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
 
       <section
         className={`time-cluster grav-time-cluster fluid-time-cluster glass${paused ? ' time-cluster--paused' : ''}`}
@@ -1777,30 +1812,12 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
         <div className="time-cluster__row">
           <button
             type="button"
-            className="icon-btn"
-            aria-label={t('thermo.time.rewind')}
-            data-testid="thermo-rewind"
-            onClick={rewind}
-          >
-            ⟲
-          </button>
-          <button
-            type="button"
             className="icon-btn icon-btn--primary"
             aria-label={paused ? t('thermo.time.play') : t('thermo.time.pause')}
             data-testid="thermo-play-pause"
             onClick={togglePlay}
           >
             {paused ? '▶' : '❚❚'}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t('thermo.time.step')}
-            data-testid="thermo-step"
-            onClick={stepOnce}
-          >
-            ▸
           </button>
           <label className="grav-speed-select">
             <span className="field-label">{t('thermo.time.speed')}</span>
@@ -1817,68 +1834,101 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('thermo.tool.reset')}
+            data-testid="thermo-reset"
+            onClick={resetScene}
+          >
+            ⟲
+          </button>
           <output className="time-cluster__clock num" data-testid="thermo-clock">
             {t('thermo.time.clock', { time: `${fmt(diag?.timeSec ?? 0, 2)} s` })}
           </output>
         </div>
       </section>
 
-      <div
-        className="grav-dock wave-dock glass thermo-dock"
-        data-testid="thermo-dock"
-        role="toolbar"
-        aria-label={t('thermo.lab')}
-      >
-        <div className="mech-dock__row">
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="thermo-presets-dock"
-            onClick={() => {
-              setFailedFile(null);
-              setPresetsOpen(true);
-            }}
-          >
-            {t('thermo.tool.presets')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="thermo-guided-dock"
-            onClick={startGuided}
-          >
-            {t('thermo.tool.guided')}
-          </button>
-          <button
-            type="button"
-            className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
-            aria-pressed={advanced}
-            data-testid="thermo-advanced-toggle"
-            onClick={() => setAdvanced((v) => !v)}
-          >
-            {t('thermo.parts.advanced')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="thermo-csv"
-            onClick={exportCsv}
-          >
-            {t('thermo.tool.csv')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="thermo-reset"
-            onClick={resetScene}
-          >
-            {t('thermo.tool.reset')}
-          </button>
+      {toolsOpen ? (
+        <div
+          className="grav-dock wave-dock glass thermo-dock lab-panel-open"
+          data-testid="thermo-dock"
+          role="toolbar"
+          aria-label={t('thermo.lab')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-thermo-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('thermo.time.rewind')}
+              data-testid="thermo-rewind"
+              onClick={rewind}
+            >
+              ⟲
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('thermo.time.step')}
+              data-testid="thermo-step"
+              onClick={stepOnce}
+            >
+              ▸
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="thermo-presets-dock"
+              onClick={() => {
+                setFailedFile(null);
+                setPresetsOpen(true);
+              }}
+            >
+              {t('thermo.tool.presets')}
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="thermo-guided-dock"
+              onClick={startGuided}
+            >
+              {t('thermo.tool.guided')}
+            </button>
+            <button
+              type="button"
+              className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
+              aria-pressed={advanced}
+              data-testid="thermo-advanced-toggle"
+              onClick={() => setAdvanced((v) => !v)}
+            >
+              {t('thermo.parts.advanced')}
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="thermo-csv"
+              onClick={exportCsv}
+            >
+              {t('thermo.tool.csv')}
+            </button>
+          </div>
+          <p className="field-description wave-dock__hint" data-testid="thermo-dock-hint">
+            {t(`thermo.caption.${mode}` as TranslationKey)}
+          </p>
         </div>
-        <p className="field-description wave-dock__hint" data-testid="thermo-dock-hint">
-          {t(`thermo.caption.${mode}` as TranslationKey)}
-        </p>
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('lab.tools')}
+          side="startBottom"
+          testId="lab-tab-thermo-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       <Dialog
         open={presetsOpen}

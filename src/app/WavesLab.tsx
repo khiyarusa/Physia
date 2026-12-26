@@ -19,6 +19,7 @@ import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
 import { criticalAngle, refractiveIndex } from '../sim/waves/optics';
 import { fringeBandForDoc, lensReading, prismReading, tankFringe } from '../sim/waves/readings';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -27,6 +28,7 @@ import {
 } from '../state/mission-live';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import {
@@ -189,6 +191,8 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
   const [diag, setDiag] = useState<WaveDiagnostics | null>(null);
   const diagRef = useRef<WaveDiagnostics | null>(null);
   const [ready, setReady] = useState(false);
+  const [leftOpen, setLeftOpen] = useLabPanelState('waves', 'left');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('waves', 'tools');
   const [paused, setPaused] = useState(true);
   const pausedRef = useRef(true);
   const [speed, setSpeed] = useState(1);
@@ -1236,1232 +1240,1262 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
         </div>
       ) : null}
 
-      <aside className="grav-left wave-left" data-testid="wave-left">
-        {guidedOn ? (
-          <section className="grav-card fluid-card" data-testid="wave-guided-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('wave.guided.title')}</h2>
-              <span className="grav-muted num">
-                {t('wave.guided.progress', {
-                  step: number(Math.min(WAVES_CONFIG.guided.steps, guidedStep + 1)),
-                  total: number(WAVES_CONFIG.guided.steps),
-                })}
-              </span>
-            </header>
-            {guidedDone || guidedStep >= 5 ? (
-              <p className="grav-card__ok" data-testid="wave-guided-complete">
-                {t('wave.guided.complete')}
-              </p>
-            ) : (
-              <>
-                <div
-                  className="grav-steps"
-                  role="progressbar"
-                  aria-valuenow={guidedStep + 1}
-                  aria-valuemin={1}
-                  aria-valuemax={WAVES_CONFIG.guided.steps}
-                >
-                  {Array.from({ length: WAVES_CONFIG.guided.steps }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
-                    >
-                      {number(i + 1)}
-                    </span>
-                  ))}
-                </div>
-                <h3 className="grav-card__subtitle" data-testid="wave-guided-title">
-                  {t(guidedDef.title as TranslationKey)}
-                </h3>
-                <p className="grav-card__body" data-testid="wave-guided-body">
-                  {t(guidedDef.body as TranslationKey)}
+      {leftOpen ? (
+        <aside className="grav-left wave-left glass lab-panel-open" data-testid="wave-left">
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-waves-left"
+            onClose={() => setLeftOpen(false)}
+          />
+          {guidedOn ? (
+            <section className="grav-card fluid-card" data-testid="wave-guided-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('wave.guided.title')}</h2>
+                <span className="grav-muted num">
+                  {t('wave.guided.progress', {
+                    step: number(Math.min(WAVES_CONFIG.guided.steps, guidedStep + 1)),
+                    total: number(WAVES_CONFIG.guided.steps),
+                  })}
+                </span>
+              </header>
+              {guidedDone || guidedStep >= 5 ? (
+                <p className="grav-card__ok" data-testid="wave-guided-complete">
+                  {t('wave.guided.complete')}
                 </p>
-                {guidedMessage ? (
-                  <p className="grav-card__err" role="alert" data-testid="wave-guided-message">
-                    {guidedMessage}
+              ) : (
+                <>
+                  <div
+                    className="grav-steps"
+                    role="progressbar"
+                    aria-valuenow={guidedStep + 1}
+                    aria-valuemin={1}
+                    aria-valuemax={WAVES_CONFIG.guided.steps}
+                  >
+                    {Array.from({ length: WAVES_CONFIG.guided.steps }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
+                      >
+                        {number(i + 1)}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 className="grav-card__subtitle" data-testid="wave-guided-title">
+                    {t(guidedDef.title as TranslationKey)}
+                  </h3>
+                  <p className="grav-card__body" data-testid="wave-guided-body">
+                    {t(guidedDef.body as TranslationKey)}
                   </p>
+                  {guidedMessage ? (
+                    <p className="grav-card__err" role="alert" data-testid="wave-guided-message">
+                      {guidedMessage}
+                    </p>
+                  ) : null}
+                  <div className="grav-card__actions">
+                    <button
+                      type="button"
+                      className="grav-primary-btn"
+                      data-testid="wave-guided-action"
+                      onClick={guidedAction}
+                    >
+                      {t(guidedDef.action as TranslationKey)}
+                    </button>
+                  </div>
+                  {guidedStep === 3 ? (
+                    <p className="field-description">{t('wave.guided.waiting')}</p>
+                  ) : null}
+                </>
+              )}
+              {guidedVerified ? (
+                <p className="grav-card__ok" data-testid="wave-guided-verified">
+                  {t('wave.guided.verified')}
+                </p>
+              ) : (
+                <span className="sr-only" data-testid="wave-guided-verified">
+                  false
+                </span>
+              )}
+              <div className="grav-card__actions">
+                <Button variant="ghost" onClick={startGuided}>
+                  {t('wave.guided.restart')}
+                </Button>
+              </div>
+            </section>
+          ) : (
+            <section className="grav-card fluid-card" data-testid="wave-preset-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="wave-presets-open"
+                  onClick={() => {
+                    setFailedFile(null);
+                    setPresetsOpen(true);
+                  }}
+                >
+                  {t('wave.presets.open')}
+                </button>
+              </header>
+              <p className="grav-card__body">{experimentDesc(experimentId)}</p>
+              {presetMeta ? (
+                <details className="grav-details">
+                  <summary>{t('wave.presets.notes')}</summary>
+                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
+                </details>
+              ) : null}
+              {presetMeta?.source ? (
+                <details className="grav-details">
+                  <summary>{t('wave.presets.source')}</summary>
+                  <p>{presetMeta.source}</p>
+                  {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
+                </details>
+              ) : null}
+              <div className="grav-card__actions">
+                <Button variant="primary" onClick={startGuided}>
+                  {t('wave.tool.guided')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          <section className="grav-card fluid-card" data-testid="wave-experiment-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
+              <span className="grav-muted num">{modeLabel}</span>
+            </header>
+            <p className="field-description">
+              {mode === 'ripple'
+                ? t('wave.caption.tank')
+                : mode === 'optics'
+                  ? t('wave.caption.optics')
+                  : mode === 'sound'
+                    ? t('wave.inspector.soundNote')
+                    : t('wave.inspector.scalarNote')}
+            </p>
+            <p className="field-description num">
+              {t('wave.time.clock', {
+                time: `${number(diag?.timeSec ?? 0, { maximumFractionDigits: 2 })} s`,
+              })}
+            </p>
+          </section>
+
+          {mode === 'ripple' ? (
+            <section className="grav-card fluid-card" data-testid="wave-panel-tank">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('wave.panel.predictTitle')}</h2>
+              </header>
+              <table className="fluid-table num" data-testid="wave-fringe-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('wave.panel.tank.fringe')}</th>
+                    <td data-testid="wave-fringe-measured">
+                      {readFringe ? `${fmt(readFringe.spacingM, 3)} m` : '—'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.tank.lambdaLd')}</th>
+                    <td data-testid="wave-fringe-expected">{`${fmt(expectedFringe, 3)} m`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.error')}</th>
+                    <td data-testid="wave-fringe-error">{pct(fringeError)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.tank.contrast')}</th>
+                    <td data-testid="wave-contrast">{fmt(visibilityNow, 2)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="field-description">{t('wave.panel.tank.quiet')}</p>
+              {barrier ? (
+                <p className="field-description num" data-testid="wave-slit-effective">
+                  {t('wave.panel.tank.huygens', {
+                    width: number(effectiveSlitMm, { maximumFractionDigits: 1 }),
+                  })}
+                </p>
+              ) : null}
+              <label className="field-label" htmlFor="wave-probe-x">
+                {t('wave.probe.sliceTitle')}
+              </label>
+              <input
+                id="wave-probe-x"
+                type="range"
+                className="fluid-slider"
+                min={0.4}
+                max={Math.max(0.8, tankSizeM - 0.15)}
+                step={0.05}
+                value={probeX}
+                data-testid="wave-probe-slider"
+                onChange={(event) => setProbeX(Number(event.target.value))}
+              />
+              {probeProfile ? (
+                <svg
+                  className="fluid-graph"
+                  viewBox="0 0 228 84"
+                  role="img"
+                  aria-label={t('wave.panel.tank.probeGraph')}
+                  data-testid="wave-probe-graph"
+                >
+                  <line x1="4" y1="72" x2="224" y2="72" className="fluid-axis" />
+                  <line x1="4" y1="8" x2="4" y2="72" className="fluid-axis" />
+                  <polyline
+                    points={probeProfile.polyline}
+                    fill="none"
+                    className="fluid-line-measured"
+                    transform="translate(4,0)"
+                  />
+                  <text x="8" y="82" className="fluid-graph-label" style={{ direction: 'ltr' }}>
+                    {t('wave.probe.axis')}
+                  </text>
+                </svg>
+              ) : null}
+              <div className="fluid-stack">
+                <label className="field-label" htmlFor="wave-freq">
+                  {t('wave.panel.tank.freq')}: {fmt(fWave, 1)} Hz
+                </label>
+                <input
+                  id="wave-freq"
+                  type="range"
+                  className="fluid-slider"
+                  min={0.5}
+                  max={6}
+                  step={0.1}
+                  value={fWave}
+                  data-testid="wave-freq"
+                  onChange={(event) => {
+                    const v = Number(event.target.value);
+                    (docState.wave?.tank?.sources ?? []).forEach((s) =>
+                      applyCmd({ type: 'waveSource', sourceId: s.id, frequencyHz: v }),
+                    );
+                  }}
+                />
+                <label className="field-label" htmlFor="wave-amp">
+                  {t('wave.panel.tank.amp')}: {fmt(tankSrcA?.amplitude ?? 0.09, 2)}
+                </label>
+                <input
+                  id="wave-amp"
+                  type="range"
+                  className="fluid-slider"
+                  min={0.02}
+                  max={0.2}
+                  step={0.01}
+                  value={tankSrcA?.amplitude ?? 0.09}
+                  data-testid="wave-amp"
+                  onChange={(event) => {
+                    const v = Number(event.target.value);
+                    (docState.wave?.tank?.sources ?? []).forEach((s) =>
+                      applyCmd({ type: 'waveSource', sourceId: s.id, amplitude: v }),
+                    );
+                  }}
+                />
+                {tankSrcB ? (
+                  <>
+                    <label className="field-label" htmlFor="wave-phase">
+                      {t('wave.panel.tank.phase')}:{' '}
+                      {number(((tankSrcB.phaseRad ?? 0) * 180) / Math.PI, {
+                        maximumFractionDigits: 0,
+                      })}
+                      °
+                    </label>
+                    <input
+                      id="wave-phase"
+                      type="range"
+                      className="fluid-slider"
+                      min={0}
+                      max={360}
+                      step={15}
+                      value={Math.round(((tankSrcB.phaseRad ?? 0) * 180) / Math.PI)}
+                      data-testid="wave-phase"
+                      onChange={(event) =>
+                        applyCmd({
+                          type: 'waveSource',
+                          sourceId: tankSrcB.id,
+                          phaseRad: (Number(event.target.value) * Math.PI) / 180,
+                        })
+                      }
+                    />
+                  </>
                 ) : null}
                 <div className="grav-card__actions">
                   <button
                     type="button"
-                    className="grav-primary-btn"
-                    data-testid="wave-guided-action"
-                    onClick={guidedAction}
-                  >
-                    {t(guidedDef.action as TranslationKey)}
-                  </button>
-                </div>
-                {guidedStep === 3 ? (
-                  <p className="field-description">{t('wave.guided.waiting')}</p>
-                ) : null}
-              </>
-            )}
-            {guidedVerified ? (
-              <p className="grav-card__ok" data-testid="wave-guided-verified">
-                {t('wave.guided.verified')}
-              </p>
-            ) : (
-              <span className="sr-only" data-testid="wave-guided-verified">
-                false
-              </span>
-            )}
-            <div className="grav-card__actions">
-              <Button variant="ghost" onClick={startGuided}>
-                {t('wave.guided.restart')}
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <section className="grav-card fluid-card" data-testid="wave-preset-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="wave-presets-open"
-                onClick={() => {
-                  setFailedFile(null);
-                  setPresetsOpen(true);
-                }}
-              >
-                {t('wave.presets.open')}
-              </button>
-            </header>
-            <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-            {presetMeta ? (
-              <details className="grav-details">
-                <summary>{t('wave.presets.notes')}</summary>
-                <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-              </details>
-            ) : null}
-            {presetMeta?.source ? (
-              <details className="grav-details">
-                <summary>{t('wave.presets.source')}</summary>
-                <p>{presetMeta.source}</p>
-                {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
-              </details>
-            ) : null}
-            <div className="grav-card__actions">
-              <Button variant="primary" onClick={startGuided}>
-                {t('wave.tool.guided')}
-              </Button>
-            </div>
-          </section>
-        )}
-
-        <section className="grav-card fluid-card" data-testid="wave-experiment-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{experimentLabel(experimentId)}</h2>
-            <span className="grav-muted num">{modeLabel}</span>
-          </header>
-          <p className="field-description">
-            {mode === 'ripple'
-              ? t('wave.caption.tank')
-              : mode === 'optics'
-                ? t('wave.caption.optics')
-                : mode === 'sound'
-                  ? t('wave.inspector.soundNote')
-                  : t('wave.inspector.scalarNote')}
-          </p>
-          <p className="field-description num">
-            {t('wave.time.clock', {
-              time: `${number(diag?.timeSec ?? 0, { maximumFractionDigits: 2 })} s`,
-            })}
-          </p>
-        </section>
-
-        {mode === 'ripple' ? (
-          <section className="grav-card fluid-card" data-testid="wave-panel-tank">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('wave.panel.predictTitle')}</h2>
-            </header>
-            <table className="fluid-table num" data-testid="wave-fringe-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('wave.panel.tank.fringe')}</th>
-                  <td data-testid="wave-fringe-measured">
-                    {readFringe ? `${fmt(readFringe.spacingM, 3)} m` : '—'}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.tank.lambdaLd')}</th>
-                  <td data-testid="wave-fringe-expected">{`${fmt(expectedFringe, 3)} m`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.error')}</th>
-                  <td data-testid="wave-fringe-error">{pct(fringeError)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.tank.contrast')}</th>
-                  <td data-testid="wave-contrast">{fmt(visibilityNow, 2)}</td>
-                </tr>
-              </tbody>
-            </table>
-            <p className="field-description">{t('wave.panel.tank.quiet')}</p>
-            {barrier ? (
-              <p className="field-description num" data-testid="wave-slit-effective">
-                {t('wave.panel.tank.huygens', {
-                  width: number(effectiveSlitMm, { maximumFractionDigits: 1 }),
-                })}
-              </p>
-            ) : null}
-            <label className="field-label" htmlFor="wave-probe-x">
-              {t('wave.probe.sliceTitle')}
-            </label>
-            <input
-              id="wave-probe-x"
-              type="range"
-              className="fluid-slider"
-              min={0.4}
-              max={Math.max(0.8, tankSizeM - 0.15)}
-              step={0.05}
-              value={probeX}
-              data-testid="wave-probe-slider"
-              onChange={(event) => setProbeX(Number(event.target.value))}
-            />
-            {probeProfile ? (
-              <svg
-                className="fluid-graph"
-                viewBox="0 0 228 84"
-                role="img"
-                aria-label={t('wave.panel.tank.probeGraph')}
-                data-testid="wave-probe-graph"
-              >
-                <line x1="4" y1="72" x2="224" y2="72" className="fluid-axis" />
-                <line x1="4" y1="8" x2="4" y2="72" className="fluid-axis" />
-                <polyline
-                  points={probeProfile.polyline}
-                  fill="none"
-                  className="fluid-line-measured"
-                  transform="translate(4,0)"
-                />
-                <text x="8" y="82" className="fluid-graph-label" style={{ direction: 'ltr' }}>
-                  {t('wave.probe.axis')}
-                </text>
-              </svg>
-            ) : null}
-            <div className="fluid-stack">
-              <label className="field-label" htmlFor="wave-freq">
-                {t('wave.panel.tank.freq')}: {fmt(fWave, 1)} Hz
-              </label>
-              <input
-                id="wave-freq"
-                type="range"
-                className="fluid-slider"
-                min={0.5}
-                max={6}
-                step={0.1}
-                value={fWave}
-                data-testid="wave-freq"
-                onChange={(event) => {
-                  const v = Number(event.target.value);
-                  (docState.wave?.tank?.sources ?? []).forEach((s) =>
-                    applyCmd({ type: 'waveSource', sourceId: s.id, frequencyHz: v }),
-                  );
-                }}
-              />
-              <label className="field-label" htmlFor="wave-amp">
-                {t('wave.panel.tank.amp')}: {fmt(tankSrcA?.amplitude ?? 0.09, 2)}
-              </label>
-              <input
-                id="wave-amp"
-                type="range"
-                className="fluid-slider"
-                min={0.02}
-                max={0.2}
-                step={0.01}
-                value={tankSrcA?.amplitude ?? 0.09}
-                data-testid="wave-amp"
-                onChange={(event) => {
-                  const v = Number(event.target.value);
-                  (docState.wave?.tank?.sources ?? []).forEach((s) =>
-                    applyCmd({ type: 'waveSource', sourceId: s.id, amplitude: v }),
-                  );
-                }}
-              />
-              {tankSrcB ? (
-                <>
-                  <label className="field-label" htmlFor="wave-phase">
-                    {t('wave.panel.tank.phase')}:{' '}
-                    {number(((tankSrcB.phaseRad ?? 0) * 180) / Math.PI, {
-                      maximumFractionDigits: 0,
-                    })}
-                    °
-                  </label>
-                  <input
-                    id="wave-phase"
-                    type="range"
-                    className="fluid-slider"
-                    min={0}
-                    max={360}
-                    step={15}
-                    value={Math.round(((tankSrcB.phaseRad ?? 0) * 180) / Math.PI)}
-                    data-testid="wave-phase"
-                    onChange={(event) =>
+                    className={`grav-chip-btn${tankSrcA?.enabled !== false ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={tankSrcA?.enabled !== false}
+                    data-testid="wave-source1"
+                    onClick={() =>
+                      tankSrcA &&
                       applyCmd({
                         type: 'waveSource',
-                        sourceId: tankSrcB.id,
-                        phaseRad: (Number(event.target.value) * Math.PI) / 180,
+                        sourceId: tankSrcA.id,
+                        enabled: tankSrcA.enabled === false,
                       })
                     }
-                  />
-                </>
-              ) : null}
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className={`grav-chip-btn${tankSrcA?.enabled !== false ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={tankSrcA?.enabled !== false}
-                  data-testid="wave-source1"
-                  onClick={() =>
-                    tankSrcA &&
-                    applyCmd({
-                      type: 'waveSource',
-                      sourceId: tankSrcA.id,
-                      enabled: tankSrcA.enabled === false,
-                    })
-                  }
-                >
-                  {t('wave.panel.tank.source1')}
-                </button>
-                {tankSrcB ? (
+                  >
+                    {t('wave.panel.tank.source1')}
+                  </button>
+                  {tankSrcB ? (
+                    <button
+                      type="button"
+                      className={`grav-chip-btn${tankSrcB.enabled !== false ? ' grav-chip-btn--active' : ''}`}
+                      aria-pressed={tankSrcB.enabled !== false}
+                      data-testid="wave-source2"
+                      onClick={() =>
+                        applyCmd({
+                          type: 'waveSource',
+                          sourceId: tankSrcB.id,
+                          enabled: tankSrcB.enabled === false,
+                        })
+                      }
+                    >
+                      {t('wave.panel.tank.source2')}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
-                    className={`grav-chip-btn${tankSrcB.enabled !== false ? ' grav-chip-btn--active' : ''}`}
-                    aria-pressed={tankSrcB.enabled !== false}
-                    data-testid="wave-source2"
+                    className={`grav-chip-btn${tankSrcA?.randomPhase ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={Boolean(tankSrcA?.randomPhase)}
+                    data-testid="wave-random-phase"
+                    onClick={toggleRandomPhase}
+                  >
+                    {t('wave.panel.tank.randomPhase')}
+                  </button>
+                  <button
+                    type="button"
+                    className="grav-chip-btn"
+                    data-testid="wave-pulse"
                     onClick={() =>
                       applyCmd({
-                        type: 'waveSource',
-                        sourceId: tankSrcB.id,
-                        enabled: tankSrcB.enabled === false,
+                        type: 'wavePulse',
+                        xM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
+                        yM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
+                        amplitude: 0.35,
+                        radiusM: 0.12,
                       })
                     }
                   >
-                    {t('wave.panel.tank.source2')}
+                    {t('wave.panel.tank.pulse')}
                   </button>
-                ) : null}
-                <button
-                  type="button"
-                  className={`grav-chip-btn${tankSrcA?.randomPhase ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={Boolean(tankSrcA?.randomPhase)}
-                  data-testid="wave-random-phase"
-                  onClick={toggleRandomPhase}
-                >
-                  {t('wave.panel.tank.randomPhase')}
-                </button>
-                <button
-                  type="button"
-                  className="grav-chip-btn"
-                  data-testid="wave-pulse"
-                  onClick={() =>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {mode === 'string' ? (
+            <section className="grav-card fluid-card" data-testid="wave-panel-string">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('wave.panel.string.title')}</h2>
+              </header>
+              <table className="fluid-table num" data-testid="wave-string-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('wave.panel.string.f1')}</th>
+                    <td data-testid="wave-string-f1">{`${fmt(strF1, 2)} Hz`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.string.f2')}</th>
+                    <td data-testid="wave-string-f2">{`${fmt(strF2, 2)} Hz`}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.string.measured')}</th>
+                    <td data-testid="wave-string-measured">
+                      {str?.measuredFrequencyHz ? `${fmt(str.measuredFrequencyHz, 2)} Hz` : '—'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.error')}</th>
+                    <td data-testid="wave-string-error">
+                      {pct(
+                        str?.measuredFrequencyHz ? (str.measuredFrequencyHz - strF1) / strF1 : null,
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="fluid-stack">
+                <label className="field-label" htmlFor="wave-string-tension">
+                  {t('wave.panel.string.tension')}: {fmt(strTension, 0)} N
+                </label>
+                <input
+                  id="wave-string-tension"
+                  type="range"
+                  className="fluid-slider"
+                  min={10}
+                  max={400}
+                  step={5}
+                  value={strTension}
+                  data-testid="wave-string-tension"
+                  onChange={(event) => {
+                    const v = Number(event.target.value);
+                    updateDocLive((next) => {
+                      if (next.wave?.string)
+                        next.wave = { ...next.wave, string: { ...next.wave.string, tensionN: v } };
+                    });
+                  }}
+                />
+                <label className="field-label" htmlFor="wave-string-density">
+                  {t('wave.panel.string.density')}: {fmt(strDensity, 3)}
+                </label>
+                <input
+                  id="wave-string-density"
+                  type="range"
+                  className="fluid-slider"
+                  min={0.002}
+                  max={0.05}
+                  step={0.001}
+                  value={strDensity}
+                  data-testid="wave-string-density"
+                  onChange={(event) => {
+                    const v = Number(event.target.value);
+                    updateDocLive((next) => {
+                      if (next.wave?.string)
+                        next.wave = {
+                          ...next.wave,
+                          string: { ...next.wave.string, densityKgM: v },
+                        };
+                    });
+                  }}
+                />
+                <label className="field-label" htmlFor="wave-string-length">
+                  {t('wave.panel.string.length')}: {fmt(strLength, 2)}
+                </label>
+                <input
+                  id="wave-string-length"
+                  type="range"
+                  className="fluid-slider"
+                  min={0.4}
+                  max={2}
+                  step={0.05}
+                  value={strLength}
+                  data-testid="wave-string-length"
+                  onChange={(event) => {
+                    const v = Number(event.target.value);
+                    updateDocLive((next) => {
+                      if (next.wave?.string)
+                        next.wave = { ...next.wave, string: { ...next.wave.string, lengthM: v } };
+                    });
+                  }}
+                />
+                <label className="field-label" htmlFor="wave-string-harmonic">
+                  {t('wave.panel.string.harmonic')}
+                </label>
+                <select
+                  id="wave-string-harmonic"
+                  className="select"
+                  value={docState.wave?.string?.harmonic ?? 1}
+                  data-testid="wave-string-harmonic"
+                  onChange={(event) =>
                     applyCmd({
-                      type: 'wavePulse',
-                      xM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
-                      yM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
-                      amplitude: 0.35,
-                      radiusM: 0.12,
+                      type: 'waveSetting',
+                      key: 'harmonic',
+                      value: Number(event.target.value),
                     })
                   }
                 >
-                  {t('wave.panel.tank.pulse')}
-                </button>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {mode === 'string' ? (
-          <section className="grav-card fluid-card" data-testid="wave-panel-string">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('wave.panel.string.title')}</h2>
-            </header>
-            <table className="fluid-table num" data-testid="wave-string-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{t('wave.panel.string.f1')}</th>
-                  <td data-testid="wave-string-f1">{`${fmt(strF1, 2)} Hz`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.string.f2')}</th>
-                  <td data-testid="wave-string-f2">{`${fmt(strF2, 2)} Hz`}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.string.measured')}</th>
-                  <td data-testid="wave-string-measured">
-                    {str?.measuredFrequencyHz ? `${fmt(str.measuredFrequencyHz, 2)} Hz` : '—'}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.error')}</th>
-                  <td data-testid="wave-string-error">
-                    {pct(
-                      str?.measuredFrequencyHz ? (str.measuredFrequencyHz - strF1) / strF1 : null,
-                    )}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="fluid-stack">
-              <label className="field-label" htmlFor="wave-string-tension">
-                {t('wave.panel.string.tension')}: {fmt(strTension, 0)} N
-              </label>
-              <input
-                id="wave-string-tension"
-                type="range"
-                className="fluid-slider"
-                min={10}
-                max={400}
-                step={5}
-                value={strTension}
-                data-testid="wave-string-tension"
-                onChange={(event) => {
-                  const v = Number(event.target.value);
-                  updateDocLive((next) => {
-                    if (next.wave?.string)
-                      next.wave = { ...next.wave, string: { ...next.wave.string, tensionN: v } };
-                  });
-                }}
-              />
-              <label className="field-label" htmlFor="wave-string-density">
-                {t('wave.panel.string.density')}: {fmt(strDensity, 3)}
-              </label>
-              <input
-                id="wave-string-density"
-                type="range"
-                className="fluid-slider"
-                min={0.002}
-                max={0.05}
-                step={0.001}
-                value={strDensity}
-                data-testid="wave-string-density"
-                onChange={(event) => {
-                  const v = Number(event.target.value);
-                  updateDocLive((next) => {
-                    if (next.wave?.string)
-                      next.wave = { ...next.wave, string: { ...next.wave.string, densityKgM: v } };
-                  });
-                }}
-              />
-              <label className="field-label" htmlFor="wave-string-length">
-                {t('wave.panel.string.length')}: {fmt(strLength, 2)}
-              </label>
-              <input
-                id="wave-string-length"
-                type="range"
-                className="fluid-slider"
-                min={0.4}
-                max={2}
-                step={0.05}
-                value={strLength}
-                data-testid="wave-string-length"
-                onChange={(event) => {
-                  const v = Number(event.target.value);
-                  updateDocLive((next) => {
-                    if (next.wave?.string)
-                      next.wave = { ...next.wave, string: { ...next.wave.string, lengthM: v } };
-                  });
-                }}
-              />
-              <label className="field-label" htmlFor="wave-string-harmonic">
-                {t('wave.panel.string.harmonic')}
-              </label>
-              <select
-                id="wave-string-harmonic"
-                className="select"
-                value={docState.wave?.string?.harmonic ?? 1}
-                data-testid="wave-string-harmonic"
-                onChange={(event) =>
-                  applyCmd({
-                    type: 'waveSetting',
-                    key: 'harmonic',
-                    value: Number(event.target.value),
-                  })
-                }
-              >
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <option key={n} value={n}>
-                    {number(n)}
-                  </option>
-                ))}
-              </select>
-              <label className="field-label" htmlFor="wave-string-ends">
-                {t('wave.panel.string.endMode')}
-              </label>
-              <select
-                id="wave-string-ends"
-                className="select"
-                value={docState.wave?.string?.endMode ?? 'fixed-fixed'}
-                data-testid="wave-string-ends"
-                onChange={(event) => {
-                  const modeVal = event.target.value as 'fixed-fixed' | 'fixed-free';
-                  updateDocLive((next) => {
-                    if (next.wave?.string)
-                      next.wave = {
-                        ...next.wave,
-                        string: { ...next.wave.string, endMode: modeVal },
-                      };
-                  });
-                }}
-              >
-                <option value="fixed-fixed">{t('wave.panel.string.fixedFixed')}</option>
-                <option value="fixed-free">{t('wave.panel.string.fixedFree')}</option>
-              </select>
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className="grav-primary-btn"
-                  data-testid="wave-string-pluck"
-                  onClick={() => applyCmd({ type: 'waveSetting', key: 'pluck', value: 1 })}
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <option key={n} value={n}>
+                      {number(n)}
+                    </option>
+                  ))}
+                </select>
+                <label className="field-label" htmlFor="wave-string-ends">
+                  {t('wave.panel.string.endMode')}
+                </label>
+                <select
+                  id="wave-string-ends"
+                  className="select"
+                  value={docState.wave?.string?.endMode ?? 'fixed-fixed'}
+                  data-testid="wave-string-ends"
+                  onChange={(event) => {
+                    const modeVal = event.target.value as 'fixed-fixed' | 'fixed-free';
+                    updateDocLive((next) => {
+                      if (next.wave?.string)
+                        next.wave = {
+                          ...next.wave,
+                          string: { ...next.wave.string, endMode: modeVal },
+                        };
+                    });
+                  }}
                 >
-                  {t('wave.panel.string.pluck')}
-                </button>
-              </div>
-            </div>
-            <p className="field-description">{t('wave.panel.string.note')}</p>
-          </section>
-        ) : null}
-
-        {mode === 'membrane' ? (
-          <section className="grav-card fluid-card" data-testid="wave-panel-membrane">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('wave.panel.membrane.title')}</h2>
-            </header>
-            <table className="fluid-table num">
-              <tbody>
-                <tr>
-                  <th scope="row">m · n</th>
-                  <td>
-                    {number(membrane?.modeM ?? docState.wave?.membrane?.modeM ?? 1)} ·{' '}
-                    {number(membrane?.modeN ?? docState.wave?.membrane?.modeN ?? 1)}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('wave.panel.string.measured')}</th>
-                  <td>{membrane ? `${fmt(membrane.frequencyHz, 2)} Hz` : '—'}</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="fluid-stack">
-              <label className="field-label" htmlFor="wave-mode-m">
-                m
-              </label>
-              <input
-                id="wave-mode-m"
-                type="range"
-                className="fluid-slider"
-                min={1}
-                max={5}
-                step={1}
-                value={membrane?.modeM ?? docState.wave?.membrane?.modeM ?? 1}
-                data-testid="wave-mode-m"
-                onChange={(event) =>
-                  applyCmd({ type: 'waveSetting', key: 'modeM', value: Number(event.target.value) })
-                }
-              />
-              <label className="field-label" htmlFor="wave-mode-n">
-                n
-              </label>
-              <input
-                id="wave-mode-n"
-                type="range"
-                className="fluid-slider"
-                min={1}
-                max={5}
-                step={1}
-                value={membrane?.modeN ?? docState.wave?.membrane?.modeN ?? 1}
-                data-testid="wave-mode-n"
-                onChange={(event) =>
-                  applyCmd({ type: 'waveSetting', key: 'modeN', value: Number(event.target.value) })
-                }
-              />
-            </div>
-            <p className="field-description">{t('wave.panel.membrane.note')}</p>
-          </section>
-        ) : null}
-
-        {mode === 'optics' ? (
-          <>
-            {experimentId === 'lens-bench' && lens ? (
-              <section className="grav-card fluid-card" data-testid="wave-panel-lens">
-                <header className="grav-card__head">
-                  <h2 className="sim-panel__title">{t('wave.panel.optics.lensTitle')}</h2>
-                </header>
-                <p className="field-description num">
-                  {t('wave.panel.optics.objectDist', {
-                    d: `${fmt(lens.dObjectM * 100, 1)} cm`,
-                  })}
-                </p>
-                <table className="fluid-table num" data-testid="wave-lens-table">
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.focal')}</th>
-                      <td>{`${fmt(lens.focalM * 100, 1)} cm`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.diMeasured')}</th>
-                      <td data-testid="wave-lens-di-measured">
-                        {lens.measuredDImageM !== null
-                          ? `${fmt(lens.measuredDImageM * 100, 1)} cm`
-                          : '—'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.diFormula')}</th>
-                      <td data-testid="wave-lens-di-formula">
-                        {lens.infinite
-                          ? t('wave.panel.optics.infinite')
-                          : `${fmt(lens.formulaDImageM * 100, 1)} cm`}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.mMeasured')}</th>
-                      <td data-testid="wave-lens-m-measured">{fmt(lens.measuredM, 3)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.mFormula')}</th>
-                      <td data-testid="wave-lens-m-formula">{fmt(lens.formulaM, 3)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.error')}</th>
-                      <td data-testid="wave-lens-error">
-                        d_i {pct(lens.errorDi)} · m {pct(lens.errorM)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p className="grav-card__body" data-testid="wave-lens-kind">
-                  {lens.infinite
-                    ? t('wave.panel.optics.infinite')
-                    : lens.virtual
-                      ? t('wave.panel.optics.virtual')
-                      : t('wave.panel.optics.real')}
-                </p>
-                <div className="fluid-stack">
-                  <label className="field-label" htmlFor="wave-lens-x">
-                    {t('wave.panel.optics.lensX')}: {fmt(lens.lensX * 100, 1)} cm
-                  </label>
-                  <input
-                    id="wave-lens-x"
-                    type="range"
-                    className="fluid-slider"
-                    min={0.04}
-                    max={0.42}
-                    step={0.005}
-                    value={
-                      docState.wave?.optics?.components.find((c) => c.id === lens.lensId)?.xM ??
-                      lens.lensX
-                    }
-                    data-testid="wave-lens-x"
-                    onChange={(event) =>
-                      applyCmd({
-                        type: 'waveOptics',
-                        componentId: lens.lensId,
-                        xM: Number(event.target.value),
-                      })
-                    }
-                  />
-                  <label className="field-label" htmlFor="wave-lens-f">
-                    {t('wave.panel.optics.focal')}: {fmt(lens.focalM * 100, 1)} cm
-                  </label>
-                  <input
-                    id="wave-lens-f"
-                    type="range"
-                    className="fluid-slider"
-                    min={0.04}
-                    max={0.25}
-                    step={0.005}
-                    value={lens.focalM}
-                    data-testid="wave-lens-f"
-                    onChange={(event) =>
-                      applyCmd({
-                        type: 'waveOptics',
-                        componentId: lens.lensId,
-                        focalM: Number(event.target.value),
-                      })
-                    }
-                  />
+                  <option value="fixed-fixed">{t('wave.panel.string.fixedFixed')}</option>
+                  <option value="fixed-free">{t('wave.panel.string.fixedFree')}</option>
+                </select>
+                <div className="grav-card__actions">
+                  <button
+                    type="button"
+                    className="grav-primary-btn"
+                    data-testid="wave-string-pluck"
+                    onClick={() => applyCmd({ type: 'waveSetting', key: 'pluck', value: 1 })}
+                  >
+                    {t('wave.panel.string.pluck')}
+                  </button>
                 </div>
-                <p className="field-description">{t('wave.panel.optics.dragHint')}</p>
-                <p className="field-description">{t('wave.panel.optics.note')}</p>
-              </section>
-            ) : null}
+              </div>
+              <p className="field-description">{t('wave.panel.string.note')}</p>
+            </section>
+          ) : null}
 
-            {experimentId === 'prism-rainbow' && prism ? (
-              <section className="grav-card fluid-card" data-testid="wave-panel-prism">
-                <header className="grav-card__head">
-                  <h2 className="sim-panel__title">{t('wave.panel.optics.prismTitle')}</h2>
-                </header>
-                <table className="fluid-table num" data-testid="wave-prism-table">
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.redDev')}</th>
-                      <td data-testid="wave-prism-red">{`${fmt(prism.redDeg, 2)}°`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.cauchy')}</th>
-                      <td data-testid="wave-prism-cauchy-red">{`${fmt(prism.cauchyRed, 2)}°`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.blueDev')}</th>
-                      <td data-testid="wave-prism-blue">{`${fmt(prism.blueDeg, 2)}°`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.cauchy')}</th>
-                      <td data-testid="wave-prism-cauchy-blue">{`${fmt(prism.cauchyBlue, 2)}°`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.spread')}</th>
-                      <td data-testid="wave-prism-spread">
-                        {`${fmt(prism.spreadDeg, 2)}° / ${fmt(prism.cauchySpreadDeg, 2)}°`}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p className="grav-card__body" data-testid="wave-prism-order">
-                  {prism.orderOk ? t('wave.panel.optics.orderOk') : t('wave.panel.error')}
-                </p>
-                <p className="field-description">{t('wave.panel.optics.note')}</p>
-              </section>
-            ) : null}
-
-            {experimentId === 'total-internal-reflection' ? (
-              <section className="grav-card fluid-card" data-testid="wave-panel-tir">
-                <header className="grav-card__head">
-                  <h2 className="sim-panel__title">{t('wave.panel.optics.tirTitle')}</h2>
-                </header>
-                <table className="fluid-table num" data-testid="wave-tir-table">
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.thetaC')}</th>
-                      <td data-testid="wave-tir-theta-c">{`${fmt((thetaC * 180) / Math.PI, 2)}°`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.incidence')}</th>
-                      <td data-testid="wave-tir-incidence">
-                        {`${fmt((topFaceIncidence * 180) / Math.PI, 2)}°`}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.optics.angle')}</th>
-                      <td>{`${fmt(tirAngle, 1)}°`}</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p className="grav-card__body" data-testid="wave-tir-status">
-                  {tirActive ? t('wave.panel.optics.tirNow') : t('wave.panel.optics.noTir')}
-                </p>
-                <label className="field-label" htmlFor="wave-laser-angle">
-                  {t('wave.panel.optics.angle')}: {fmt(tirAngle, 1)}°
+          {mode === 'membrane' ? (
+            <section className="grav-card fluid-card" data-testid="wave-panel-membrane">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('wave.panel.membrane.title')}</h2>
+              </header>
+              <table className="fluid-table num">
+                <tbody>
+                  <tr>
+                    <th scope="row">m · n</th>
+                    <td>
+                      {number(membrane?.modeM ?? docState.wave?.membrane?.modeM ?? 1)} ·{' '}
+                      {number(membrane?.modeN ?? docState.wave?.membrane?.modeN ?? 1)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('wave.panel.string.measured')}</th>
+                    <td>{membrane ? `${fmt(membrane.frequencyHz, 2)} Hz` : '—'}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="fluid-stack">
+                <label className="field-label" htmlFor="wave-mode-m">
+                  m
                 </label>
                 <input
-                  id="wave-laser-angle"
+                  id="wave-mode-m"
                   type="range"
                   className="fluid-slider"
-                  min={0}
-                  max={70}
+                  min={1}
+                  max={5}
                   step={1}
-                  value={tirAngle}
-                  data-testid="wave-laser-angle"
+                  value={membrane?.modeM ?? docState.wave?.membrane?.modeM ?? 1}
+                  data-testid="wave-mode-m"
                   onChange={(event) =>
                     applyCmd({
-                      type: 'waveOptics',
-                      componentId: 'laser',
-                      angleDeg: Number(event.target.value),
+                      type: 'waveSetting',
+                      key: 'modeM',
+                      value: Number(event.target.value),
                     })
                   }
                 />
-                <p className="field-description">{t('wave.panel.optics.tirNote')}</p>
-              </section>
-            ) : null}
-
-            {experimentId === 'laser-maze' ? (
-              <section className="grav-card fluid-card" data-testid="wave-panel-laser-maze">
-                <header className="grav-card__head">
-                  <h2 className="sim-panel__title">{t('wave.panel.laserMaze.title')}</h2>
-                </header>
-                <table className="fluid-table num">
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('wave.panel.laserMaze.hits')}</th>
-                      <td data-testid="wave-maze-hits">{number(screenHits)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.laserMaze.shutter')}</th>
-                      <td data-testid="wave-maze-shutter">{shutterEnabled ? '✓' : '—'}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.laserMaze.laser')}</th>
-                      <td data-testid="wave-maze-laser">{laserEnabled ? '✓' : '—'}</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p className="field-description">{t('wave.panel.laserMaze.note')}</p>
-              </section>
-            ) : null}
-
-            {(experimentId === 'lens-bench' ||
-              experimentId === 'prism-rainbow' ||
-              experimentId === 'total-internal-reflection') &&
-            !(experimentId === 'lens-bench' && lens) &&
-            !(experimentId === 'prism-rainbow' && prism) ? (
-              <section className="grav-card fluid-card" data-testid="wave-panel-optics">
-                <p className="field-description">
-                  {t('wave.panel.optics.screenHits')}: {number(screenHits)}
-                </p>
-              </section>
-            ) : null}
-
-            <section className="grav-card fluid-card" data-testid="wave-panel-optics-controls">
-              <header className="grav-card__head">
-                <h2 className="sim-panel__title">{t('wave.panel.predictTitle')}</h2>
-              </header>
-              {hasLaserComp &&
-              experimentId !== 'lens-bench' &&
-              experimentId !== 'total-internal-reflection' ? (
-                <>
-                  <label className="field-label" htmlFor="wave-laser-angle-2">
-                    {t('wave.panel.optics.angle')}:{' '}
-                    {fmt(
-                      selectedLaser?.angleDeg ??
-                        docState.wave?.optics?.components.find((c) => c.kind === 'laser')
-                          ?.angleDeg ??
-                        0,
-                      1,
-                    )}
-                    °
-                  </label>
-                  <input
-                    id="wave-laser-angle-2"
-                    type="range"
-                    className="fluid-slider"
-                    min={-45}
-                    max={45}
-                    step={1}
-                    value={
-                      selectedLaser?.angleDeg ??
-                      docState.wave?.optics?.components.find((c) => c.kind === 'laser')?.angleDeg ??
-                      0
-                    }
-                    data-testid="wave-laser-angle-2"
-                    onChange={(event) => {
-                      const comp = docState.wave?.optics?.components.find(
-                        (c) => c.kind === 'laser',
-                      );
-                      if (comp)
-                        applyCmd({
-                          type: 'waveOptics',
-                          componentId: comp.id,
-                          angleDeg: Number(event.target.value),
-                        });
-                    }}
-                  />
-                </>
-              ) : null}
-              {hasLaserComp ? (
-                <>
-                  <label className="field-label" htmlFor="wave-wavelength">
-                    {t('wave.panel.optics.wavelength')}:{' '}
-                    {number(
-                      selectedLaser?.wavelengthNm ?? docState.wave?.optics?.wavelengthNm ?? 532,
-                    )}
-                  </label>
-                  <input
-                    id="wave-wavelength"
-                    type="range"
-                    className="fluid-slider"
-                    min={400}
-                    max={700}
-                    step={5}
-                    value={
-                      selectedLaser?.wavelengthNm ?? docState.wave?.optics?.wavelengthNm ?? 532
-                    }
-                    data-testid="wave-wavelength"
-                    onChange={(event) => {
-                      const comp = docState.wave?.optics?.components.find(
-                        (c) => c.kind === 'laser',
-                      );
-                      if (comp)
-                        applyCmd({
-                          type: 'waveOptics',
-                          componentId: comp.id,
-                          wavelengthNm: Number(event.target.value),
-                        });
-                    }}
-                  />
-                </>
-              ) : null}
-              <label className="field-label" htmlFor="wave-ray-count">
-                {t('wave.panel.optics.rayCount')}:{' '}
-                {number(docState.wave?.optics?.rayCount ?? WAVES_CONFIG.optics.defaultRayCount)}
-              </label>
-              <input
-                id="wave-ray-count"
-                type="range"
-                className="fluid-slider"
-                min={5}
-                max={81}
-                step={4}
-                value={docState.wave?.optics?.rayCount ?? WAVES_CONFIG.optics.defaultRayCount}
-                data-testid="wave-ray-count"
-                onChange={(event) => {
-                  const v = Number(event.target.value);
-                  updateDocLive((next) => {
-                    if (next.wave?.optics)
-                      next.wave = {
-                        ...next.wave,
-                        optics: {
-                          ...next.wave.optics,
-                          rayCount: v,
-                          components: next.wave.optics.components.map((c) =>
-                            c.kind === 'source' ? { ...c, rayCount: v } : c,
-                          ),
-                        },
-                      };
-                  });
-                }}
-              />
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className={`grav-chip-btn${docState.wave?.optics?.fresnelSplit ? ' grav-chip-btn--active' : ''}`}
-                  aria-pressed={Boolean(docState.wave?.optics?.fresnelSplit)}
-                  data-testid="wave-fresnel"
-                  onClick={() =>
+                <label className="field-label" htmlFor="wave-mode-n">
+                  n
+                </label>
+                <input
+                  id="wave-mode-n"
+                  type="range"
+                  className="fluid-slider"
+                  min={1}
+                  max={5}
+                  step={1}
+                  value={membrane?.modeN ?? docState.wave?.membrane?.modeN ?? 1}
+                  data-testid="wave-mode-n"
+                  onChange={(event) =>
                     applyCmd({
                       type: 'waveSetting',
-                      key: 'fresnelSplit',
-                      value: !docState.wave?.optics?.fresnelSplit,
+                      key: 'modeN',
+                      value: Number(event.target.value),
                     })
                   }
-                >
-                  {t('wave.panel.optics.fresnel')}
-                </button>
+                />
               </div>
-              <p className="field-description num" data-testid="wave-optics-hits">
-                {t('wave.panel.optics.screenHits')}: {number(screenHits)} ·{' '}
-                {t('wave.panel.optics.pruned', {
-                  count: number(diag?.optics?.prunedCount ?? 0),
-                })}
-              </p>
-              <p className="field-description">{t('wave.caption.optics')}</p>
+              <p className="field-description">{t('wave.panel.membrane.note')}</p>
             </section>
-          </>
-        ) : null}
+          ) : null}
 
-        {mode === 'sound' ? (
-          <>
-            {experimentId === 'doppler-passby' ? (
-              <section className="grav-card fluid-card" data-testid="wave-panel-doppler">
-                <header className="grav-card__head">
-                  <h2 className="sim-panel__title">{t('wave.panel.sound.dopplerTitle')}</h2>
-                </header>
-                <table className="fluid-table num" data-testid="wave-doppler-table">
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('wave.panel.sound.fObs')}</th>
-                      <td data-testid="wave-doppler-observed">
-                        {snd ? `${fmt(snd.observedHz, 1)} Hz` : '—'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.sound.fFormula')}</th>
-                      <td data-testid="wave-doppler-formula">{`${fmt(soundFormula, 1)} Hz`}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('wave.panel.error')}</th>
-                      <td data-testid="wave-doppler-error">
-                        {snd && soundFormula > 0
-                          ? pct((snd.observedHz - soundFormula) / soundFormula)
-                          : '—'}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                {snd?.shock ? (
-                  <p className="grav-card__err">{t('wave.panel.sound.shock')}</p>
-                ) : null}
-                <div className="fluid-stack">
-                  <label className="field-label" htmlFor="wave-doppler-speed">
-                    {t('wave.panel.sound.speed')}: {fmt(snd?.sourceSpeedMps ?? 0, 1)}
-                  </label>
-                  <input
-                    id="wave-doppler-speed"
-                    type="range"
-                    className="fluid-slider"
-                    min={-100}
-                    max={200}
-                    step={1}
-                    value={snd?.sourceSpeedMps ?? 0}
-                    data-testid="wave-doppler-speed"
-                    onChange={(event) =>
-                      applyCmd({
-                        type: 'waveSetting',
-                        key: 'waveSourceSpeed',
-                        value: Number(event.target.value),
-                      })
-                    }
-                  />
-                  <label className="field-label" htmlFor="wave-doppler-obs">
-                    {t('wave.panel.sound.observerSpeed')}: {fmt(snd?.observerSpeedMps ?? 0, 1)}
-                  </label>
-                  <input
-                    id="wave-doppler-obs"
-                    type="range"
-                    className="fluid-slider"
-                    min={-60}
-                    max={60}
-                    step={1}
-                    value={snd?.observerSpeedMps ?? 0}
-                    data-testid="wave-doppler-obs"
-                    onChange={(event) =>
-                      applyCmd({
-                        type: 'waveSetting',
-                        key: 'waveObserverSpeed',
-                        value: Number(event.target.value),
-                      })
-                    }
-                  />
-                </div>
-              </section>
-            ) : null}
-
-            {experimentId === 'beats-resonance' ? (
-              <>
-                <section className="grav-card fluid-card" data-testid="wave-panel-beats">
+          {mode === 'optics' ? (
+            <>
+              {experimentId === 'lens-bench' && lens ? (
+                <section className="grav-card fluid-card" data-testid="wave-panel-lens">
                   <header className="grav-card__head">
-                    <h2 className="sim-panel__title">{t('wave.panel.sound.beatsTitle')}</h2>
+                    <h2 className="sim-panel__title">{t('wave.panel.optics.lensTitle')}</h2>
                   </header>
-                  <table className="fluid-table num" data-testid="wave-beats-table">
+                  <p className="field-description num">
+                    {t('wave.panel.optics.objectDist', {
+                      d: `${fmt(lens.dObjectM * 100, 1)} cm`,
+                    })}
+                  </p>
+                  <table className="fluid-table num" data-testid="wave-lens-table">
                     <tbody>
                       <tr>
-                        <th scope="row">{t('wave.panel.sound.beatHz')}</th>
-                        <td data-testid="wave-beats-hz">
-                          {snd ? `${fmt(snd.beatHz, 2)} Hz` : '—'}
+                        <th scope="row">{t('wave.panel.optics.focal')}</th>
+                        <td>{`${fmt(lens.focalM * 100, 1)} cm`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.diMeasured')}</th>
+                        <td data-testid="wave-lens-di-measured">
+                          {lens.measuredDImageM !== null
+                            ? `${fmt(lens.measuredDImageM * 100, 1)} cm`
+                            : '—'}
                         </td>
                       </tr>
                       <tr>
-                        <th scope="row">{t('wave.panel.sound.secondFreq')}</th>
-                        <td>{number(docState.wave?.sound?.secondFrequencyHz ?? 444)} Hz</td>
+                        <th scope="row">{t('wave.panel.optics.diFormula')}</th>
+                        <td data-testid="wave-lens-di-formula">
+                          {lens.infinite
+                            ? t('wave.panel.optics.infinite')
+                            : `${fmt(lens.formulaDImageM * 100, 1)} cm`}
+                        </td>
                       </tr>
                       <tr>
-                        <th scope="row">{t('wave.panel.sound.beatFormula')}</th>
-                        <td>{snd && snd.beatHz > 0 ? `${fmt(1 / snd.beatHz, 3)} s` : '—'}</td>
+                        <th scope="row">{t('wave.panel.optics.mMeasured')}</th>
+                        <td data-testid="wave-lens-m-measured">{fmt(lens.measuredM, 3)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.mFormula')}</th>
+                        <td data-testid="wave-lens-m-formula">{fmt(lens.formulaM, 3)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.error')}</th>
+                        <td data-testid="wave-lens-error">
+                          d_i {pct(lens.errorDi)} · m {pct(lens.errorM)}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
+                  <p className="grav-card__body" data-testid="wave-lens-kind">
+                    {lens.infinite
+                      ? t('wave.panel.optics.infinite')
+                      : lens.virtual
+                        ? t('wave.panel.optics.virtual')
+                        : t('wave.panel.optics.real')}
+                  </p>
                   <div className="fluid-stack">
-                    <label className="field-label" htmlFor="wave-beat-f2">
-                      {t('wave.panel.sound.secondFreq')}:{' '}
-                      {number(docState.wave?.sound?.secondFrequencyHz ?? 444)} Hz
+                    <label className="field-label" htmlFor="wave-lens-x">
+                      {t('wave.panel.optics.lensX')}: {fmt(lens.lensX * 100, 1)} cm
                     </label>
                     <input
-                      id="wave-beat-f2"
+                      id="wave-lens-x"
                       type="range"
                       className="fluid-slider"
-                      min={430}
-                      max={460}
+                      min={0.04}
+                      max={0.42}
+                      step={0.005}
+                      value={
+                        docState.wave?.optics?.components.find((c) => c.id === lens.lensId)?.xM ??
+                        lens.lensX
+                      }
+                      data-testid="wave-lens-x"
+                      onChange={(event) =>
+                        applyCmd({
+                          type: 'waveOptics',
+                          componentId: lens.lensId,
+                          xM: Number(event.target.value),
+                        })
+                      }
+                    />
+                    <label className="field-label" htmlFor="wave-lens-f">
+                      {t('wave.panel.optics.focal')}: {fmt(lens.focalM * 100, 1)} cm
+                    </label>
+                    <input
+                      id="wave-lens-f"
+                      type="range"
+                      className="fluid-slider"
+                      min={0.04}
+                      max={0.25}
+                      step={0.005}
+                      value={lens.focalM}
+                      data-testid="wave-lens-f"
+                      onChange={(event) =>
+                        applyCmd({
+                          type: 'waveOptics',
+                          componentId: lens.lensId,
+                          focalM: Number(event.target.value),
+                        })
+                      }
+                    />
+                  </div>
+                  <p className="field-description">{t('wave.panel.optics.dragHint')}</p>
+                  <p className="field-description">{t('wave.panel.optics.note')}</p>
+                </section>
+              ) : null}
+
+              {experimentId === 'prism-rainbow' && prism ? (
+                <section className="grav-card fluid-card" data-testid="wave-panel-prism">
+                  <header className="grav-card__head">
+                    <h2 className="sim-panel__title">{t('wave.panel.optics.prismTitle')}</h2>
+                  </header>
+                  <table className="fluid-table num" data-testid="wave-prism-table">
+                    <tbody>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.redDev')}</th>
+                        <td data-testid="wave-prism-red">{`${fmt(prism.redDeg, 2)}°`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.cauchy')}</th>
+                        <td data-testid="wave-prism-cauchy-red">{`${fmt(prism.cauchyRed, 2)}°`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.blueDev')}</th>
+                        <td data-testid="wave-prism-blue">{`${fmt(prism.blueDeg, 2)}°`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.cauchy')}</th>
+                        <td data-testid="wave-prism-cauchy-blue">{`${fmt(prism.cauchyBlue, 2)}°`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.spread')}</th>
+                        <td data-testid="wave-prism-spread">
+                          {`${fmt(prism.spreadDeg, 2)}° / ${fmt(prism.cauchySpreadDeg, 2)}°`}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p className="grav-card__body" data-testid="wave-prism-order">
+                    {prism.orderOk ? t('wave.panel.optics.orderOk') : t('wave.panel.error')}
+                  </p>
+                  <p className="field-description">{t('wave.panel.optics.note')}</p>
+                </section>
+              ) : null}
+
+              {experimentId === 'total-internal-reflection' ? (
+                <section className="grav-card fluid-card" data-testid="wave-panel-tir">
+                  <header className="grav-card__head">
+                    <h2 className="sim-panel__title">{t('wave.panel.optics.tirTitle')}</h2>
+                  </header>
+                  <table className="fluid-table num" data-testid="wave-tir-table">
+                    <tbody>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.thetaC')}</th>
+                        <td data-testid="wave-tir-theta-c">{`${fmt((thetaC * 180) / Math.PI, 2)}°`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.incidence')}</th>
+                        <td data-testid="wave-tir-incidence">
+                          {`${fmt((topFaceIncidence * 180) / Math.PI, 2)}°`}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.optics.angle')}</th>
+                        <td>{`${fmt(tirAngle, 1)}°`}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p className="grav-card__body" data-testid="wave-tir-status">
+                    {tirActive ? t('wave.panel.optics.tirNow') : t('wave.panel.optics.noTir')}
+                  </p>
+                  <label className="field-label" htmlFor="wave-laser-angle">
+                    {t('wave.panel.optics.angle')}: {fmt(tirAngle, 1)}°
+                  </label>
+                  <input
+                    id="wave-laser-angle"
+                    type="range"
+                    className="fluid-slider"
+                    min={0}
+                    max={70}
+                    step={1}
+                    value={tirAngle}
+                    data-testid="wave-laser-angle"
+                    onChange={(event) =>
+                      applyCmd({
+                        type: 'waveOptics',
+                        componentId: 'laser',
+                        angleDeg: Number(event.target.value),
+                      })
+                    }
+                  />
+                  <p className="field-description">{t('wave.panel.optics.tirNote')}</p>
+                </section>
+              ) : null}
+
+              {experimentId === 'laser-maze' ? (
+                <section className="grav-card fluid-card" data-testid="wave-panel-laser-maze">
+                  <header className="grav-card__head">
+                    <h2 className="sim-panel__title">{t('wave.panel.laserMaze.title')}</h2>
+                  </header>
+                  <table className="fluid-table num">
+                    <tbody>
+                      <tr>
+                        <th scope="row">{t('wave.panel.laserMaze.hits')}</th>
+                        <td data-testid="wave-maze-hits">{number(screenHits)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.laserMaze.shutter')}</th>
+                        <td data-testid="wave-maze-shutter">{shutterEnabled ? '✓' : '—'}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.laserMaze.laser')}</th>
+                        <td data-testid="wave-maze-laser">{laserEnabled ? '✓' : '—'}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p className="field-description">{t('wave.panel.laserMaze.note')}</p>
+                </section>
+              ) : null}
+
+              {(experimentId === 'lens-bench' ||
+                experimentId === 'prism-rainbow' ||
+                experimentId === 'total-internal-reflection') &&
+              !(experimentId === 'lens-bench' && lens) &&
+              !(experimentId === 'prism-rainbow' && prism) ? (
+                <section className="grav-card fluid-card" data-testid="wave-panel-optics">
+                  <p className="field-description">
+                    {t('wave.panel.optics.screenHits')}: {number(screenHits)}
+                  </p>
+                </section>
+              ) : null}
+
+              <section className="grav-card fluid-card" data-testid="wave-panel-optics-controls">
+                <header className="grav-card__head">
+                  <h2 className="sim-panel__title">{t('wave.panel.predictTitle')}</h2>
+                </header>
+                {hasLaserComp &&
+                experimentId !== 'lens-bench' &&
+                experimentId !== 'total-internal-reflection' ? (
+                  <>
+                    <label className="field-label" htmlFor="wave-laser-angle-2">
+                      {t('wave.panel.optics.angle')}:{' '}
+                      {fmt(
+                        selectedLaser?.angleDeg ??
+                          docState.wave?.optics?.components.find((c) => c.kind === 'laser')
+                            ?.angleDeg ??
+                          0,
+                        1,
+                      )}
+                      °
+                    </label>
+                    <input
+                      id="wave-laser-angle-2"
+                      type="range"
+                      className="fluid-slider"
+                      min={-45}
+                      max={45}
                       step={1}
-                      value={docState.wave?.sound?.secondFrequencyHz ?? 444}
-                      data-testid="wave-beat-f2"
+                      value={
+                        selectedLaser?.angleDeg ??
+                        docState.wave?.optics?.components.find((c) => c.kind === 'laser')
+                          ?.angleDeg ??
+                        0
+                      }
+                      data-testid="wave-laser-angle-2"
+                      onChange={(event) => {
+                        const comp = docState.wave?.optics?.components.find(
+                          (c) => c.kind === 'laser',
+                        );
+                        if (comp)
+                          applyCmd({
+                            type: 'waveOptics',
+                            componentId: comp.id,
+                            angleDeg: Number(event.target.value),
+                          });
+                      }}
+                    />
+                  </>
+                ) : null}
+                {hasLaserComp ? (
+                  <>
+                    <label className="field-label" htmlFor="wave-wavelength">
+                      {t('wave.panel.optics.wavelength')}:{' '}
+                      {number(
+                        selectedLaser?.wavelengthNm ?? docState.wave?.optics?.wavelengthNm ?? 532,
+                      )}
+                    </label>
+                    <input
+                      id="wave-wavelength"
+                      type="range"
+                      className="fluid-slider"
+                      min={400}
+                      max={700}
+                      step={5}
+                      value={
+                        selectedLaser?.wavelengthNm ?? docState.wave?.optics?.wavelengthNm ?? 532
+                      }
+                      data-testid="wave-wavelength"
+                      onChange={(event) => {
+                        const comp = docState.wave?.optics?.components.find(
+                          (c) => c.kind === 'laser',
+                        );
+                        if (comp)
+                          applyCmd({
+                            type: 'waveOptics',
+                            componentId: comp.id,
+                            wavelengthNm: Number(event.target.value),
+                          });
+                      }}
+                    />
+                  </>
+                ) : null}
+                <label className="field-label" htmlFor="wave-ray-count">
+                  {t('wave.panel.optics.rayCount')}:{' '}
+                  {number(docState.wave?.optics?.rayCount ?? WAVES_CONFIG.optics.defaultRayCount)}
+                </label>
+                <input
+                  id="wave-ray-count"
+                  type="range"
+                  className="fluid-slider"
+                  min={5}
+                  max={81}
+                  step={4}
+                  value={docState.wave?.optics?.rayCount ?? WAVES_CONFIG.optics.defaultRayCount}
+                  data-testid="wave-ray-count"
+                  onChange={(event) => {
+                    const v = Number(event.target.value);
+                    updateDocLive((next) => {
+                      if (next.wave?.optics)
+                        next.wave = {
+                          ...next.wave,
+                          optics: {
+                            ...next.wave.optics,
+                            rayCount: v,
+                            components: next.wave.optics.components.map((c) =>
+                              c.kind === 'source' ? { ...c, rayCount: v } : c,
+                            ),
+                          },
+                        };
+                    });
+                  }}
+                />
+                <div className="grav-card__actions">
+                  <button
+                    type="button"
+                    className={`grav-chip-btn${docState.wave?.optics?.fresnelSplit ? ' grav-chip-btn--active' : ''}`}
+                    aria-pressed={Boolean(docState.wave?.optics?.fresnelSplit)}
+                    data-testid="wave-fresnel"
+                    onClick={() =>
+                      applyCmd({
+                        type: 'waveSetting',
+                        key: 'fresnelSplit',
+                        value: !docState.wave?.optics?.fresnelSplit,
+                      })
+                    }
+                  >
+                    {t('wave.panel.optics.fresnel')}
+                  </button>
+                </div>
+                <p className="field-description num" data-testid="wave-optics-hits">
+                  {t('wave.panel.optics.screenHits')}: {number(screenHits)} ·{' '}
+                  {t('wave.panel.optics.pruned', {
+                    count: number(diag?.optics?.prunedCount ?? 0),
+                  })}
+                </p>
+                <p className="field-description">{t('wave.caption.optics')}</p>
+              </section>
+            </>
+          ) : null}
+
+          {mode === 'sound' ? (
+            <>
+              {experimentId === 'doppler-passby' ? (
+                <section className="grav-card fluid-card" data-testid="wave-panel-doppler">
+                  <header className="grav-card__head">
+                    <h2 className="sim-panel__title">{t('wave.panel.sound.dopplerTitle')}</h2>
+                  </header>
+                  <table className="fluid-table num" data-testid="wave-doppler-table">
+                    <tbody>
+                      <tr>
+                        <th scope="row">{t('wave.panel.sound.fObs')}</th>
+                        <td data-testid="wave-doppler-observed">
+                          {snd ? `${fmt(snd.observedHz, 1)} Hz` : '—'}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.sound.fFormula')}</th>
+                        <td data-testid="wave-doppler-formula">{`${fmt(soundFormula, 1)} Hz`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('wave.panel.error')}</th>
+                        <td data-testid="wave-doppler-error">
+                          {snd && soundFormula > 0
+                            ? pct((snd.observedHz - soundFormula) / soundFormula)
+                            : '—'}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  {snd?.shock ? (
+                    <p className="grav-card__err">{t('wave.panel.sound.shock')}</p>
+                  ) : null}
+                  <div className="fluid-stack">
+                    <label className="field-label" htmlFor="wave-doppler-speed">
+                      {t('wave.panel.sound.speed')}: {fmt(snd?.sourceSpeedMps ?? 0, 1)}
+                    </label>
+                    <input
+                      id="wave-doppler-speed"
+                      type="range"
+                      className="fluid-slider"
+                      min={-100}
+                      max={200}
+                      step={1}
+                      value={snd?.sourceSpeedMps ?? 0}
+                      data-testid="wave-doppler-speed"
                       onChange={(event) =>
                         applyCmd({
                           type: 'waveSetting',
-                          key: 'soundSecondFrequency',
+                          key: 'waveSourceSpeed',
+                          value: Number(event.target.value),
+                        })
+                      }
+                    />
+                    <label className="field-label" htmlFor="wave-doppler-obs">
+                      {t('wave.panel.sound.observerSpeed')}: {fmt(snd?.observerSpeedMps ?? 0, 1)}
+                    </label>
+                    <input
+                      id="wave-doppler-obs"
+                      type="range"
+                      className="fluid-slider"
+                      min={-60}
+                      max={60}
+                      step={1}
+                      value={snd?.observerSpeedMps ?? 0}
+                      data-testid="wave-doppler-obs"
+                      onChange={(event) =>
+                        applyCmd({
+                          type: 'waveSetting',
+                          key: 'waveObserverSpeed',
                           value: Number(event.target.value),
                         })
                       }
                     />
                   </div>
                 </section>
-                <section className="grav-card fluid-card" data-testid="wave-panel-resonance">
-                  <header className="grav-card__head">
-                    <h2 className="sim-panel__title">{t('wave.panel.sound.resonanceTitle')}</h2>
-                  </header>
-                  <table className="fluid-table num" data-testid="wave-resonance-table">
-                    <tbody>
-                      <tr>
-                        <th scope="row">{t('wave.panel.sound.tubeLength')}</th>
-                        <td data-testid="wave-tube-length">
-                          {snd ? `${fmt(snd.tubeLengthM, 4)} m` : '—'}
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row">{t('wave.panel.sound.resLength')}</th>
-                        <td data-testid="wave-resonance-length">
-                          {snd ? `${fmt(snd.resonanceLengthM, 4)} m` : '—'}
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row">{t('wave.panel.sound.gain')}</th>
-                        <td data-testid="wave-resonance-gain">
-                          {snd ? fmt(snd.resonanceGain, 3) : '—'}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <label className="field-label" htmlFor="wave-tube-length">
-                    {t('wave.panel.sound.tubeLength')}: {snd ? fmt(snd.tubeLengthM, 4) : '—'} m
+              ) : null}
+
+              {experimentId === 'beats-resonance' ? (
+                <>
+                  <section className="grav-card fluid-card" data-testid="wave-panel-beats">
+                    <header className="grav-card__head">
+                      <h2 className="sim-panel__title">{t('wave.panel.sound.beatsTitle')}</h2>
+                    </header>
+                    <table className="fluid-table num" data-testid="wave-beats-table">
+                      <tbody>
+                        <tr>
+                          <th scope="row">{t('wave.panel.sound.beatHz')}</th>
+                          <td data-testid="wave-beats-hz">
+                            {snd ? `${fmt(snd.beatHz, 2)} Hz` : '—'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{t('wave.panel.sound.secondFreq')}</th>
+                          <td>{number(docState.wave?.sound?.secondFrequencyHz ?? 444)} Hz</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{t('wave.panel.sound.beatFormula')}</th>
+                          <td>{snd && snd.beatHz > 0 ? `${fmt(1 / snd.beatHz, 3)} s` : '—'}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div className="fluid-stack">
+                      <label className="field-label" htmlFor="wave-beat-f2">
+                        {t('wave.panel.sound.secondFreq')}:{' '}
+                        {number(docState.wave?.sound?.secondFrequencyHz ?? 444)} Hz
+                      </label>
+                      <input
+                        id="wave-beat-f2"
+                        type="range"
+                        className="fluid-slider"
+                        min={430}
+                        max={460}
+                        step={1}
+                        value={docState.wave?.sound?.secondFrequencyHz ?? 444}
+                        data-testid="wave-beat-f2"
+                        onChange={(event) =>
+                          applyCmd({
+                            type: 'waveSetting',
+                            key: 'soundSecondFrequency',
+                            value: Number(event.target.value),
+                          })
+                        }
+                      />
+                    </div>
+                  </section>
+                  <section className="grav-card fluid-card" data-testid="wave-panel-resonance">
+                    <header className="grav-card__head">
+                      <h2 className="sim-panel__title">{t('wave.panel.sound.resonanceTitle')}</h2>
+                    </header>
+                    <table className="fluid-table num" data-testid="wave-resonance-table">
+                      <tbody>
+                        <tr>
+                          <th scope="row">{t('wave.panel.sound.tubeLength')}</th>
+                          <td data-testid="wave-tube-length">
+                            {snd ? `${fmt(snd.tubeLengthM, 4)} m` : '—'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{t('wave.panel.sound.resLength')}</th>
+                          <td data-testid="wave-resonance-length">
+                            {snd ? `${fmt(snd.resonanceLengthM, 4)} m` : '—'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{t('wave.panel.sound.gain')}</th>
+                          <td data-testid="wave-resonance-gain">
+                            {snd ? fmt(snd.resonanceGain, 3) : '—'}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <label className="field-label" htmlFor="wave-tube-length">
+                      {t('wave.panel.sound.tubeLength')}: {snd ? fmt(snd.tubeLengthM, 4) : '—'} m
+                    </label>
+                    <input
+                      id="wave-tube-length"
+                      type="range"
+                      className="fluid-slider"
+                      min={0.05}
+                      max={0.6}
+                      step={0.005}
+                      value={docState.wave?.sound?.tubeLengthM ?? 0.1951}
+                      data-testid="wave-tube-length-slider"
+                      onChange={(event) =>
+                        applyCmd({
+                          type: 'waveSetting',
+                          key: 'tubeLengthM',
+                          value: Number(event.target.value),
+                        })
+                      }
+                    />
+                    <p className="field-description">{t('wave.panel.sound.beatsNote')}</p>
+                  </section>
+                </>
+              ) : null}
+
+              <section className="grav-card fluid-card" data-testid="wave-panel-sound">
+                <header className="grav-card__head">
+                  <h2 className="sim-panel__title">{t('wave.panel.sound.audioOn')}</h2>
+                </header>
+                <div className="fluid-stack">
+                  <label className="field-label" htmlFor="wave-sound-freq">
+                    {t('wave.panel.tank.freq')}: {number(docState.wave?.sound?.frequencyHz ?? 440)}{' '}
+                    Hz
                   </label>
                   <input
-                    id="wave-tube-length"
+                    id="wave-sound-freq"
                     type="range"
                     className="fluid-slider"
-                    min={0.05}
-                    max={0.6}
-                    step={0.005}
-                    value={docState.wave?.sound?.tubeLengthM ?? 0.1951}
-                    data-testid="wave-tube-length-slider"
+                    min={100}
+                    max={1200}
+                    step={10}
+                    value={docState.wave?.sound?.frequencyHz ?? 440}
+                    data-testid="wave-sound-freq"
                     onChange={(event) =>
                       applyCmd({
                         type: 'waveSetting',
-                        key: 'tubeLengthM',
+                        key: 'soundFrequency',
                         value: Number(event.target.value),
                       })
                     }
                   />
-                  <p className="field-description">{t('wave.panel.sound.beatsNote')}</p>
-                </section>
-              </>
-            ) : null}
-
-            <section className="grav-card fluid-card" data-testid="wave-panel-sound">
-              <header className="grav-card__head">
-                <h2 className="sim-panel__title">{t('wave.panel.sound.audioOn')}</h2>
-              </header>
-              <div className="fluid-stack">
-                <label className="field-label" htmlFor="wave-sound-freq">
-                  {t('wave.panel.tank.freq')}: {number(docState.wave?.sound?.frequencyHz ?? 440)} Hz
-                </label>
-                <input
-                  id="wave-sound-freq"
-                  type="range"
-                  className="fluid-slider"
-                  min={100}
-                  max={1200}
-                  step={10}
-                  value={docState.wave?.sound?.frequencyHz ?? 440}
-                  data-testid="wave-sound-freq"
-                  onChange={(event) =>
-                    applyCmd({
-                      type: 'waveSetting',
-                      key: 'soundFrequency',
-                      value: Number(event.target.value),
-                    })
-                  }
-                />
-                <label className="field-label" htmlFor="wave-sound-temp">
-                  {t('wave.panel.sound.temp')}: {number(docState.wave?.sound?.temperatureC ?? 20)}{' '}
-                  °C
-                </label>
-                <input
-                  id="wave-sound-temp"
-                  type="range"
-                  className="fluid-slider"
-                  min={-10}
-                  max={40}
-                  step={1}
-                  value={docState.wave?.sound?.temperatureC ?? 20}
-                  data-testid="wave-sound-temp"
-                  onChange={(event) =>
-                    applyCmd({
-                      type: 'waveSetting',
-                      key: 'temperatureC',
-                      value: Number(event.target.value),
-                    })
-                  }
-                />
-                <label className="field-label" htmlFor="wave-sound-waveform">
-                  Waveform
-                </label>
-                <select
-                  id="wave-sound-waveform"
-                  className="select"
-                  value={docState.wave?.sound?.waveform ?? 'sine'}
-                  data-testid="wave-sound-waveform"
-                  onChange={(event) => {
-                    const wf = event.target.value as 'sine' | 'square' | 'sawtooth';
-                    updateDocLive((next) => {
-                      if (next.wave?.sound)
-                        next.wave = { ...next.wave, sound: { ...next.wave.sound, waveform: wf } };
-                    });
-                  }}
-                >
-                  <option value="sine">sine</option>
-                  <option value="square">square</option>
-                  <option value="sawtooth">sawtooth</option>
-                </select>
-                <div className="grav-card__actions">
-                  <button
-                    type="button"
-                    className={`grav-primary-btn${audioOn ? ' grav-chip-btn--active' : ''}`}
-                    data-testid="wave-audio-toggle"
-                    onClick={toggleAudio}
+                  <label className="field-label" htmlFor="wave-sound-temp">
+                    {t('wave.panel.sound.temp')}: {number(docState.wave?.sound?.temperatureC ?? 20)}{' '}
+                    °C
+                  </label>
+                  <input
+                    id="wave-sound-temp"
+                    type="range"
+                    className="fluid-slider"
+                    min={-10}
+                    max={40}
+                    step={1}
+                    value={docState.wave?.sound?.temperatureC ?? 20}
+                    data-testid="wave-sound-temp"
+                    onChange={(event) =>
+                      applyCmd({
+                        type: 'waveSetting',
+                        key: 'temperatureC',
+                        value: Number(event.target.value),
+                      })
+                    }
+                  />
+                  <label className="field-label" htmlFor="wave-sound-waveform">
+                    Waveform
+                  </label>
+                  <select
+                    id="wave-sound-waveform"
+                    className="select"
+                    value={docState.wave?.sound?.waveform ?? 'sine'}
+                    data-testid="wave-sound-waveform"
+                    onChange={(event) => {
+                      const wf = event.target.value as 'sine' | 'square' | 'sawtooth';
+                      updateDocLive((next) => {
+                        if (next.wave?.sound)
+                          next.wave = { ...next.wave, sound: { ...next.wave.sound, waveform: wf } };
+                      });
+                    }}
                   >
-                    {audioOn ? t('wave.panel.sound.audioOn') : t('wave.panel.sound.audioOff')}
-                  </button>
-                </div>
-                {audioError ? (
-                  <p className="grav-card__err" role="alert">
-                    {audioError}
+                    <option value="sine">sine</option>
+                    <option value="square">square</option>
+                    <option value="sawtooth">sawtooth</option>
+                  </select>
+                  <div className="grav-card__actions">
+                    <button
+                      type="button"
+                      className={`grav-primary-btn${audioOn ? ' grav-chip-btn--active' : ''}`}
+                      data-testid="wave-audio-toggle"
+                      onClick={toggleAudio}
+                    >
+                      {audioOn ? t('wave.panel.sound.audioOn') : t('wave.panel.sound.audioOff')}
+                    </button>
+                  </div>
+                  {audioError ? (
+                    <p className="grav-card__err" role="alert">
+                      {audioError}
+                    </p>
+                  ) : null}
+                  <p className="field-description num">
+                    {t('wave.panel.sound.audioNote', {
+                      gain: number(WAVES_CONFIG.soundDefaults.gainGuard * 100),
+                    })}
                   </p>
-                ) : null}
-                <p className="field-description num">
-                  {t('wave.panel.sound.audioNote', {
-                    gain: number(WAVES_CONFIG.soundDefaults.gainGuard * 100),
-                  })}
-                </p>
-                <p className="field-description">{t('wave.inspector.soundNote')}</p>
-              </div>
-            </section>
-          </>
-        ) : null}
+                  <p className="field-description">{t('wave.inspector.soundNote')}</p>
+                </div>
+              </section>
+            </>
+          ) : null}
 
-        <section className="grav-card fluid-card" data-testid="wave-inspector-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{t('wave.inspector.modelVsReal')}</h2>
-          </header>
-          <p className="field-description">{t('wave.inspector.scalarNote')}</p>
-          <p className="field-description">{t('wave.inspector.geometricNote')}</p>
-          <p className="field-description">{t('wave.inspector.dispersionNote')}</p>
-          <p className="field-description">{t('wave.inspector.cflNote')}</p>
-          <p className="field-description num">
-            {t('wave.inspector.audioGuard')}: ≤ {number(WAVES_CONFIG.soundDefaults.gainGuard * 100)}
-            % · {t('wave.inspector.strobeGuard')}: {number(WAVES_CONFIG.render.strobeMaxHz)} Hz
-          </p>
-        </section>
-      </aside>
+          <section className="grav-card fluid-card" data-testid="wave-inspector-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{t('wave.inspector.modelVsReal')}</h2>
+            </header>
+            <p className="field-description">{t('wave.inspector.scalarNote')}</p>
+            <p className="field-description">{t('wave.inspector.geometricNote')}</p>
+            <p className="field-description">{t('wave.inspector.dispersionNote')}</p>
+            <p className="field-description">{t('wave.inspector.cflNote')}</p>
+            <p className="field-description num">
+              {t('wave.inspector.audioGuard')}: ≤{' '}
+              {number(WAVES_CONFIG.soundDefaults.gainGuard * 100)}% ·{' '}
+              {t('wave.inspector.strobeGuard')}: {number(WAVES_CONFIG.render.strobeMaxHz)} Hz
+            </p>
+          </section>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('lab.scenes')}
+          side="start"
+          testId="lab-tab-waves-left"
+          onOpen={() => setLeftOpen(true)}
+        />
+      )}
 
       {mode === 'ripple' ? (
         <>
-          <div
-            className="wave-view-bar glass"
-            data-testid="wave-view-bar"
-            role="group"
-            aria-label={t('wave.color.label')}
-          >
-            {COLOR_MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`grav-chip-btn${colorMode === m ? ' grav-chip-btn--active' : ''}`}
-                aria-pressed={colorMode === m}
-                data-testid={`wave-color-${m}`}
-                onClick={() => setColorMode(m)}
-              >
-                {t(`wave.color.${m}` as TranslationKey)}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`grav-chip-btn${colorBlindSafe ? ' grav-chip-btn--active' : ''}`}
-              aria-pressed={colorBlindSafe}
-              data-testid="wave-colourblind"
-              onClick={() => setColorBlindSafe((v) => !v)}
+          {toolsOpen ? (
+            <div
+              className="wave-view-bar glass lab-panel-open"
+              data-testid="wave-view-bar"
+              role="group"
+              aria-label={t('wave.color.label')}
             >
-              {t('wave.legend.colorBlind')}
-            </button>
-          </div>
+              {COLOR_MODES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`grav-chip-btn${colorMode === m ? ' grav-chip-btn--active' : ''}`}
+                  aria-pressed={colorMode === m}
+                  data-testid={`wave-color-${m}`}
+                  onClick={() => setColorMode(m)}
+                >
+                  {t(`wave.color.${m}` as TranslationKey)}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`grav-chip-btn${colorBlindSafe ? ' grav-chip-btn--active' : ''}`}
+                aria-pressed={colorBlindSafe}
+                data-testid="wave-colourblind"
+                onClick={() => setColorBlindSafe((v) => !v)}
+              >
+                {t('wave.legend.colorBlind')}
+              </button>
+            </div>
+          ) : null}
           <div className="wave-legend glass" data-testid="wave-legend">
             <span className="fluid-legend__title">{legendTitle}</span>
             <div
@@ -2489,30 +2523,12 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
         <div className="time-cluster__row">
           <button
             type="button"
-            className="icon-btn"
-            aria-label={t('wave.time.rewind')}
-            data-testid="wave-rewind"
-            onClick={rewind}
-          >
-            ⟲
-          </button>
-          <button
-            type="button"
             className="icon-btn icon-btn--primary"
             aria-label={paused ? t('wave.time.play') : t('wave.time.pause')}
             data-testid="wave-play-pause"
             onClick={togglePlay}
           >
             {paused ? '▶' : '❚❚'}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t('wave.time.step')}
-            data-testid="wave-step"
-            onClick={stepOnce}
-          >
-            ▸
           </button>
           <label className="grav-speed-select">
             <span className="field-label">{t('wave.time.speed')}</span>
@@ -2529,6 +2545,15 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('wave.tool.reset')}
+            data-testid="wave-reset"
+            onClick={resetScene}
+          >
+            ⟲
+          </button>
           <output className="time-cluster__clock num" data-testid="wave-clock">
             {t('wave.time.clock', {
               time: `${number(diag?.timeSec ?? 0, { maximumFractionDigits: 2 })} s`,
@@ -2537,109 +2562,133 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
         </div>
       </section>
 
-      <div
-        className="grav-dock wave-dock glass"
-        data-testid="wave-dock"
-        role="toolbar"
-        aria-label={t('wave.lab')}
-      >
-        <div className="mech-dock__row">
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="wave-presets-dock"
-            onClick={() => {
-              setFailedFile(null);
-              setPresetsOpen(true);
-            }}
-          >
-            {t('wave.tool.presets')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="wave-guided-dock"
-            onClick={startGuided}
-          >
-            {t('wave.tool.guided')}
-          </button>
-          {mode === 'string' ? (
+      {toolsOpen ? (
+        <div
+          className="grav-dock wave-dock glass lab-panel-open"
+          data-testid="wave-dock"
+          role="toolbar"
+          aria-label={t('wave.lab')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-waves-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('wave.time.rewind')}
+              data-testid="wave-rewind"
+              onClick={rewind}
+            >
+              ⟲
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('wave.time.step')}
+              data-testid="wave-step"
+              onClick={stepOnce}
+            >
+              ▸
+            </button>
             <button
               type="button"
               className="mech-tool-btn"
-              data-testid="wave-tool-pluck"
-              onClick={() => applyCmd({ type: 'waveSetting', key: 'pluck', value: 1 })}
+              data-testid="wave-presets-dock"
+              onClick={() => {
+                setFailedFile(null);
+                setPresetsOpen(true);
+              }}
             >
-              {t('wave.tool.pluck')}
+              {t('wave.tool.presets')}
             </button>
-          ) : null}
-          {mode === 'ripple' ? (
             <button
               type="button"
               className="mech-tool-btn"
-              data-testid="wave-tool-pulse"
-              onClick={() =>
-                applyCmd({
-                  type: 'wavePulse',
-                  xM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
-                  yM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
-                  amplitude: 0.35,
-                  radiusM: 0.12,
-                })
-              }
+              data-testid="wave-guided-dock"
+              onClick={startGuided}
             >
-              {t('wave.tool.pulse')}
+              {t('wave.tool.guided')}
             </button>
-          ) : null}
-          {mode === 'optics' ? (
+            {mode === 'string' ? (
+              <button
+                type="button"
+                className="mech-tool-btn"
+                data-testid="wave-tool-pluck"
+                onClick={() => applyCmd({ type: 'waveSetting', key: 'pluck', value: 1 })}
+              >
+                {t('wave.tool.pluck')}
+              </button>
+            ) : null}
+            {mode === 'ripple' ? (
+              <button
+                type="button"
+                className="mech-tool-btn"
+                data-testid="wave-tool-pulse"
+                onClick={() =>
+                  applyCmd({
+                    type: 'wavePulse',
+                    xM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
+                    yM: (diag?.tank?.sizeM ?? tankSizeM) / 2,
+                    amplitude: 0.35,
+                    radiusM: 0.12,
+                  })
+                }
+              >
+                {t('wave.tool.pulse')}
+              </button>
+            ) : null}
+            {mode === 'optics' ? (
+              <button
+                type="button"
+                className={`mech-tool-btn${showProtractor ? ' mech-tool-btn--active' : ''}`}
+                aria-pressed={showProtractor}
+                data-testid="wave-tool-protractor"
+                onClick={() => setShowProtractor((v) => !v)}
+              >
+                {t('wave.tool.protractor')}
+              </button>
+            ) : null}
+            {mode === 'sound' ? (
+              <button
+                type="button"
+                className={`mech-tool-btn${audioOn ? ' mech-tool-btn--active' : ''}`}
+                aria-pressed={audioOn}
+                data-testid="wave-tool-audio"
+                onClick={toggleAudio}
+              >
+                {audioOn ? t('wave.panel.sound.audioOn') : t('wave.panel.sound.audioOff')}
+              </button>
+            ) : null}
             <button
               type="button"
-              className={`mech-tool-btn${showProtractor ? ' mech-tool-btn--active' : ''}`}
-              aria-pressed={showProtractor}
-              data-testid="wave-tool-protractor"
-              onClick={() => setShowProtractor((v) => !v)}
+              className="mech-tool-btn"
+              data-testid="wave-csv"
+              onClick={exportCsv}
             >
-              {t('wave.tool.protractor')}
+              {t('wave.tool.csv')}
             </button>
-          ) : null}
-          {mode === 'sound' ? (
-            <button
-              type="button"
-              className={`mech-tool-btn${audioOn ? ' mech-tool-btn--active' : ''}`}
-              aria-pressed={audioOn}
-              data-testid="wave-tool-audio"
-              onClick={toggleAudio}
-            >
-              {audioOn ? t('wave.panel.sound.audioOn') : t('wave.panel.sound.audioOff')}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="wave-csv"
-            onClick={exportCsv}
-          >
-            {t('wave.tool.csv')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="wave-reset"
-            onClick={resetScene}
-          >
-            {t('wave.tool.reset')}
-          </button>
+          </div>
+          <p className="field-description wave-dock__hint">
+            {mode === 'ripple'
+              ? t('wave.caption.tank')
+              : mode === 'optics'
+                ? t('wave.caption.optics')
+                : mode === 'sound'
+                  ? t('wave.inspector.soundNote')
+                  : t('wave.inspector.scalarNote')}
+          </p>
         </div>
-        <p className="field-description wave-dock__hint">
-          {mode === 'ripple'
-            ? t('wave.caption.tank')
-            : mode === 'optics'
-              ? t('wave.caption.optics')
-              : mode === 'sound'
-                ? t('wave.inspector.soundNote')
-                : t('wave.inspector.scalarNote')}
-        </p>
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('lab.tools')}
+          side="startBottom"
+          testId="lab-tab-waves-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       <Dialog
         open={presetsOpen}

@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 
 type Tier = 'potato' | 'medium' | 'high';
@@ -147,6 +148,7 @@ test.describe('stage 11 missions interactions', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-testid="mission-goal-card"]')).toBeVisible();
     // Close the switch using the circuit list and toggle button, keyboard only.
+    await openPanel(page, 'electricity', 'inspector');
     await page.locator('[data-testid="elec-row-sw"]').focus();
     await page.keyboard.press('Enter');
     await page.locator('[data-testid="elec-switch-toggle"]').focus();
@@ -236,6 +238,7 @@ test.describe('stage 11 missions interactions', () => {
     await page.waitForSelector('[data-testid="mission-predict-card"]', { timeout: 60_000 });
     await page.locator('[data-testid="mission-predict-option-lit"]').click();
     await page.locator('[data-testid="mission-predict-continue"]').click();
+    await openPanel(page, 'electricity', 'inspector');
     for (let i = 0; i < 2; i += 1) {
       await page.locator('[data-testid="elec-row-sw"]').click();
       await page.locator('[data-testid="elec-switch-toggle"]').click();
@@ -267,6 +270,7 @@ test.describe('stage 11 missions interactions', () => {
     await page.waitForSelector('[data-testid="mission-predict-card"]', { timeout: 60_000 });
     await page.locator('[data-testid="mission-predict-option-lit"]').click();
     await page.locator('[data-testid="mission-predict-continue"]').click();
+    await openPanel(page, 'electricity', 'inspector');
     await page.locator('[data-testid="elec-row-sw"]').click();
     await page.locator('[data-testid="elec-switch-toggle"]').click();
     await expect(page.locator('[data-testid="mission-step-banner"]')).toBeVisible({

@@ -331,6 +331,7 @@ interface EnergyPanelProps {
   readonly selectedId: string | null;
   readonly selectedName: string | null;
   readonly colorBlindPalette: boolean;
+  readonly onCollapse?: () => void;
 }
 
 function EnergyBarRow({
@@ -374,6 +375,7 @@ export function EnergyPanel({
   selectedId,
   selectedName,
   colorBlindPalette,
+  onCollapse,
 }: EnergyPanelProps) {
   const { t, number } = useI18n();
   const [driftOpen, setDriftOpen] = useState(false);
@@ -392,13 +394,21 @@ export function EnergyPanel({
   const driftPct = system.driftRatio * 100;
   return (
     <section
-      className={`mech-energy glass${shifted ? ' mech-energy--shifted' : ''}`}
+      className={`mech-energy glass lab-panel-open${shifted ? ' mech-energy--shifted' : ''}`}
       data-testid="mech-energy"
       aria-label={t('mech.energy.title')}
     >
       <header className="mech-energy__header">
         <h2 className="sim-panel__title">{t('mech.energy.title')}</h2>
-        <span className="mech-energy__datum">{t('mech.energy.datum')}</span>
+        <button
+          type="button"
+          className="mech-energy__collapse icon-btn"
+          aria-label={t('common.close')}
+          data-testid="mech-energy-collapse"
+          onClick={onCollapse}
+        >
+          ×
+        </button>
       </header>
       {selected ? (
         <div className="mech-energy__group">

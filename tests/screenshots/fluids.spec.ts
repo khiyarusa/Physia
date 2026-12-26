@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 
 type Tier = 'low' | 'high';
@@ -69,6 +70,9 @@ test.describe('stage 06 fluids screenshots', () => {
           t: scene.t,
         });
         expect(errors).toEqual([]);
+        await openPanel(page, 'fluids', 'left');
+        await openPanel(page, 'fluids', 'inspector');
+        await openPanel(page, 'fluids', 'tools');
         const bridge = await page.evaluate(() => {
           const b = (
             window as unknown as {
@@ -155,6 +159,7 @@ test.describe('stage 06 fluids interactions', () => {
       undefined,
       { timeout: 30_000 },
     );
+    await openPanel(page, 'fluids', 'left');
     await expect(page.locator('[data-testid="fluid-guided-title"]')).toContainText('Pour water');
     await page.locator('[data-testid="fluid-guided-action"]').click();
     await expect
@@ -226,6 +231,7 @@ test.describe('stage 06 fluids interactions', () => {
       undefined,
       { timeout: 30_000 },
     );
+    await openPanel(page, 'fluids', 'left');
     await page.locator('[data-testid="fluid-material-wood"]').click();
     await expect(page.locator('[data-testid="fluid-density-readout"]')).toContainText('0.6');
     await expect(page.locator('[data-testid="fluid-density-readout"]')).toContainText('60%');
@@ -266,6 +272,8 @@ test.describe('stage 06 fluids interactions', () => {
       undefined,
       { timeout: 30_000 },
     );
+    await openPanel(page, 'fluids', 'left');
+    await openPanel(page, 'fluids', 'inspector');
     const wood = page.locator('[data-testid="fluid-material-wood"]');
     await wood.focus();
     await page.keyboard.press('Enter');

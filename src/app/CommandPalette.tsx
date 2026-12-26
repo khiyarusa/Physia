@@ -9,7 +9,8 @@ import {
   type CommandHost,
   type PaletteCommand,
 } from '../ui/command-index';
-import { fuzzySearchPrepared, prepareFuzzyIndex } from '../ui/fuzzy';
+import { loadExperimentCommands } from '../ui/experiment-index';
+import { closestMatches, fuzzySearchPrepared, prepareFuzzyIndex } from '../ui/fuzzy';
 
 interface CommandPaletteProps {
   readonly open: boolean;
@@ -20,9 +21,9 @@ interface CommandPaletteProps {
 const GROUP_ORDER: readonly CommandGroup[] = [
   'lab',
   'scene',
+  'mission',
   'tool',
   'quantity',
-  'mission',
   'setting',
   'help',
 ];
@@ -66,6 +67,9 @@ export function CommandPalette({ open, onClose, host }: CommandPaletteProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [recent, setRecent] = useState<string[]>(() => loadRecent());
   const [missionCommands, setMissionCommands] = useState<readonly PaletteCommand[]>([]);
+  const [experimentCommandsState, setExperimentCommandsState] = useState<readonly PaletteCommand[]>(
+    [],
+  );
   const inputRef = useRef<HTMLInputElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const composingRef = useRef(false);
@@ -101,13 +105,31 @@ export function CommandPalette({ open, onClose, host }: CommandPaletteProps) {
     };
   }, [open, language, host, missionCommands.length]);
 
+  useEffect(() => {
+    if (!open) return;
+    if (experimentCommandsState.length > 0) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const commands = await loadExperimentCommands(language, host);
+        if (!cancelled) setExperimentCommandsState(commands);
+      } catch {
+        // experiment suggestions are optional if a lazy chunk fails
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, language, host, experimentCommandsState.length]);
+
   const baseCommands = useMemo(
     () => (open ? buildCommands(language, host) : []),
     [open, language, host],
   );
   const allCommands = useMemo(
-    () => (open ? [...baseCommands, ...missionCommands] : []),
-    [open, baseCommands, missionCommands],
+    () => (open ? [...baseCommands, ...missionCommands, ...experimentCommandsState] : []),
+    [open, baseCommands, missionCommands, experimentCommandsState],
   );
   const preparedIndex = useMemo(
     () => prepareFuzzyIndex(allCommands, (cmd) => [cmd.title, ...cmd.aliases, cmd.keywords ?? '']),
@@ -170,6 +192,15 @@ export function CommandPalette({ open, onClose, host }: CommandPaletteProps) {
   }, [filtered, query, allCommands, recent]);
 
   const flat = useMemo(() => grouped.flatMap((group) => group.items), [grouped]);
+  const suggestions = useMemo(() => {
+    if (query.trim().length === 0 || flat.length > 0) return [];
+    return closestMatches(
+      query,
+      allCommands,
+      (cmd) => [cmd.title, ...cmd.aliases, cmd.keywords ?? ''],
+      3,
+    );
+  }, [query, flat.length, allCommands]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -278,7 +309,29 @@ export function CommandPalette({ open, onClose, host }: CommandPaletteProps) {
           />
         </div>
         {flat.length === 0 ? (
-          <p className="palette__empty">{t('palette.empty', { query })}</p>
+          <div className="palette__empty-wrap" data-testid="palette-empty">
+            <p className="palette__empty">{t('palette.empty', { query })}</p>
+            {suggestions.length > 0 ? (
+              <div
+                className="palette__suggestions"
+                role="group"
+                aria-label={t('palette.suggestions')}
+              >
+                <span className="palette__group-label">{t('palette.suggestions')}</span>
+                {suggestions.map((command) => (
+                  <button
+                    key={command.id}
+                    type="button"
+                    className="palette__option"
+                    data-testid={`palette-suggestion-${command.id}`}
+                    onClick={() => runAction(command)}
+                  >
+                    <span className="palette__option-title">{command.title}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         ) : (
           <div
             id="palette-listbox"

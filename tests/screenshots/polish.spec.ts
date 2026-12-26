@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -165,6 +166,8 @@ test.describe('stage 13 polish screenshots', () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       const { errors } = await openShot(page, { ...fixture, mode: 'advanced' });
       expect(errors).toEqual([]);
+      await openPanel(page, 'mechanics', 'inspector');
+      await openPanel(page, 'mechanics', 'tools');
       await expect(page.locator('[data-testid="mech-inspector"]')).toBeVisible();
       await expect(page.locator('.mech-dock__row--advanced')).toBeVisible();
       await expect(page).toHaveScreenshot(

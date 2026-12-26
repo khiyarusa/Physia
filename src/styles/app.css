@@ -1887,7 +1887,6 @@ html[data-lab-glass='opaque'] .glass {
   cursor: pointer;
 }
 
-.time-cluster--paused .time-cluster__timeline,
 .time-cluster:hover .time-cluster__timeline,
 .time-cluster:focus-within .time-cluster__timeline {
   display: block;
@@ -5050,4 +5049,556 @@ html[data-lab-glass='opaque'] .glass {
 .elec-row-btn:focus-visible {
   outline: var(--component-stroke-medium) solid var(--color-focus-ring);
   outline-offset: var(--component-stroke-medium);
+}
+
+/* Stage 22 home hero living simulation canvas */
+.home-hero-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+html[data-theme='dark'] .home-hero-scene {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-scene {
+    opacity: 0.88;
+  }
+}
+
+/* Stage 22 compact lab topbar + lab switcher */
+.app-topbar--compact {
+  justify-content: space-between;
+}
+
+.app-topbar--compact .brand__tagline {
+  display: none;
+}
+
+.top-actions--compact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.lab-switcher {
+  position: relative;
+}
+
+.lab-switcher__panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-8));
+  inset-inline-end: 0;
+  z-index: var(--z-overlay);
+  width: min(22rem, 86vw);
+  padding: var(--space-12);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-3);
+  animation: menu-in var(--duration-standard) var(--ease-spring-panel) both;
+}
+
+.lab-switcher__title {
+  margin: 0 0 var(--space-8);
+  padding-inline: var(--space-4);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.lab-switcher__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.lab-switcher__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  padding: var(--space-8);
+  border: var(--component-hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform var(--duration-micro) var(--ease-spring-pop),
+    border-color var(--duration-standard) var(--ease-ease-out),
+    background var(--duration-standard) var(--ease-ease-out);
+}
+
+.lab-switcher__item:hover,
+.lab-switcher__item:focus-visible {
+  transform: translateY(-0.125rem);
+  border-color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 10%, var(--color-surface));
+}
+
+.lab-switcher__preview {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--lab-accent) 16%, var(--color-surface));
+  border: var(--component-hairline) solid color-mix(in srgb, var(--lab-accent) 45%, transparent);
+}
+
+.lab-switcher__orb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: var(--lab-accent);
+}
+
+.lab-switcher__orb--one {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem;
+  box-shadow: 0 0 0.5rem var(--lab-accent);
+}
+
+.lab-switcher__orb--two {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin: -0.175rem;
+  opacity: 0.85;
+  transform-origin: 0 0;
+  animation: lab-switcher-orbit 2.4s linear infinite;
+}
+
+@keyframes lab-switcher-orbit {
+  from {
+    transform: rotate(0deg) translateX(0.72rem) scale(0.9);
+  }
+  to {
+    transform: rotate(360deg) translateX(0.72rem) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-switcher__orb--two {
+    animation: none;
+    transform: rotate(40deg) translateX(0.72rem);
+  }
+}
+
+html[data-reduced-motion='true'] .lab-switcher__orb--two {
+  animation: none;
+  transform: rotate(40deg) translateX(0.72rem);
+}
+
+/* Stage 22 home continue-where-you-left-off strip */
+.home-recents {
+  position: relative;
+  z-index: var(--z-canvas);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 44rem;
+  animation: rise-in var(--duration-expressive) var(--ease-spring-panel) both;
+}
+
+.home-recents__label {
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.home-recents__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.home-recents__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 2.5rem;
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-full);
+  border: var(--component-hairline) solid var(--color-border);
+  background: var(--color-glass);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--duration-micro) var(--ease-spring-pop),
+    border-color var(--duration-standard) var(--ease-ease-out);
+}
+
+.home-recents__item--primary {
+  border-color: var(--color-accent);
+}
+
+.home-recents__item:hover,
+.home-recents__item:focus-visible {
+  transform: translateY(-0.125rem);
+  border-color: var(--color-accent);
+}
+
+/* Stage 22 settings by intent: searchable sections + per-section reset */
+.settings-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-inline: var(--space-12);
+  min-height: 2.75rem;
+  border: var(--component-hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.settings-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.settings-search input:focus-visible {
+  outline: none;
+}
+
+.settings-search:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.settings-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.setting-section {
+  border: var(--component-hairline) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.setting-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-surface-muted);
+  border-block-end: var(--component-hairline) solid var(--color-border);
+}
+
+.setting-section__header h3 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.setting-section__reset {
+  border: 0;
+  background: transparent;
+  color: var(--color-info-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--component-target-min);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-md);
+}
+
+.setting-section__reset:hover,
+.setting-section__reset:focus-visible {
+  background: color-mix(in srgb, var(--color-info-text) 12%, transparent);
+}
+
+.setting-section__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}
+
+.settings-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.settings-empty {
+  margin: 0;
+  padding: var(--space-24);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Stage 22 floating lab panels: collapsed edge tabs + auto-hide while dragging */
+.lab-panel-tab {
+  position: fixed;
+  z-index: var(--z-overlay);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  padding-inline: var(--space-12);
+  border: var(--component-hairline) solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--elevation-2);
+  transition:
+    transform var(--duration-micro) var(--ease-spring-pop),
+    border-color var(--duration-standard) var(--ease-ease-out);
+}
+
+.lab-panel-tab:hover,
+.lab-panel-tab:focus-visible {
+  transform: translateY(-0.125rem);
+  border-color: var(--color-accent);
+}
+
+.lab-panel-tab--start {
+  inset-block-start: 6.2rem;
+  inset-inline-start: var(--space-24);
+}
+
+.lab-panel-tab--end {
+  inset-block-start: 6.2rem;
+  inset-inline-end: var(--space-24);
+}
+
+.lab-panel-tab--startBottom {
+  inset-block-end: 4.5rem;
+  inset-inline-start: var(--space-24);
+}
+
+.lab-panel-tab--endBottom {
+  inset-block-end: 4.5rem;
+  inset-inline-end: var(--space-24);
+}
+
+.lab-panel-collapse {
+  position: absolute;
+  inset-block-start: var(--space-8);
+  inset-inline-end: var(--space-8);
+  z-index: 2;
+}
+
+.lab-panel-open {
+  transition:
+    opacity var(--duration-standard) var(--ease-ease-out),
+    transform var(--duration-standard) var(--ease-spring-panel);
+}
+
+html[data-lab-manipulating='true'] .lab-panel-open {
+  opacity: 0;
+  transform: translateY(var(--space-4));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-panel-open {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .lab-panel-tab {
+    min-height: 2.5rem;
+    padding-inline: var(--space-8);
+  }
+}
+
+/* Stage 22 designed lab loading skeleton */
+.lab-skeleton {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+  display: block;
+  pointer-events: none;
+}
+
+.lab-skeleton__badge {
+  position: absolute;
+  inset-block-start: 6.2rem;
+  inset-inline-start: var(--space-24);
+  width: 15rem;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-full);
+}
+
+.lab-skeleton__panel {
+  position: absolute;
+  inset-block-start: 6.2rem;
+  width: 16rem;
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+}
+
+.lab-skeleton__panel--start {
+  inset-inline-start: var(--space-24);
+}
+
+.lab-skeleton__panel--end {
+  inset-inline-end: var(--space-24);
+}
+
+.lab-skeleton__dock {
+  position: absolute;
+  inset-block-end: 4.5rem;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 900px) {
+  .lab-skeleton__panel--start {
+    display: none;
+  }
+}
+
+/* Stage 22 mechanics energy chip + compact time speed */
+.mech-energy-chip {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-end: 11.2rem;
+  inset-inline-start: var(--space-24);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 2.5rem;
+  padding-inline: var(--space-12);
+  border: var(--component-hairline) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-glass-bg-opaque);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--elevation-2);
+}
+
+.mech-energy-chip:hover,
+.mech-energy-chip:focus-visible {
+  border-color: var(--lab-mechanics);
+}
+
+.time-cluster__speed {
+  min-height: 2.25rem;
+  width: auto;
+  padding-inline: var(--space-8);
+}
+
+.mech-energy__collapse {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .mech-energy-chip {
+    inset-block-end: 8.5rem;
+  }
+}
+
+.brand--static {
+  cursor: default;
+}
+
+/* Stage 22 palette zero-result suggestions */
+.palette__empty-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+.palette__suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Stage 22 responsive: small windows drop panels to bottom sheets */
+@media (max-width: 900px) {
+  .grav-left,
+  .sim-inspector,
+  .mech-energy,
+  .sandbox-palette,
+  .sandbox-inspector,
+  .mech-dock,
+  .grav-dock,
+  .fluid-dock,
+  .wave-dock,
+  .thermo-dock,
+  .rq-dock,
+  .elec-dock,
+  .mech-inspector {
+    position: fixed;
+    inset-inline: var(--space-8);
+    inset-block: auto var(--space-8);
+    width: auto;
+    max-width: none;
+    max-height: 56vh;
+    overflow-y: auto;
+    border-end-start-radius: var(--radius-sm);
+    border-end-end-radius: var(--radius-sm);
+  }
+
+  .mech-energy-chip {
+    inset-block-end: var(--space-8);
+    inset-inline-start: var(--space-8);
+  }
+
+  .time-cluster {
+    inset-block-end: calc(var(--space-8) + 4.5rem);
+  }
+
+  .lab-panel-tab--startBottom,
+  .lab-panel-tab--endBottom {
+    inset-block-end: calc(var(--space-8) + 4.5rem);
+  }
 }

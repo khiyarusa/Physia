@@ -62,6 +62,7 @@ import {
 import { materialForEntity } from '../sim/mechanics/materials';
 import { importSceneJson, exportSceneJson } from '../sim/persistence';
 import { ensureRapier } from '../sim/solvers/rapier/init';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -75,6 +76,7 @@ import {
 } from '../state/missions';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import {
   MECH_ACCENT,
   buildPlacementCandidate,
@@ -448,6 +450,9 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [skippedSteps, setSkippedSteps] = useState<readonly number[]>([]);
   const [missionOpen, setMissionOpen] = useState(false);
+  const [energyOpen, setEnergyOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('mechanics', 'inspector');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('mechanics', 'tools');
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [impulseOpen, setImpulseOpen] = useState(false);
   const [impulseFields, setImpulseFields] = useState({ x: '0', y: '1', z: '0' });
@@ -1598,19 +1603,6 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
     speedRef.current = next;
     clientRef.current?.setTimeScale(next);
     engineRef.current?.setTimeScale(next);
-  }
-
-  function rewind(): void {
-    const state = latestStateRef.current;
-    if (!state) return;
-    const dtHz = docRef.current.environment.dtHz;
-    const target = Math.max(0, state.stepIndex - Math.round(SIM_CONFIG.ui.rewindSeconds * dtHz));
-    resetTrackerForRestore();
-    if (clientRef.current) clientRef.current.restore(target);
-    else if (engineRef.current) {
-      engineRef.current.scrubToStep(target);
-      refreshEngineUi();
-    }
   }
 
   function resetTrackerForRestore(): void {
@@ -3064,93 +3056,17 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
             {t('mech.tool.experiments')}
           </button>
         ) : null}
-        {!screenshot.active ? (
-          <button
-            type="button"
-            className="sim-chip-btn mech-gravity-entry"
-            data-testid="open-gravity-lab"
-            onClick={() => {
-              const params = new URLSearchParams(window.location.search);
-              params.set('lab', 'gravity');
-              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-            }}
-          >
-            {t('mech.lab.gravity')}
-          </button>
-        ) : null}
-        {!screenshot.active ? (
-          <button
-            type="button"
-            className="sim-chip-btn mech-gravity-entry"
-            data-testid="open-fluids-lab"
-            onClick={() => {
-              const params = new URLSearchParams(window.location.search);
-              params.set('lab', 'fluids');
-              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-            }}
-          >
-            {t('mech.lab.fluids')}
-          </button>
-        ) : null}
-        {!screenshot.active ? (
-          <button
-            type="button"
-            className="sim-chip-btn mech-gravity-entry"
-            data-testid="open-thermo-lab"
-            onClick={() => {
-              const params = new URLSearchParams(window.location.search);
-              params.set('lab', 'thermo');
-              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-            }}
-          >
-            {t('mech.lab.thermo')}
-          </button>
-        ) : null}
-        {!screenshot.active ? (
-          <button
-            type="button"
-            className="sim-chip-btn mech-gravity-entry"
-            data-testid="open-electricity-lab"
-            onClick={() => {
-              const params = new URLSearchParams(window.location.search);
-              params.set('lab', 'electricity');
-              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-            }}
-          >
-            {t('mech.lab.electricity')}
-          </button>
-        ) : null}
-        {!screenshot.active ? (
-          <button
-            type="button"
-            className="sim-chip-btn mech-gravity-entry"
-            data-testid="open-rq-lab"
-            onClick={() => {
-              const params = new URLSearchParams(window.location.search);
-              params.set('lab', 'rq');
-              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-            }}
-          >
-            {t('mech.lab.rq')}
-          </button>
-        ) : null}
-        {!screenshot.active ? (
-          <button
-            type="button"
-            className="sim-chip-btn mech-gravity-entry"
-            data-testid="open-waves-lab"
-            onClick={() => {
-              const params = new URLSearchParams(window.location.search);
-              params.set('lab', 'waves');
-              window.location.href = `${window.location.pathname}?${params.toString()}${window.location.hash || '#/play'}`;
-            }}
-          >
-            {t('mech.lab.waves')}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="sim-chip-btn"
+          data-testid="mech-mission-button"
+          onClick={() => setMissionOpen(true)}
+        >
+          {t('mech.mission.open', { done: number(missionsDone), total: number(MISSIONS.length) })}
+        </button>
       </div>
 
-      {wasmLoading && !screenshot.active ? (
+      {wasmLoading ? (
         <div className="lab-overlay glass" role="status" data-testid="mech-wasm-loading">
           {t('mech.wasm.loading')}
         </div>
@@ -3213,577 +3129,605 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
       ) : null}
 
       {!overviewOpen ? (
-        <EnergyPanel
-          energy={energy}
-          shifted={Boolean(activeExperiment && !overviewOpen)}
-          selectedId={selectedId}
-          selectedName={selectedEntity?.name ?? null}
-          colorBlindPalette={settings.colorBlindPalette}
-        />
+        energyOpen ? (
+          <EnergyPanel
+            energy={energy}
+            shifted={Boolean(activeExperiment && !overviewOpen)}
+            selectedId={selectedId}
+            selectedName={selectedEntity?.name ?? null}
+            colorBlindPalette={settings.colorBlindPalette}
+            onCollapse={() => setEnergyOpen(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="mech-energy-chip glass"
+            data-testid="mech-energy"
+            aria-expanded={false}
+            onClick={() => setEnergyOpen(true)}
+          >
+            <span>{t('mech.energy.title')}</span>
+            <span className="num">
+              {number(energy.system.total, { maximumFractionDigits: 2 })} J
+            </span>
+          </button>
+        )
       ) : null}
 
-      <aside
-        className="sim-inspector mech-inspector glass"
-        data-testid="mech-inspector"
-        aria-label={t('sim.inspector.title')}
-      >
-        <header className="mech-inspector__header">
-          <h2 className="sim-panel__title">{t('sim.inspector.title')}</h2>
-          <div className="mech-inspector__quick">
-            <Tooltip content={t('mech.action.duplicateTooltip')}>
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector mech-inspector glass lab-panel-open"
+          data-testid="mech-inspector"
+          aria-label={t('sim.inspector.title')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-mechanics-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
+          <header className="mech-inspector__header">
+            <h2 className="sim-panel__title">{t('sim.inspector.title')}</h2>
+            <div className="mech-inspector__quick">
+              <Tooltip content={t('mech.action.duplicateTooltip')}>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="mech-undo"
+                  onClick={undo}
+                  aria-label={t('mech.action.undo')}
+                  title={t('mech.action.undo')}
+                >
+                  ↶
+                </button>
+              </Tooltip>
               <button
                 type="button"
                 className="sim-chip-btn"
-                data-testid="mech-undo"
-                onClick={undo}
-                aria-label={t('mech.action.undo')}
-                title={t('mech.action.undo')}
+                data-testid="mech-redo"
+                onClick={redo}
+                aria-label={t('mech.action.redo')}
+                title={t('mech.action.redo')}
               >
-                ↶
+                ↷
               </button>
-            </Tooltip>
-            <button
-              type="button"
-              className="sim-chip-btn"
-              data-testid="mech-redo"
-              onClick={redo}
-              aria-label={t('mech.action.redo')}
-              title={t('mech.action.redo')}
+              <button
+                type="button"
+                className="sim-chip-btn"
+                data-testid="mech-reset"
+                onClick={requestReset}
+                aria-label={t('mech.action.reset')}
+                title={t('mech.action.reset')}
+              >
+                <IconRefresh size={14} />
+              </button>
+            </div>
+          </header>
+
+          <label className="sim-field">
+            <span className="field-label">{t('sim.inspector.entity')}</span>
+            <select
+              className="select"
+              value={selectedId ?? ''}
+              onChange={(event) => selectEntity(event.target.value || null)}
             >
-              ↷
-            </button>
-            <button
-              type="button"
-              className="sim-chip-btn"
-              data-testid="mech-reset"
-              onClick={requestReset}
-              aria-label={t('mech.action.reset')}
-              title={t('mech.action.reset')}
-            >
-              <IconRefresh size={14} />
-            </button>
-          </div>
-        </header>
+              <option value="">—</option>
+              {docState.entities.map((entity) => (
+                <option key={entity.id} value={entity.id}>
+                  {entity.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <button
-          type="button"
-          className="mech-mission-btn glass"
-          data-testid="mech-mission-button"
-          onClick={() => setMissionOpen(true)}
-        >
-          {t('mech.mission.open', { done: number(missionsDone), total: number(MISSIONS.length) })}
-        </button>
-
-        <label className="sim-field">
-          <span className="field-label">{t('sim.inspector.entity')}</span>
-          <select
-            className="select"
-            value={selectedId ?? ''}
-            onChange={(event) => selectEntity(event.target.value || null)}
-          >
-            <option value="">—</option>
-            {docState.entities.map((entity) => (
-              <option key={entity.id} value={entity.id}>
-                {entity.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {selectedEntity ? (
-          <>
-            <div className="mech-badges">
-              <span className="mech-pass-badge">
-                {t(`mech.bodyType.${selectedEntity.bodyType ?? 'dynamic'}` as TranslationKey)}
-              </span>
-              {selectedDiagnostics ? (
-                <>
-                  <span className="mech-pass-badge">
-                    {selectedDiagnostics.sleeping
-                      ? t('mech.state.sleeping')
-                      : t('mech.state.awake')}
-                  </span>
-                  {selectedDiagnostics.ccd ? (
-                    <span className="mech-pass-badge">{t('mech.state.ccd')}</span>
-                  ) : null}
-                </>
-              ) : null}
-              {frozenIds.includes(selectedEntity.id) ? (
-                <span className="mech-pass-badge mech-pass-badge--fail">
-                  {t('mech.state.frozen')}
+          {selectedEntity ? (
+            <>
+              <div className="mech-badges">
+                <span className="mech-pass-badge">
+                  {t(`mech.bodyType.${selectedEntity.bodyType ?? 'dynamic'}` as TranslationKey)}
                 </span>
-              ) : null}
-            </div>
-
-            <div className="mech-fields-grid">
-              <label className="sim-field">
-                <span className="field-label">{t('mech.field.material')}</span>
-                <select
-                  className="select"
-                  data-testid="mech-field-material"
-                  value={fieldValues.material}
-                  onChange={(event) =>
-                    setFieldValues((v) => ({ ...v, material: event.target.value }))
-                  }
-                >
-                  {fieldValues.material === 'custom' ? (
-                    <option value="custom">{t('mech.material.custom')}</option>
-                  ) : null}
-                  {MATERIAL_PRESET_IDS.map((id) => (
-                    <option key={id} value={id}>
-                      {t(`mech.material.${id}` as TranslationKey)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="sim-field">
-                <span className="field-label">{t('mech.field.mass')}</span>
-                <input
-                  className="input num"
-                  type="number"
-                  step="0.1"
-                  data-testid="mech-field-mass"
-                  value={fieldValues.mass}
-                  onChange={(event) => setFieldValues((v) => ({ ...v, mass: event.target.value }))}
-                />
-              </label>
-              <label className="sim-field">
-                <span className="field-label">{t('mech.field.speed')}</span>
-                <input
-                  className="input num"
-                  type="number"
-                  step="0.5"
-                  value={fieldValues.speed}
-                  onChange={(event) => setFieldValues((v) => ({ ...v, speed: event.target.value }))}
-                />
-              </label>
-            </div>
-
-            <button
-              type="button"
-              className="sim-advanced-toggle"
-              aria-expanded={advancedOpen}
-              onClick={() => setAdvancedOpen((value) => !value)}
-            >
-              {t('sim.inspector.advanced')}
-            </button>
-
-            {advancedOpen ? (
-              <div className="sim-advanced">
-                <div className="mech-fields-grid">
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.density')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="10"
-                      value={fieldValues.density}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, density: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.friction')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.05"
-                      value={fieldValues.friction}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, friction: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.restitution')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.05"
-                      value={fieldValues.restitution}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, restitution: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.linearDamping')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.linearDamping}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, linearDamping: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.angularDamping')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.angularDamping}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, angularDamping: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.ccd')}</span>
-                    <select
-                      className="select"
-                      value={fieldValues.ccd}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, ccd: event.target.value }))
-                      }
-                    >
-                      <option value="auto">{t('mech.ccd.auto')}</option>
-                      <option value="true">{t('mech.ccd.on')}</option>
-                      <option value="false">{t('mech.ccd.off')}</option>
-                    </select>
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.material')}</span>
-                    <select
-                      className="select"
-                      value={fieldValues.visualMaterial}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, visualMaterial: event.target.value }))
-                      }
-                    >
-                      {[
-                        'glossy',
-                        'matte',
-                        'metal',
-                        'glass',
-                        'emissive',
-                        'rubber',
-                        'wood',
-                        'ice',
-                      ].map((id) => (
-                        <option key={id} value={id}>
-                          {id}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.color')}</span>
-                    <input
-                      className="input mech-color-input"
-                      type="color"
-                      value={fieldValues.color}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, color: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.sizeX')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.sizeX}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, sizeX: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.sizeY')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.sizeY}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, sizeY: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.sizeZ')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.sizeZ}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, sizeZ: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.positionX')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.posX}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, posX: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.positionY')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.posY}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, posY: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.positionZ')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.posZ}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, posZ: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.rotationZ')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="15"
-                      value={fieldValues.rotZ}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, rotZ: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.vx')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.5"
-                      value={fieldValues.vx}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, vx: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.vy')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.5"
-                      value={fieldValues.vy}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, vy: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.vz')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.5"
-                      value={fieldValues.vz}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, vz: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.gravity')}</span>
-                    <select
-                      className="select"
-                      value={fieldValues.gravityPreset}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, gravityPreset: event.target.value }))
-                      }
-                    >
-                      <option value="earth">{t('mech.gravity.earth')}</option>
-                      <option value="moon">{t('mech.gravity.moon')}</option>
-                      <option value="mars">{t('mech.gravity.mars')}</option>
-                      <option value="jupiter">{t('mech.gravity.jupiter')}</option>
-                      <option value="zero">{t('mech.gravity.zero')}</option>
-                      <option value="custom">{t('mech.gravity.custom')}</option>
-                    </select>
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('mech.field.gravityY')}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.1"
-                      value={fieldValues.gravityY}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, gravityY: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="sim-field">
-                    <span className="field-label">{t('sim.field.dtHz')}</span>
-                    <select
-                      className="select"
-                      value={fieldValues.dtHz}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, dtHz: event.target.value }))
-                      }
-                    >
-                      {SIM_CONFIG.dtOptions.map((hz) => (
-                        <option key={hz} value={hz}>
-                          {hz}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <p className="field-description">{solverInfo}</p>
-                <p className="field-description">{t('mech.material.note')}</p>
-                <p className="field-description">{t('mech.debug.determinism')}</p>
+                {selectedDiagnostics ? (
+                  <>
+                    <span className="mech-pass-badge">
+                      {selectedDiagnostics.sleeping
+                        ? t('mech.state.sleeping')
+                        : t('mech.state.awake')}
+                    </span>
+                    {selectedDiagnostics.ccd ? (
+                      <span className="mech-pass-badge">{t('mech.state.ccd')}</span>
+                    ) : null}
+                  </>
+                ) : null}
+                {frozenIds.includes(selectedEntity.id) ? (
+                  <span className="mech-pass-badge mech-pass-badge--fail">
+                    {t('mech.state.frozen')}
+                  </span>
+                ) : null}
               </div>
-            ) : null}
 
-            {fieldError ? (
-              <p className="sim-field-error" role="alert">
-                {fieldError}
-              </p>
-            ) : null}
-            {massRatioWarn ? (
-              <p className="sim-field-error">{t('mech.state.massRatioWarn')}</p>
-            ) : null}
-            {heavyScene ? (
-              <p className="sim-field-error">
-                {t('mech.state.heavyScene', { count: number(docState.entities.length) })}
-              </p>
-            ) : null}
-            {tunnelingSuspects.length > 0 ? (
-              <p className="sim-field-error" data-testid="mech-tunneling">
-                {t('mech.state.tunneling', { count: number(tunnelingSuspects.length) })}
-              </p>
-            ) : null}
+              <div className="mech-fields-grid">
+                <label className="sim-field">
+                  <span className="field-label">{t('mech.field.material')}</span>
+                  <select
+                    className="select"
+                    data-testid="mech-field-material"
+                    value={fieldValues.material}
+                    onChange={(event) =>
+                      setFieldValues((v) => ({ ...v, material: event.target.value }))
+                    }
+                  >
+                    {fieldValues.material === 'custom' ? (
+                      <option value="custom">{t('mech.material.custom')}</option>
+                    ) : null}
+                    {MATERIAL_PRESET_IDS.map((id) => (
+                      <option key={id} value={id}>
+                        {t(`mech.material.${id}` as TranslationKey)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="sim-field">
+                  <span className="field-label">{t('mech.field.mass')}</span>
+                  <input
+                    className="input num"
+                    type="number"
+                    step="0.1"
+                    data-testid="mech-field-mass"
+                    value={fieldValues.mass}
+                    onChange={(event) =>
+                      setFieldValues((v) => ({ ...v, mass: event.target.value }))
+                    }
+                  />
+                </label>
+                <label className="sim-field">
+                  <span className="field-label">{t('mech.field.speed')}</span>
+                  <input
+                    className="input num"
+                    type="number"
+                    step="0.5"
+                    value={fieldValues.speed}
+                    onChange={(event) =>
+                      setFieldValues((v) => ({ ...v, speed: event.target.value }))
+                    }
+                  />
+                </label>
+              </div>
 
-            <div className="sim-actions">
-              <Button variant="primary" onClick={applyFields}>
-                {t('sim.inspector.apply')}
-              </Button>
-              <Tooltip content={t('mech.action.freezeTooltip')}>
-                <Button variant="secondary" onClick={toggleFreeze}>
-                  {frozenIds.includes(selectedEntity.id)
-                    ? t('mech.action.unfreeze')
-                    : t('mech.action.freeze')}
+              <button
+                type="button"
+                className="sim-advanced-toggle"
+                aria-expanded={advancedOpen}
+                onClick={() => setAdvancedOpen((value) => !value)}
+              >
+                {t('sim.inspector.advanced')}
+              </button>
+
+              {advancedOpen ? (
+                <div className="sim-advanced">
+                  <div className="mech-fields-grid">
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.density')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="10"
+                        value={fieldValues.density}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, density: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.friction')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.05"
+                        value={fieldValues.friction}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, friction: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.restitution')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.05"
+                        value={fieldValues.restitution}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, restitution: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.linearDamping')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.linearDamping}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, linearDamping: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.angularDamping')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.angularDamping}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, angularDamping: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.ccd')}</span>
+                      <select
+                        className="select"
+                        value={fieldValues.ccd}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, ccd: event.target.value }))
+                        }
+                      >
+                        <option value="auto">{t('mech.ccd.auto')}</option>
+                        <option value="true">{t('mech.ccd.on')}</option>
+                        <option value="false">{t('mech.ccd.off')}</option>
+                      </select>
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.material')}</span>
+                      <select
+                        className="select"
+                        value={fieldValues.visualMaterial}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, visualMaterial: event.target.value }))
+                        }
+                      >
+                        {[
+                          'glossy',
+                          'matte',
+                          'metal',
+                          'glass',
+                          'emissive',
+                          'rubber',
+                          'wood',
+                          'ice',
+                        ].map((id) => (
+                          <option key={id} value={id}>
+                            {id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.color')}</span>
+                      <input
+                        className="input mech-color-input"
+                        type="color"
+                        value={fieldValues.color}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, color: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.sizeX')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.sizeX}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, sizeX: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.sizeY')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.sizeY}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, sizeY: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.sizeZ')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.sizeZ}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, sizeZ: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.positionX')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.posX}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, posX: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.positionY')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.posY}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, posY: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.positionZ')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.posZ}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, posZ: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.rotationZ')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="15"
+                        value={fieldValues.rotZ}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, rotZ: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.vx')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.5"
+                        value={fieldValues.vx}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, vx: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.vy')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.5"
+                        value={fieldValues.vy}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, vy: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.vz')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.5"
+                        value={fieldValues.vz}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, vz: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.gravity')}</span>
+                      <select
+                        className="select"
+                        value={fieldValues.gravityPreset}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, gravityPreset: event.target.value }))
+                        }
+                      >
+                        <option value="earth">{t('mech.gravity.earth')}</option>
+                        <option value="moon">{t('mech.gravity.moon')}</option>
+                        <option value="mars">{t('mech.gravity.mars')}</option>
+                        <option value="jupiter">{t('mech.gravity.jupiter')}</option>
+                        <option value="zero">{t('mech.gravity.zero')}</option>
+                        <option value="custom">{t('mech.gravity.custom')}</option>
+                      </select>
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('mech.field.gravityY')}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.1"
+                        value={fieldValues.gravityY}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, gravityY: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="sim-field">
+                      <span className="field-label">{t('sim.field.dtHz')}</span>
+                      <select
+                        className="select"
+                        value={fieldValues.dtHz}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, dtHz: event.target.value }))
+                        }
+                      >
+                        {SIM_CONFIG.dtOptions.map((hz) => (
+                          <option key={hz} value={hz}>
+                            {hz}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <p className="field-description">{solverInfo}</p>
+                  <p className="field-description">{t('mech.material.note')}</p>
+                  <p className="field-description">{t('mech.debug.determinism')}</p>
+                </div>
+              ) : null}
+
+              {fieldError ? (
+                <p className="sim-field-error" role="alert">
+                  {fieldError}
+                </p>
+              ) : null}
+              {massRatioWarn ? (
+                <p className="sim-field-error">{t('mech.state.massRatioWarn')}</p>
+              ) : null}
+              {heavyScene ? (
+                <p className="sim-field-error">
+                  {t('mech.state.heavyScene', { count: number(docState.entities.length) })}
+                </p>
+              ) : null}
+              {tunnelingSuspects.length > 0 ? (
+                <p className="sim-field-error" data-testid="mech-tunneling">
+                  {t('mech.state.tunneling', { count: number(tunnelingSuspects.length) })}
+                </p>
+              ) : null}
+
+              <div className="sim-actions">
+                <Button variant="primary" onClick={applyFields}>
+                  {t('sim.inspector.apply')}
                 </Button>
-              </Tooltip>
-              <Button
-                variant="secondary"
-                tooltip={t('mech.action.duplicateTooltip')}
-                onClick={duplicateSelected}
-              >
-                {t('mech.action.duplicate')}
-              </Button>
-              <Button
-                variant="danger"
-                tooltip={t('mech.action.deleteTooltip')}
-                onClick={deleteSelected}
-              >
-                {t('mech.action.delete')}
-              </Button>
-              <Button variant="secondary" onClick={() => setImpulseOpen(true)}>
-                {t('mech.action.impulse')}
-              </Button>
-            </div>
+                <Tooltip content={t('mech.action.freezeTooltip')}>
+                  <Button variant="secondary" onClick={toggleFreeze}>
+                    {frozenIds.includes(selectedEntity.id)
+                      ? t('mech.action.unfreeze')
+                      : t('mech.action.freeze')}
+                  </Button>
+                </Tooltip>
+                <Button
+                  variant="secondary"
+                  tooltip={t('mech.action.duplicateTooltip')}
+                  onClick={duplicateSelected}
+                >
+                  {t('mech.action.duplicate')}
+                </Button>
+                <Button
+                  variant="danger"
+                  tooltip={t('mech.action.deleteTooltip')}
+                  onClick={deleteSelected}
+                >
+                  {t('mech.action.delete')}
+                </Button>
+                <Button variant="secondary" onClick={() => setImpulseOpen(true)}>
+                  {t('mech.action.impulse')}
+                </Button>
+              </div>
 
-            <div className="mech-toggle-row">
-              <button
-                type="button"
-                className="sim-vector-toggle"
-                aria-pressed={vectorsEnabled}
-                onClick={() => setVectorsEnabled((value) => !value)}
+              <div className="mech-toggle-row">
+                <button
+                  type="button"
+                  className="sim-vector-toggle"
+                  aria-pressed={vectorsEnabled}
+                  onClick={() => setVectorsEnabled((value) => !value)}
+                >
+                  {t('mech.overlay.vectors')}
+                </button>
+                <button
+                  type="button"
+                  className="sim-vector-toggle"
+                  data-testid="mech-fbd-toggle"
+                  aria-pressed={fbdEnabled}
+                  onClick={() => setFbdEnabled((value) => !value)}
+                >
+                  {t('mech.overlay.fbd')}
+                </button>
+              </div>
+              {fbdEnabled ? (
+                <p className="field-description" data-testid="mech-fbd-note">
+                  {selectedDiagnostics?.bodyType === 'dynamic'
+                    ? t('mech.overlay.fbdNote')
+                    : t('mech.overlay.fbdEmpty')}
+                </p>
+              ) : null}
+              <table
+                className="mech-components num"
+                data-testid="mech-components"
+                aria-label={t('mech.overlay.components')}
               >
-                {t('mech.overlay.vectors')}
-              </button>
-              <button
-                type="button"
-                className="sim-vector-toggle"
-                data-testid="mech-fbd-toggle"
-                aria-pressed={fbdEnabled}
-                onClick={() => setFbdEnabled((value) => !value)}
-              >
-                {t('mech.overlay.fbd')}
-              </button>
-            </div>
-            {fbdEnabled ? (
-              <p className="field-description" data-testid="mech-fbd-note">
-                {selectedDiagnostics?.bodyType === 'dynamic'
-                  ? t('mech.overlay.fbdNote')
-                  : t('mech.overlay.fbdEmpty')}
-              </p>
-            ) : null}
-            <table
-              className="mech-components num"
-              data-testid="mech-components"
-              aria-label={t('mech.overlay.components')}
-            >
-              <tbody>
-                <tr>
-                  <th scope="row">{t('mech.overlay.velocity')}</th>
-                  <td>
-                    {number(selectedVelocity[0], { maximumFractionDigits: 2 })},{' '}
-                    {number(selectedVelocity[1], { maximumFractionDigits: 2 })},{' '}
-                    {number(selectedVelocity[2], { maximumFractionDigits: 2 })} m/s
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('mech.overlay.acceleration')}</th>
-                  <td>
-                    {number(selectedAcceleration[0], { maximumFractionDigits: 2 })},{' '}
-                    {number(selectedAcceleration[1], { maximumFractionDigits: 2 })},{' '}
-                    {number(selectedAcceleration[2], { maximumFractionDigits: 2 })} m/s²
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">{t('mech.overlay.netForce')}</th>
-                  <td>
-                    {number(selectedMass * selectedAcceleration[0], { maximumFractionDigits: 1 })},{' '}
-                    {number(selectedMass * selectedAcceleration[1], { maximumFractionDigits: 1 })},{' '}
-                    {number(selectedMass * selectedAcceleration[2], { maximumFractionDigits: 1 })} N
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </>
-        ) : (
-          <p className="field-description" data-testid="mech-no-selection">
-            {t('mech.inspector.noSelection')}
-          </p>
-        )}
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('mech.overlay.velocity')}</th>
+                    <td>
+                      {number(selectedVelocity[0], { maximumFractionDigits: 2 })},{' '}
+                      {number(selectedVelocity[1], { maximumFractionDigits: 2 })},{' '}
+                      {number(selectedVelocity[2], { maximumFractionDigits: 2 })} m/s
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('mech.overlay.acceleration')}</th>
+                    <td>
+                      {number(selectedAcceleration[0], { maximumFractionDigits: 2 })},{' '}
+                      {number(selectedAcceleration[1], { maximumFractionDigits: 2 })},{' '}
+                      {number(selectedAcceleration[2], { maximumFractionDigits: 2 })} m/s²
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('mech.overlay.netForce')}</th>
+                    <td>
+                      {number(selectedMass * selectedAcceleration[0], { maximumFractionDigits: 1 })}
+                      ,{' '}
+                      {number(selectedMass * selectedAcceleration[1], { maximumFractionDigits: 1 })}
+                      ,{' '}
+                      {number(selectedMass * selectedAcceleration[2], { maximumFractionDigits: 1 })}{' '}
+                      N
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </>
+          ) : (
+            <p className="field-description" data-testid="mech-no-selection">
+              {t('mech.inspector.noSelection')}
+            </p>
+          )}
 
-        <div className="sim-actions sim-actions--files">
-          <Button variant="secondary" onClick={saveScene}>
-            {t('sim.actions.save')}
-          </Button>
-          <Button variant="secondary" onClick={() => fileRef.current?.click()}>
-            {t('sim.actions.load')}
-          </Button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".json,.physia.json,application/json"
-            className="sr-only"
-            onChange={(event) => void loadSceneFile(event.target.files?.[0])}
-          />
-        </div>
-        <p className="field-description num">{solverInfo}</p>
-      </aside>
+          <div className="sim-actions sim-actions--files">
+            <Button variant="secondary" onClick={saveScene}>
+              {t('sim.actions.save')}
+            </Button>
+            <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+              {t('sim.actions.load')}
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,.physia.json,application/json"
+              className="sr-only"
+              onChange={(event) => void loadSceneFile(event.target.files?.[0])}
+            />
+          </div>
+          <p className="field-description num">{solverInfo}</p>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('sim.inspector.title')}
+          side="end"
+          testId="lab-tab-mechanics-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
 
       {(vectorsEnabled || fbdEnabled) && !overviewOpen ? (
         <div className="mech-legend glass" data-testid="mech-legend">
@@ -3853,16 +3797,6 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
         data-testid="time-cluster"
       >
         <div className="time-cluster__row">
-          <Tooltip content={t('sim.time.rewind')}>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('sim.time.rewind')}
-              onClick={rewind}
-            >
-              <IconRefresh size={18} />
-            </button>
-          </Tooltip>
           <Tooltip content={paused ? t('sim.time.play') : t('sim.time.pause')}>
             <button
               type="button"
@@ -3889,20 +3823,32 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
               <span aria-hidden="true">▸</span>
             </button>
           </Tooltip>
-          <div className="segmented" role="radiogroup" aria-label={t('sim.time.speed')}>
-            {SIM_CONFIG.timeScales.map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={speed === value}
-                className={`segmented__option${speed === value ? ' segmented__option--selected' : ''}`}
-                onClick={() => changeSpeed(value)}
-              >
-                {t('sim.time.speedOption', { speed: String(value) })}
-              </button>
-            ))}
-          </div>
+          <Tooltip content={t('sim.time.speed')}>
+            <select
+              className="select time-cluster__speed"
+              aria-label={t('sim.time.speed')}
+              data-testid="mech-speed"
+              value={String(speed)}
+              onChange={(event) => changeSpeed(Number(event.target.value))}
+            >
+              {SIM_CONFIG.timeScales.map((value) => (
+                <option key={value} value={String(value)}>
+                  {t('sim.time.speedOption', { speed: String(value) })}
+                </option>
+              ))}
+            </select>
+          </Tooltip>
+          <Tooltip content={t('mech.action.reset')}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('mech.action.reset')}
+              data-testid="mech-reset"
+              onClick={requestReset}
+            >
+              <IconRefresh size={18} />
+            </button>
+          </Tooltip>
           <output
             className="time-cluster__clock num"
             aria-label={t('sim.time.clock', { time: '0' })}
@@ -3925,105 +3871,119 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
         </span>
       </section>
 
-      <div
-        className="mech-dock glass"
-        data-testid="mech-tool-dock"
-        role="toolbar"
-        aria-label={t('mech.tools.label')}
-      >
-        <div className="mech-dock__row">
-          {(['grab', 'push', 'ball', 'box', 'ramp', 'spring', 'erase'] as readonly ToolId[]).map(
-            (id) => (
-              <Tooltip key={id} content={t(TOOL_TIPS[id])}>
-                <button
-                  type="button"
-                  className={`mech-tool-btn${tool === id ? ' mech-tool-btn--active' : ''}`}
-                  aria-pressed={tool === id}
-                  aria-label={t(TOOL_LABELS[id])}
-                  data-tool={id}
-                  onClick={() => selectTool(id)}
-                >
-                  {t(TOOL_LABELS[id])}
-                </button>
-              </Tooltip>
-            ),
-          )}
-          <button
-            type="button"
-            className="mech-tool-btn mech-tool-btn--more"
-            aria-expanded={advancedTools}
-            aria-label={t('mech.tool.advanced')}
-            data-testid="mech-more-tools"
-            onClick={() => setAdvancedTools((value) => !value)}
-          >
-            {advancedTools ? '−' : '+'} {t('mech.tool.more')}
-          </button>
+      {toolsOpen ? (
+        <div
+          className="mech-dock glass lab-panel-open"
+          data-testid="mech-tool-dock"
+          role="toolbar"
+          aria-label={t('mech.tools.label')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-mechanics-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            {(['grab', 'push', 'ball', 'box', 'ramp', 'spring', 'erase'] as readonly ToolId[]).map(
+              (id) => (
+                <Tooltip key={id} content={t(TOOL_TIPS[id])}>
+                  <button
+                    type="button"
+                    className={`mech-tool-btn${tool === id ? ' mech-tool-btn--active' : ''}`}
+                    aria-pressed={tool === id}
+                    aria-label={t(TOOL_LABELS[id])}
+                    data-tool={id}
+                    onClick={() => selectTool(id)}
+                  >
+                    {t(TOOL_LABELS[id])}
+                  </button>
+                </Tooltip>
+              ),
+            )}
+            <button
+              type="button"
+              className="mech-tool-btn mech-tool-btn--more"
+              aria-expanded={advancedTools}
+              aria-label={t('mech.tool.advanced')}
+              data-testid="mech-more-tools"
+              onClick={() => setAdvancedTools((value) => !value)}
+            >
+              {advancedTools ? '−' : '+'} {t('mech.tool.more')}
+            </button>
+          </div>
+          {advancedTools ? (
+            <div className="mech-dock__row mech-dock__row--advanced">
+              {(
+                ['rope', 'pulley', 'motor', 'conveyor', 'explosive', 'hull'] as readonly ToolId[]
+              ).map((id) => (
+                <Tooltip key={id} content={t(TOOL_TIPS[id])}>
+                  <button
+                    type="button"
+                    className={`mech-tool-btn${tool === id ? ' mech-tool-btn--active' : ''}`}
+                    aria-pressed={tool === id}
+                    aria-label={t(TOOL_LABELS[id])}
+                    data-tool={id}
+                    onClick={() => selectTool(id)}
+                  >
+                    {t(TOOL_LABELS[id])}
+                  </button>
+                </Tooltip>
+              ))}
+            </div>
+          ) : null}
+          {tool === 'explosive' ? (
+            <div className="mech-dock__options">
+              <label className="mech-var mech-var--inline">
+                <span className="field-label">{t('mech.tool.explosiveRadius')}</span>
+                <input
+                  className="input num"
+                  type="number"
+                  min={MECHANICS_CONFIG.explosive.radiusMin}
+                  max={MECHANICS_CONFIG.explosive.radiusMax}
+                  step="0.1"
+                  value={explosiveRadius}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    if (Number.isFinite(value)) {
+                      setExplosiveRadius(
+                        Math.min(
+                          MECHANICS_CONFIG.explosive.radiusMax,
+                          Math.max(MECHANICS_CONFIG.explosive.radiusMin, value),
+                        ),
+                      );
+                    }
+                  }}
+                />
+              </label>
+              <span className="field-description">{t('mech.tool.explosiveNote')}</span>
+            </div>
+          ) : null}
+          {connectionFirst && (tool === 'spring' || tool === 'rope') ? (
+            <div className="mech-dock__status" role="status">
+              {t('mech.tool.pickSecond')}
+            </div>
+          ) : null}
+          <div className="mech-dock__row mech-dock__row--meta">
+            <button
+              type="button"
+              className="sim-chip-btn"
+              aria-pressed={snapEnabled}
+              onClick={() => setSnapEnabled((value) => !value)}
+            >
+              {t('mech.tool.snap')}
+            </button>
+            <span className="field-description">{t('mech.tool.rotateHint')}</span>
+            <span className="field-description">{t('mech.overlay.fbdNote')}</span>
+          </div>
         </div>
-        {advancedTools ? (
-          <div className="mech-dock__row mech-dock__row--advanced">
-            {(
-              ['rope', 'pulley', 'motor', 'conveyor', 'explosive', 'hull'] as readonly ToolId[]
-            ).map((id) => (
-              <Tooltip key={id} content={t(TOOL_TIPS[id])}>
-                <button
-                  type="button"
-                  className={`mech-tool-btn${tool === id ? ' mech-tool-btn--active' : ''}`}
-                  aria-pressed={tool === id}
-                  aria-label={t(TOOL_LABELS[id])}
-                  data-tool={id}
-                  onClick={() => selectTool(id)}
-                >
-                  {t(TOOL_LABELS[id])}
-                </button>
-              </Tooltip>
-            ))}
-          </div>
-        ) : null}
-        {tool === 'explosive' ? (
-          <div className="mech-dock__options">
-            <label className="mech-var mech-var--inline">
-              <span className="field-label">{t('mech.tool.explosiveRadius')}</span>
-              <input
-                className="input num"
-                type="number"
-                min={MECHANICS_CONFIG.explosive.radiusMin}
-                max={MECHANICS_CONFIG.explosive.radiusMax}
-                step="0.1"
-                value={explosiveRadius}
-                onChange={(event) => {
-                  const value = Number(event.target.value);
-                  if (Number.isFinite(value)) {
-                    setExplosiveRadius(
-                      Math.min(
-                        MECHANICS_CONFIG.explosive.radiusMax,
-                        Math.max(MECHANICS_CONFIG.explosive.radiusMin, value),
-                      ),
-                    );
-                  }
-                }}
-              />
-            </label>
-            <span className="field-description">{t('mech.tool.explosiveNote')}</span>
-          </div>
-        ) : null}
-        {connectionFirst && (tool === 'spring' || tool === 'rope') ? (
-          <div className="mech-dock__status" role="status">
-            {t('mech.tool.pickSecond')}
-          </div>
-        ) : null}
-        <div className="mech-dock__row mech-dock__row--meta">
-          <button
-            type="button"
-            className="sim-chip-btn"
-            aria-pressed={snapEnabled}
-            onClick={() => setSnapEnabled((value) => !value)}
-          >
-            {t('mech.tool.snap')}
-          </button>
-          <span className="field-description">{t('mech.tool.rotateHint')}</span>
-          <span className="field-description">{t('mech.overlay.fbdNote')}</span>
-        </div>
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('mech.tools.label')}
+          side="startBottom"
+          testId="lab-tab-mechanics-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       {showSlow ? (
         <div className="sim-slowed glass" role="status">

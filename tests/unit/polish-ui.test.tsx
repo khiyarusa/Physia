@@ -32,6 +32,7 @@ function makeHost(): CommandHost & {
     navigate: noop,
     navigateLab: noop,
     navigateMission: noop,
+    navigatePreset: noop,
     openSettings: noop,
     openAbout: noop,
     openHelp: vi.fn(),

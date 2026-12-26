@@ -34,6 +34,7 @@ import {
   type GravityDiagnostics,
 } from '../sim/gravity/core';
 import { geostationaryRadius, hohmannTransfer, type KeplerElements } from '../sim/gravity/kepler';
+import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
   publishMissionSnapshot,
@@ -79,6 +80,7 @@ import {
   type PrimaryRelative,
 } from './gravity/helpers';
 import { GalaxyCanvas, GravityOverlay, type PredictionOverlay } from './gravity/Overlay';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
 import type { RendererHandle } from '../render/types';
@@ -271,6 +273,9 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
   const [showLensing, setShowLensing] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [presetsOpen, setPresetsOpen] = useState(false);
+  const [leftOpen, setLeftOpen] = useLabPanelState('gravity', 'left');
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('gravity', 'inspector');
+  const [toolsOpen, setToolsOpen] = useLabPanelState('gravity', 'tools');
   const [presetLoading, setPresetLoading] = useState(false);
   const [presetLoadError, setPresetLoadError] = useState<string | null>(null);
   const [ui, setUi] = useState<UiDiagnosticsState>({
@@ -2680,786 +2685,836 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
         </div>
       ) : null}
 
-      <aside className="grav-left glass" data-testid="grav-left">
-        {guidedOn && (presetId === 'editor' || presetId === 'guided') ? (
-          <section className="grav-card" data-testid="grav-guided-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t('grav.guided.title')}</h2>
-              <div className="grav-card__actions">
-                <button
-                  type="button"
-                  className="sim-chip-btn"
-                  data-testid="grav-guided-collapse"
-                  onClick={() => setGuideCollapsed((v) => !v)}
-                >
-                  {guideCollapsed ? '+' : '−'}
-                </button>
-                <button
-                  type="button"
-                  className="sim-chip-btn"
-                  onClick={() => {
-                    setGuidedOn(false);
-                  }}
-                >
-                  {t('common.close')}
-                </button>
-              </div>
-            </header>
-            {!guideCollapsed ? (
-              guidedDone || guidedStep >= 5 ? (
-                <p className="grav-card__body" data-testid="grav-guided-complete">
-                  {t('grav.guided.complete')}
-                </p>
-              ) : (
-                <>
-                  <p className="grav-card__progress">
-                    {t('grav.guided.progress', {
-                      step: number(guidedStep + 1),
-                      total: number(GRAVITY_CONFIG.guided.steps),
-                    })}
-                  </p>
-                  <div
-                    className="grav-steps"
-                    role="progressbar"
-                    aria-valuenow={guidedStep + 1}
-                    aria-valuemin={1}
-                    aria-valuemax={GRAVITY_CONFIG.guided.steps}
-                  >
-                    {Array.from({ length: GRAVITY_CONFIG.guided.steps }, (_, i) => (
-                      <span
-                        key={i}
-                        className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
-                      >
-                        {number(i + 1)}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 className="grav-card__subtitle" data-testid="grav-guided-title">
-                    {t(guidedDef.titleKey)}
-                  </h3>
-                  <p className="grav-card__body" data-testid="grav-guided-body">
-                    {t(guidedDef.bodyKey)}
-                  </p>
-                  {guidedStep === 4 && keplerCheckText ? (
-                    <p className="grav-card__body num" data-testid="grav-guided-check">
-                      {keplerCheckText}
-                    </p>
-                  ) : null}
-                  {guidedVerified ? (
-                    <p className="grav-card__ok">{t('grav.guided.verified')}</p>
-                  ) : null}
-                  {guidedError ? (
-                    <p className="grav-card__err" role="alert">
-                      {guidedError}
-                    </p>
-                  ) : null}
-                  <div className="grav-card__actions">
-                    <button
-                      type="button"
-                      className="grav-primary-btn"
-                      data-testid="grav-guided-action"
-                      onClick={guidedAction}
-                    >
-                      {t(guidedDef.actionKey)}
-                    </button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => advanceGuided(Math.min(5, guidedStep + 1))}
-                    >
-                      {t('grav.guided.next')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => advanceGuided(Math.min(5, guidedStep + 1))}
-                    >
-                      {t('grav.guided.skip')}
-                    </Button>
-                  </div>
-                  <p className="field-description">{t('grav.guided.planetsNote')}</p>
-                </>
-              )
-            ) : null}
-            <div className="grav-card__actions">
-              <Button variant="ghost" onClick={startGuidedOrbit}>
-                {t('grav.guided.restart')}
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <section className="grav-card" data-testid="grav-preset-card">
-            <header className="grav-card__head">
-              <h2 className="sim-panel__title">{t(`grav.preset.${presetId}` as TranslationKey)}</h2>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="grav-preset-open"
-                onClick={() => {
-                  setFailedFile(null);
-                  setPresetsOpen(true);
-                }}
-              >
-                {t('grav.presets.open')}
-              </button>
-            </header>
-            <p className="grav-card__body">{t(`grav.presetDesc.${presetId}` as TranslationKey)}</p>
-            {presetMeta ? (
-              <details className="grav-details">
-                <summary>{t('grav.presets.notes')}</summary>
-                <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-              </details>
-            ) : null}
-            {presetMeta?.source ? (
-              <details className="grav-details">
-                <summary>{t('grav.presets.source')}</summary>
-                <p>{presetMeta.source}</p>
-                {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
-              </details>
-            ) : null}
-            <div className="grav-card__actions">
-              <Button variant="primary" onClick={startGuidedOrbit}>
-                {t('grav.tool.guided')}
-              </Button>
-            </div>
-          </section>
-        )}
-
-        <section className="grav-card" data-testid="grav-bodies-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{t('grav.bodies.title')}</h2>
-            <span className="grav-muted num">
-              {t('grav.bodies.count', {
-                shown: number(Math.min(listBodies.length, listCap)),
-                total: number(
-                  docState.entities.filter((e) => e.kind === 'grav-body' && !isHiddenEntity(e))
-                    .length,
-                ),
-              })}
-            </span>
-          </header>
-          <input
-            className="input grav-search"
-            type="search"
-            value={bodySearch}
-            onChange={(event) => setBodySearch(event.target.value)}
-            placeholder={t('grav.bodies.search')}
-            aria-label={t('grav.bodies.search')}
-            data-testid="grav-body-search"
+      {leftOpen ? (
+        <aside className="grav-left glass lab-panel-open" data-testid="grav-left">
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-gravity-left"
+            onClose={() => setLeftOpen(false)}
           />
-          {shownBodies.length === 0 ? (
-            <p className="field-description">{t('grav.bodies.empty')}</p>
-          ) : null}
-          <ul
-            className="grav-body-list"
-            role="listbox"
-            aria-label={t('grav.bodies.listLabel')}
-            data-testid="grav-bodies"
-          >
-            {shownBodies.map((entity) => {
-              const b = bodies.find((item) => item.id === entity.id);
-              const isSel = entity.id === selectedId;
-              return (
-                <li key={entity.id} role="presentation">
+          {guidedOn && (presetId === 'editor' || presetId === 'guided') ? (
+            <section className="grav-card" data-testid="grav-guided-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">{t('grav.guided.title')}</h2>
+                <div className="grav-card__actions">
                   <button
                     type="button"
-                    role="option"
-                    aria-selected={isSel}
-                    className={`grav-body-item${isSel ? ' grav-body-item--selected' : ''}`}
-                    data-testid={`grav-body-${entity.id}`}
-                    data-body-id={entity.id}
-                    onClick={() => selectBody(entity.id)}
-                    onDoubleClick={() => {
-                      selectBody(entity.id);
-                      setFollowId(entity.id);
-                      followIdRef.current = entity.id;
-                      setFrameMode('follow');
-                      frameModeRef.current = 'follow';
-                      handleRef.current?.focusOn(entity.id);
+                    className="sim-chip-btn"
+                    data-testid="grav-guided-collapse"
+                    onClick={() => setGuideCollapsed((v) => !v)}
+                  >
+                    {guideCollapsed ? '+' : '−'}
+                  </button>
+                  <button
+                    type="button"
+                    className="sim-chip-btn"
+                    onClick={() => {
+                      setGuidedOn(false);
                     }}
                   >
-                    <span
-                      className="grav-body-dot"
-                      style={{ background: entity.appearance.color }}
-                      aria-hidden="true"
-                    />
-                    <span className="grav-body-name">{entity.name}</span>
-                    {b ? <span className="grav-body-mass num">{format.mass(b.massKg)}</span> : null}
+                    {t('common.close')}
                   </button>
-                </li>
-              );
-            })}
-          </ul>
-          {listBodies.length > listCap ? (
-            <p className="field-description num">
-              {t('grav.bodies.truncated', {
-                shown: number(listCap),
-                total: number(listBodies.length),
-              })}
-            </p>
-          ) : null}
-        </section>
-
-        <section className="grav-card" data-testid="grav-probe-card">
-          <header className="grav-card__head">
-            <h2 className="sim-panel__title">{t('grav.probe.title')}</h2>
-            <div className="grav-card__actions">
-              <button
-                type="button"
-                className="sim-chip-btn"
-                data-testid="grav-probe-csv"
-                disabled={!selectedId || probeSamples.length === 0}
-                onClick={exportProbeCsv}
-              >
-                {t('grav.probe.exportCsv')}
-              </button>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                onClick={() => setProbeOpen((v) => !v)}
-              >
-                {probeOpen ? '−' : '+'}
-              </button>
-            </div>
-          </header>
-          {probeOpen ? (
-            !selectedId || probeSamples.length < 2 ? (
-              <p className="field-description" data-testid="grav-probe-empty">
-                {t('grav.probe.empty')}
-              </p>
-            ) : (
-              <>
-                <svg
-                  className="grav-probe-graph"
-                  viewBox={`0 0 ${probeGraph?.w ?? 220} ${probeGraph?.h ?? 58}`}
-                  role="img"
-                  aria-label={t('grav.probe.series')}
-                  data-testid="grav-probe-graph"
-                >
-                  <rect x="0" y="0" width="220" height="58" rx="6" className="grav-graph-bg" />
-                  {probeGraph ? (
-                    <path d={probeGraph.distPath} fill="none" stroke="#7C3AED" strokeWidth="1.6" />
-                  ) : null}
-                  {probeGraph ? (
-                    <path d={probeGraph.speedPath} fill="none" stroke="#0EA5E9" strokeWidth="1.6" />
-                  ) : null}
-                </svg>
-                <div className="grav-legend-row">
-                  <span>
-                    <i className="grav-swatch grav-swatch--dist" />
-                    {t('grav.probe.legendDistance')}
-                  </span>
-                  <span>
-                    <i className="grav-swatch grav-swatch--speed" />
-                    {t('grav.probe.legendSpeed')}
-                  </span>
                 </div>
-                <dl className="grav-readout num">
-                  <div>
-                    <dt>{t('grav.probe.distance')}</dt>
-                    <dd data-testid="grav-probe-distance">
-                      {format.distance(probeSamples[probeSamples.length - 1]?.distanceM ?? 0)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('grav.probe.speed')}</dt>
-                    <dd data-testid="grav-probe-speed">
-                      {format.speed(probeSamples[probeSamples.length - 1]?.speedMps ?? 0)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('grav.probe.energy')}</dt>
-                    <dd data-testid="grav-probe-energy">
-                      {format.energy(probeSamples[probeSamples.length - 1]?.specificEnergy ?? 0)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('grav.probe.angularMomentum')}</dt>
-                    <dd>
-                      {number(probeSamples[probeSamples.length - 1]?.angularMomentum ?? 0, {
-                        maximumFractionDigits: 3,
-                      })}{' '}
-                      m²/s
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('grav.probe.period')}</dt>
-                    <dd>
-                      {probePeriod
-                        ? format.time(probePeriod)
-                        : t('grav.inspector.undefinedHyperbolic')}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('grav.probe.measuredPeriod')}</dt>
-                    <dd data-testid="grav-probe-measured-period">
-                      {measuredProbePeriod
-                        ? format.time(measuredProbePeriod)
-                        : t('grav.probe.measuring')}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="field-description num">
-                  {t('grav.probe.samples', { count: number(probeSamples.length) })}
-                </p>
-              </>
-            )
-          ) : null}
-        </section>
-      </aside>
+              </header>
+              {!guideCollapsed ? (
+                guidedDone || guidedStep >= 5 ? (
+                  <p className="grav-card__body" data-testid="grav-guided-complete">
+                    {t('grav.guided.complete')}
+                  </p>
+                ) : (
+                  <>
+                    <p className="grav-card__progress">
+                      {t('grav.guided.progress', {
+                        step: number(guidedStep + 1),
+                        total: number(GRAVITY_CONFIG.guided.steps),
+                      })}
+                    </p>
+                    <div
+                      className="grav-steps"
+                      role="progressbar"
+                      aria-valuenow={guidedStep + 1}
+                      aria-valuemin={1}
+                      aria-valuemax={GRAVITY_CONFIG.guided.steps}
+                    >
+                      {Array.from({ length: GRAVITY_CONFIG.guided.steps }, (_, i) => (
+                        <span
+                          key={i}
+                          className={`grav-step-dot${i < guidedStep ? ' grav-step-dot--done' : ''}${i === guidedStep ? ' grav-step-dot--current' : ''}`}
+                        >
+                          {number(i + 1)}
+                        </span>
+                      ))}
+                    </div>
+                    <h3 className="grav-card__subtitle" data-testid="grav-guided-title">
+                      {t(guidedDef.titleKey)}
+                    </h3>
+                    <p className="grav-card__body" data-testid="grav-guided-body">
+                      {t(guidedDef.bodyKey)}
+                    </p>
+                    {guidedStep === 4 && keplerCheckText ? (
+                      <p className="grav-card__body num" data-testid="grav-guided-check">
+                        {keplerCheckText}
+                      </p>
+                    ) : null}
+                    {guidedVerified ? (
+                      <p className="grav-card__ok">{t('grav.guided.verified')}</p>
+                    ) : null}
+                    {guidedError ? (
+                      <p className="grav-card__err" role="alert">
+                        {guidedError}
+                      </p>
+                    ) : null}
+                    <div className="grav-card__actions">
+                      <button
+                        type="button"
+                        className="grav-primary-btn"
+                        data-testid="grav-guided-action"
+                        onClick={guidedAction}
+                      >
+                        {t(guidedDef.actionKey)}
+                      </button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => advanceGuided(Math.min(5, guidedStep + 1))}
+                      >
+                        {t('grav.guided.next')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => advanceGuided(Math.min(5, guidedStep + 1))}
+                      >
+                        {t('grav.guided.skip')}
+                      </Button>
+                    </div>
+                    <p className="field-description">{t('grav.guided.planetsNote')}</p>
+                  </>
+                )
+              ) : null}
+              <div className="grav-card__actions">
+                <Button variant="ghost" onClick={startGuidedOrbit}>
+                  {t('grav.guided.restart')}
+                </Button>
+              </div>
+            </section>
+          ) : (
+            <section className="grav-card" data-testid="grav-preset-card">
+              <header className="grav-card__head">
+                <h2 className="sim-panel__title">
+                  {t(`grav.preset.${presetId}` as TranslationKey)}
+                </h2>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="grav-preset-open"
+                  onClick={() => {
+                    setFailedFile(null);
+                    setPresetsOpen(true);
+                  }}
+                >
+                  {t('grav.presets.open')}
+                </button>
+              </header>
+              <p className="grav-card__body">
+                {t(`grav.presetDesc.${presetId}` as TranslationKey)}
+              </p>
+              {presetMeta ? (
+                <details className="grav-details">
+                  <summary>{t('grav.presets.notes')}</summary>
+                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
+                </details>
+              ) : null}
+              {presetMeta?.source ? (
+                <details className="grav-details">
+                  <summary>{t('grav.presets.source')}</summary>
+                  <p>{presetMeta.source}</p>
+                  {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
+                </details>
+              ) : null}
+              <div className="grav-card__actions">
+                <Button variant="primary" onClick={startGuidedOrbit}>
+                  {t('grav.tool.guided')}
+                </Button>
+              </div>
+            </section>
+          )}
 
-      <aside
-        className="sim-inspector grav-inspector glass"
-        data-testid="grav-inspector"
-        aria-label={t('grav.inspector.title')}
-      >
-        <header className="grav-card__head">
-          <h2 className="sim-panel__title">{t('grav.inspector.title')}</h2>
-          <span className="grav-muted num" data-testid="grav-frame-chip">
-            {localizedFrame(frameMode, t)}
-          </span>
-        </header>
-        <div className="grav-card__actions">{frameButtons}</div>
-        {presetId === 'apple-drop' ? (
-          <section className="grav-section" data-testid="grav-apple-panel">
-            <h3 className="grav-section__title">{t('grav.apple.title')}</h3>
-            <div className="grav-card__actions">
-              <Button
-                variant={appleUniform ? 'primary' : 'secondary'}
-                onClick={toggleAppleUniform}
-                data-testid="grav-apple-toggle"
-              >
-                {appleUniform ? t('grav.apple.uniform') : t('grav.apple.inverseSquare')}
-              </Button>
-            </div>
-            <p className="field-description num">
-              {t('grav.apple.mode')}:{' '}
-              {appleUniform ? t('grav.apple.uniform') : t('grav.apple.inverseSquare')}
-            </p>
-            <p className="field-description num">
-              {t('grav.apple.height', { value: format.distance(Math.max(0, appleHeight)) })}
-            </p>
-            <p className="field-description num">
-              {t('grav.apple.fallTime', {
-                height: format.distance(10),
-                time: format.time(appleFallTime),
+          <section className="grav-card" data-testid="grav-bodies-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{t('grav.bodies.title')}</h2>
+              <span className="grav-muted num">
+                {t('grav.bodies.count', {
+                  shown: number(Math.min(listBodies.length, listCap)),
+                  total: number(
+                    docState.entities.filter((e) => e.kind === 'grav-body' && !isHiddenEntity(e))
+                      .length,
+                  ),
+                })}
+              </span>
+            </header>
+            <input
+              className="input grav-search"
+              type="search"
+              value={bodySearch}
+              onChange={(event) => setBodySearch(event.target.value)}
+              placeholder={t('grav.bodies.search')}
+              aria-label={t('grav.bodies.search')}
+              data-testid="grav-body-search"
+            />
+            {shownBodies.length === 0 ? (
+              <p className="field-description">{t('grav.bodies.empty')}</p>
+            ) : null}
+            <ul
+              className="grav-body-list"
+              role="listbox"
+              aria-label={t('grav.bodies.listLabel')}
+              data-testid="grav-bodies"
+            >
+              {shownBodies.map((entity) => {
+                const b = bodies.find((item) => item.id === entity.id);
+                const isSel = entity.id === selectedId;
+                return (
+                  <li key={entity.id} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSel}
+                      className={`grav-body-item${isSel ? ' grav-body-item--selected' : ''}`}
+                      data-testid={`grav-body-${entity.id}`}
+                      data-body-id={entity.id}
+                      onClick={() => selectBody(entity.id)}
+                      onDoubleClick={() => {
+                        selectBody(entity.id);
+                        setFollowId(entity.id);
+                        followIdRef.current = entity.id;
+                        setFrameMode('follow');
+                        frameModeRef.current = 'follow';
+                        handleRef.current?.focusOn(entity.id);
+                      }}
+                    >
+                      <span
+                        className="grav-body-dot"
+                        style={{ background: entity.appearance.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="grav-body-name">{entity.name}</span>
+                      {b ? (
+                        <span className="grav-body-mass num">{format.mass(b.massKg)}</span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
               })}
-            </p>
-            <p className="field-description">{t('grav.apple.note')}</p>
-            <p className="field-description">{t('grav.apple.bounceNote')}</p>
-          </section>
-        ) : null}
-        {presetId === 'escape-velocity' ? (
-          <section className="grav-section" data-testid="grav-escape-panel">
-            <h3 className="grav-section__title">{t('grav.escape.title')}</h3>
-            <label className="sim-field">
-              <span className="field-label">{t('grav.escape.launchSpeed')}</span>
-              <input
-                type="range"
-                min={0}
-                max={Math.max(100, Math.round(escapeVesc * 2))}
-                step={Math.max(1, Math.round(escapeVesc / 200))}
-                value={Math.round(escapeValue)}
-                data-testid="grav-escape-slider"
-                onChange={(event) => setEscapeSlider(Number(event.target.value))}
-              />
-            </label>
-            <p className="field-description num">
-              {number(escapeValue, { maximumFractionDigits: 0 })} m/s ·{' '}
-              {t('grav.escape.ratio', { ratio: number(escapeRatio, { maximumFractionDigits: 3 }) })}
-            </p>
-            <p className="field-description num">
-              {t('grav.escape.threshold', { speed: format.speed(escapeVesc) })}
-            </p>
-            <p className="field-description num">
-              {escapeBound
-                ? `● ${t('grav.inspector.bound')}`
-                : `↗ ${t('grav.inspector.escaping')}`}
-            </p>
-            <Button variant="primary" onClick={applyEscapeSpeed} data-testid="grav-escape-apply">
-              {t('grav.escape.apply')}
-            </Button>
-            <p className="field-description">{t('grav.escape.hint')}</p>
-          </section>
-        ) : null}
-        {presetId === 'hohmann-leo-geo' && hohmann ? (
-          <section className="grav-section" data-testid="grav-hohmann-panel">
-            <h3 className="grav-section__title">{t('grav.hohmann.title')}</h3>
-            <dl className="grav-readout num">
-              <div>
-                <dt>{t('grav.hohmann.r1')}</dt>
-                <dd>{format.distance(hohmannR1)}</dd>
-              </div>
-              <div>
-                <dt>{t('grav.hohmann.r2')}</dt>
-                <dd>{format.distance(hohmannR2)}</dd>
-              </div>
-              <div>
-                <dt>{t('grav.hohmann.dv1')}</dt>
-                <dd data-testid="grav-hohmann-dv1">{format.speed(hohmann.dv1)}</dd>
-              </div>
-              <div>
-                <dt>{t('grav.hohmann.dv2')}</dt>
-                <dd data-testid="grav-hohmann-dv2">{format.speed(hohmann.dv2)}</dd>
-              </div>
-              <div>
-                <dt>{t('grav.hohmann.transfer')}</dt>
-                <dd data-testid="grav-hohmann-transfer">{format.time(hohmann.transferTimeSec)}</dd>
-              </div>
-              <div>
-                <dt>{t('grav.hohmann.total')}</dt>
-                <dd>{format.speed(hohmann.totalDv)}</dd>
-              </div>
-              <div>
-                <dt>{t('grav.hohmann.currentRadius')}</dt>
-                <dd>{format.distance(hohmannNowR)}</dd>
-              </div>
-            </dl>
-            <div className="grav-card__actions">
-              <Button
-                variant={hohmannBurns.burn1 ? 'secondary' : 'primary'}
-                onClick={() => applyHohmannBurn(1)}
-                data-testid="grav-hohmann-burn1"
-              >
-                {t('grav.hohmann.burn1')}
-              </Button>
-              <Button
-                variant={hohmannBurns.burn2 ? 'secondary' : 'primary'}
-                onClick={() => applyHohmannBurn(2)}
-                data-testid="grav-hohmann-burn2"
-              >
-                {t('grav.hohmann.burn2')}
-              </Button>
-            </div>
-            {hohmannBurns.burn1 || hohmannBurns.burn2 ? (
-              <p className="field-description num" data-testid="grav-hohmann-applied">
-                {t('grav.hohmann.applied', {
-                  dv1: format.speed(hohmannBurns.dv1),
-                  dv2: format.speed(hohmannBurns.dv2),
+            </ul>
+            {listBodies.length > listCap ? (
+              <p className="field-description num">
+                {t('grav.bodies.truncated', {
+                  shown: number(listCap),
+                  total: number(listBodies.length),
                 })}
               </p>
             ) : null}
-            {hohmannBurns.message ? (
-              <p className="grav-card__ok" data-testid="grav-hohmann-message">
-                {hohmannBurns.message}
-              </p>
-            ) : null}
-            <p className="field-description">{t('grav.hohmann.notes')}</p>
-            <Button variant="ghost" onClick={resetScene}>
-              {t('grav.hohmann.reset')}
-            </Button>
           </section>
-        ) : null}
-        {presetId === 'lagrange-playground' ? (
-          <section className="grav-section" data-testid="grav-lagrange-panel">
-            <h3 className="grav-section__title">{t('grav.lagrange.title')}</h3>
-            <p className="field-description">{t('grav.lagrange.stable')}</p>
-            <p className="field-description">{t('grav.lagrange.rotating')}</p>
-            <p className="field-description">{t('grav.lagrange.markers')}</p>
-            <dl className="grav-readout num">
-              {docState.entities
-                .filter((e) => e.kind === 'grav-marker')
-                .map((e) => (
-                  <div key={e.id}>
-                    <dt>{e.name}</dt>
-                    <dd>{format.distance(Math.hypot(...e.position))}</dd>
-                  </div>
-                ))}
-            </dl>
-          </section>
-        ) : null}
-        {presetId === 'galaxy-collision' ? (
-          <p className="field-description" data-testid="grav-galaxy-model-note">
-            {t('grav.galaxy.note')}
-          </p>
-        ) : null}
-        {presetId === 'figure-eight' ? (
-          <p className="field-description">{t('grav.figure8.note')}</p>
-        ) : null}
-        {presetId === 'binary-stars' ? (
-          <p className="field-description">{t('grav.binary.note')}</p>
-        ) : null}
-        {presetId === 'full-solar' || presetId === 'inner-solar' ? (
-          <p className="field-description">{t('grav.solar.note')}</p>
-        ) : null}
 
-        {selectedEntity && selectedBody ? (
-          <>
-            <div className="mech-badges">
-              <span className="mech-pass-badge" data-testid="grav-selected-name">
-                {selectedEntity.name}
-              </span>
-              {selectedBody.fixed ? (
-                <span className="mech-pass-badge">{t('grav.chip.fixedNote')}</span>
-              ) : null}
-              {elements ? (
-                <span
-                  className={`mech-pass-badge ${elements.escaping ? 'mech-pass-badge--fail' : elements.bound ? 'mech-pass-badge--pass' : ''}`}
-                  data-testid="grav-bound-badge"
-                >
-                  {elements.bound
-                    ? `● ${t('grav.inspector.bound')}`
-                    : elements.escaping
-                      ? `↗ ${t('grav.inspector.escaping')}`
-                      : `± ${t('grav.inspector.borderline')}`}
-                </span>
-              ) : null}
-            </div>
-            <div className="grav-inspector-row">
-              <label className="sim-field">
-                <span className="field-label">{t('grav.inspector.mass')}</span>
-                <input
-                  className="input num"
-                  type="number"
-                  step="any"
-                  data-testid="grav-field-mass"
-                  value={fieldValues.mass}
-                  onChange={(event) => setFieldValues((v) => ({ ...v, mass: event.target.value }))}
-                />
-              </label>
-              <label className="sim-field">
-                <span className="field-label">{t('grav.inspector.massUnit')}</span>
-                <select
-                  className="select"
-                  value={massUnit}
-                  onChange={(event) => setMassUnit(event.target.value as 'kg' | 'earth' | 'sun')}
-                >
-                  <option value="kg">{t('grav.unit.kg')}</option>
-                  <option value="earth">{t('grav.unit.earth')}</option>
-                  <option value="sun">{t('grav.unit.sun')}</option>
-                </select>
-              </label>
-              <Button variant="secondary" onClick={applyMass} data-testid="grav-apply-mass">
-                {t('grav.inspector.applyMass')}
-              </Button>
-            </div>
-            <p className="field-description num">
-              {t('grav.inspector.radius')}: {format.distance(selectedBody.displayRadiusM)} ·{' '}
-              {t('grav.inspector.physicalRadius')}:{' '}
-              {selectedBody.physicalRadiusM > 0
-                ? format.distance(selectedBody.physicalRadiusM)
-                : '—'}
-            </p>
-            <p className="field-description">{t('grav.inspector.drawnNote')}</p>
-            <div className="grav-inspector-velocity">
-              <span className="field-label">{t('grav.inspector.velocity')}</span>
-              <div className="grav-vel-grid">
-                {(['vx', 'vy', 'vz'] as const).map((key) => (
-                  <label key={key} className="sim-field">
-                    <span className="field-label">
-                      {t(`grav.inspector.${key}` as TranslationKey)}
-                    </span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="any"
-                      data-testid={`grav-field-${key}`}
-                      value={fieldValues[key]}
-                      onChange={(event) =>
-                        setFieldValues((v) => ({ ...v, [key]: event.target.value }))
-                      }
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') applyInspector();
-                      }}
-                    />
-                  </label>
-                ))}
-              </div>
+          <section className="grav-card" data-testid="grav-probe-card">
+            <header className="grav-card__head">
+              <h2 className="sim-panel__title">{t('grav.probe.title')}</h2>
               <div className="grav-card__actions">
-                <Button
-                  variant="primary"
-                  onClick={applyInspector}
-                  data-testid="grav-apply-velocity"
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  data-testid="grav-probe-csv"
+                  disabled={!selectedId || probeSamples.length === 0}
+                  onClick={exportProbeCsv}
                 >
-                  {t('grav.inspector.applyVelocity')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  tooltip={t('grav.inspector.makeCircularTip', {
-                    speed: format.speed(
-                      selectedPreview && selectedPreview.mu > 0
-                        ? Math.sqrt(
-                            selectedPreview.mu /
-                              Math.max(Math.hypot(...selectedPreview.relPosition), 1e-12),
-                          )
-                        : 0,
-                    ),
-                  })}
-                  onClick={applyMakeCircular}
-                  data-testid="grav-make-circular"
+                  {t('grav.probe.exportCsv')}
+                </button>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  onClick={() => setProbeOpen((v) => !v)}
                 >
-                  {t('grav.inspector.makeCircular')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  tooltip={t('grav.inspector.makeEscapeTip', {
-                    speed: format.speed(
-                      selectedPreview && selectedPreview.mu > 0
-                        ? Math.sqrt(
-                            (2 * selectedPreview.mu) /
-                              Math.max(Math.hypot(...selectedPreview.relPosition), 1e-12),
-                          ) * 1.01
-                        : 0,
-                    ),
-                  })}
-                  onClick={applyMakeEscape}
-                  data-testid="grav-make-escape"
-                >
-                  {t('grav.inspector.makeEscape')}
-                </Button>
+                  {probeOpen ? '−' : '+'}
+                </button>
               </div>
-              {appliedFormula ? (
-                <p className="field-description num" data-testid="grav-applied-formula">
-                  {t('grav.inspector.appliedFormula', { formula: appliedFormula })}
+            </header>
+            {probeOpen ? (
+              !selectedId || probeSamples.length < 2 ? (
+                <p className="field-description" data-testid="grav-probe-empty">
+                  {t('grav.probe.empty')}
                 </p>
-              ) : null}
-              {fieldError ? (
-                <p className="sim-field-error" role="alert">
-                  {fieldError}
-                </p>
-              ) : null}
-              <p className="field-description">{t('grav.inspector.velocityHint')}</p>
-            </div>
-            <div className="grav-card__actions">
-              <button
-                type="button"
-                className="sim-chip-btn"
-                aria-pressed={selectedEntity.options?.trail !== false}
-                onClick={() => {
-                  const next = cloneDoc(docRef.current);
-                  const ent = next.entities.find((e) => e.id === selectedEntity.id);
-                  if (ent)
-                    ent.options = { ...(ent.options ?? {}), trail: ent.options?.trail === false };
-                  loadDocument(next, { keepSelection: selectedEntity.id, updateBase: false });
-                }}
-              >
-                {t('grav.inspector.trail')}
-              </button>
-              <button
-                type="button"
-                className="sim-chip-btn"
-                aria-pressed={frameMode === 'follow' && followId === selectedEntity.id}
-                data-testid="grav-follow"
-                onClick={() => {
-                  const nextId =
-                    frameMode === 'follow' && followId === selectedEntity.id
-                      ? null
-                      : selectedEntity.id;
-                  setFollowId(nextId);
-                  followIdRef.current = nextId;
-                  if (nextId && frameMode === 'inertial') {
-                    setFrameMode('follow');
-                    frameModeRef.current = 'follow';
-                  }
-                  setTick((v) => v + 1);
-                }}
-              >
-                {frameMode === 'follow' && followId === selectedEntity.id
-                  ? t('grav.inspector.following')
-                  : t('grav.inspector.follow')}
-              </button>
-            </div>
-            <section className="grav-section" data-testid="grav-kepler-section">
-              <h3 className="grav-section__title">{t('grav.inspector.kepler')}</h3>
-              {elements ? (
+              ) : (
                 <>
-                  <p className="field-description num">
-                    {t('grav.inspector.primary')}: {primaryName}
-                  </p>
+                  <svg
+                    className="grav-probe-graph"
+                    viewBox={`0 0 ${probeGraph?.w ?? 220} ${probeGraph?.h ?? 58}`}
+                    role="img"
+                    aria-label={t('grav.probe.series')}
+                    data-testid="grav-probe-graph"
+                  >
+                    <rect x="0" y="0" width="220" height="58" rx="6" className="grav-graph-bg" />
+                    {probeGraph ? (
+                      <path
+                        d={probeGraph.distPath}
+                        fill="none"
+                        stroke="#7C3AED"
+                        strokeWidth="1.6"
+                      />
+                    ) : null}
+                    {probeGraph ? (
+                      <path
+                        d={probeGraph.speedPath}
+                        fill="none"
+                        stroke="#0EA5E9"
+                        strokeWidth="1.6"
+                      />
+                    ) : null}
+                  </svg>
+                  <div className="grav-legend-row">
+                    <span>
+                      <i className="grav-swatch grav-swatch--dist" />
+                      {t('grav.probe.legendDistance')}
+                    </span>
+                    <span>
+                      <i className="grav-swatch grav-swatch--speed" />
+                      {t('grav.probe.legendSpeed')}
+                    </span>
+                  </div>
                   <dl className="grav-readout num">
                     <div>
-                      <dt>{t('grav.inspector.a')}</dt>
-                      <dd data-testid="grav-kep-a">{format.distance(elements.a)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('grav.inspector.e')}</dt>
-                      <dd data-testid="grav-kep-e">
-                        {number(elements.e, { maximumFractionDigits: 5 })}
+                      <dt>{t('grav.probe.distance')}</dt>
+                      <dd data-testid="grav-probe-distance">
+                        {format.distance(probeSamples[probeSamples.length - 1]?.distanceM ?? 0)}
                       </dd>
                     </div>
                     <div>
-                      <dt>{t('grav.inspector.period')}</dt>
-                      <dd data-testid="grav-kep-period">
-                        {elements.period !== null
-                          ? format.time(elements.period)
-                          : t('grav.inspector.undefinedHyperbolic')}
+                      <dt>{t('grav.probe.speed')}</dt>
+                      <dd data-testid="grav-probe-speed">
+                        {format.speed(probeSamples[probeSamples.length - 1]?.speedMps ?? 0)}
                       </dd>
                     </div>
                     <div>
-                      <dt>{t('grav.inspector.periapsis')}</dt>
-                      <dd data-testid="grav-kep-peri">
-                        {elements.e < 1e-6
-                          ? '—'
-                          : elements.periapsis !== null
-                            ? format.distance(elements.periapsis)
-                            : '—'}
+                      <dt>{t('grav.probe.energy')}</dt>
+                      <dd data-testid="grav-probe-energy">
+                        {format.energy(probeSamples[probeSamples.length - 1]?.specificEnergy ?? 0)}
                       </dd>
                     </div>
                     <div>
-                      <dt>{t('grav.inspector.apoapsis')}</dt>
-                      <dd data-testid="grav-kep-apo">
-                        {elements.apoapsis !== null ? format.distance(elements.apoapsis) : '—'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{t('grav.inspector.energy')}</dt>
-                      <dd data-testid="grav-kep-energy">
-                        {format.energy(elements.specificEnergy)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{t('grav.inspector.angularMomentum')}</dt>
+                      <dt>{t('grav.probe.angularMomentum')}</dt>
                       <dd>
-                        {number(elements.specificAngularMomentum, { maximumFractionDigits: 3 })}{' '}
+                        {number(probeSamples[probeSamples.length - 1]?.angularMomentum ?? 0, {
+                          maximumFractionDigits: 3,
+                        })}{' '}
                         m²/s
                       </dd>
                     </div>
                     <div>
-                      <dt>{t('grav.inspector.inclination')}</dt>
+                      <dt>{t('grav.probe.period')}</dt>
                       <dd>
-                        {number((elements.inclination * 180) / Math.PI, {
-                          maximumFractionDigits: 1,
-                        })}
-                        °
+                        {probePeriod
+                          ? format.time(probePeriod)
+                          : t('grav.inspector.undefinedHyperbolic')}
                       </dd>
                     </div>
                     <div>
-                      <dt>{t('grav.inspector.speedHere')}</dt>
-                      <dd>{format.speed(Math.hypot(...selectedBody.velocity))}</dd>
-                    </div>
-                    <div>
-                      <dt>{t('grav.inspector.escapeHere')}</dt>
-                      <dd data-testid="grav-kep-esc">
-                        {format.speed(
-                          selectedPreview && selectedPreview.mu > 0
-                            ? Math.sqrt(
-                                (2 * selectedPreview.mu) /
-                                  Math.max(Math.hypot(...selectedPreview.relPosition), 1e-12),
-                              )
-                            : 0,
-                        )}
+                      <dt>{t('grav.probe.measuredPeriod')}</dt>
+                      <dd data-testid="grav-probe-measured-period">
+                        {measuredProbePeriod
+                          ? format.time(measuredProbePeriod)
+                          : t('grav.probe.measuring')}
                       </dd>
-                    </div>
-                    <div>
-                      <dt>{t('grav.inspector.distance')}</dt>
-                      <dd>{format.distance(Math.hypot(...selectedPreview!.relPosition))}</dd>
                     </div>
                   </dl>
-                  {predictionNote ? (
-                    <p className="field-description" data-testid="grav-prediction-note">
-                      {predictionNote}
-                    </p>
-                  ) : null}
+                  <p className="field-description num">
+                    {t('grav.probe.samples', { count: number(probeSamples.length) })}
+                  </p>
                 </>
-              ) : (
-                <p className="field-description">{t('grav.editor.noPrimary')}</p>
-              )}
+              )
+            ) : null}
+          </section>
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('lab.scenes')}
+          side="start"
+          testId="lab-tab-gravity-left"
+          onOpen={() => setLeftOpen(true)}
+        />
+      )}
+
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector grav-inspector glass lab-panel-open"
+          data-testid="grav-inspector"
+          aria-label={t('grav.inspector.title')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-gravity-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
+          <header className="grav-card__head">
+            <h2 className="sim-panel__title">{t('grav.inspector.title')}</h2>
+            <span className="grav-muted num" data-testid="grav-frame-chip">
+              {localizedFrame(frameMode, t)}
+            </span>
+          </header>
+          <div className="grav-card__actions">{frameButtons}</div>
+          {presetId === 'apple-drop' ? (
+            <section className="grav-section" data-testid="grav-apple-panel">
+              <h3 className="grav-section__title">{t('grav.apple.title')}</h3>
+              <div className="grav-card__actions">
+                <Button
+                  variant={appleUniform ? 'primary' : 'secondary'}
+                  onClick={toggleAppleUniform}
+                  data-testid="grav-apple-toggle"
+                >
+                  {appleUniform ? t('grav.apple.uniform') : t('grav.apple.inverseSquare')}
+                </Button>
+              </div>
+              <p className="field-description num">
+                {t('grav.apple.mode')}:{' '}
+                {appleUniform ? t('grav.apple.uniform') : t('grav.apple.inverseSquare')}
+              </p>
+              <p className="field-description num">
+                {t('grav.apple.height', { value: format.distance(Math.max(0, appleHeight)) })}
+              </p>
+              <p className="field-description num">
+                {t('grav.apple.fallTime', {
+                  height: format.distance(10),
+                  time: format.time(appleFallTime),
+                })}
+              </p>
+              <p className="field-description">{t('grav.apple.note')}</p>
+              <p className="field-description">{t('grav.apple.bounceNote')}</p>
             </section>
-          </>
-        ) : (
-          <p className="field-description" data-testid="grav-no-selection">
-            {t('grav.inspector.noSelection')}
-          </p>
-        )}
-      </aside>
+          ) : null}
+          {presetId === 'escape-velocity' ? (
+            <section className="grav-section" data-testid="grav-escape-panel">
+              <h3 className="grav-section__title">{t('grav.escape.title')}</h3>
+              <label className="sim-field">
+                <span className="field-label">{t('grav.escape.launchSpeed')}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={Math.max(100, Math.round(escapeVesc * 2))}
+                  step={Math.max(1, Math.round(escapeVesc / 200))}
+                  value={Math.round(escapeValue)}
+                  data-testid="grav-escape-slider"
+                  onChange={(event) => setEscapeSlider(Number(event.target.value))}
+                />
+              </label>
+              <p className="field-description num">
+                {number(escapeValue, { maximumFractionDigits: 0 })} m/s ·{' '}
+                {t('grav.escape.ratio', {
+                  ratio: number(escapeRatio, { maximumFractionDigits: 3 }),
+                })}
+              </p>
+              <p className="field-description num">
+                {t('grav.escape.threshold', { speed: format.speed(escapeVesc) })}
+              </p>
+              <p className="field-description num">
+                {escapeBound
+                  ? `● ${t('grav.inspector.bound')}`
+                  : `↗ ${t('grav.inspector.escaping')}`}
+              </p>
+              <Button variant="primary" onClick={applyEscapeSpeed} data-testid="grav-escape-apply">
+                {t('grav.escape.apply')}
+              </Button>
+              <p className="field-description">{t('grav.escape.hint')}</p>
+            </section>
+          ) : null}
+          {presetId === 'hohmann-leo-geo' && hohmann ? (
+            <section className="grav-section" data-testid="grav-hohmann-panel">
+              <h3 className="grav-section__title">{t('grav.hohmann.title')}</h3>
+              <dl className="grav-readout num">
+                <div>
+                  <dt>{t('grav.hohmann.r1')}</dt>
+                  <dd>{format.distance(hohmannR1)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.hohmann.r2')}</dt>
+                  <dd>{format.distance(hohmannR2)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.hohmann.dv1')}</dt>
+                  <dd data-testid="grav-hohmann-dv1">{format.speed(hohmann.dv1)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.hohmann.dv2')}</dt>
+                  <dd data-testid="grav-hohmann-dv2">{format.speed(hohmann.dv2)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.hohmann.transfer')}</dt>
+                  <dd data-testid="grav-hohmann-transfer">
+                    {format.time(hohmann.transferTimeSec)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('grav.hohmann.total')}</dt>
+                  <dd>{format.speed(hohmann.totalDv)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.hohmann.currentRadius')}</dt>
+                  <dd>{format.distance(hohmannNowR)}</dd>
+                </div>
+              </dl>
+              <div className="grav-card__actions">
+                <Button
+                  variant={hohmannBurns.burn1 ? 'secondary' : 'primary'}
+                  onClick={() => applyHohmannBurn(1)}
+                  data-testid="grav-hohmann-burn1"
+                >
+                  {t('grav.hohmann.burn1')}
+                </Button>
+                <Button
+                  variant={hohmannBurns.burn2 ? 'secondary' : 'primary'}
+                  onClick={() => applyHohmannBurn(2)}
+                  data-testid="grav-hohmann-burn2"
+                >
+                  {t('grav.hohmann.burn2')}
+                </Button>
+              </div>
+              {hohmannBurns.burn1 || hohmannBurns.burn2 ? (
+                <p className="field-description num" data-testid="grav-hohmann-applied">
+                  {t('grav.hohmann.applied', {
+                    dv1: format.speed(hohmannBurns.dv1),
+                    dv2: format.speed(hohmannBurns.dv2),
+                  })}
+                </p>
+              ) : null}
+              {hohmannBurns.message ? (
+                <p className="grav-card__ok" data-testid="grav-hohmann-message">
+                  {hohmannBurns.message}
+                </p>
+              ) : null}
+              <p className="field-description">{t('grav.hohmann.notes')}</p>
+              <Button variant="ghost" onClick={resetScene}>
+                {t('grav.hohmann.reset')}
+              </Button>
+            </section>
+          ) : null}
+          {presetId === 'lagrange-playground' ? (
+            <section className="grav-section" data-testid="grav-lagrange-panel">
+              <h3 className="grav-section__title">{t('grav.lagrange.title')}</h3>
+              <p className="field-description">{t('grav.lagrange.stable')}</p>
+              <p className="field-description">{t('grav.lagrange.rotating')}</p>
+              <p className="field-description">{t('grav.lagrange.markers')}</p>
+              <dl className="grav-readout num">
+                {docState.entities
+                  .filter((e) => e.kind === 'grav-marker')
+                  .map((e) => (
+                    <div key={e.id}>
+                      <dt>{e.name}</dt>
+                      <dd>{format.distance(Math.hypot(...e.position))}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </section>
+          ) : null}
+          {presetId === 'galaxy-collision' ? (
+            <p className="field-description" data-testid="grav-galaxy-model-note">
+              {t('grav.galaxy.note')}
+            </p>
+          ) : null}
+          {presetId === 'figure-eight' ? (
+            <p className="field-description">{t('grav.figure8.note')}</p>
+          ) : null}
+          {presetId === 'binary-stars' ? (
+            <p className="field-description">{t('grav.binary.note')}</p>
+          ) : null}
+          {presetId === 'full-solar' || presetId === 'inner-solar' ? (
+            <p className="field-description">{t('grav.solar.note')}</p>
+          ) : null}
+
+          {selectedEntity && selectedBody ? (
+            <>
+              <div className="mech-badges">
+                <span className="mech-pass-badge" data-testid="grav-selected-name">
+                  {selectedEntity.name}
+                </span>
+                {selectedBody.fixed ? (
+                  <span className="mech-pass-badge">{t('grav.chip.fixedNote')}</span>
+                ) : null}
+                {elements ? (
+                  <span
+                    className={`mech-pass-badge ${elements.escaping ? 'mech-pass-badge--fail' : elements.bound ? 'mech-pass-badge--pass' : ''}`}
+                    data-testid="grav-bound-badge"
+                  >
+                    {elements.bound
+                      ? `● ${t('grav.inspector.bound')}`
+                      : elements.escaping
+                        ? `↗ ${t('grav.inspector.escaping')}`
+                        : `± ${t('grav.inspector.borderline')}`}
+                  </span>
+                ) : null}
+              </div>
+              <div className="grav-inspector-row">
+                <label className="sim-field">
+                  <span className="field-label">{t('grav.inspector.mass')}</span>
+                  <input
+                    className="input num"
+                    type="number"
+                    step="any"
+                    data-testid="grav-field-mass"
+                    value={fieldValues.mass}
+                    onChange={(event) =>
+                      setFieldValues((v) => ({ ...v, mass: event.target.value }))
+                    }
+                  />
+                </label>
+                <label className="sim-field">
+                  <span className="field-label">{t('grav.inspector.massUnit')}</span>
+                  <select
+                    className="select"
+                    value={massUnit}
+                    onChange={(event) => setMassUnit(event.target.value as 'kg' | 'earth' | 'sun')}
+                  >
+                    <option value="kg">{t('grav.unit.kg')}</option>
+                    <option value="earth">{t('grav.unit.earth')}</option>
+                    <option value="sun">{t('grav.unit.sun')}</option>
+                  </select>
+                </label>
+                <Button variant="secondary" onClick={applyMass} data-testid="grav-apply-mass">
+                  {t('grav.inspector.applyMass')}
+                </Button>
+              </div>
+              <p className="field-description num">
+                {t('grav.inspector.radius')}: {format.distance(selectedBody.displayRadiusM)} ·{' '}
+                {t('grav.inspector.physicalRadius')}:{' '}
+                {selectedBody.physicalRadiusM > 0
+                  ? format.distance(selectedBody.physicalRadiusM)
+                  : '—'}
+              </p>
+              <p className="field-description">{t('grav.inspector.drawnNote')}</p>
+              <div className="grav-inspector-velocity">
+                <span className="field-label">{t('grav.inspector.velocity')}</span>
+                <div className="grav-vel-grid">
+                  {(['vx', 'vy', 'vz'] as const).map((key) => (
+                    <label key={key} className="sim-field">
+                      <span className="field-label">
+                        {t(`grav.inspector.${key}` as TranslationKey)}
+                      </span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="any"
+                        data-testid={`grav-field-${key}`}
+                        value={fieldValues[key]}
+                        onChange={(event) =>
+                          setFieldValues((v) => ({ ...v, [key]: event.target.value }))
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') applyInspector();
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <div className="grav-card__actions">
+                  <Button
+                    variant="primary"
+                    onClick={applyInspector}
+                    data-testid="grav-apply-velocity"
+                  >
+                    {t('grav.inspector.applyVelocity')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    tooltip={t('grav.inspector.makeCircularTip', {
+                      speed: format.speed(
+                        selectedPreview && selectedPreview.mu > 0
+                          ? Math.sqrt(
+                              selectedPreview.mu /
+                                Math.max(Math.hypot(...selectedPreview.relPosition), 1e-12),
+                            )
+                          : 0,
+                      ),
+                    })}
+                    onClick={applyMakeCircular}
+                    data-testid="grav-make-circular"
+                  >
+                    {t('grav.inspector.makeCircular')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    tooltip={t('grav.inspector.makeEscapeTip', {
+                      speed: format.speed(
+                        selectedPreview && selectedPreview.mu > 0
+                          ? Math.sqrt(
+                              (2 * selectedPreview.mu) /
+                                Math.max(Math.hypot(...selectedPreview.relPosition), 1e-12),
+                            ) * 1.01
+                          : 0,
+                      ),
+                    })}
+                    onClick={applyMakeEscape}
+                    data-testid="grav-make-escape"
+                  >
+                    {t('grav.inspector.makeEscape')}
+                  </Button>
+                </div>
+                {appliedFormula ? (
+                  <p className="field-description num" data-testid="grav-applied-formula">
+                    {t('grav.inspector.appliedFormula', { formula: appliedFormula })}
+                  </p>
+                ) : null}
+                {fieldError ? (
+                  <p className="sim-field-error" role="alert">
+                    {fieldError}
+                  </p>
+                ) : null}
+                <p className="field-description">{t('grav.inspector.velocityHint')}</p>
+              </div>
+              <div className="grav-card__actions">
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  aria-pressed={selectedEntity.options?.trail !== false}
+                  onClick={() => {
+                    const next = cloneDoc(docRef.current);
+                    const ent = next.entities.find((e) => e.id === selectedEntity.id);
+                    if (ent)
+                      ent.options = { ...(ent.options ?? {}), trail: ent.options?.trail === false };
+                    loadDocument(next, { keepSelection: selectedEntity.id, updateBase: false });
+                  }}
+                >
+                  {t('grav.inspector.trail')}
+                </button>
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  aria-pressed={frameMode === 'follow' && followId === selectedEntity.id}
+                  data-testid="grav-follow"
+                  onClick={() => {
+                    const nextId =
+                      frameMode === 'follow' && followId === selectedEntity.id
+                        ? null
+                        : selectedEntity.id;
+                    setFollowId(nextId);
+                    followIdRef.current = nextId;
+                    if (nextId && frameMode === 'inertial') {
+                      setFrameMode('follow');
+                      frameModeRef.current = 'follow';
+                    }
+                    setTick((v) => v + 1);
+                  }}
+                >
+                  {frameMode === 'follow' && followId === selectedEntity.id
+                    ? t('grav.inspector.following')
+                    : t('grav.inspector.follow')}
+                </button>
+              </div>
+              <section className="grav-section" data-testid="grav-kepler-section">
+                <h3 className="grav-section__title">{t('grav.inspector.kepler')}</h3>
+                {elements ? (
+                  <>
+                    <p className="field-description num">
+                      {t('grav.inspector.primary')}: {primaryName}
+                    </p>
+                    <dl className="grav-readout num">
+                      <div>
+                        <dt>{t('grav.inspector.a')}</dt>
+                        <dd data-testid="grav-kep-a">{format.distance(elements.a)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.e')}</dt>
+                        <dd data-testid="grav-kep-e">
+                          {number(elements.e, { maximumFractionDigits: 5 })}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.period')}</dt>
+                        <dd data-testid="grav-kep-period">
+                          {elements.period !== null
+                            ? format.time(elements.period)
+                            : t('grav.inspector.undefinedHyperbolic')}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.periapsis')}</dt>
+                        <dd data-testid="grav-kep-peri">
+                          {elements.e < 1e-6
+                            ? '—'
+                            : elements.periapsis !== null
+                              ? format.distance(elements.periapsis)
+                              : '—'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.apoapsis')}</dt>
+                        <dd data-testid="grav-kep-apo">
+                          {elements.apoapsis !== null ? format.distance(elements.apoapsis) : '—'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.energy')}</dt>
+                        <dd data-testid="grav-kep-energy">
+                          {format.energy(elements.specificEnergy)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.angularMomentum')}</dt>
+                        <dd>
+                          {number(elements.specificAngularMomentum, { maximumFractionDigits: 3 })}{' '}
+                          m²/s
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.inclination')}</dt>
+                        <dd>
+                          {number((elements.inclination * 180) / Math.PI, {
+                            maximumFractionDigits: 1,
+                          })}
+                          °
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.speedHere')}</dt>
+                        <dd>{format.speed(Math.hypot(...selectedBody.velocity))}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.escapeHere')}</dt>
+                        <dd data-testid="grav-kep-esc">
+                          {format.speed(
+                            selectedPreview && selectedPreview.mu > 0
+                              ? Math.sqrt(
+                                  (2 * selectedPreview.mu) /
+                                    Math.max(Math.hypot(...selectedPreview.relPosition), 1e-12),
+                                )
+                              : 0,
+                          )}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('grav.inspector.distance')}</dt>
+                        <dd>{format.distance(Math.hypot(...selectedPreview!.relPosition))}</dd>
+                      </div>
+                    </dl>
+                    {predictionNote ? (
+                      <p className="field-description" data-testid="grav-prediction-note">
+                        {predictionNote}
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="field-description">{t('grav.editor.noPrimary')}</p>
+                )}
+              </section>
+            </>
+          ) : (
+            <p className="field-description" data-testid="grav-no-selection">
+              {t('grav.inspector.noSelection')}
+            </p>
+          )}
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('grav.inspector.title')}
+          side="end"
+          testId="lab-tab-gravity-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
 
       <section
         className={`time-cluster grav-time-cluster glass${paused ? ' time-cluster--paused' : ''}`}
@@ -3467,17 +3522,6 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
         data-testid="time-cluster"
       >
         <div className="time-cluster__row">
-          <Tooltip content={t('grav.time.rewind')}>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('grav.time.rewind')}
-              data-testid="grav-rewind"
-              onClick={rewind}
-            >
-              <IconRefresh size={17} />
-            </button>
-          </Tooltip>
           <Tooltip content={paused ? t('grav.time.play') : t('grav.time.pause')}>
             <button
               type="button"
@@ -3493,17 +3537,6 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
               )}
             </button>
           </Tooltip>
-          <Tooltip content={t('grav.time.step')}>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('grav.time.step')}
-              data-testid="grav-step"
-              onClick={stepOnce}
-            >
-              <span aria-hidden="true">▸</span>
-            </button>
-          </Tooltip>
           <label className="grav-speed-select">
             <span className="field-label">{t('grav.time.speed')}</span>
             <select
@@ -3517,6 +3550,17 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
               ))}
             </select>
           </label>
+          <Tooltip content={t('grav.tool.reset')}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('grav.tool.reset')}
+              data-testid="grav-reset"
+              onClick={resetScene}
+            >
+              <IconRefresh size={17} />
+            </button>
+          </Tooltip>
           <output
             className="time-cluster__clock num"
             aria-label={t('grav.time.clock', { time: physicalTimeLabel })}
@@ -3527,109 +3571,137 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
         </div>
       </section>
 
-      <div
-        className="grav-dock glass"
-        data-testid="grav-dock"
-        role="toolbar"
-        aria-label={t('grav.lab')}
-      >
-        <div className="mech-dock__row">
-          {(['select', 'place', 'velocity'] as const).map((id) => (
-            <Tooltip key={id} content={t(`grav.tool.${id}Tip` as TranslationKey)}>
+      {toolsOpen ? (
+        <div
+          className="grav-dock glass lab-panel-open"
+          data-testid="grav-dock"
+          role="toolbar"
+          aria-label={t('grav.lab')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-gravity-tools"
+            onClose={() => setToolsOpen(false)}
+          />
+          <div className="mech-dock__row">
+            <Tooltip content={t('grav.time.rewind')}>
               <button
                 type="button"
-                className={`mech-tool-btn${tool === id ? ' mech-tool-btn--active' : ''}`}
-                aria-pressed={tool === id}
-                data-testid={`grav-tool-${id}`}
-                onClick={() => {
-                  if (dragRef.current) finishVelocityDrag(true);
-                  setTool(id);
-                  toolRef.current = id;
-                }}
+                className="icon-btn"
+                aria-label={t('grav.time.rewind')}
+                data-testid="grav-rewind"
+                onClick={rewind}
               >
-                {t(`grav.tool.${id}` as TranslationKey)}
+                <IconRefresh size={17} />
               </button>
             </Tooltip>
-          ))}
+            <Tooltip content={t('grav.time.step')}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t('grav.time.step')}
+                data-testid="grav-step"
+                onClick={stepOnce}
+              >
+                <span aria-hidden="true">▸</span>
+              </button>
+            </Tooltip>
+            {(['select', 'place', 'velocity'] as const).map((id) => (
+              <Tooltip key={id} content={t(`grav.tool.${id}Tip` as TranslationKey)}>
+                <button
+                  type="button"
+                  className={`mech-tool-btn${tool === id ? ' mech-tool-btn--active' : ''}`}
+                  aria-pressed={tool === id}
+                  data-testid={`grav-tool-${id}`}
+                  onClick={() => {
+                    if (dragRef.current) finishVelocityDrag(true);
+                    setTool(id);
+                    toolRef.current = id;
+                  }}
+                >
+                  {t(`grav.tool.${id}` as TranslationKey)}
+                </button>
+              </Tooltip>
+            ))}
+          </div>
+          <div className="mech-dock__row grav-dock__toggles">
+            <button
+              type="button"
+              className={`sim-chip-btn${showTrails ? ' grav-chip-btn--active' : ''}`}
+              aria-pressed={showTrails}
+              title={t('grav.tool.trailsTip')}
+              data-testid="grav-toggle-trails"
+              onClick={() => setShowTrails((v) => !v)}
+            >
+              {t('grav.tool.trails')}
+            </button>
+            <button
+              type="button"
+              className={`sim-chip-btn${showGrid ? ' grav-chip-btn--active' : ''}`}
+              aria-pressed={showGrid}
+              title={t('grav.tool.gridTip')}
+              data-testid="grav-toggle-grid"
+              onClick={() => setShowGrid((v) => !v)}
+            >
+              {t('grav.tool.grid')}
+            </button>
+            <button
+              type="button"
+              className={`sim-chip-btn${showLensing ? ' grav-chip-btn--active' : ''}`}
+              aria-pressed={showLensing}
+              disabled={!lensingAllowed}
+              title={lensingAllowed ? t('grav.tool.lensingTip') : t('grav.tool.lensingUnavailable')}
+              data-testid="grav-toggle-lensing"
+              onClick={() => setShowLensing((v) => !v)}
+            >
+              {t('grav.tool.lensing')}
+            </button>
+            <button
+              type="button"
+              className={`sim-chip-btn${showLabels ? ' grav-chip-btn--active' : ''}`}
+              aria-pressed={showLabels}
+              title={t('grav.tool.labelsTip')}
+              data-testid="grav-toggle-labels"
+              onClick={() => setShowLabels((v) => !v)}
+            >
+              {t('grav.tool.labels')}
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="grav-presets-dock"
+              onClick={() => {
+                setFailedFile(null);
+                setPresetsOpen(true);
+              }}
+            >
+              {t('grav.presets.open')}
+            </button>
+            <button
+              type="button"
+              className="mech-tool-btn"
+              data-testid="grav-guided-dock"
+              onClick={startGuidedOrbit}
+            >
+              {t('grav.tool.guided')}
+            </button>
+          </div>
+          {tool === 'place' ? (
+            <span className="sr-only" data-testid="grav-place-hint">
+              {t('grav.editor.placeHint', {
+                depth: number(placeDepth * scale, { maximumFractionDigits: 0 }),
+              })}
+            </span>
+          ) : null}
         </div>
-        <div className="mech-dock__row grav-dock__toggles">
-          <button
-            type="button"
-            className={`sim-chip-btn${showTrails ? ' grav-chip-btn--active' : ''}`}
-            aria-pressed={showTrails}
-            title={t('grav.tool.trailsTip')}
-            data-testid="grav-toggle-trails"
-            onClick={() => setShowTrails((v) => !v)}
-          >
-            {t('grav.tool.trails')}
-          </button>
-          <button
-            type="button"
-            className={`sim-chip-btn${showGrid ? ' grav-chip-btn--active' : ''}`}
-            aria-pressed={showGrid}
-            title={t('grav.tool.gridTip')}
-            data-testid="grav-toggle-grid"
-            onClick={() => setShowGrid((v) => !v)}
-          >
-            {t('grav.tool.grid')}
-          </button>
-          <button
-            type="button"
-            className={`sim-chip-btn${showLensing ? ' grav-chip-btn--active' : ''}`}
-            aria-pressed={showLensing}
-            disabled={!lensingAllowed}
-            title={lensingAllowed ? t('grav.tool.lensingTip') : t('grav.tool.lensingUnavailable')}
-            data-testid="grav-toggle-lensing"
-            onClick={() => setShowLensing((v) => !v)}
-          >
-            {t('grav.tool.lensing')}
-          </button>
-          <button
-            type="button"
-            className={`sim-chip-btn${showLabels ? ' grav-chip-btn--active' : ''}`}
-            aria-pressed={showLabels}
-            title={t('grav.tool.labelsTip')}
-            data-testid="grav-toggle-labels"
-            onClick={() => setShowLabels((v) => !v)}
-          >
-            {t('grav.tool.labels')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="grav-presets-dock"
-            onClick={() => {
-              setFailedFile(null);
-              setPresetsOpen(true);
-            }}
-          >
-            {t('grav.presets.open')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="grav-guided-dock"
-            onClick={startGuidedOrbit}
-          >
-            {t('grav.tool.guided')}
-          </button>
-          <button
-            type="button"
-            className="mech-tool-btn"
-            data-testid="grav-reset"
-            onClick={resetScene}
-          >
-            {t('grav.tool.reset')}
-          </button>
-        </div>
-        {tool === 'place' ? (
-          <span className="sr-only" data-testid="grav-place-hint">
-            {t('grav.editor.placeHint', {
-              depth: number(placeDepth * scale, { maximumFractionDigits: 0 }),
-            })}
-          </span>
-        ) : null}
-      </div>
+      ) : (
+        <LabPanelTab
+          label={t('lab.tools')}
+          side="startBottom"
+          testId="lab-tab-gravity-tools"
+          onOpen={() => setToolsOpen(true)}
+        />
+      )}
 
       <Dialog
         open={presetsOpen}

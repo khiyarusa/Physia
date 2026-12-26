@@ -1,35 +1,59 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { COMMAND_PALETTE_SHORTCUT, type AppRoute } from '../config/app';
+import { LAB_IDS, type LabId } from '../config/disclosure';
 import { guessInitialTier } from '../config/quality';
 import { RENDER_CONFIG } from '../config/render';
 import {
   IconAbout,
+  IconBuild,
+  IconHome,
   IconLanguage,
+  IconLearn,
+  IconMore,
+  IconPlay,
   IconSearch,
   IconSettings,
   LogoMark,
+  Menu,
   Tooltip,
 } from '../design/components';
 import { useI18n, type TranslationKey } from '../i18n';
 import { toTierProbe, type Capabilities } from '../platform/capabilities';
 import { setAttractSettingsBlocked } from '../state/activity';
+import { recordRecent } from '../state/recents';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import { shortcutForId } from '../ui/shortcuts';
-import { AboutDialog } from './AboutDialog';
 import { AppBackground } from './AppBackground';
 import { CoachMarks } from './CoachMarks';
-import { CommandPalette } from './CommandPalette';
-import { HelpDialog } from './HelpDialog';
 import { HomeScreen } from './HomeScreen';
+import { LabSkeleton } from './LabSkeleton';
+import { LabSwitcher } from './LabSwitcher';
 import { LanguageChooser } from './LanguageChooser';
 import { PerfOverlay } from './PerfOverlay';
 import { qualityLabelKey } from './qualityLabels';
 import { navigateToRoute, parseRoute } from './routes';
 import { readScreenshotParams } from './screenshot-mode';
-import { SettingsDialog } from './SettingsDialog';
+import type { HomeHeroTier } from '../config/home';
 import type { AppMode } from '../config/ui';
 import type { CommandHost } from '../ui/command-index';
+
+const LazySettingsDialog = lazy(async () => {
+  const module = await import('./SettingsDialog');
+  return { default: module.SettingsDialog };
+});
+const LazyAboutDialog = lazy(async () => {
+  const module = await import('./AboutDialog');
+  return { default: module.AboutDialog };
+});
+const LazyCommandPalette = lazy(async () => {
+  const module = await import('./CommandPalette');
+  return { default: module.CommandPalette };
+});
+const LazyHelpDialog = lazy(async () => {
+  const module = await import('./HelpDialog');
+  return { default: module.HelpDialog };
+});
 
 const LazyPlayLab = lazy(async () => {
   const module = await import('./PlayLab');
@@ -106,6 +130,8 @@ const NAV_ITEMS: readonly {
   { route: 'build', labelKey: 'nav.build', tooltipKey: 'nav.buildTooltip' },
 ];
 
+const PANEL_REVEAL_DELAY_MS = 320;
+
 export function AppShell({ capabilities, appVersion, openExternal }: AppShellProps) {
   const { t, language } = useI18n();
   const hydrated = useSettingsStore((state) => state.hydrated);
@@ -147,10 +173,55 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || route === 'home') return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('lab');
+    if (route === 'learn') {
+      recordRecent({ route });
+      return;
+    }
+    let lab: LabId = route === 'build' ? 'sandbox' : 'mechanics';
+    if (requested && (LAB_IDS as readonly string[]).includes(requested)) {
+      lab = requested as LabId;
+    }
+    recordRecent({ route, lab });
+  }, [route]);
+
+  useEffect(() => {
     setAttractSettingsBlocked(
       settings.reducedMotion || settings.photosensitivitySafe || !settings.attractEnabled,
     );
   }, [settings.reducedMotion, settings.photosensitivitySafe, settings.attractEnabled]);
+
+  // Panels fade away during direct manipulation on the lab canvas, with a
+  // short reveal delay so they never flicker under the pointer.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let revealTimer = 0;
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || typeof target.matches !== 'function') return;
+      if (!target.matches('canvas.lab-canvas')) return;
+      window.clearTimeout(revealTimer);
+      document.documentElement.dataset.labManipulating = 'true';
+    };
+    const onUp = () => {
+      if (document.documentElement.dataset.labManipulating !== 'true') return;
+      window.clearTimeout(revealTimer);
+      revealTimer = window.setTimeout(() => {
+        delete document.documentElement.dataset.labManipulating;
+      }, PANEL_REVEAL_DELAY_MS);
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('pointercancel', onUp, true);
+    return () => {
+      window.clearTimeout(revealTimer);
+      window.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onUp, true);
+    };
+  }, []);
 
   const openHelp = useCallback((termId?: string, query?: string) => {
     setHelpTermId(termId ?? null);
@@ -284,6 +355,13 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     params.delete('mission');
     window.location.href = `${window.location.pathname}?${params.toString()}#/play`;
   }, []);
+  const navigatePreset = useCallback((lab: string, presetId: string) => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    params.set('lab', lab);
+    params.set('preset', presetId);
+    window.location.href = `${window.location.pathname}?${params.toString()}#/play`;
+  }, []);
   const navigateMission = useCallback((lab: string, missionId: string) => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams();
@@ -296,6 +374,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
       navigate,
       navigateLab,
       navigateMission,
+      navigatePreset,
       openSettings,
       openAbout,
       openHelp,
@@ -319,6 +398,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
       navigate,
       navigateLab,
       navigateMission,
+      navigatePreset,
       openSettings,
       openAbout,
       openHelp,
@@ -377,101 +457,181 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
     document.documentElement.dataset.uiTier = tier;
   }, [settings.quality, suggestedTier]);
   const nextLanguageLabel = language === 'fa' ? t('language.switchToEn') : t('language.switchToFa');
+  const isHome = route === 'home';
+  const compactTopbar = route === 'play' || route === 'build';
+  const overlayOpen = settingsOpen || aboutOpen || paletteOpen || helpOpen || isFirstRun;
+  const heroTier: HomeHeroTier =
+    settings.quality !== 'auto' ? (settings.quality as HomeHeroTier) : (suggestedTier ?? 'medium');
 
   return (
     <div className="app-shell" data-ready={hydrated ? 'true' : 'false'}>
-      {route === 'play' ? null : <AppBackground />}
+      {route === 'play' ? null : (
+        <AppBackground
+          home={isHome}
+          paused={overlayOpen}
+          reducedMotion={settings.reducedMotion}
+          tier={heroTier}
+        />
+      )}
 
       <a href="#main" className="skip-link">
         {t('a11y.skipToContent')}
       </a>
 
-      <header className="app-topbar glass" role="banner">
-        <Tooltip content={t('nav.homeTooltip')}>
-          <button
-            type="button"
-            className="brand"
-            aria-label={t('nav.home')}
-            onClick={() => navigate('home')}
-          >
+      <header
+        className={`app-topbar glass${compactTopbar ? ' app-topbar--compact' : ''}`}
+        role="banner"
+      >
+        {compactTopbar ? (
+          <div className="brand brand--static" aria-label={t('app.name')}>
             <LogoMark size={34} />
             <span className="brand__text">
               <span className="brand__name">{t('app.name')}</span>
-              <span className="brand__tagline">{t('app.tagline')}</span>
             </span>
-          </button>
-        </Tooltip>
+          </div>
+        ) : (
+          <Tooltip content={t('nav.homeTooltip')}>
+            <button
+              type="button"
+              className="brand"
+              aria-label={t('nav.home')}
+              onClick={() => navigate('home')}
+            >
+              <LogoMark size={34} />
+              <span className="brand__text">
+                <span className="brand__name">{t('app.name')}</span>
+                <span className="brand__tagline">{t('app.tagline')}</span>
+              </span>
+            </button>
+          </Tooltip>
+        )}
 
-        <nav className="topnav" aria-label={t('nav.label')}>
-          {NAV_ITEMS.map((item) => (
-            <Tooltip key={item.route} content={t(item.tooltipKey)}>
-              <button
-                type="button"
-                className={`topnav__item${route === item.route ? ' topnav__item--active' : ''}`}
-                aria-current={route === item.route ? 'page' : undefined}
-                onClick={() => navigate(item.route)}
-              >
-                {t(item.labelKey)}
-              </button>
-            </Tooltip>
-          ))}
-        </nav>
+        {compactTopbar ? (
+          <div className="top-actions top-actions--compact">
+            <LabSwitcher />
+            <Menu
+              label={t('nav.menu')}
+              trigger={<IconMore size={20} />}
+              items={[
+                {
+                  id: 'nav-home',
+                  label: t('nav.home'),
+                  icon: <IconHome size={16} />,
+                  onSelect: () => navigate('home'),
+                },
+                ...NAV_ITEMS.map((item) => ({
+                  id: `nav-${item.route}`,
+                  label: t(item.labelKey),
+                  icon:
+                    item.route === 'play' ? (
+                      <IconPlay size={16} />
+                    ) : item.route === 'learn' ? (
+                      <IconLearn size={16} />
+                    ) : (
+                      <IconBuild size={16} />
+                    ),
+                  onSelect: () => navigate(item.route),
+                })),
+                {
+                  id: 'menu-palette',
+                  label: t('palette.title'),
+                  icon: <IconSearch size={16} />,
+                  onSelect: openPalette,
+                },
+                {
+                  id: 'menu-language',
+                  label: nextLanguageLabel,
+                  icon: <IconLanguage size={16} />,
+                  onSelect: switchLanguage,
+                },
+                {
+                  id: 'menu-help',
+                  label: t('help.title'),
+                  onSelect: () => openHelp(),
+                },
+                {
+                  id: 'menu-settings',
+                  label: t('nav.settings'),
+                  icon: <IconSettings size={16} />,
+                  onSelect: openSettings,
+                },
+                {
+                  id: 'menu-about',
+                  label: t('nav.about'),
+                  icon: <IconAbout size={16} />,
+                  onSelect: openAbout,
+                },
+              ]}
+            />
+          </div>
+        ) : (
+          <>
+            <nav className="topnav" aria-label={t('nav.label')}>
+              {NAV_ITEMS.map((item) => (
+                <Tooltip key={item.route} content={t(item.tooltipKey)}>
+                  <button
+                    type="button"
+                    className={`topnav__item${route === item.route ? ' topnav__item--active' : ''}`}
+                    aria-current={route === item.route ? 'page' : undefined}
+                    onClick={() => navigate(item.route)}
+                  >
+                    {t(item.labelKey)}
+                  </button>
+                </Tooltip>
+              ))}
+            </nav>
 
-        <div className="top-actions">
-          <Tooltip content={t('nav.paletteTooltip')}>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('palette.title')}
-              onClick={openPalette}
-            >
-              <IconSearch size={19} />
-            </button>
-          </Tooltip>
-          <Tooltip content={t('nav.languageTooltip')}>
-            <button
-              type="button"
-              className="lang-switch"
-              aria-label={t('nav.languageTooltip')}
-              onClick={switchLanguage}
-            >
-              <IconLanguage size={18} />
-              <span>{nextLanguageLabel}</span>
-            </button>
-          </Tooltip>
-          <Tooltip content={t('nav.settingsTooltip')}>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('nav.settings')}
-              onClick={openSettings}
-            >
-              <IconSettings size={20} />
-            </button>
-          </Tooltip>
-          <Tooltip content={t('nav.aboutTooltip')}>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('nav.about')}
-              onClick={openAbout}
-            >
-              <IconAbout size={20} />
-            </button>
-          </Tooltip>
-        </div>
+            <div className="top-actions">
+              <Tooltip content={t('nav.paletteTooltip')}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={t('palette.title')}
+                  onClick={openPalette}
+                >
+                  <IconSearch size={19} />
+                </button>
+              </Tooltip>
+              <Tooltip content={t('nav.languageTooltip')}>
+                <button
+                  type="button"
+                  className="lang-switch"
+                  aria-label={t('nav.languageTooltip')}
+                  onClick={switchLanguage}
+                >
+                  <IconLanguage size={18} />
+                  <span>{nextLanguageLabel}</span>
+                </button>
+              </Tooltip>
+              <Tooltip content={t('nav.settingsTooltip')}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={t('nav.settings')}
+                  onClick={openSettings}
+                >
+                  <IconSettings size={20} />
+                </button>
+              </Tooltip>
+              <Tooltip content={t('nav.aboutTooltip')}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={t('nav.about')}
+                  onClick={openAbout}
+                >
+                  <IconAbout size={20} />
+                </button>
+              </Tooltip>
+            </div>
+          </>
+        )}
       </header>
 
       {route === 'home' ? (
         <HomeScreen onOpenExternal={openExternalSafe} />
       ) : (
-        <Suspense
-          fallback={
-            <div className="lab-loading glass" role="status">
-              {t('render.loading')}
-            </div>
-          }
-        >
+        <Suspense fallback={<LabSkeleton label={t('render.loading')} />}>
           {isSimDemo ? (
             <LazySimLab capabilities={capabilities} />
           ) : isRenderDemo ? (
@@ -517,22 +677,38 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         <span className="dock__version num">{t('dock.stage', { version: appVersion })}</span>
       </footer>
 
-      <SettingsDialog open={settingsOpen} onClose={closeSettings} />
-      <AboutDialog
-        open={aboutOpen}
-        onClose={closeAbout}
-        appVersion={appVersion}
-        onOpenExternal={openExternalSafe}
-      />
+      {settingsOpen ? (
+        <Suspense fallback={null}>
+          <LazySettingsDialog open={settingsOpen} onClose={closeSettings} />
+        </Suspense>
+      ) : null}
+      {aboutOpen ? (
+        <Suspense fallback={null}>
+          <LazyAboutDialog
+            open={aboutOpen}
+            onClose={closeAbout}
+            appVersion={appVersion}
+            onOpenExternal={openExternalSafe}
+          />
+        </Suspense>
+      ) : null}
       <PerfOverlay />
-      <CommandPalette open={paletteOpen} onClose={closePalette} host={paletteHost} />
-      <HelpDialog
-        open={helpOpen}
-        onClose={closeHelp}
-        initialTermId={helpTermId}
-        initialQuery={helpQuery}
-        onRestartTour={restartTour}
-      />
+      {paletteOpen ? (
+        <Suspense fallback={null}>
+          <LazyCommandPalette open={paletteOpen} onClose={closePalette} host={paletteHost} />
+        </Suspense>
+      ) : null}
+      {helpOpen ? (
+        <Suspense fallback={null}>
+          <LazyHelpDialog
+            open={helpOpen}
+            onClose={closeHelp}
+            initialTermId={helpTermId}
+            initialQuery={helpQuery}
+            onRestartTour={restartTour}
+          />
+        </Suspense>
+      ) : null}
       {route !== 'home' && route !== 'learn' && route !== 'build' ? <CoachMarks /> : null}
       <LanguageChooser open={isFirstRun} />
     </div>

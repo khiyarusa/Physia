@@ -99,7 +99,7 @@ export const en = {
 
   'capability.blockedTitle': "Graphics aren't ready on this device",
   'capability.blockedBody':
-    'Physia needs WebGL 2, which this browser or graphics driver did not provide. The interactive 3D labs cannot run here yet.',
+    'Physia needs WebGL 2, which this browser or graphics driver did not provide. The interactive 3D labs cannot run here yet, and a 2D fallback is not available in this build; Help and the glossary stay readable offline.',
   'capability.blockedTry':
     'Update your browser or graphics driver, then reopen Physia. On Windows, installing the latest WebView2 runtime also helps.',
   'capability.blockedReload': 'Try again',
@@ -1760,7 +1760,7 @@ export const en = {
   'wave.error.worker': 'Worker error: {reason}',
   'mech.lab.waves': 'Waves & Optics',
   'a11y.canvasDescription':
-    'Physia aurora background — a calm animated gradient. The interactive lab canvas arrives in the next build step.',
+    'Decorative living background: a soft aurora, and on the home screen a real miniature orbit simulation with glowing planets. It is visual atmosphere only and never receives input.',
   'a11y.skipToContent': 'Skip to content',
   'a11y.creatorLinks': 'Creator links',
 
@@ -3222,6 +3222,34 @@ export const en = {
   'gallery.swatch.amber': 'Amber',
   'gallery.swatch.teal': 'Teal',
   'gallery.swatch.green': 'Green',
+  'nav.menu': 'Menu',
+  'nav.labs': 'Labs',
+  'nav.switchLab': 'Switch lab',
+  'home.continue': 'Continue where you left off',
+  'home.recent': 'Recent experiments',
+  'settings.section.language': 'Language & reading',
+  'settings.section.graphics': 'Graphics & performance',
+  'settings.section.motion': 'Motion & accessibility',
+  'settings.section.learning': 'Learning & tour',
+  'settings.section.data': 'Data',
+  'settings.searchPlaceholder': 'Search settings…',
+  'settings.searchEmpty': 'No setting matches that search.',
+  'settings.resetSection': 'Reset section',
+  'settings.resetAll': 'Reset all settings',
+  'settings.sectionReset': '«{section}» reset to defaults.',
+  'settings.dataTitle': 'Your data stays on this device',
+  'settings.dataDesc':
+    'Settings, progress and scenes live only in this app. You can reset settings or clear local activity at any time.',
+  'settings.clearLocal': 'Clear local activity',
+  'settings.clearLocalConfirm': 'Click again to clear local activity',
+  'settings.dataCleared': 'Local activity cleared.',
+  'lab.tools': 'Tools',
+  'lab.scenes': 'Scenes & bodies',
+  'lab.display': 'Display',
+  'lab.time': 'Time',
+  'lab.moreOptions': 'More options',
+  'palette.groups.experiment': 'Experiments',
+  'palette.suggestions': 'Did you mean…',
 } as const;
 
 export type TranslationKey = keyof typeof en;

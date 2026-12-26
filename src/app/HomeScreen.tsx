@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { CREATOR_HANDLES, CREATOR_LINKS, type AppRoute } from '../config/app';
+import { HOME_UI_CONFIG } from '../config/home';
 import {
   IconArrowForward,
   IconBuild,
@@ -8,6 +10,7 @@ import {
   Tooltip,
 } from '../design/components';
 import { useI18n, type TranslationKey } from '../i18n';
+import { loadRecents, recentHref, recentLabelKey, type RecentEntry } from '../state/recents';
 import { useSettingsStore } from '../state/settings';
 import { navigateToRoute } from './routes';
 import type { PointerEvent } from 'react';
@@ -54,6 +57,13 @@ const HOME_CHOICES: readonly HomeChoice[] = [
 export function HomeScreen({ onOpenExternal }: HomeScreenProps) {
   const { t } = useI18n();
   const reducedMotion = useSettingsStore((state) => state.settings.reducedMotion);
+  const [recents, setRecents] = useState<readonly RecentEntry[]>([]);
+  useEffect(() => {
+    setRecents(loadRecents());
+  }, []);
+  const openRecent = (entry: RecentEntry) => {
+    window.location.href = `${window.location.pathname}${recentHref(entry)}`;
+  };
   const onCardPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     if (reducedMotion || event.pointerType === 'touch') return;
     const card = event.currentTarget;
@@ -102,6 +112,26 @@ export function HomeScreen({ onOpenExternal }: HomeScreenProps) {
           </Tooltip>
         ))}
       </section>
+
+      {recents.length > 0 ? (
+        <section className="home-recents" aria-label={t('home.recent')} data-testid="home-recents">
+          <span className="home-recents__label">{t('home.continue')}</span>
+          <div className="home-recents__list">
+            {recents.slice(0, HOME_UI_CONFIG.recentShown).map((entry, index) => (
+              <button
+                key={`${entry.route}:${entry.lab ?? ''}`}
+                type="button"
+                className={`home-recents__item${index === 0 ? ' home-recents__item--primary' : ''}`}
+                data-testid={`home-recent-${index}`}
+                onClick={() => openRecent(entry)}
+              >
+                <span>{t(recentLabelKey(entry) as TranslationKey)}</span>
+                {index === 0 ? <IconArrowForward size={16} /> : null}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <footer className="home-footer">
         <div className="home-footer__creator">

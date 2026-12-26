@@ -1,3 +1,4 @@
+import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 
 type Tier = 'low' | 'high';
@@ -84,6 +85,8 @@ test.describe('stage 05 gravity screenshots', () => {
         expect(bridge?.preset).toBe(scene.preset);
         expect(bridge?.bodies).toBe(scene.bodies);
         expect(bridge?.stepIndex).toBe(scene.t);
+        await openPanel(page, 'gravity', 'left');
+        await openPanel(page, 'gravity', 'inspector');
         await expect(page.locator('[data-testid="grav-badge"]')).toBeVisible();
         await expect(page.locator('[data-testid="grav-scale-chip"]')).toBeVisible();
         await expect(page.locator('[data-testid="grav-time-chip"]')).toBeVisible();
@@ -158,6 +161,8 @@ test.describe('stage 05 gravity interactions', () => {
     await page.waitForFunction(() => window.__physiaGravity?.ready === true, undefined, {
       timeout: 30_000,
     });
+    await openPanel(page, 'gravity', 'left');
+    await openPanel(page, 'gravity', 'inspector');
     await expect(page.locator('[data-testid="grav-guided-card"]')).toBeVisible();
     await expect(page.locator('[data-testid="grav-guided-title"]')).toContainText('Place a planet');
     await page.locator('[data-testid="grav-guided-action"]').click();
@@ -207,6 +212,8 @@ test.describe('stage 05 gravity interactions', () => {
     await page.waitForFunction(() => window.__physiaGravity?.ready === true, undefined, {
       timeout: 30_000,
     });
+    await openPanel(page, 'gravity', 'inspector');
+    await openPanel(page, 'gravity', 'tools');
     await page.locator('[data-testid="grav-presets-dock"]').click();
     await expect(page.locator('[data-testid="grav-preset-dialog"]')).toBeVisible();
     await expect(page.locator('[data-testid="grav-preset-dialog"] [data-preset-id]')).toHaveCount(
@@ -259,6 +266,8 @@ test.describe('stage 05 gravity interactions', () => {
       timeout: 30_000,
     });
     // Keyboard activation of Place body, then Enter on the canvas places at the focal point
+    await openPanel(page, 'gravity', 'tools');
+    await openPanel(page, 'gravity', 'inspector');
     const placeBtn = page.locator('[data-testid="grav-tool-place"]');
     await placeBtn.focus();
     await page.keyboard.press('Enter');

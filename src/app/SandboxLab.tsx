@@ -72,8 +72,10 @@ import {
   thumbnailForDoc,
   updateGalleryItem,
 } from '../state/gallery';
+import { useLabPanelState } from '../state/lab-panels';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
+import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import {
   initialTransforms,
   interpolatedMap,
@@ -161,9 +163,10 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
   const [playMode, setPlayMode] = useState<SandboxMode>('edit');
   const playModeRef = useRef(playMode);
   playModeRef.current = playMode;
-  const [paletteOpen, setPaletteOpen] = useState(
-    !(screenshot.scene === 'sandbox-wiring' || screenshot.scene === 'sandbox-play'),
-  );
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useLabPanelState('sandbox', 'inspector');
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [playToolsOpen, setPlayToolsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<SandboxCategory | 'all' | 'favorites' | 'recents'>(
     'all',
@@ -2023,7 +2026,7 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
 
       {paletteOpen && playMode === 'edit' ? (
         <aside
-          className="sandbox-palette glass"
+          className="sandbox-palette glass lab-panel-open"
           data-testid="sandbox-palette"
           aria-label={t('sandbox.palette.title')}
         >
@@ -2127,6 +2130,7 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
         <button
           type="button"
           className="sandbox-palette-toggle glass"
+          data-testid="sandbox-palette-toggle"
           onClick={() => setPaletteOpen(true)}
         >
           {t('sandbox.palette.title')}
@@ -2208,307 +2212,323 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
         </div>
       ) : null}
 
-      <aside
-        className="sim-inspector sandbox-inspector glass"
-        data-testid="sandbox-inspector"
-        aria-label={t('sandbox.inspector.title')}
-      >
-        <header className="sandbox-panel-head">
-          <h2 className="sim-panel__title">{t('sandbox.inspector.title')}</h2>
-          <div className="mech-inspector__quick">
-            <button
-              type="button"
-              className="sim-chip-btn"
-              onClick={undo}
-              disabled={!historyRef.current.canUndo()}
-              aria-label={t('sandbox.toolbar.undo')}
-            >
-              ↶
-            </button>
-            <button
-              type="button"
-              className="sim-chip-btn"
-              onClick={redo}
-              disabled={!historyRef.current.canRedo()}
-              aria-label={t('sandbox.toolbar.redo')}
-            >
-              ↷
-            </button>
-          </div>
-        </header>
-        {selectedNode ? (
-          <>
-            <div className="mech-badges">
-              <span className="mech-pass-badge">
-                {t(`sandbox.logic.kind.${selectedNode.kind}` as TranslationKey)}
-              </span>
-              {dangling.has(selectedNode.id) ? (
-                <span className="mech-pass-badge mech-pass-badge--fail">
-                  {t('sandbox.inspector.dangling')}
-                </span>
-              ) : null}
-            </div>
-            <label className="sim-field">
-              <span className="field-label">{t('sandbox.logic.binding')}</span>
-              <select
-                className="select"
-                value={selectedNode.boundObjectId ?? ''}
-                onChange={(e) =>
-                  updateNode(selectedNode, { boundObjectId: e.target.value || undefined })
-                }
+      {inspectorOpen ? (
+        <aside
+          className="sim-inspector sandbox-inspector glass lab-panel-open"
+          data-testid="sandbox-inspector"
+          aria-label={t('sandbox.inspector.title')}
+        >
+          <LabPanelCollapse
+            label={t('common.close')}
+            testId="lab-collapse-sandbox-inspector"
+            onClose={() => setInspectorOpen(false)}
+          />
+          <header className="sandbox-panel-head">
+            <h2 className="sim-panel__title">{t('sandbox.inspector.title')}</h2>
+            <div className="mech-inspector__quick">
+              <button
+                type="button"
+                className="sim-chip-btn"
+                onClick={undo}
+                disabled={!historyRef.current.canUndo()}
+                aria-label={t('sandbox.toolbar.undo')}
               >
-                <option value="">—</option>
-                {docRef.current.entities.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="mech-card__section">
-              <h3 className="mech-card__subtitle">{t('sandbox.logic.params')}</h3>
-              {Object.entries(selectedNode.params).map(([key, value]) => {
-                const isNumeric = typeof value === 'number';
-                const labelKey = `sandbox.logic.param.${key}`;
-                return (
-                  <label key={key} className="sim-field">
-                    <span className="field-label">{t(labelKey as TranslationKey)}</span>
-                    {isNumeric ? (
+                ↶
+              </button>
+              <button
+                type="button"
+                className="sim-chip-btn"
+                onClick={redo}
+                disabled={!historyRef.current.canRedo()}
+                aria-label={t('sandbox.toolbar.redo')}
+              >
+                ↷
+              </button>
+            </div>
+          </header>
+          {selectedNode ? (
+            <>
+              <div className="mech-badges">
+                <span className="mech-pass-badge">
+                  {t(`sandbox.logic.kind.${selectedNode.kind}` as TranslationKey)}
+                </span>
+                {dangling.has(selectedNode.id) ? (
+                  <span className="mech-pass-badge mech-pass-badge--fail">
+                    {t('sandbox.inspector.dangling')}
+                  </span>
+                ) : null}
+              </div>
+              <label className="sim-field">
+                <span className="field-label">{t('sandbox.logic.binding')}</span>
+                <select
+                  className="select"
+                  value={selectedNode.boundObjectId ?? ''}
+                  onChange={(e) =>
+                    updateNode(selectedNode, { boundObjectId: e.target.value || undefined })
+                  }
+                >
+                  <option value="">—</option>
+                  {docRef.current.entities.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="mech-card__section">
+                <h3 className="mech-card__subtitle">{t('sandbox.logic.params')}</h3>
+                {Object.entries(selectedNode.params).map(([key, value]) => {
+                  const isNumeric = typeof value === 'number';
+                  const labelKey = `sandbox.logic.param.${key}`;
+                  return (
+                    <label key={key} className="sim-field">
+                      <span className="field-label">{t(labelKey as TranslationKey)}</span>
+                      {isNumeric ? (
+                        <input
+                          className="input num"
+                          type="number"
+                          step="0.1"
+                          value={value}
+                          onChange={(e) => {
+                            const v = Number(e.target.value);
+                            if (Number.isFinite(v))
+                              updateNode(selectedNode, { params: { [key]: v } });
+                          }}
+                        />
+                      ) : (
+                        <select
+                          className="select"
+                          value={String(value)}
+                          onChange={(e) =>
+                            updateNode(selectedNode, { params: { [key]: e.target.value } })
+                          }
+                        >
+                          {key === 'op' ? (
+                            ['<', '<=', '=', '>=', '>'].map((op) => (
+                              <option key={op} value={op}>
+                                {op}
+                              </option>
+                            ))
+                          ) : (
+                            <option value={String(value)}>{String(value)}</option>
+                          )}
+                        </select>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="sim-actions">
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    commit(
+                      { fa: 'حذف گره', en: 'Delete node' },
+                      removeLogicNode(docRef.current, selectedNode.id),
+                    );
+                    setSelectedNodeId(null);
+                  }}
+                >
+                  {t('sandbox.inspector.deleteNode')}
+                </Button>
+              </div>
+            </>
+          ) : selectedEntity ? (
+            <>
+              <div className="mech-badges">
+                <span className="mech-pass-badge">
+                  {selectedTool
+                    ? t(selectedTool.nameKey as TranslationKey)
+                    : t('sandbox.inspector.unknown')}
+                </span>
+                {!selectedTool ? (
+                  <span className="mech-pass-badge mech-pass-badge--fail">
+                    {t('sandbox.inspector.unknown')}
+                  </span>
+                ) : null}
+              </div>
+              {selectedTool ? (
+                <p className="field-description">
+                  {t(selectedTool.modelNoteKey as TranslationKey)}
+                </p>
+              ) : null}
+              <div className="mech-card__section">
+                <h3 className="mech-card__subtitle">{t('sandbox.inspector.transform')}</h3>
+                <div className="mech-fields-grid">
+                  {(['px', 'py', 'pz'] as const).map((k, i) => (
+                    <label key={k} className="sim-field">
+                      <span className="field-label">{['x (m)', 'y (m)', 'z (m)'][i]}</span>
                       <input
                         className="input num"
                         type="number"
-                        step="0.1"
-                        value={value}
-                        onChange={(e) => {
-                          const v = Number(e.target.value);
-                          if (Number.isFinite(v))
-                            updateNode(selectedNode, { params: { [key]: v } });
-                        }}
+                        step={SANDBOX_CONFIG.snap.defaultGridM}
+                        value={fields[k] ?? ''}
+                        onChange={(e) => setFields((f) => ({ ...f, [k]: e.target.value }))}
                       />
-                    ) : (
-                      <select
-                        className="select"
-                        value={String(value)}
-                        onChange={(e) =>
-                          updateNode(selectedNode, { params: { [key]: e.target.value } })
-                        }
-                      >
-                        {key === 'op' ? (
-                          ['<', '<=', '=', '>=', '>'].map((op) => (
-                            <option key={op} value={op}>
-                              {op}
-                            </option>
-                          ))
-                        ) : (
-                          <option value={String(value)}>{String(value)}</option>
-                        )}
-                      </select>
-                    )}
-                  </label>
-                );
-              })}
-            </div>
-            <div className="sim-actions">
-              <Button
-                variant="danger"
-                onClick={() => {
-                  commit(
-                    { fa: 'حذف گره', en: 'Delete node' },
-                    removeLogicNode(docRef.current, selectedNode.id),
-                  );
-                  setSelectedNodeId(null);
-                }}
-              >
-                {t('sandbox.inspector.deleteNode')}
-              </Button>
-            </div>
-          </>
-        ) : selectedEntity ? (
-          <>
-            <div className="mech-badges">
-              <span className="mech-pass-badge">
-                {selectedTool
-                  ? t(selectedTool.nameKey as TranslationKey)
-                  : t('sandbox.inspector.unknown')}
-              </span>
-              {!selectedTool ? (
-                <span className="mech-pass-badge mech-pass-badge--fail">
-                  {t('sandbox.inspector.unknown')}
-                </span>
-              ) : null}
-            </div>
-            {selectedTool ? (
-              <p className="field-description">{t(selectedTool.modelNoteKey as TranslationKey)}</p>
-            ) : null}
-            <div className="mech-card__section">
-              <h3 className="mech-card__subtitle">{t('sandbox.inspector.transform')}</h3>
-              <div className="mech-fields-grid">
-                {(['px', 'py', 'pz'] as const).map((k, i) => (
-                  <label key={k} className="sim-field">
-                    <span className="field-label">{['x (m)', 'y (m)', 'z (m)'][i]}</span>
+                    </label>
+                  ))}
+                  <label className="sim-field">
+                    <span className="field-label">{t('sandbox.inspector.rotation')}</span>
                     <input
                       className="input num"
                       type="number"
-                      step={SANDBOX_CONFIG.snap.defaultGridM}
-                      value={fields[k] ?? ''}
-                      onChange={(e) => setFields((f) => ({ ...f, [k]: e.target.value }))}
+                      step={SANDBOX_CONFIG.snap.defaultAngleDeg}
+                      value={fields.rot ?? ''}
+                      onChange={(e) => setFields((f) => ({ ...f, rot: e.target.value }))}
                     />
                   </label>
-                ))}
-                <label className="sim-field">
-                  <span className="field-label">{t('sandbox.inspector.rotation')}</span>
-                  <input
-                    className="input num"
-                    type="number"
-                    step={SANDBOX_CONFIG.snap.defaultAngleDeg}
-                    value={fields.rot ?? ''}
-                    onChange={(e) => setFields((f) => ({ ...f, rot: e.target.value }))}
-                  />
-                </label>
-                {(['sx', 'sy', 'sz'] as const).map((k, i) => (
-                  <label key={k} className="sim-field">
-                    <span className="field-label">{['W (m)', 'H (m)', 'D (m)'][i]}</span>
-                    <input
-                      className="input num"
-                      type="number"
-                      step="0.05"
-                      value={fields[k] ?? ''}
-                      onChange={(e) => setFields((f) => ({ ...f, [k]: e.target.value }))}
-                    />
-                  </label>
-                ))}
-              </div>
-            </div>
-            {selectedTool && selectedTool.params.length > 0 ? (
-              <div className="mech-card__section">
-                <h3 className="mech-card__subtitle">{t('sandbox.inspector.optionsTitle')}</h3>
-                <div className="mech-fields-grid">
-                  {selectedTool.params.map((schema) => {
-                    const key = `p:${schema.key}`;
-                    return (
-                      <label key={schema.key} className="sim-field">
-                        <span className="field-label">
-                          {t(schema.labelKey as TranslationKey)}
-                          {schema.unit ? ` (${schema.unit})` : ''}
-                        </span>
-                        {schema.kind === 'boolean' ? (
-                          <select
-                            className="select"
-                            value={fields[key] ?? String(schema.defaultValue)}
-                            onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
-                          >
-                            <option value="true">{t('route.yes')}</option>
-                            <option value="false">{t('route.no')}</option>
-                          </select>
-                        ) : schema.kind === 'select' ? (
-                          <select
-                            className="select"
-                            value={fields[key] ?? String(schema.defaultValue)}
-                            onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
-                          >
-                            {schema.options?.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {t(opt.labelKey as TranslationKey)}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <input
-                            className="input num"
-                            type="number"
-                            min={schema.min}
-                            max={schema.max}
-                            step={schema.step ?? 0.1}
-                            value={fields[key] ?? ''}
-                            onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
-                          />
-                        )}
-                      </label>
-                    );
-                  })}
+                  {(['sx', 'sy', 'sz'] as const).map((k, i) => (
+                    <label key={k} className="sim-field">
+                      <span className="field-label">{['W (m)', 'H (m)', 'D (m)'][i]}</span>
+                      <input
+                        className="input num"
+                        type="number"
+                        step="0.05"
+                        value={fields[k] ?? ''}
+                        onChange={(e) => setFields((f) => ({ ...f, [k]: e.target.value }))}
+                      />
+                    </label>
+                  ))}
                 </div>
               </div>
-            ) : (
-              <p className="field-description">{t('sandbox.inspector.noParams')}</p>
-            )}
-            {fieldError ? (
-              <p className="sim-field-error" role="alert">
-                {fieldError}
+              {selectedTool && selectedTool.params.length > 0 ? (
+                <div className="mech-card__section">
+                  <h3 className="mech-card__subtitle">{t('sandbox.inspector.optionsTitle')}</h3>
+                  <div className="mech-fields-grid">
+                    {selectedTool.params.map((schema) => {
+                      const key = `p:${schema.key}`;
+                      return (
+                        <label key={schema.key} className="sim-field">
+                          <span className="field-label">
+                            {t(schema.labelKey as TranslationKey)}
+                            {schema.unit ? ` (${schema.unit})` : ''}
+                          </span>
+                          {schema.kind === 'boolean' ? (
+                            <select
+                              className="select"
+                              value={fields[key] ?? String(schema.defaultValue)}
+                              onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
+                            >
+                              <option value="true">{t('route.yes')}</option>
+                              <option value="false">{t('route.no')}</option>
+                            </select>
+                          ) : schema.kind === 'select' ? (
+                            <select
+                              className="select"
+                              value={fields[key] ?? String(schema.defaultValue)}
+                              onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
+                            >
+                              {schema.options?.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {t(opt.labelKey as TranslationKey)}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              className="input num"
+                              type="number"
+                              min={schema.min}
+                              max={schema.max}
+                              step={schema.step ?? 0.1}
+                              value={fields[key] ?? ''}
+                              onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
+                            />
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <p className="field-description">{t('sandbox.inspector.noParams')}</p>
+              )}
+              {fieldError ? (
+                <p className="sim-field-error" role="alert">
+                  {fieldError}
+                </p>
+              ) : null}
+              <div className="sim-actions">
+                <Button variant="primary" onClick={applyInspector}>
+                  {t('sandbox.inspector.apply')}
+                </Button>
+                <Button variant="secondary" onClick={duplicateSelected}>
+                  {t('sandbox.toolbar.duplicate')}
+                </Button>
+                <Button variant="danger" onClick={deleteSelected}>
+                  {t('sandbox.toolbar.delete')}
+                </Button>
+              </div>
+              <p className="field-description">{t('sandbox.transform.gizmoHint')}</p>
+              <p className="field-description">
+                {t('sandbox.selection.count', { count: number(1) })} ·{' '}
+                {t('sandbox.selection.size', {
+                  size: number(Number(Math.max(...selectedEntity.appearance.size).toFixed(2))),
+                })}
               </p>
-            ) : null}
-            <div className="sim-actions">
-              <Button variant="primary" onClick={applyInspector}>
-                {t('sandbox.inspector.apply')}
-              </Button>
-              <Button variant="secondary" onClick={duplicateSelected}>
-                {t('sandbox.toolbar.duplicate')}
-              </Button>
-              <Button variant="danger" onClick={deleteSelected}>
-                {t('sandbox.toolbar.delete')}
-              </Button>
-            </div>
-            <p className="field-description">{t('sandbox.transform.gizmoHint')}</p>
-            <p className="field-description">
-              {t('sandbox.selection.count', { count: number(1) })} ·{' '}
-              {t('sandbox.selection.size', {
-                size: number(Number(Math.max(...selectedEntity.appearance.size).toFixed(2))),
-              })}
-            </p>
-          </>
-        ) : selectedIds.length > 1 ? (
-          <>
-            <p className="field-description">
-              {t('sandbox.inspector.multi', { count: number(selectedIds.length) })}
-            </p>
-            <div className="sim-actions">
-              <Button variant="secondary" onClick={groupSelected}>
-                {t('sandbox.toolbar.group')}
-              </Button>
-              <Button variant="secondary" onClick={ungroupSelected}>
-                {t('sandbox.toolbar.ungroup')}
-              </Button>
-              <Button variant="secondary" onClick={() => alignSelected('x-center')}>
-                {t('sandbox.toolbar.alignX')}
-              </Button>
-              <Button variant="secondary" onClick={() => alignSelected('y-center')}>
-                {t('sandbox.toolbar.alignY')}
-              </Button>
-              <Button variant="secondary" onClick={distributeSelected}>
-                {t('sandbox.toolbar.distribute')}
-              </Button>
-              <Button variant="secondary" onClick={mirrorSelected}>
-                {t('sandbox.toolbar.mirror')}
-              </Button>
-              <Button variant="secondary" onClick={duplicateSelected}>
-                {t('sandbox.toolbar.duplicate')}
-              </Button>
-              <Button variant="danger" onClick={deleteSelected}>
-                {t('sandbox.toolbar.delete')}
-              </Button>
-            </div>
-            <label className="sim-field">
-              <span className="field-label">{t('sandbox.inspector.mixed')}</span>
-            </label>
-          </>
-        ) : (
-          <>
-            <p className="field-description">{t('sandbox.inspector.noSelection')}</p>
-            <p className="field-description num">
-              {t('sandbox.logic.status', {
-                nodes: number((docRef.current.logic ?? []).length),
-                wires: number((docRef.current.wires ?? []).length),
-              })}
-            </p>
-            {!logicValidation.valid ? (
-              <p className="sim-field-error">{logicValidation.issues[0]?.message}</p>
-            ) : null}
-            {dangling.size > 0 ? (
-              <p className="sim-field-error">{t('sandbox.toast.dangling')}</p>
-            ) : null}
-            <p className="field-description">{t('sandbox.play.hint')}</p>
-          </>
-        )}
-      </aside>
+            </>
+          ) : selectedIds.length > 1 ? (
+            <>
+              <p className="field-description">
+                {t('sandbox.inspector.multi', { count: number(selectedIds.length) })}
+              </p>
+              <div className="sim-actions">
+                <Button variant="secondary" onClick={groupSelected}>
+                  {t('sandbox.toolbar.group')}
+                </Button>
+                <Button variant="secondary" onClick={ungroupSelected}>
+                  {t('sandbox.toolbar.ungroup')}
+                </Button>
+                <Button variant="secondary" onClick={() => alignSelected('x-center')}>
+                  {t('sandbox.toolbar.alignX')}
+                </Button>
+                <Button variant="secondary" onClick={() => alignSelected('y-center')}>
+                  {t('sandbox.toolbar.alignY')}
+                </Button>
+                <Button variant="secondary" onClick={distributeSelected}>
+                  {t('sandbox.toolbar.distribute')}
+                </Button>
+                <Button variant="secondary" onClick={mirrorSelected}>
+                  {t('sandbox.toolbar.mirror')}
+                </Button>
+                <Button variant="secondary" onClick={duplicateSelected}>
+                  {t('sandbox.toolbar.duplicate')}
+                </Button>
+                <Button variant="danger" onClick={deleteSelected}>
+                  {t('sandbox.toolbar.delete')}
+                </Button>
+              </div>
+              <label className="sim-field">
+                <span className="field-label">{t('sandbox.inspector.mixed')}</span>
+              </label>
+            </>
+          ) : (
+            <>
+              <p className="field-description">{t('sandbox.inspector.noSelection')}</p>
+              <p className="field-description num">
+                {t('sandbox.logic.status', {
+                  nodes: number((docRef.current.logic ?? []).length),
+                  wires: number((docRef.current.wires ?? []).length),
+                })}
+              </p>
+              {!logicValidation.valid ? (
+                <p className="sim-field-error">{logicValidation.issues[0]?.message}</p>
+              ) : null}
+              {dangling.size > 0 ? (
+                <p className="sim-field-error">{t('sandbox.toast.dangling')}</p>
+              ) : null}
+              <p className="field-description">{t('sandbox.play.hint')}</p>
+            </>
+          )}
+        </aside>
+      ) : (
+        <LabPanelTab
+          label={t('sandbox.inspector.title')}
+          side="end"
+          testId="lab-tab-sandbox-inspector"
+          onOpen={() => setInspectorOpen(true)}
+        />
+      )}
 
       {playMode === 'play' && showEnergy ? (
         <EnergyPanel
@@ -2525,314 +2545,359 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
         role="toolbar"
         aria-label={playMode === 'play' ? t('sandbox.playMode') : t('sandbox.editMode')}
       >
-        {playMode === 'edit' && logicMode !== 'wire' ? (
-          <div className="mech-dock__row">
-            <button
-              type="button"
-              className={`mech-tool-btn${!activeToolId ? ' mech-tool-btn--active' : ''}`}
-              onClick={() => {
-                setActiveToolId(null);
-                setGhost(null);
-              }}
-            >
-              {t('sandbox.toolbar.select')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              data-testid="sandbox-wiring-toggle"
-              onClick={() => {
-                setLogicMode('wire');
-                setActiveToolId(null);
-                setGhost(null);
-              }}
-            >
-              {t('sandbox.toolbar.logic')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={duplicateSelected}>
-              {t('sandbox.toolbar.duplicate')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={deleteSelected}>
-              {t('sandbox.toolbar.delete')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={undo}>
-              {t('sandbox.toolbar.undo')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={redo}>
-              {t('sandbox.toolbar.redo')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={createCheckpoint}>
-              {t('sandbox.toolbar.checkpoint')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={() => setHistoryOpen(true)}>
-              {t('sandbox.toolbar.history')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              data-testid="sandbox-gallery-open"
-              onClick={() => {
-                setGalleryItems(listGallery());
-                setGalleryOpen(true);
-              }}
-            >
-              {t('sandbox.toolbar.gallery')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={() => setStartersOpen(true)}>
-              {t('sandbox.toolbar.starters')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={saveFile}>
-              {t('sandbox.toolbar.save')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {t('sandbox.toolbar.open')}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,.physia.json,application/json"
-              className="sr-only"
-              onChange={(e) => void openFile(e.target.files?.[0])}
-            />
-            <button
-              type="button"
-              className="mech-tool-btn mech-tool-btn--active"
-              data-testid="sandbox-play"
-              onClick={() => void startPlay()}
-            >
-              {t('sandbox.toolbar.play')}
-            </button>
-          </div>
-        ) : null}
-        {playMode === 'edit' && (logicMode as string) === 'wire' ? (
-          <div className="mech-dock__row">
-            <span className="field-description">
-              {t('sandbox.toolbar.logicHint')} {pendingPort ? t('sandbox.logic.pendingFrom') : ''}
-            </span>
-            <select
-              className="select"
-              data-testid="sandbox-node-kind"
-              value=""
-              onChange={(e) => {
-                if (e.target.value) addNode(e.target.value as (typeof LOGIC_KINDS)[number]);
-              }}
-            >
-              <option value="">{t('sandbox.logic.addNode')}</option>
-              {LOGIC_KINDS.filter(
-                (kind) =>
-                  !screenshot.active ||
-                  ![
-                    'sensor.fluidLevel',
-                    'action.pump',
-                    'action.drain',
-                    'action.emitter',
-                    'sensor.lightScreen',
-                    'action.source',
-                    'action.laser',
-                    'action.shutter',
-                  ].includes(kind),
-              ).map((kind) => (
-                <option key={kind} value={kind}>
-                  {t(`sandbox.logic.kind.${kind}` as TranslationKey)}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              onClick={() => {
-                setLogicMode('edit');
-                setPendingPort(null);
-              }}
-            >
-              {t('sandbox.toolbar.exitWire')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={undo}>
-              {t('sandbox.toolbar.undo')}
-            </button>
-            <button type="button" className="mech-tool-btn" onClick={saveFile}>
-              {t('sandbox.toolbar.save')}
-            </button>
-          </div>
-        ) : null}
         {playMode === 'edit' ? (
-          <div className="mech-dock__row mech-dock__row--meta">
-            <button
-              type="button"
-              className="sim-chip-btn"
-              aria-pressed={snapEnabled}
-              onClick={() => setSnapEnabled((v) => !v)}
-            >
-              {t('sandbox.toolbar.snap')}
-            </button>
-            <label className="field-description">
-              {t('sandbox.toolbar.grid')}{' '}
-              <select
-                className="select"
-                value={snapGrid}
-                onChange={(e) => setSnapGrid(Number(e.target.value))}
+          <>
+            <div className="mech-dock__row">
+              {logicMode !== 'wire' ? (
+                <>
+                  <button
+                    type="button"
+                    className="mech-tool-btn"
+                    data-testid="sandbox-wiring-toggle"
+                    onClick={() => {
+                      setLogicMode('wire');
+                      setActiveToolId(null);
+                      setGhost(null);
+                    }}
+                  >
+                    {t('sandbox.toolbar.logic')}
+                  </button>
+                  <button
+                    type="button"
+                    className="mech-tool-btn"
+                    data-testid="sandbox-gallery-open"
+                    onClick={() => {
+                      setGalleryItems(listGallery());
+                      setGalleryOpen(true);
+                    }}
+                  >
+                    {t('sandbox.toolbar.gallery')}
+                  </button>
+                  <button
+                    type="button"
+                    className="mech-tool-btn mech-tool-btn--active"
+                    data-testid="sandbox-play"
+                    onClick={() => void startPlay()}
+                  >
+                    {t('sandbox.toolbar.play')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="field-description">
+                    {t('sandbox.toolbar.logicHint')}{' '}
+                    {pendingPort ? t('sandbox.logic.pendingFrom') : ''}
+                  </span>
+                  <select
+                    className="select"
+                    data-testid="sandbox-node-kind"
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) addNode(e.target.value as (typeof LOGIC_KINDS)[number]);
+                    }}
+                  >
+                    <option value="">{t('sandbox.logic.addNode')}</option>
+                    {LOGIC_KINDS.filter(
+                      (kind) =>
+                        !screenshot.active ||
+                        ![
+                          'sensor.fluidLevel',
+                          'action.pump',
+                          'action.drain',
+                          'action.emitter',
+                          'sensor.lightScreen',
+                          'action.source',
+                          'action.laser',
+                          'action.shutter',
+                        ].includes(kind),
+                    ).map((kind) => (
+                      <option key={kind} value={kind}>
+                        {t(`sandbox.logic.kind.${kind}` as TranslationKey)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="mech-tool-btn"
+                    onClick={() => {
+                      setLogicMode('edit');
+                      setPendingPort(null);
+                    }}
+                  >
+                    {t('sandbox.toolbar.exitWire')}
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className="mech-tool-btn mech-tool-btn--more"
+                aria-expanded={toolsOpen}
+                data-testid="sandbox-more-tools"
+                onClick={() => setToolsOpen((value) => !value)}
               >
-                {SANDBOX_CONFIG.snap.gridsM.map((v) => (
-                  <option key={v} value={v}>
-                    {t('sandbox.snap.gridValue', { value: String(v) })}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field-description">
-              {t('sandbox.toolbar.angle')}{' '}
-              <select
-                className="select"
-                value={snapAngle}
-                onChange={(e) => setSnapAngle(Number(e.target.value))}
-              >
-                {SANDBOX_CONFIG.snap.anglesDeg.map((v) => (
-                  <option key={v} value={v}>
-                    {t('sandbox.snap.angleValue', { value: String(v) })}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span className="field-description">{t('sandbox.toolbar.snapSurface')}</span>
-          </div>
+                {toolsOpen ? '−' : '+'} {t('mech.tool.more')}
+              </button>
+            </div>
+            {toolsOpen ? (
+              <div className="mech-dock__row mech-dock__row--advanced">
+                {logicMode !== 'wire' ? (
+                  <>
+                    <button
+                      type="button"
+                      className={`mech-tool-btn${!activeToolId ? ' mech-tool-btn--active' : ''}`}
+                      onClick={() => {
+                        setActiveToolId(null);
+                        setGhost(null);
+                      }}
+                    >
+                      {t('sandbox.toolbar.select')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={duplicateSelected}>
+                      {t('sandbox.toolbar.duplicate')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={deleteSelected}>
+                      {t('sandbox.toolbar.delete')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={undo}>
+                      {t('sandbox.toolbar.undo')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={redo}>
+                      {t('sandbox.toolbar.redo')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={createCheckpoint}>
+                      {t('sandbox.toolbar.checkpoint')}
+                    </button>
+                    <button
+                      type="button"
+                      className="mech-tool-btn"
+                      onClick={() => setHistoryOpen(true)}
+                    >
+                      {t('sandbox.toolbar.history')}
+                    </button>
+                    <button
+                      type="button"
+                      className="mech-tool-btn"
+                      onClick={() => setStartersOpen(true)}
+                    >
+                      {t('sandbox.toolbar.starters')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={saveFile}>
+                      {t('sandbox.toolbar.save')}
+                    </button>
+                    <button
+                      type="button"
+                      className="mech-tool-btn"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {t('sandbox.toolbar.open')}
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".json,.physia.json,application/json"
+                      className="sr-only"
+                      onChange={(e) => void openFile(e.target.files?.[0])}
+                    />
+                    <button
+                      type="button"
+                      className="sim-chip-btn"
+                      aria-pressed={snapEnabled}
+                      onClick={() => setSnapEnabled((v) => !v)}
+                    >
+                      {t('sandbox.toolbar.snap')}
+                    </button>
+                    <label className="field-description">
+                      {t('sandbox.toolbar.grid')}{' '}
+                      <select
+                        className="select"
+                        value={snapGrid}
+                        onChange={(e) => setSnapGrid(Number(e.target.value))}
+                      >
+                        {SANDBOX_CONFIG.snap.gridsM.map((v) => (
+                          <option key={v} value={v}>
+                            {t('sandbox.snap.gridValue', { value: String(v) })}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field-description">
+                      {t('sandbox.toolbar.angle')}{' '}
+                      <select
+                        className="select"
+                        value={snapAngle}
+                        onChange={(e) => setSnapAngle(Number(e.target.value))}
+                      >
+                        {SANDBOX_CONFIG.snap.anglesDeg.map((v) => (
+                          <option key={v} value={v}>
+                            {t('sandbox.snap.angleValue', { value: String(v) })}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="mech-tool-btn" onClick={undo}>
+                      {t('sandbox.toolbar.undo')}
+                    </button>
+                    <button type="button" className="mech-tool-btn" onClick={saveFile}>
+                      {t('sandbox.toolbar.save')}
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </>
         ) : null}
         {playMode === 'play' ? (
-          <div className="mech-dock__row">
-            <Tooltip content={t('sandbox.toolbar.rewind')}>
+          <>
+            <div className="mech-dock__row">
+              <Tooltip
+                content={playUi.paused ? t('sandbox.toolbar.play') : t('sandbox.toolbar.pause')}
+              >
+                <button
+                  type="button"
+                  className="icon-btn icon-btn--primary"
+                  data-testid="sandbox-play-pause"
+                  aria-label={
+                    playUi.paused ? t('sandbox.toolbar.play') : t('sandbox.toolbar.pause')
+                  }
+                  onClick={togglePlayPause}
+                >
+                  {playUi.paused ? (
+                    <IconPlay size={18} />
+                  ) : (
+                    <span className="pause-glyph" aria-hidden="true" />
+                  )}
+                </button>
+              </Tooltip>
               <button
                 type="button"
                 className="icon-btn"
-                aria-label={t('sandbox.toolbar.rewind')}
-                onClick={rewindPlay}
+                aria-label={t('sandbox.toolbar.step')}
+                data-testid="sandbox-step"
+                onClick={stepPlay}
               >
-                <IconRefresh size={16} />
+                ▸
               </button>
-            </Tooltip>
-            <Tooltip
-              content={playUi.paused ? t('sandbox.toolbar.play') : t('sandbox.toolbar.pause')}
-            >
+              <select
+                className="select time-cluster__speed"
+                aria-label={t('sandbox.toolbar.speed')}
+                data-testid="sandbox-speed"
+                value={String(playUi.speed)}
+                onChange={(event) => speedPlay(Number(event.target.value))}
+              >
+                {SIM_CONFIG.timeScales.map((v) => (
+                  <option key={v} value={String(v)}>
+                    {t('sim.time.speedOption', { speed: String(v) })}
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
-                className="icon-btn icon-btn--primary"
-                data-testid="sandbox-play-pause"
-                aria-label={playUi.paused ? t('sandbox.toolbar.play') : t('sandbox.toolbar.pause')}
-                onClick={togglePlayPause}
+                className="mech-tool-btn"
+                data-testid="sandbox-stop"
+                onClick={stopPlay}
               >
-                {playUi.paused ? (
-                  <IconPlay size={18} />
-                ) : (
-                  <span className="pause-glyph" aria-hidden="true" />
-                )}
+                {t('sandbox.toolbar.stop')}
               </button>
-            </Tooltip>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t('sandbox.toolbar.step')}
-              data-testid="sandbox-step"
-              onClick={stepPlay}
-            >
-              ▸
-            </button>
-            <div className="segmented" role="radiogroup" aria-label={t('sandbox.toolbar.speed')}>
-              {SIM_CONFIG.timeScales.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="radio"
-                  aria-checked={playUi.speed === v}
-                  className={`segmented__option${playUi.speed === v ? ' segmented__option--selected' : ''}`}
-                  onClick={() => speedPlay(v)}
-                >
-                  {t('sim.time.speedOption', { speed: String(v) })}
-                </button>
-              ))}
+              <output className="time-cluster__clock num">
+                {t('sim.time.clock', {
+                  time: number(playUi.simTime, { maximumFractionDigits: 2 }),
+                })}
+              </output>
+              <button
+                type="button"
+                className="mech-tool-btn mech-tool-btn--more"
+                aria-expanded={playToolsOpen}
+                data-testid="sandbox-play-more"
+                onClick={() => setPlayToolsOpen((value) => !value)}
+              >
+                {playToolsOpen ? '−' : '+'} {t('mech.tool.more')}
+              </button>
             </div>
-            <output className="time-cluster__clock num">
-              {t('sim.time.clock', { time: number(playUi.simTime, { maximumFractionDigits: 2 }) })}
-            </output>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              onClick={() => setProbeEntityId(probeEntityId ? null : (selectedIds[0] ?? null))}
-            >
-              {t('sandbox.toolbar.probe')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              aria-pressed={showVectors}
-              onClick={() => setShowVectors((v) => !v)}
-            >
-              {t('sandbox.toolbar.vectors')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              aria-pressed={showEnergy}
-              onClick={() => setShowEnergy((v) => !v)}
-            >
-              {t('sandbox.toolbar.pause') === '' ? '' : t('mech.energy.title')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              disabled={!probeEntityId}
-              onClick={() => {
-                if (!probeEntityId) return;
-                const csv = probeRef.current.toCsv(probeEntityId);
-                const blob = new Blob([csv], { type: 'text/csv' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${probeEntityId}-probe.csv`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                URL.revokeObjectURL(url);
-              }}
-            >
-              {t('sandbox.probe.export')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn"
-              data-testid="sandbox-stop"
-              onClick={stopPlay}
-            >
-              {t('sandbox.toolbar.stop')}
-            </button>
-            <button
-              type="button"
-              className="mech-tool-btn mech-tool-btn--active"
-              data-testid="sandbox-keep"
-              onClick={keepResult}
-            >
-              {t('sandbox.toolbar.keep')}
-            </button>
-          </div>
-        ) : null}
-        {playMode === 'play' ? (
-          <div className="mech-dock__row mech-dock__row--meta">
-            <span className="field-description num">
-              {t('sandbox.logic.status', {
-                nodes: number((docRef.current.logic ?? []).length),
-                wires: number((docRef.current.wires ?? []).length),
-              })}
-            </span>
-            <span className="field-description num">
-              {probeEntityId
-                ? `${t('sandbox.probe.title')}: ${entityName(docRef.current, probeEntityId)} · ${number(probeSamples)}`
-                : t('sandbox.probe.empty')}
-            </span>
-            {playUi.droppedMs > 0 ? (
-              <span className="field-description">{t('sim.time.slowed')}</span>
+            {playToolsOpen ? (
+              <div className="mech-dock__row mech-dock__row--advanced">
+                <Tooltip content={t('sandbox.toolbar.rewind')}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={t('sandbox.toolbar.rewind')}
+                    onClick={rewindPlay}
+                  >
+                    <IconRefresh size={16} />
+                  </button>
+                </Tooltip>
+                <button
+                  type="button"
+                  className="mech-tool-btn"
+                  onClick={() => setProbeEntityId(probeEntityId ? null : (selectedIds[0] ?? null))}
+                >
+                  {t('sandbox.toolbar.probe')}
+                </button>
+                <button
+                  type="button"
+                  className="mech-tool-btn"
+                  aria-pressed={showVectors}
+                  onClick={() => setShowVectors((v) => !v)}
+                >
+                  {t('sandbox.toolbar.vectors')}
+                </button>
+                <button
+                  type="button"
+                  className="mech-tool-btn"
+                  aria-pressed={showEnergy}
+                  onClick={() => setShowEnergy((v) => !v)}
+                >
+                  {t('mech.energy.title')}
+                </button>
+                <button
+                  type="button"
+                  className="mech-tool-btn"
+                  disabled={!probeEntityId}
+                  onClick={() => {
+                    if (!probeEntityId) return;
+                    const csv = probeRef.current.toCsv(probeEntityId);
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${probeEntityId}-probe.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  {t('sandbox.probe.export')}
+                </button>
+                <button
+                  type="button"
+                  className="mech-tool-btn mech-tool-btn--active"
+                  data-testid="sandbox-keep"
+                  onClick={keepResult}
+                >
+                  {t('sandbox.toolbar.keep')}
+                </button>
+              </div>
             ) : null}
-          </div>
+            <div className="mech-dock__row mech-dock__row--meta">
+              <span className="field-description num">
+                {t('sandbox.logic.status', {
+                  nodes: number((docRef.current.logic ?? []).length),
+                  wires: number((docRef.current.wires ?? []).length),
+                })}
+              </span>
+              <span className="field-description num">
+                {probeEntityId
+                  ? `${t('sandbox.probe.title')}: ${entityName(docRef.current, probeEntityId)} · ${number(probeSamples)}`
+                  : t('sandbox.probe.empty')}
+              </span>
+              {playUi.droppedMs > 0 ? (
+                <span className="field-description">{t('sim.time.slowed')}</span>
+              ) : null}
+            </div>
+          </>
         ) : null}
       </section>
 

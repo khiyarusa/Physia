@@ -26,6 +26,7 @@ async function openSandbox(page: Page) {
   await page.goto('/?debug=1#/build');
   await page.waitForSelector('[data-testid="sandbox-stage"]');
   await page.waitForFunction(() => typeof window.__physiaSandbox?.docHash === 'string');
+  await page.locator('[data-testid="sandbox-more-tools"]').click();
   return errors;
 }
 
