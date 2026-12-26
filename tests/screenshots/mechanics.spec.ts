@@ -1,6 +1,6 @@
-import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
 import { EXPERIMENTS } from '../../src/labs/mechanics/experiments';
+import { openPanel } from './panel-utils';
 
 type Tier = 'low' | 'high';
 
@@ -127,6 +127,7 @@ test.describe('stage 03 mechanics screenshots', () => {
       });
       expect(errors).toEqual([]);
       await expect(page.locator('[data-testid="mech-legend"]')).toBeVisible();
+      await openPanel(page, 'mechanics', 'inspector');
       await expect(page.locator('[data-testid="mech-fbd-toggle"]')).toHaveAttribute(
         'aria-pressed',
         'true',

@@ -1,5 +1,5 @@
-import { openPanel } from './panel-utils';
 import { expect, test, type Page } from '@playwright/test';
+import { openPanel } from './panel-utils';
 
 type Tier = 'potato' | 'medium' | 'high';
 type Locale = 'en' | 'fa';
