@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { A11Y_CONFIG } from '../../src/config/a11y';
 import { GLOSSARY } from '../../src/content/glossary';
@@ -118,5 +120,17 @@ describe('stage 16 accessibility, contrast and bidi contracts', () => {
     expect(A11Y_CONFIG.targets.compactPx).toBeGreaterThanOrEqual(36);
     expect(A11Y_CONFIG.scale.min).toBe(0.8);
     expect(A11Y_CONFIG.scale.max).toBe(1.5);
+  });
+
+  it('zeroes reduced-motion animation/transition delays so entrance content is never hidden', () => {
+    const css = fs
+      .readFileSync(path.resolve('src/styles/utilities.css'), 'utf8')
+      .replace(/\r\n/g, '\n');
+    const media = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(media).toContain('animation-delay: 0ms !important');
+    expect(media).toContain('transition-delay: 0ms !important');
+    const dataBlock = css.slice(css.indexOf("html[data-reduced-motion='true']"));
+    expect(dataBlock).toContain('animation-delay: 0ms !important');
+    expect(dataBlock).toContain('transition-delay: 0ms !important');
   });
 });
