@@ -330,4 +330,117 @@ export class PhysiaCore {
   analyticRestoreRaw(handle: number, ptr: number, len: number): void {
     this.callNumber('physia_analytic_restore', handle, ptr, len);
   }
+
+  // ── Gravity direct N-body handle ABI (stage 24) ───────────────────────────
+
+  gravityNew(n: number): number {
+    const handle = this.callNumber('physia_gravity_new', n >>> 0);
+    if (!handle) {
+      throw new Error('physia-core: failed to allocate gravity solver');
+    }
+    return handle;
+  }
+
+  gravityFree(handle: number): void {
+    if (handle) this.callNumber('physia_gravity_free', handle);
+  }
+
+  gravityInit(
+    handle: number,
+    pxPtr: number,
+    pyPtr: number,
+    pzPtr: number,
+    vxPtr: number,
+    vyPtr: number,
+    vzPtr: number,
+    massPtr: number,
+    fixedPtr: number,
+    alivePtr: number,
+    g: number,
+    softening: number,
+    uniform: number,
+    integrator: 0 | 1,
+  ): void {
+    const code = this.callNumber(
+      'physia_gravity_init',
+      handle,
+      pxPtr,
+      pyPtr,
+      pzPtr,
+      vxPtr,
+      vyPtr,
+      vzPtr,
+      massPtr,
+      fixedPtr,
+      alivePtr,
+      g,
+      softening,
+      uniform,
+      integrator,
+    );
+    if (code !== 1) {
+      throw new Error(`physia-core: gravity init failed (${code})`);
+    }
+  }
+
+  gravityStep(handle: number, dt: number): number {
+    return this.callNumber('physia_gravity_step', handle, dt);
+  }
+
+  gravityReadState(
+    handle: number,
+    pxPtr: number,
+    pyPtr: number,
+    pzPtr: number,
+    vxPtr: number,
+    vyPtr: number,
+    vzPtr: number,
+  ): void {
+    this.callNumber('physia_gravity_read_state', handle, pxPtr, pyPtr, pzPtr, vxPtr, vyPtr, vzPtr);
+  }
+
+  gravityWriteState(
+    handle: number,
+    pxPtr: number,
+    pyPtr: number,
+    pzPtr: number,
+    vxPtr: number,
+    vyPtr: number,
+    vzPtr: number,
+    stepIndex: number,
+    time: number,
+  ): void {
+    this.callNumber(
+      'physia_gravity_write_state',
+      handle,
+      pxPtr,
+      pyPtr,
+      pzPtr,
+      vxPtr,
+      vyPtr,
+      vzPtr,
+      stepIndex,
+      time,
+    );
+  }
+
+  gravityStepIndex(handle: number): number {
+    return this.callNumber('physia_gravity_step_index', handle);
+  }
+
+  gravityTime(handle: number): number {
+    return this.callNumber('physia_gravity_time', handle);
+  }
+
+  gravityAliveCount(handle: number): number {
+    return this.callNumber('physia_gravity_alive_count', handle);
+  }
+
+  gravityReadMass(handle: number, outPtr: number): void {
+    this.callNumber('physia_gravity_read_mass', handle, outPtr);
+  }
+
+  gravityHash(handle: number): string {
+    return formatHash(this.callBigInt('physia_gravity_hash', handle));
+  }
 }

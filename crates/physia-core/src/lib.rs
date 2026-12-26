@@ -710,3 +710,352 @@ pub extern "C" fn physia_accumulate_fixed(
     }
     steps
 }
+
+// ── Gravity direct N-body core (stage 24) ───────────────────────────────────
+
+struct Gravity {
+    n: usize,
+    px: Vec<f64>,
+    py: Vec<f64>,
+    pz: Vec<f64>,
+    vx: Vec<f64>,
+    vy: Vec<f64>,
+    vz: Vec<f64>,
+    mass: Vec<f64>,
+    ax: Vec<f64>,
+    ay: Vec<f64>,
+    az: Vec<f64>,
+    fixed: Vec<u8>,
+    alive: Vec<u8>,
+    g: f64,
+    softening: f64,
+    uniform: Option<f64>,
+    integrator: u32,
+    step_index: u64,
+    time: f64,
+}
+
+impl Gravity {
+    fn new(n: usize) -> Self {
+        Gravity {
+            n,
+            px: vec![0.0; n],
+            py: vec![0.0; n],
+            pz: vec![0.0; n],
+            vx: vec![0.0; n],
+            vy: vec![0.0; n],
+            vz: vec![0.0; n],
+            mass: vec![0.0; n],
+            ax: vec![0.0; n],
+            ay: vec![0.0; n],
+            az: vec![0.0; n],
+            fixed: vec![0; n],
+            alive: vec![0; n],
+            g: 0.0,
+            softening: 0.0,
+            uniform: None,
+            integrator: 0,
+            step_index: 0,
+            time: 0.0,
+        }
+    }
+
+    fn compute_accelerations(&mut self) {
+        let n = self.n;
+        for v in self.ax.iter_mut() { *v = 0.0; }
+        for v in self.ay.iter_mut() { *v = 0.0; }
+        for v in self.az.iter_mut() { *v = 0.0; }
+        let eps2 = self.softening * self.softening;
+        let g = self.g;
+        for i in 0..n {
+            if self.alive[i] == 0 { continue; }
+            let xi = self.px[i];
+            let yi = self.py[i];
+            let zi = self.pz[i];
+            let mi = self.mass[i];
+            for j in (i + 1)..n {
+                if self.alive[j] == 0 { continue; }
+                let dx = self.px[j] - xi;
+                let dy = self.py[j] - yi;
+                let dz = self.pz[j] - zi;
+                let d2 = dx * dx + dy * dy + dz * dz;
+                let sqrt_denom = (d2 + eps2).sqrt();
+                let denom = (d2 + eps2) * sqrt_denom;
+                if !(denom > 0.0) { continue; }
+                let f = g / denom;
+                let mj = self.mass[j];
+                self.ax[i] += f * mj * dx;
+                self.ay[i] += f * mj * dy;
+                self.az[i] += f * mj * dz;
+                self.ax[j] -= f * mi * dx;
+                self.ay[j] -= f * mi * dy;
+                self.az[j] -= f * mi * dz;
+            }
+        }
+        for i in 0..n {
+            if self.alive[i] == 0 || self.fixed[i] != 0 {
+                self.ax[i] = 0.0;
+                self.ay[i] = 0.0;
+                self.az[i] = 0.0;
+            } else if let Some(uniform) = self.uniform {
+                self.ax[i] = 0.0;
+                self.ay[i] = uniform;
+                self.az[i] = 0.0;
+            }
+        }
+    }
+
+    fn leapfrog(&mut self, h: f64) {
+        let half_h = h / 2.0;
+        let n = self.n;
+        for i in 0..n {
+            if self.alive[i] == 0 || self.fixed[i] != 0 { continue; }
+            self.vx[i] += self.ax[i] * half_h;
+            self.vy[i] += self.ay[i] * half_h;
+            self.vz[i] += self.az[i] * half_h;
+            self.px[i] += self.vx[i] * h;
+            self.py[i] += self.vy[i] * h;
+            self.pz[i] += self.vz[i] * h;
+        }
+        self.compute_accelerations();
+        for i in 0..n {
+            if self.alive[i] == 0 || self.fixed[i] != 0 { continue; }
+            self.vx[i] += self.ax[i] * half_h;
+            self.vy[i] += self.ay[i] * half_h;
+            self.vz[i] += self.az[i] * half_h;
+        }
+    }
+
+    fn yoshida(&mut self, h: f64) {
+        let cbrt2 = 2.0f64.cbrt();
+        let w1 = 1.0 / (2.0 - cbrt2);
+        let w0 = -cbrt2 / (2.0 - cbrt2);
+        self.leapfrog(w1 * h);
+        self.leapfrog(w0 * h);
+        self.leapfrog(w1 * h);
+    }
+
+    fn step(&mut self, dt: f64) -> u32 {
+        if !dt.is_finite() || !(dt > 0.0) {
+            return 1;
+        }
+        self.compute_accelerations();
+        if self.integrator == 1 {
+            self.yoshida(dt);
+        } else {
+            self.leapfrog(dt);
+        }
+        self.step_index += 1;
+        self.time += dt;
+        let n = self.n;
+        for i in 0..n {
+            if self.alive[i] == 0 { continue; }
+            if !self.px[i].is_finite()
+                || !self.py[i].is_finite()
+                || !self.pz[i].is_finite()
+                || !self.vx[i].is_finite()
+                || !self.vy[i].is_finite()
+                || !self.vz[i].is_finite()
+            {
+                return 2;
+            }
+        }
+        0
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_new(n: u32) -> *mut Gravity {
+    let count = n as usize;
+    if count > 1_000_000 {
+        return std::ptr::null_mut();
+    }
+    Box::into_raw(Box::new(Gravity::new(count)))
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_free(handle: *mut Gravity) {
+    if !handle.is_null() {
+        unsafe {
+            drop(Box::from_raw(handle));
+        }
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_init(
+    handle: *mut Gravity,
+    px_ptr: *const f64,
+    py_ptr: *const f64,
+    pz_ptr: *const f64,
+    vx_ptr: *const f64,
+    vy_ptr: *const f64,
+    vz_ptr: *const f64,
+    mass_ptr: *const f64,
+    fixed_ptr: *const u8,
+    alive_ptr: *const u8,
+    g: f64,
+    softening: f64,
+    uniform: f64,
+    integrator: u32,
+) -> u32 {
+    if handle.is_null() {
+        return 0;
+    }
+    let solver = unsafe { &mut *handle };
+    let n = solver.n;
+    unsafe {
+        std::ptr::copy_nonoverlapping(px_ptr, solver.px.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(py_ptr, solver.py.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(pz_ptr, solver.pz.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(vx_ptr, solver.vx.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(vy_ptr, solver.vy.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(vz_ptr, solver.vz.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(mass_ptr, solver.mass.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(fixed_ptr, solver.fixed.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(alive_ptr, solver.alive.as_mut_ptr(), n);
+    }
+    solver.g = if g.is_finite() { g } else { 0.0 };
+    solver.softening = if softening.is_finite() && softening > 0.0 { softening } else { 0.0 };
+    solver.uniform = if uniform.is_finite() { Some(uniform) } else { None };
+    solver.integrator = if integrator == 1 { 1 } else { 0 };
+    solver.step_index = 0;
+    solver.time = 0.0;
+    solver.compute_accelerations();
+    1
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_step(handle: *mut Gravity, dt: f64) -> u32 {
+    if handle.is_null() {
+        return 3;
+    }
+    let solver = unsafe { &mut *handle };
+    solver.step(dt)
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_read_state(
+    handle: *const Gravity,
+    px_out: *mut f64,
+    py_out: *mut f64,
+    pz_out: *mut f64,
+    vx_out: *mut f64,
+    vy_out: *mut f64,
+    vz_out: *mut f64,
+) -> u32 {
+    if handle.is_null() {
+        return 0;
+    }
+    let solver = unsafe { &*handle };
+    let n = solver.n;
+    unsafe {
+        std::ptr::copy_nonoverlapping(solver.px.as_ptr(), px_out, n);
+        std::ptr::copy_nonoverlapping(solver.py.as_ptr(), py_out, n);
+        std::ptr::copy_nonoverlapping(solver.pz.as_ptr(), pz_out, n);
+        std::ptr::copy_nonoverlapping(solver.vx.as_ptr(), vx_out, n);
+        std::ptr::copy_nonoverlapping(solver.vy.as_ptr(), vy_out, n);
+        std::ptr::copy_nonoverlapping(solver.vz.as_ptr(), vz_out, n);
+    }
+    1
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_write_state(
+    handle: *mut Gravity,
+    px_in: *const f64,
+    py_in: *const f64,
+    pz_in: *const f64,
+    vx_in: *const f64,
+    vy_in: *const f64,
+    vz_in: *const f64,
+    step_index: f64,
+    time: f64,
+) -> u32 {
+    if handle.is_null() {
+        return 0;
+    }
+    let solver = unsafe { &mut *handle };
+    let n = solver.n;
+    unsafe {
+        std::ptr::copy_nonoverlapping(px_in, solver.px.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(py_in, solver.py.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(pz_in, solver.pz.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(vx_in, solver.vx.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(vy_in, solver.vy.as_mut_ptr(), n);
+        std::ptr::copy_nonoverlapping(vz_in, solver.vz.as_mut_ptr(), n);
+    }
+    solver.step_index = if step_index.is_finite() && step_index >= 0.0 { step_index as u64 } else { 0 };
+    solver.time = if time.is_finite() { time } else { 0.0 };
+    solver.compute_accelerations();
+    1
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_step_index(handle: *const Gravity) -> f64 {
+    if handle.is_null() {
+        return 0.0;
+    }
+    let solver = unsafe { &*handle };
+    solver.step_index as f64
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_time(handle: *const Gravity) -> f64 {
+    if handle.is_null() {
+        return 0.0;
+    }
+    let solver = unsafe { &*handle };
+    solver.time
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_alive_count(handle: *const Gravity) -> u32 {
+    if handle.is_null() {
+        return 0;
+    }
+    let solver = unsafe { &*handle };
+    solver.alive.iter().filter(|v| **v != 0).count() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_read_mass(handle: *const Gravity, out_ptr: *mut f64) -> u32 {
+    if handle.is_null() || out_ptr.is_null() {
+        return 0;
+    }
+    let solver = unsafe { &*handle };
+    unsafe {
+        std::ptr::copy_nonoverlapping(solver.mass.as_ptr(), out_ptr, solver.n);
+    }
+    1
+}
+
+#[no_mangle]
+pub extern "C" fn physia_gravity_hash(handle: *const Gravity) -> u64 {
+    if handle.is_null() {
+        return 0;
+    }
+    let solver = unsafe { &*handle };
+    let mut state: u64 = 0xcbf29ce484222325;
+    let mut mix = |value: f64| {
+        let bits = if value.is_nan() {
+            0x7ff8_0000_0000_0000u64
+        } else if value == 0.0 {
+            0u64
+        } else {
+            value.to_bits()
+        };
+        state ^= bits;
+        state = state.wrapping_mul(0x100000001b3);
+    };
+    for i in 0..solver.n {
+        if solver.alive[i] == 0 { continue; }
+        mix(solver.px[i]);
+        mix(solver.py[i]);
+        mix(solver.pz[i]);
+        mix(solver.vx[i]);
+        mix(solver.vy[i]);
+        mix(solver.vz[i]);
+    }
+    state
+}

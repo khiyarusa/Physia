@@ -49,6 +49,17 @@ const REQUIRED_EXPORTS = [
   'physia_analytic_snapshot_bytes',
   'physia_analytic_restore',
   'physia_accumulate_fixed',
+  'physia_gravity_new',
+  'physia_gravity_free',
+  'physia_gravity_init',
+  'physia_gravity_step',
+  'physia_gravity_read_state',
+  'physia_gravity_write_state',
+  'physia_gravity_step_index',
+  'physia_gravity_time',
+  'physia_gravity_alive_count',
+  'physia_gravity_read_mass',
+  'physia_gravity_hash',
 ];
 
 if (!fs.existsSync(committedFile)) {

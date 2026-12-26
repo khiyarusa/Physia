@@ -3283,9 +3283,10 @@ from refresh run `52017601614` + PROGRESS). CI refresh run `52017601614` on `fd8
 `quality` green, `audit-matrix` green, `build-web` + all Tauri green,
 `refresh-baselines` **261 / 261** passed (25.0 m, 191 PNGs). Push CI on `8f88166`:
 `screenshots` **261 / 261** green + render bench check passed, `audit-matrix` green;
-only `quality` flagged the stale inventory baseline count (191 vs 190), fixed in the
-final inventory-fix commit whose full CI (all jobs) is the closing verification for
-this stage. No test/tolerance/budget was weakened.
+only `quality` flagged the stale inventory baseline count (191 vs 190), fixed in
+inventory-fix commit `d56a11d`; **final push CI green on `d56a11d` (run `52023860628`
+— quality, audit-matrix, screenshots 261/261, build-web and all Tauri green)**. No
+test/tolerance/budget was weakened.
 
 ### What changed (stage 23)
 
@@ -3332,3 +3333,20 @@ this stage. No test/tolerance/budget was weakened.
   spheres (no extra texture assets, offline); photo mode does not alter simulation
   state or camera controls outside its own presets; 2x PNG export uses the existing
   renderer screenshot path (no external libraries).
+
+## Stage 24 — Honest physics depth I — mechanics, gravity & orbits, fluids
+
+**Status: IN PROGRESS** — started Rust/WASM gravity direct N-body core (`crates/physia-core`:
+`physia_gravity_new/free/init/step/read_state/write_state/step_index/time/alive_count/read_mass/hash`,
+leapfrog + Yoshida4, direct O(N²) with fixed/frozen/alive/uniform-gravity handling,
+softening, deterministic state/hash; zero new imports; wasm updated 39.13 KB raw /
+15.18 KB gzip, still within 120 KB gzip budget). Typed TS boundary
+`src/sim/wasm/gravity.ts` (`WasmGravityDirect`) with zero-allocation step/read/write
+buffers. Parity tests `tests/unit/wasm-gravity.test.ts` (4 tests, green locally):
+600-step state parity vs TS `GravitySystem` within ≤1e-12 for both leapfrog and
+Yoshida4, hash equality + rewind/restore hash reproduction, invalid dt / non-finite
+overload reporting, 200-body bench smoke. Local moz2 3-trial median direct 200-body
+step: TS 0.9586 ms vs WASM 0.8949 ms (1.07×; pure JS direct already tight, WASM win
+grows at body counts / solver breadth). Remaining stage 24 scope (worker gravity
+wiring, fluids ports, experiment upgrades, full validation evidence) is still open and
+must not be reported as done.
