@@ -217,6 +217,7 @@ export const ELECTRICITY_CONFIG = {
   guided: { steps: 4 },
   probes: { csvHistory: 240, graphSamples: 160 },
   render: {
+    screenshotSolveMs: 0.2,
     sparkMaxCount: 48,
     sparkRateHz: 3,
     flashMaxLuma: 0.65,

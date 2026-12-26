@@ -158,6 +158,13 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
   docRef.current = docState;
   const baseDocRef = useRef<SceneDocument>(docState);
   const [diag, setDiag] = useState<ElectricityDiagnostics | null>(null);
+  const displayDiag = useMemo(() => {
+    if (!screenshot.active || !diag?.circuit) return diag;
+    return {
+      ...diag,
+      circuit: { ...diag.circuit, solveMs: ELECTRICITY_CONFIG.render.screenshotSolveMs },
+    };
+  }, [diag, screenshot.active]);
   const diagRef = useRef<ElectricityDiagnostics | null>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(true);
@@ -1120,7 +1127,7 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
             </span>
             <span className="grav-chip" data-testid="elec-solve-chip">
               {t('electricity.chip.solve', {
-                ms: number(diag.circuit.solveMs, { maximumFractionDigits: 3 }),
+                ms: number(displayDiag?.circuit?.solveMs ?? 0, { maximumFractionDigits: 3 }),
               })}
             </span>
             {diag.circuit.readings.fuse?.fuseBlown ? (
@@ -1364,7 +1371,7 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
       >
         <ModePanel
           doc={docState}
-          diag={diag}
+          diag={displayDiag}
           t={t}
           number={number}
           language={language}
