@@ -1,0 +1,21 @@
+{
+  "stage": 21,
+  "measuredOn": "local moz2 2-core host, Node 22, single process; CI runs the same test (tests/unit/wasm-core.test.ts, 3-trial median)",
+  "scenario": "500 analytic bodies (250 projectiles with drag + 250 damped springs), 300 fixed steps at 120 Hz, step-only",
+  "medianMsPerStep": {
+    "tsAnalyticSolver": 0.1345,
+    "wasmAnalyticSolver": 0.04911
+  },
+  "speedup": 2.74,
+  "wasmSize": {
+    "rawKb": 27.57,
+    "gzipKb": 10.93,
+    "budgetRawKb": 300,
+    "budgetGzipKb": 120
+  },
+  "parity": {
+    "hash": "83/83 sampled state comparisons identical (see unit tests)",
+    "maxAbsStateDiff": "<= 1e-12 asserted; snapshot bytes exact on tested fixtures",
+    "determinism": "10,000 steps × 3 independent wasm contexts identical hash and equal to TS core"
+  }
+}

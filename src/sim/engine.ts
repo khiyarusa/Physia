@@ -15,12 +15,14 @@ import { SnapshotRing, type SnapshotEntry } from './snapshots';
 import { AnalyticSolver, STATE_STRIDE, type Solver, type StepEvents } from './solvers';
 import { RapierSolver } from './solvers/rapier/solver';
 import { ThermoSolver } from './thermo/solver';
+import { WasmAnalyticSolver } from './wasm/analytic-solver';
 import { WaveSolver } from './waves/solver';
 import type { ElectricityDiagnostics } from './electricity/solver';
 import type { FluidDiagnostics } from './fluids/solver';
 import type { GravityDiagnostics } from './gravity/core';
 import type { RqDiagnostics } from './quantum/solver';
 import type { ThermoDiagnostics } from './thermo/solver';
+import type { PhysiaCore } from './wasm/core';
 import type { WaveDiagnostics } from './waves/solver';
 
 export function documentUsesGravity(doc: SceneDocument): boolean {
@@ -78,14 +80,33 @@ export function documentUsesRapier(doc: SceneDocument): boolean {
   );
 }
 
-function createSolverFor(doc: SceneDocument): Solver {
+/** True when the document is handled by the analytic (projectile/spring) solver. */
+export function documentUsesAnalytic(doc: SceneDocument): boolean {
+  return (
+    !documentUsesRq(doc) &&
+    !documentUsesThermo(doc) &&
+    !documentUsesElectricity(doc) &&
+    !documentUsesWaves(doc) &&
+    !documentUsesFluids(doc) &&
+    !documentUsesGravity(doc) &&
+    !documentUsesRapier(doc)
+  );
+}
+
+export interface SimulationEngineOptions {
+  /** When provided, analytic scenes run on the Rust/WebAssembly core. */
+  readonly wasmCore?: PhysiaCore | null;
+}
+
+function createSolverFor(doc: SceneDocument, wasmCore?: PhysiaCore | null): Solver {
   if (documentUsesRq(doc)) return new RqSolver();
   if (documentUsesThermo(doc)) return new ThermoSolver();
   if (documentUsesElectricity(doc)) return new ElectricitySolver();
   if (documentUsesWaves(doc)) return new WaveSolver();
   if (documentUsesFluids(doc)) return new FluidSolver();
   if (documentUsesGravity(doc)) return new GravitySolver();
-  return documentUsesRapier(doc) ? new RapierSolver() : new AnalyticSolver();
+  if (documentUsesRapier(doc)) return new RapierSolver();
+  return wasmCore ? new WasmAnalyticSolver(wasmCore) : new AnalyticSolver();
 }
 
 export interface AdvanceResult {
@@ -152,13 +173,13 @@ export class SimulationEngine {
   private lastSpawnTick = -100;
   private stepObserver: StepObserver | null = null;
 
-  constructor(doc: SceneDocument) {
+  constructor(doc: SceneDocument, options?: SimulationEngineOptions) {
     this.doc = doc;
     this._timeScale = doc.environment.timeScaleDefault;
     this.sortedEntities = [...doc.entities].sort((a, b) =>
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
-    this.solver = createSolverFor(doc);
+    this.solver = createSolverFor(doc, options?.wasmCore ?? null);
     this.solver.init(doc);
     this.events = this.emptyEvents();
     this.snapshots = new SnapshotRing(this.solver.snapshot().byteLength);
@@ -216,6 +237,11 @@ export class SimulationEngine {
 
   document(): SceneDocument {
     return this.doc;
+  }
+
+  /** Active solver backend id (`analytic-wasm` when running on the Rust core). */
+  solverBackend(): string {
+    return this.solver.id;
   }
 
   paused(): boolean {

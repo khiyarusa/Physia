@@ -2,10 +2,11 @@ import { DATA_CONFIG } from '../config/data';
 import { extractQuantity, listSceneTargets, type ProbeContext } from '../data/quantities';
 import { Recorder, type ProbeDef, type RecorderOptions } from '../data/recorder';
 import { canonicalJson } from './canonical';
-import { SimulationEngine, documentUsesRapier } from './engine';
+import { SimulationEngine, documentUsesAnalytic, documentUsesRapier } from './engine';
 import { hashText } from './hash';
 import { createDefaultSceneDocument } from './ir';
 import { ensureRapier } from './solvers/rapier/init';
+import { loadPhysiaCore } from './wasm/loader';
 import type {
   DataChunkPayload,
   DataProbePayload,
@@ -15,6 +16,7 @@ import type {
   WorkerRequest,
   WorkerStateReply,
 } from './protocol';
+import type { PhysiaCore } from './wasm/core';
 
 export type WorkerReplySink = (reply: WorkerReply, transfer?: Transferable[]) => void;
 
@@ -85,8 +87,14 @@ function uniqueBuffers(chunks: WorkerDataPayload['chunks']): Transferable[] {
  * Worker protocol handler shared by the real Web Worker and the main-thread
  * fallback so both paths execute the exact same simulation code.
  */
-export function createWorkerHandler(reply: WorkerReplySink) {
+export interface WorkerHandlerOptions {
+  /** Await the lazy Rust/WASM core for analytic scenes (real Web Worker path). */
+  readonly awaitWasm?: boolean;
+}
+
+export function createWorkerHandler(reply: WorkerReplySink, options?: WorkerHandlerOptions) {
   let engine = new SimulationEngine(createDefaultSceneDocument());
+  let pendingWasmCore: PhysiaCore | null = null;
   let queued: Promise<void> | null = null;
   let lastEntityCount = -1;
   let targetsDirty = true;
@@ -235,6 +243,7 @@ export function createWorkerHandler(reply: WorkerReplySink) {
       droppedMs: buffers.droppedMs,
       hash: buffers.hash,
       events: emptyEvents(),
+      solverBackend: engine.solverBackend(),
       diagnostics: engine.mechanicsDiagnostics(),
       gravity: engine.gravityDiagnostics(),
       fluid: engine.fluidDiagnostics(),
@@ -265,7 +274,7 @@ export function createWorkerHandler(reply: WorkerReplySink) {
           recorder.stop(engine.time(), 'scene-reload');
         }
         engine.dispose();
-        engine = new SimulationEngine(request.doc);
+        engine = new SimulationEngine(request.doc, { wasmCore: pendingWasmCore });
         bindEngine();
         targetsDirty = true;
         if (request.fastForwardStep && request.fastForwardStep > 0) {
@@ -440,6 +449,30 @@ export function createWorkerHandler(reply: WorkerReplySink) {
               code: 'wasm-load-failed',
               messageKey: 'mech.error.wasmLoadFailed',
             });
+          })
+          .finally(() => {
+            if (queued === next) {
+              queued = null;
+            }
+          });
+        queued = next;
+        return next;
+      }
+      if (
+        options?.awaitWasm === true &&
+        request.type === 'load' &&
+        documentUsesAnalytic(request.doc)
+      ) {
+        // Analytic scenes prefer the Rust/WASM core; TS fallback when unavailable.
+        const next: Promise<void> = loadPhysiaCore()
+          .then((core) => {
+            pendingWasmCore = core;
+            process(request);
+            pendingWasmCore = null;
+          })
+          .catch(() => {
+            pendingWasmCore = null;
+            process(request);
           })
           .finally(() => {
             if (queued === next) {

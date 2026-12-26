@@ -142,6 +142,7 @@ export interface WorkerStateReply {
   readonly droppedMs: number;
   readonly hash: string;
   readonly events: StepEvents;
+  readonly solverBackend?: string;
   readonly diagnostics?: MechanicsDiagnostics | null;
   readonly gravity?: GravityDiagnostics | null;
   readonly fluid?: FluidDiagnostics | null;

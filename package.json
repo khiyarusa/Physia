@@ -31,7 +31,9 @@
     "audit:inventory": "node scripts/audit-inventory.mjs",
     "audit:matrix": "playwright test -c playwright.audit.config.ts",
     "check:v2-budgets": "node scripts/check-v2-budgets.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "check:wasm": "node scripts/check-wasm.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

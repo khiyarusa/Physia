@@ -7,9 +7,12 @@ interface WorkerScope {
 }
 
 const scope = self as unknown as WorkerScope;
-const handler = createWorkerHandler((reply, transfer) => {
-  scope.postMessage(reply, transfer);
-});
+const handler = createWorkerHandler(
+  (reply, transfer) => {
+    scope.postMessage(reply, transfer);
+  },
+  { awaitWasm: true },
+);
 
 scope.onmessage = (event: MessageEvent<WorkerRequest>) => {
   handler.handleMessage(event.data);
