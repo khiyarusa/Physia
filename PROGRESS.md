@@ -3202,15 +3202,15 @@ ubuntu/windows/macos, build-web).
 
 ## Stage 22 — Spacious shell, home, and navigation — canvas-first, uncluttered
 
-**Status: IN PROGRESS** — implementation commit `6ed72c8`, fixes `25ab25f` (lint/FBD
+**Status: DONE** — implementation commit `6ed72c8`, fixes `25ab25f` (lint/FBD
 assertion), `119e03f` (token audit star colors in typed config; edge tabs below lab
 chips), `c7c4fb7` (mission badge clickability, click-through toasts, mission banner
-clear of time cluster, inventory) and this baseline/evidence commit. CI on `c7c4fb7`
-(workflow_dispatch `update_baselines=true`, run `52009369429`): `quality` green,
-`audit-matrix` green (134 tests incl. new stage 22 suite), `build-web` + all Tauri
-green; `refresh-baselines` 259/260 (only the mission stuck-reset click was still
-blocked by the step banner at 10.5rem; fixed to 14.5rem in this commit) and uploaded
-190 baseline PNGs committed here. Final push CI verification appended before DONE.
+clear of time cluster, inventory), evidence `3faeb66` (190 baselines from refresh run
+`52009369429` + mission banner 14.5rem + PROGRESS draft). **Final push CI green on
+`3faeb66`: run `52012263451`** — `quality` 625/625 tests in 48 files, `audit-matrix`
+134/134 (7.0 m, includes stage 22 suite + <=12 controls / >=75% canvas gates),
+`screenshots` 260/260 (17.1 m) + render bench check passed, `build-web` and all three
+Tauri builds green.
 
 ### What shipped
 
