@@ -210,7 +210,7 @@ describe('stage 12 data integration', () => {
       dt: 1 / 120,
       samplePeriodSec: 1 / 60,
       exportedIso: '2026-12-25T00:00:00.000Z',
-      appVersion: '0.1.0',
+      appVersion: '1.0.0',
     });
     const parsed = parseCsv(csv);
     expect(parsed.ok).toBe(true);
@@ -234,7 +234,7 @@ describe('stage 12 data integration', () => {
       dt: 1 / 120,
       samplePeriodSec: 1 / 60,
       exportedIso: '2026-12-25T00:00:00.000Z',
-      appVersion: '0.1.0',
+      appVersion: '1.0.0',
       partial: false,
     });
     expect(csv).toContain('# Physia export v1');

@@ -8,8 +8,6 @@ import type { TranslationDictionary } from './en';
 export const fa: TranslationDictionary = {
   'app.name': 'فیزیا',
   'app.tagline': 'آزمایشگاهی از فیزیک که می‌توانید لمسش کنید',
-  'app.stageNote':
-    'این نسخه، پوستهٔ فیزیا است. آزمایشگاه‌های تعاملی در گام‌های بعدی ساخته می‌شوند.',
 
   'nav.label': 'ناوبری اصلی',
   'nav.home': 'خانه',
@@ -28,8 +26,6 @@ export const fa: TranslationDictionary = {
   'nav.paletteTooltip': 'یک کار را جست‌وجو کن (Ctrl+K).',
 
   'common.close': 'بستن',
-  'common.backToHome': 'بازگشت به خانه',
-  'common.loading': 'در حال بارگذاری…',
 
   'home.eyebrow': 'آزمایشگاه فیزیک لمسی',
   'home.title': 'امروز چه چیزی را کشف می‌کنی؟',
@@ -50,25 +46,6 @@ export const fa: TranslationDictionary = {
   'creator.telegram': 'تلگرام',
   'creator.rubika': 'روبیکا',
 
-  'route.play.title': 'بازی',
-  'route.play.note':
-    'آزمایش‌های راهنما در گام بعدی اینجا باز می‌شوند. تا آن زمان، این صفحه نشان می‌دهد دستگاه تو چه قابلیت‌هایی دارد.',
-  'route.learn.title': 'یادگیری',
-  'route.learn.note':
-    'مأموریت‌ها و مسیرهای یادگیری در گام بعدی اینجا ساخته می‌شوند. تا آن زمان، قابلیت‌های دستگاهت را ببین.',
-  'route.build.title': 'ساختن',
-  'route.build.note':
-    'کارگاه ساخت صحنه در گام بعدی اینجا ساخته می‌شود. تا آن زمان، قابلیت‌های دستگاهت را ببین.',
-  'route.capabilitiesTitle': 'این دستگاه',
-  'route.webgl2': 'گرافیک WebGL 2',
-  'route.webgpu': 'WebGPU (اختیاری)',
-  'route.maxTexture': 'بزرگ‌ترین بافت',
-  'route.cores': 'رشته‌های پردازنده',
-  'route.memory': 'حافظهٔ دستگاه',
-  'route.memoryUnknown': 'گزارش نشده',
-  'route.memoryValue': '{value} گیگابایت',
-  'route.pixelValue': '{value} پیکسل',
-  'route.suggestedQuality': 'کیفیت پیشنهادی',
   'route.yes': 'فعال',
   'route.no': 'غیرفعال',
 

@@ -1,0 +1,270 @@
+{
+  "generatedBy": "scripts/audit-inventory.mjs",
+  "appVersion": "1.0.0",
+  "source": {
+    "tsTsxFiles": 225,
+    "tsTsxLines": 104632,
+    "cssFiles": 7,
+    "cssLines": 6636,
+    "rustFiles": 7,
+    "rustLines": 129,
+    "unitTestFiles": 45,
+    "screenshotSpecFiles": 18,
+    "committedBaselines": 190
+  },
+  "routes": [
+    "home",
+    "play",
+    "learn",
+    "build"
+  ],
+  "dialogsAndPanels": [
+    {
+      "file": "src/app/SettingsDialog.tsx",
+      "lines": 295
+    },
+    {
+      "file": "src/app/AboutDialog.tsx",
+      "lines": 100
+    },
+    {
+      "file": "src/app/HelpDialog.tsx",
+      "lines": 195
+    },
+    {
+      "file": "src/app/MissionOverlay.tsx",
+      "lines": 892
+    },
+    {
+      "file": "src/app/LanguageChooser.tsx",
+      "lines": 47
+    },
+    {
+      "file": "src/app/CommandPalette.tsx",
+      "lines": 330
+    },
+    {
+      "file": "src/app/CoachMarks.tsx",
+      "lines": 135
+    },
+    {
+      "file": "src/app/PerfOverlay.tsx",
+      "lines": 124
+    },
+    {
+      "file": "src/app/data/ImportDialog.tsx",
+      "lines": 237
+    },
+    {
+      "file": "src/app/data/ProbeDialog.tsx",
+      "lines": 210
+    },
+    {
+      "file": "src/app/data/ReportDialog.tsx",
+      "lines": 186
+    },
+    {
+      "file": "src/app/data/DataPanel.tsx",
+      "lines": 1759
+    }
+  ],
+  "labs": [
+    {
+      "id": "mechanics",
+      "experiments": 10,
+      "missions": 4,
+      "presets": 10,
+      "handAuthored": true
+    },
+    {
+      "id": "gravity",
+      "experiments": 10,
+      "missions": 3,
+      "presets": 10,
+      "handAuthored": true
+    },
+    {
+      "id": "fluids",
+      "experiments": 10,
+      "missions": 2,
+      "presets": 10,
+      "handAuthored": true
+    },
+    {
+      "id": "waves",
+      "experiments": 10,
+      "missions": 3,
+      "presets": 10,
+      "handAuthored": true
+    },
+    {
+      "id": "electricity",
+      "experiments": 19,
+      "missions": 6,
+      "presets": 19,
+      "handAuthored": true
+    },
+    {
+      "id": "thermo",
+      "experiments": 12,
+      "missions": 4,
+      "presets": 12,
+      "handAuthored": true
+    },
+    {
+      "id": "rq",
+      "experiments": 14,
+      "missions": 5,
+      "presets": 14,
+      "handAuthored": true
+    }
+  ],
+  "sandbox": {
+    "starters": 5,
+    "challenges": 0,
+    "starterFiles": [
+      "01-first-machine.physia.json",
+      "02-seesaw-balance.physia.json",
+      "03-domino-run.physia.json",
+      "04-pendulum-clock.physia.json",
+      "05-cannon-target.physia.json"
+    ]
+  },
+  "totals": {
+    "experiments": 85,
+    "missions": 27,
+    "presets": 85,
+    "sandboxStarters": 5,
+    "sandboxChallenges": 0,
+    "glossaryTerms": 22,
+    "missionsWithPredict": 27,
+    "catalogExperimentsShipped": 10,
+    "catalogExperimentsTotal": 128
+  },
+  "contentAuthoring": {
+    "handAuthoredExperiments": 85,
+    "generatedExperiments": 0,
+    "handAuthoredMissions": 27,
+    "generatedMissions": 0,
+    "handAuthoredSandboxStarters": 5,
+    "generatedSandboxStarters": 0,
+    "generatedMarkers": [],
+    "contentLocaleCheck": [
+      {
+        "dir": "gravity",
+        "files": 10,
+        "missingLocaleFields": 10
+      },
+      {
+        "dir": "fluids",
+        "files": 10,
+        "missingLocaleFields": 10
+      },
+      {
+        "dir": "waves",
+        "files": 10,
+        "missingLocaleFields": 10
+      },
+      {
+        "dir": "electricity",
+        "files": 19,
+        "missingLocaleFields": 18
+      },
+      {
+        "dir": "thermo",
+        "files": 12,
+        "missingLocaleFields": 12
+      },
+      {
+        "dir": "rq",
+        "files": 14,
+        "missingLocaleFields": 0
+      },
+      {
+        "dir": "sandbox",
+        "files": 5,
+        "missingLocaleFields": 5
+      },
+      {
+        "dir": "missions",
+        "files": 27,
+        "missingLocaleFields": 0
+      }
+    ]
+  },
+  "i18n": {
+    "enKeys": 2831,
+    "faKeys": 2831,
+    "keysNotLiteralInUi": []
+  },
+  "settings": {
+    "fields": [
+      "language",
+      "theme",
+      "quality",
+      "reducedMotion",
+      "uiScale",
+      "persianDigits",
+      "colorBlindPalette",
+      "showPerfMeter",
+      "density",
+      "mode",
+      "modePerLab",
+      "attractEnabled",
+      "attractDelaySec",
+      "photosensitivitySafe",
+      "onboardingDone",
+      "onboardingDismissed"
+    ],
+    "count": 16
+  },
+  "dependencies": {
+    "runtime": [
+      "@dimforge/rapier3d-compat",
+      "@tauri-apps/api",
+      "@tauri-apps/plugin-dialog",
+      "@tauri-apps/plugin-opener",
+      "@tauri-apps/plugin-store",
+      "react",
+      "react-dom",
+      "three",
+      "zustand"
+    ],
+    "dev": [
+      "@eslint/js",
+      "@playwright/test",
+      "@tauri-apps/cli",
+      "@testing-library/jest-dom",
+      "@testing-library/react",
+      "@testing-library/user-event",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@types/three",
+      "@vitejs/plugin-react",
+      "eslint",
+      "eslint-plugin-import-x",
+      "eslint-plugin-react",
+      "eslint-plugin-react-hooks",
+      "globals",
+      "jsdom",
+      "prettier",
+      "typescript",
+      "typescript-eslint",
+      "vite",
+      "vitest"
+    ]
+  },
+  "gaps": [
+    "mechanics.missions: 4/8",
+    "gravity.missions: 3/8",
+    "fluids.missions: 2/8",
+    "waves.missions: 3/8",
+    "electricity.missions: 6/8",
+    "thermo.missions: 4/8",
+    "rq.missions: 5/8",
+    "sandbox.starters: 5/12",
+    "sandbox.challenges: 0/8",
+    "catalog.experiments: 10/128"
+  ]
+}

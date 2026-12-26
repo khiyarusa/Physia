@@ -157,7 +157,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['vite.config.ts', 'playwright.config.ts', 'eslint.config.js', 'scripts/**/*.mjs'],
+    files: [
+      'vite.config.ts',
+      'playwright.config.ts',
+      'playwright.audit.config.ts',
+      'eslint.config.js',
+      'scripts/**/*.mjs',
+    ],
     rules: {
       'import-x/no-default-export': 'off',
     },

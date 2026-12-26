@@ -43,3 +43,63 @@ export const BUDGETS = {
 } as const;
 
 export type Budgets = typeof BUDGETS;
+
+/**
+ * Stage 20 frozen v2 budgets. Baselines are measured on the CI weak profile and
+ * recorded in docs/qa/v2-baselines.json + PROGRESS.md. Later v2 stages may
+ * tighten these numbers, never loosen them without a written PROGRESS note.
+ */
+export const V2_BUDGETS = {
+  frozenAt: 'stage-20',
+  startup: {
+    coldStartMs: 3_000,
+    interactiveMs: 2_500,
+    ciFcpMs: 1_500,
+    ciInteractiveMs: 1_500,
+  },
+  fps: {
+    heroFpsFloor: { potato: 30, low: 40, medium: 50, high: 60, ultra: 60 },
+    heaviestLabFpsFloor: { potato: 30, low: 35, medium: 40, high: 50, ultra: 60 },
+  },
+  bundle: {
+    initialJsGzipKbMax: 200,
+    initialCssGzipKbMax: 30,
+    fontsTotalKbMax: 300,
+    rendererChunkGzipKbMax: 450,
+    perLabUiChunkGzipKbMax: 220,
+    solverChunkGzipKbMax: 1_800,
+    totalGzipKbMax: 650,
+  },
+  memory: {
+    heapAfterTourMbMax: 600,
+    heapPeakMbMax: 600,
+    leakSlopeMbPerMinMax: 0.5,
+    longestTaskMsMax: 50,
+  },
+  screenshot: {
+    maxDiffPixelRatio: 0.001,
+  },
+  layout: {
+    canvasMinRatio: 0.75,
+    visibleControlsLabMax: 12,
+    homePrimaryChoicesMax: 3,
+    idleRafMax: 0,
+    contrastNormalMin: 4.5,
+    contrastLargeMin: 3,
+  },
+  regressionRatioMax: 0.05,
+  installers: {
+    windowsSetupMbMax: 25,
+    windowsMsiMbMax: 25,
+    macosDmgMbMax: 25,
+    linuxAppImageMbMax: 120,
+    linuxDebMbMax: 25,
+  },
+  wasm: {
+    coreMaxGzipKb: 120,
+    coreMaxRawKb: 300,
+    solverChunkMaxGzipKb: 1_800,
+  },
+} as const;
+
+export type V2Budgets = typeof V2_BUDGETS;

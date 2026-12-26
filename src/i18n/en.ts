@@ -6,7 +6,6 @@
 export const en = {
   'app.name': 'Physia',
   'app.tagline': 'A physics lab you can touch',
-  'app.stageNote': 'This is the Physia shell. The interactive labs arrive in the next build steps.',
 
   'nav.label': 'Main navigation',
   'nav.home': 'Home',
@@ -25,8 +24,6 @@ export const en = {
   'nav.paletteTooltip': 'Search for an action (Ctrl+K).',
 
   'common.close': 'Close',
-  'common.backToHome': 'Back to home',
-  'common.loading': 'Loading…',
 
   'home.eyebrow': 'A physics lab you can touch',
   'home.title': 'What will you explore today?',
@@ -47,25 +44,6 @@ export const en = {
   'creator.telegram': 'Telegram',
   'creator.rubika': 'Rubika',
 
-  'route.play.title': 'Play',
-  'route.play.note':
-    'Guided experiments will open here in the next build step. Until then, this page shows what your device can run.',
-  'route.learn.title': 'Learn',
-  'route.learn.note':
-    'Missions and learning paths will open here in the next build step. Until then, check what your device can run.',
-  'route.build.title': 'Build',
-  'route.build.note':
-    'The scene workshop will open here in the next build step. Until then, check what your device can run.',
-  'route.capabilitiesTitle': 'This device',
-  'route.webgl2': 'WebGL 2 graphics',
-  'route.webgpu': 'WebGPU (optional)',
-  'route.maxTexture': 'Largest texture',
-  'route.cores': 'CPU threads',
-  'route.memory': 'Device memory',
-  'route.memoryUnknown': 'Not reported',
-  'route.memoryValue': '{value} GB',
-  'route.pixelValue': '{value} pixels',
-  'route.suggestedQuality': 'Suggested quality',
   'route.yes': 'Available',
   'route.no': 'Unavailable',
 

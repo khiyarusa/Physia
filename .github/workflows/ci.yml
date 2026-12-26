@@ -3,6 +3,12 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: 'Refresh committed screenshot baselines in CI (stage 20 version refresh)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -47,6 +53,10 @@ jobs:
         run: pnpm check:content
       - name: Version consistency
         run: pnpm check:version
+      - name: v2 inventory freshness
+        run: pnpm check:inventory
+      - name: v2 frozen budget gate
+        run: pnpm check:v2-budgets
       - name: Token audit (no raw hex/px/ms outside documented allowlist)
         run: node scripts/check-token-audit.mjs
       - name: Token freshness
@@ -73,6 +83,8 @@ jobs:
         run: pnpm build
       - name: Bundle budget
         run: pnpm check:budgets
+      - name: v2 frozen budget gate (bundle report)
+        run: pnpm check:v2-budgets
       - name: Upload web build and bundle report
         uses: actions/upload-artifact@v4
         with:
@@ -83,6 +95,7 @@ jobs:
           if-no-files-found: error
 
   screenshots:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.update_baselines) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -121,6 +134,71 @@ jobs:
             test-results
           if-no-files-found: warn
           retention-days: 14
+
+  audit-matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build web bundle
+        run: pnpm build
+      - name: Run stage 20 audit screenshot matrix and clutter audit
+        run: pnpm exec playwright test -c playwright.audit.config.ts
+      - name: Build contact sheets
+        run: node scripts/make-contact-sheet.mjs docs/qa
+      - name: Upload audit matrix artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-matrix
+          path: |
+            test-results/audit-matrix
+            test-results/audit
+            docs/qa/stage-20-contact-sheet-*.png
+            playwright-report
+          if-no-files-found: warn
+          retention-days: 14
+
+  refresh-baselines:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_baselines }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build web bundle
+        run: pnpm build
+      - name: Regenerate screenshot baselines in CI
+        run: pnpm exec playwright test --update-snapshots
+      - name: Upload refreshed baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refreshed-baselines
+          path: tests/screenshots/baselines
+          if-no-files-found: error
+          retention-days: 7
 
   tauri-build:
     name: tauri (${{ matrix.os }})

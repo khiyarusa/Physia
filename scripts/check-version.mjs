@@ -18,10 +18,12 @@ function expectMatch(label, value) {
   }
 }
 
-expectMatch(
-  'src/config/app.ts APP_VERSION',
-  read('src/config/app.ts').match(/APP_VERSION = '([^']+)'/)?.[1],
-);
+if (!/export const APP_VERSION: string = __APP_VERSION__;/.test(read('src/config/app.ts'))) {
+  errors.push('src/config/app.ts must derive APP_VERSION from package.json (__APP_VERSION__)');
+}
+if (!/__APP_VERSION__: JSON\.stringify\(packageVersion\)/.test(read('vite.config.ts'))) {
+  errors.push('vite.config.ts must inject __APP_VERSION__ from package.json');
+}
 expectMatch(
   'src-tauri/tauri.conf.json version',
   JSON.parse(read('src-tauri/tauri.conf.json')).version,

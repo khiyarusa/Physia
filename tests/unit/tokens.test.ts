@@ -93,4 +93,21 @@ describe('design tokens', () => {
       opaqueFallback: 0.92,
     });
   });
+
+  it('defines the stage-20 spacious layout scale v2 (gutters, density, safe areas)', () => {
+    const { layout } = tokens;
+    expect(Object.values(layout.gutters)).toEqual([12, 16, 24, 32, 48]);
+    for (const values of Object.values(layout.density)) {
+      for (const value of Object.values(values)) {
+        expect(value % 4).toBe(0);
+      }
+      expect(values.controlGap).toBeLessThanOrEqual(values.gutter);
+    }
+    expect(layout.density.comfortable.gutter).toBeGreaterThan(layout.density.compact.gutter);
+    expect(layout.panel.safeArea).toBeGreaterThanOrEqual(12);
+    expect(layout.canvas.minViewportRatio).toBe(0.75);
+    expect(layout.canvas.homeMinViewportRatio).toBe(0.8);
+    expect(layout.budgets.visibleControlsLabMax).toBe(12);
+    expect(layout.budgets.homePrimaryChoicesMax).toBe(3);
+  });
 });

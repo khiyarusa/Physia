@@ -1,0 +1,45 @@
+{
+  "generatedBy": "stage 20 truth audit (local build + CI weak-profile data; refreshed in CI run noted in PROGRESS.md)",
+  "version": "1.0.0",
+  "measured": {
+    "initialJsGzipKb": 192.16,
+    "initialCssGzipKb": 17.81,
+    "fontsRawKb": 126.17,
+    "fontsGzipKb": 126.24,
+    "rendererChunkGzipKb": 134.69,
+    "rendererChunkRawKb": 543.66,
+    "solverChunkGzipKb": 1645.15,
+    "heapPeakMb": 120,
+    "longestTaskMs": 0,
+    "ciFcpMs": 204,
+    "ciInteractiveMs": 319,
+    "heroDrawCallsMedium": 35,
+    "heroTrianglesMedium": 10386,
+    "heroBodyDrawCalls": 14,
+    "instancingDrawCalls": 8,
+    "instancingTriangles": 342315,
+    "instancingBodyDrawCalls": 2,
+    "installerMb": {
+      "windowsSetup": 8.94,
+      "windowsMsi": 10.1,
+      "macosDmg": 11.73,
+      "linuxAppImage": 89.71,
+      "linuxDeb": 11.6
+    },
+    "committedBaselines": 190,
+    "auditMatrixScreens": 112,
+    "clutterVisibleInteractive": {
+      "home": 10,
+      "mechanics": 37,
+      "learn": 11,
+      "sandbox": 53,
+      "gravity": 51,
+      "fluids": 40,
+      "waves": 25,
+      "electricity": 33,
+      "thermo": 32,
+      "rq": 33
+    }
+  },
+  "notes": "ceilings live in src/config/budgets.ts (V2_BUDGETS); screenshot matrix baselines are captured in CI only; ciFcpMs/ciInteractiveMs are from the last recorded CI startup measurement and are refreshed by the stage-20 CI run."
+}

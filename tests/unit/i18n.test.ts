@@ -17,8 +17,8 @@ describe('i18n dictionaries', () => {
   });
 
   it('translates interpolation slots', () => {
-    expect(translate('en', 'about.version', { version: '0.1.0' })).toContain('0.1.0');
-    expect(translate('fa', 'about.version', { version: '0.1.0' })).toContain('0.1.0');
+    expect(translate('en', 'about.version', { version: '1.0.0' })).toContain('1.0.0');
+    expect(translate('fa', 'about.version', { version: '1.0.0' })).toContain('1.0.0');
     expect(interpolate('Hello {name}', { name: 'Amin' })).toBe('Hello Amin');
     expect(interpolate('Keep {missing}', {})).toBe('Keep {missing}');
   });

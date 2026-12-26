@@ -149,7 +149,7 @@ describe('stage 12 data benchmark (bench-data-8series)', () => {
       dt: 1 / 240,
       samplePeriodSec: 1 / 240,
       exportedIso: '2026-12-25T00:00:00.000Z',
-      appVersion: '0.1.0',
+      appVersion: '1.0.0',
     });
     const csvMs = performance.now() - csvStart;
     expect(csv.length).toBeGreaterThan(rows * 10);

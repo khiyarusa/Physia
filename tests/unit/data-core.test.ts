@@ -491,7 +491,7 @@ describe('stage 12 analysis & fits', () => {
       fits: [{ seriesId: 's0', fit }],
       methodNote: 'Sample every step',
       conclusion: 'g = 9.81',
-      appVersion: '0.1.0',
+      appVersion: '1.0.0',
     });
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('lang="fa"');
@@ -514,7 +514,7 @@ describe('stage 12 analysis & fits', () => {
       fits: [],
       methodNote: 'm',
       conclusion: 'c',
-      appVersion: '0.1.0',
+      appVersion: '1.0.0',
     });
     expect(en).toContain('dir="ltr"');
     expect(en).toContain('<svg');

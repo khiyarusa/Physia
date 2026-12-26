@@ -27,6 +27,10 @@
     "check:tokens": "node scripts/gen-tokens.mjs --check",
     "generate:tokens": "node scripts/gen-tokens.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
+    "check:inventory": "node scripts/audit-inventory.mjs --check",
+    "audit:inventory": "node scripts/audit-inventory.mjs",
+    "audit:matrix": "playwright test -c playwright.audit.config.ts",
+    "check:v2-budgets": "node scripts/check-v2-budgets.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

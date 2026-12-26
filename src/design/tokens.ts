@@ -128,6 +128,36 @@ export const tokens = {
     48: 48,
     64: 64,
   },
+  /** Stage 20 spacious layout scale v2: generous gutters, canvas-first grid, panel safe areas. */
+  layout: {
+    gutters: {
+      xs: 12,
+      sm: 16,
+      md: 24,
+      lg: 32,
+      xl: 48,
+    },
+    density: {
+      comfortable: { gutter: 24, panelGap: 16, controlGap: 12, panelPadding: 16 },
+      compact: { gutter: 16, panelGap: 12, controlGap: 8, panelPadding: 12 },
+    },
+    panel: {
+      safeArea: 16,
+      edgeInset: 12,
+      maxWidth: 360,
+      collapseHandle: 40,
+    },
+    canvas: {
+      minViewportRatio: 0.75,
+      homeMinViewportRatio: 0.8,
+    },
+    budgets: {
+      visibleControlsLabMax: 12,
+      homePrimaryChoicesMax: 3,
+    },
+    topBarHeight: 64,
+    dockHeight: 40,
+  },
   radius: {
     sm: 8,
     md: 12,
@@ -227,6 +257,10 @@ export const CONTRAST_PAIRS = [
   { foreground: 'textMuted', background: 'bg', largeOnly: false },
   { foreground: 'textMuted', background: 'surface', largeOnly: false },
   { foreground: 'textMuted', background: 'surfaceMuted', largeOnly: false },
+  { foreground: 'successText', background: 'surfaceMuted', largeOnly: false },
+  { foreground: 'warningText', background: 'surfaceMuted', largeOnly: false },
+  { foreground: 'dangerText', background: 'surfaceMuted', largeOnly: false },
+  { foreground: 'infoText', background: 'surfaceMuted', largeOnly: false },
   { foreground: 'successText', background: 'surface', largeOnly: false },
   { foreground: 'successText', background: 'bg', largeOnly: false },
   { foreground: 'warningText', background: 'surface', largeOnly: false },

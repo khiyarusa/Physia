@@ -39,6 +39,23 @@ lines.push(`  --line-height-en: ${tokens.typography.lineHeight.en};`);
 for (const [key, value] of Object.entries(tokens.spacing)) {
   lines.push(`  --space-${key}: ${rem(value)};`);
 }
+for (const [key, value] of Object.entries(tokens.layout.gutters)) {
+  lines.push(`  --gutter-${key}: ${rem(value)};`);
+}
+for (const [density, values] of Object.entries(tokens.layout.density)) {
+  for (const [key, value] of Object.entries(values)) {
+    lines.push(`  --density-${kebab(density)}-${kebab(key)}: ${rem(value)};`);
+  }
+}
+for (const [key, value] of Object.entries(tokens.layout.panel)) {
+  lines.push(`  --panel-${kebab(key)}: ${rem(value)};`);
+}
+lines.push(`  --canvas-min-ratio: ${tokens.layout.canvas.minViewportRatio};`);
+lines.push(`  --canvas-home-min-ratio: ${tokens.layout.canvas.homeMinViewportRatio};`);
+lines.push(`  --controls-lab-max: ${tokens.layout.budgets.visibleControlsLabMax};`);
+lines.push(`  --home-choices-max: ${tokens.layout.budgets.homePrimaryChoicesMax};`);
+lines.push(`  --topbar-height: ${rem(tokens.layout.topBarHeight)};`);
+lines.push(`  --dock-height: ${rem(tokens.layout.dockHeight)};`);
 for (const [key, value] of Object.entries(tokens.radius)) {
   lines.push(`  --radius-${key}: ${rem(value)};`);
 }
