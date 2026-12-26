@@ -184,11 +184,12 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release/* --clobber
           else
-            gh release create "$TAG" release/* \
+            gh release create "$TAG" \
               --draft \
               --title "Physia ${VERSION}" \
               --notes-file "docs/release-notes/${VERSION}.md" \
-              --target "${GITHUB_SHA}"
+              --target "${GITHUB_SHA}" \
+              release/*
           fi
       - name: Upload release assets and checksums
         uses: actions/upload-artifact@v4
