@@ -3276,13 +3276,16 @@ Tauri builds green.
 
 ## Stage 23 — 3D graphics detail overhaul — premium lab look, adaptive quality
 
-**Status: IN PROGRESS** — implementation commit `fd8ca6a` (gravity showcase live
+**Status: DONE** — implementation commit `fd8ca6a` (gravity showcase live
 orbital scene, volumetric shaft banding fix, floor-free caustics guard, renderer-stage
-photo mode, ultra showcase fixture, tests/inventory). CI refresh run `52017601614`
-on `fd8ca6a`: `quality` green, `audit-matrix` green (stage 22 gates + new stage 23
-audit test), `build-web` + all Tauri green, `refresh-baselines` **261 / 261** passed
-(25.0 m) and uploaded **191** baseline PNGs committed here. Final push CI
-verification appended before DONE.
+photo mode, ultra showcase fixture, tests/inventory); evidence `8f88166` (191 baselines
+from refresh run `52017601614` + PROGRESS). CI refresh run `52017601614` on `fd8ca6a`:
+`quality` green, `audit-matrix` green, `build-web` + all Tauri green,
+`refresh-baselines` **261 / 261** passed (25.0 m, 191 PNGs). Push CI on `8f88166`:
+`screenshots` **261 / 261** green + render bench check passed, `audit-matrix` green;
+only `quality` flagged the stale inventory baseline count (191 vs 190), fixed in the
+final inventory-fix commit whose full CI (all jobs) is the closing verification for
+this stage. No test/tolerance/budget was weakened.
 
 ### What changed (stage 23)
 

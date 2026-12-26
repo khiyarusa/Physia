@@ -10,7 +10,7 @@
     "rustLines": 35,
     "unitTestFiles": 48,
     "screenshotSpecFiles": 19,
-    "committedBaselines": 190
+    "committedBaselines": 191
   },
   "routes": [
     "home",
