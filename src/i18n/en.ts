@@ -3250,6 +3250,14 @@ export const en = {
   'lab.moreOptions': 'More options',
   'palette.groups.experiment': 'Experiments',
   'palette.suggestions': 'Did you mean…',
+  'photo.enter': 'Photo mode',
+  'photo.exit': 'Exit photo',
+  'photo.bar': 'Photo mode controls',
+  'photo.viewIso': '3/4 view',
+  'photo.viewFront': 'Front view',
+  'photo.viewTop': 'Top view',
+  'photo.export': 'Save PNG 2×',
+  'photo.exportFailed': 'Could not save the photo. Try again.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

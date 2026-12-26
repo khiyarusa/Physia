@@ -313,7 +313,13 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       geo.dispose();
       causticsMesh = null;
     }
-    if (!overhaul || !effectEnabled('caustics', currentTier, effectOverrides)) return;
+    if (
+      !overhaul ||
+      !descriptor ||
+      !descriptor.floor ||
+      !effectEnabled('caustics', currentTier, effectOverrides)
+    )
+      return;
     try {
       const geometry = new CircleGeometry(
         RENDER_CONFIG.caustics.radius,

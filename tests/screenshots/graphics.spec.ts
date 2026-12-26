@@ -21,6 +21,7 @@ const FIXTURES: readonly {
   { lab: 'sandbox', tier: 'high', locale: 'en', theme: 'light' },
   { lab: 'mechanics', tier: 'potato', locale: 'en', theme: 'light' },
   { lab: 'gravity', tier: 'potato', locale: 'fa', theme: 'dark' },
+  { lab: 'gravity', tier: 'ultra', locale: 'en', theme: 'dark' },
 ];
 
 async function openShowcase(

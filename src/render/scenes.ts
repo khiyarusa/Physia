@@ -282,3 +282,185 @@ export function createBenchInstancingScene(theme: 'light' | 'dark'): BenchSceneB
     transforms,
   };
 }
+export interface GravityShowcaseBundle {
+  readonly descriptor: SceneDescriptor;
+  readonly transforms: ReadonlyMap<string, Transform>;
+  readonly updateTransforms: (timeSeconds: number) => ReadonlyMap<string, Transform>;
+}
+
+/** Gravity showcase: a live miniature system with a glowing star, planets, a moon,
+ *  an asteroid belt and a star backdrop — real orbital motion, not floating props. */
+export function createGravityShowcaseScene(theme: 'light' | 'dark'): GravityShowcaseBundle {
+  const cfg = RENDER_CONFIG.showcase.gravity;
+  const rng = mulberry32(cfg.beltSeed);
+  const bodies: BodyDescriptor[] = [];
+  const transforms = new Map<string, Transform>();
+  const starRng = mulberry32(cfg.starSeed);
+
+  bodies.push({
+    id: 'sun',
+    shape: 'sphere',
+    size: [cfg.sunSize, cfg.sunSize, cfg.sunSize],
+    materialId: 'emissive',
+    color: cfg.sunColor,
+    castShadow: false,
+    receiveShadow: false,
+  });
+  transforms.set('sun', { position: [0, cfg.sunY, 0], quaternion: [0, 0, 0, 1] });
+
+  interface PlanetPlan {
+    readonly id: string;
+    readonly radius: number;
+    readonly size: number;
+    readonly speed: number;
+    readonly angle: number;
+    readonly y: number;
+    readonly tilt: number;
+    readonly phase: number;
+    readonly eccentricity: number;
+    readonly material: MaterialId;
+    readonly color: string;
+    readonly moon?: {
+      readonly radius: number;
+      readonly size: number;
+      readonly speed: number;
+      readonly color: string;
+    };
+  }
+  const planets: readonly PlanetPlan[] = cfg.planets;
+  for (const planet of planets) {
+    bodies.push({
+      id: `planet-${planet.id}`,
+      shape: 'sphere',
+      size: [planet.size, planet.size, planet.size],
+      materialId: planet.material,
+      color: planet.color,
+      castShadow: true,
+      receiveShadow: true,
+    });
+    transforms.set(`planet-${planet.id}`, { position: [0, planet.y, 0], quaternion: [0, 0, 0, 1] });
+    if (planet.moon) {
+      bodies.push({
+        id: `moon-${planet.id}`,
+        shape: 'sphere',
+        size: [planet.moon.size, planet.moon.size, planet.moon.size],
+        materialId: 'glossy',
+        color: planet.moon.color,
+        castShadow: true,
+        receiveShadow: false,
+      });
+      transforms.set(`moon-${planet.id}`, { position: [0, planet.y, 0], quaternion: [0, 0, 0, 1] });
+    }
+  }
+
+  for (let i = 0; i < cfg.beltCount; i += 1) {
+    const id = `belt-${i}`;
+    const size = cfg.beltSize * (0.55 + rng.range(0, 1));
+    bodies.push({
+      id,
+      shape: 'box',
+      size: [size, size * 0.8, size],
+      materialId: 'matte',
+      color: LAB_COLORS[(i + 2) % LAB_COLORS.length] ?? tokens.color.labs.gravity,
+      castShadow: false,
+      receiveShadow: false,
+    });
+    transforms.set(id, { position: [0, cfg.beltY, 0], quaternion: [0, 0, 0, 1] });
+  }
+
+  for (let i = 0; i < cfg.starCount; i += 1) {
+    const id = `star-${i}`;
+    const size = cfg.starSizeMin + starRng.range(0, cfg.starSizeMax - cfg.starSizeMin);
+    bodies.push({
+      id,
+      shape: 'sphere',
+      size: [size, size, size],
+      materialId: 'emissive',
+      color: cfg.starColor,
+      castShadow: false,
+      receiveShadow: false,
+    });
+    const theta = starRng.range(0, TWO_PI);
+    const phi = Math.acos(starRng.range(-0.45, 1));
+    const radius = cfg.starRadiusMin + starRng.range(0, cfg.starRadiusMax - cfg.starRadiusMin);
+    transforms.set(id, {
+      position: [
+        radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi) + cfg.sunY,
+        radius * Math.sin(phi) * Math.sin(theta),
+      ],
+      quaternion: [0, 0, 0, 1],
+    });
+  }
+
+  const updateTransforms = (timeSeconds: number): ReadonlyMap<string, Transform> => {
+    const sun = transforms.get('sun');
+    if (sun) {
+      const half = timeSeconds * 0.05 * HALF;
+      const q = sun.quaternion as [number, number, number, number];
+      q[1] = Math.sin(half);
+      q[3] = Math.cos(half);
+    }
+    for (const planet of planets) {
+      const t = transforms.get(`planet-${planet.id}`);
+      if (!t) continue;
+      const pos = t.position as [number, number, number];
+      const quat = t.quaternion as [number, number, number, number];
+      const angle = planet.angle + timeSeconds * planet.speed;
+      const x = Math.cos(angle) * planet.radius;
+      const z = Math.sin(angle) * planet.radius * planet.eccentricity;
+      const y = planet.y + Math.sin(angle * 2 + planet.phase) * planet.tilt;
+      const spinHalf = (timeSeconds * planet.speed * 1.8 + planet.phase) * HALF;
+      pos[0] = x;
+      pos[1] = y;
+      pos[2] = z;
+      quat[1] = Math.sin(spinHalf);
+      quat[3] = Math.cos(spinHalf);
+      if (planet.moon) {
+        const m = transforms.get(`moon-${planet.id}`);
+        if (m) {
+          const mpos = m.position as [number, number, number];
+          const moonAngle = planet.phase + timeSeconds * planet.moon.speed;
+          mpos[0] = x + Math.cos(moonAngle) * planet.moon.radius;
+          mpos[1] = y + Math.sin(moonAngle * 1.4) * planet.moon.radius * 0.25;
+          mpos[2] = z + Math.sin(moonAngle) * planet.moon.radius * 0.8;
+        }
+      }
+    }
+    for (let i = 0; i < cfg.beltCount; i += 1) {
+      const t = transforms.get(`belt-${i}`);
+      if (!t) continue;
+      const pos = t.position as [number, number, number];
+      const quat = t.quaternion as [number, number, number, number];
+      const baseAngle = (i / cfg.beltCount) * TWO_PI + rng.range(0, 0.4);
+      const radius =
+        cfg.beltInnerRadius +
+        ((cfg.beltOuterRadius - cfg.beltInnerRadius) * ((i * 37) % cfg.beltCount)) / cfg.beltCount;
+      const angle = baseAngle + timeSeconds * cfg.beltSpeed * (1 + (i % 3) * 0.08);
+      pos[0] = Math.cos(angle) * radius;
+      pos[2] = Math.sin(angle) * radius * 0.8;
+      pos[1] = cfg.beltY + Math.sin(i * 1.7) * 0.07;
+      const spin = timeSeconds * 0.8 + i;
+      quat[1] = Math.sin(spin * HALF);
+      quat[3] = Math.cos(spin * HALF);
+    }
+    return transforms;
+  };
+
+  updateTransforms(0);
+
+  return {
+    descriptor: {
+      id: 'showcase-gravity',
+      lab: 'gravity',
+      accentHex: tokens.color.labs.gravity,
+      theme,
+      bodies,
+      floor: false,
+      grid: false,
+      camera: cfg.camera,
+    },
+    transforms,
+    updateTransforms,
+  };
+}

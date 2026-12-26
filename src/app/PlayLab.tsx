@@ -16,13 +16,19 @@ import { isDarkSystemPreference, resolveTheme } from '../design/themes';
 import { useI18n } from '../i18n';
 import { toTierProbe } from '../platform/capabilities';
 import { createRenderer } from '../render/renderer';
-import { createBenchInstancingScene, createHeroScene } from '../render/scenes';
+import {
+  createBenchInstancingScene,
+  createGravityShowcaseScene,
+  createHeroScene,
+} from '../render/scenes';
 import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import { qualityLabelKey } from './qualityLabels';
 import { readScreenshotParams } from './screenshot-mode';
 import type { Capabilities } from '../platform/capabilities';
 import type { RendererHandle, RenderStats, SceneDescriptor, Transform } from '../render/types';
+
+const PHOTO_SCALE = 2;
 
 interface PlayLabProps {
   readonly capabilities: Capabilities;
@@ -79,6 +85,8 @@ export function PlayLab({ capabilities }: PlayLabProps) {
   const [contextLost, setContextLost] = useState(false);
   const [perfExpanded, setPerfExpanded] = useState(false);
   const [stats, setStats] = useState<RenderStats | null>(null);
+  const [photoMode, setPhotoMode] = useState(false);
+  const [exportingPhoto, setExportingPhoto] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -144,7 +152,9 @@ export function PlayLab({ capabilities }: PlayLabProps) {
     const rawBundle =
       sceneId === 'bench-instancing'
         ? createBenchInstancingScene(effectiveTheme)
-        : createHeroScene(effectiveTheme);
+        : showcase && showcaseLab === 'gravity'
+          ? createGravityShowcaseScene(effectiveTheme)
+          : createHeroScene(effectiveTheme);
     const bundle = showcase
       ? {
           ...rawBundle,
@@ -323,6 +333,39 @@ export function PlayLab({ capabilities }: PlayLabProps) {
   }, [settings.quality, screenshot.active]);
 
   useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (photoMode) document.documentElement.dataset.photoMode = 'true';
+    else delete document.documentElement.dataset.photoMode;
+    return () => {
+      delete document.documentElement.dataset.photoMode;
+    };
+  }, [photoMode]);
+
+  const exportPhoto = useCallback(async () => {
+    const handle = handleRef.current;
+    const stage = stageRef.current;
+    if (!handle || !stage) return;
+    setExportingPhoto(true);
+    try {
+      const width = Math.max(1, Math.round(stage.clientWidth * PHOTO_SCALE));
+      const height = Math.max(1, Math.round(stage.clientHeight * PHOTO_SCALE));
+      const blob = await handle.screenshot({ width, height });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'physia-photo.png';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      pushToast('photo.exportFailed');
+    } finally {
+      setExportingPhoto(false);
+    }
+  }, [pushToast]);
+
+  useEffect(() => {
     if (!ready) {
       return;
     }
@@ -345,7 +388,13 @@ export function PlayLab({ capabilities }: PlayLabProps) {
       if (event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
-      if (event.key.toLowerCase() !== 'f') {
+      const key = event.key.toLowerCase();
+      if (key === 'p') {
+        event.preventDefault();
+        setPhotoMode((value) => !value);
+        return;
+      }
+      if (key !== 'f') {
         return;
       }
       const target = event.target;
@@ -543,6 +592,61 @@ export function PlayLab({ capabilities }: PlayLabProps) {
       {contextLost ? (
         <div className="lab-overlay glass" role="status" data-testid="context-lost">
           {t('render.restoringGraphics')}
+        </div>
+      ) : null}
+
+      {!screenshot.active && ready ? (
+        <button
+          type="button"
+          className="sim-chip-btn play-photo-toggle glass"
+          data-testid="photo-toggle"
+          aria-pressed={photoMode}
+          onClick={() => setPhotoMode((value) => !value)}
+        >
+          {photoMode ? t('photo.exit') : t('photo.enter')}
+        </button>
+      ) : null}
+
+      {photoMode ? (
+        <div
+          className="play-photo-bar glass"
+          role="toolbar"
+          aria-label={t('photo.bar')}
+          data-testid="photo-bar"
+        >
+          <Button variant="ghost" className="btn--small" onClick={() => setPhotoMode(false)}>
+            {t('photo.exit')}
+          </Button>
+          <Button
+            variant="secondary"
+            className="btn--small"
+            onClick={() => handleRef.current?.resetView('iso')}
+          >
+            {t('photo.viewIso')}
+          </Button>
+          <Button
+            variant="secondary"
+            className="btn--small"
+            onClick={() => handleRef.current?.resetView('front')}
+          >
+            {t('photo.viewFront')}
+          </Button>
+          <Button
+            variant="secondary"
+            className="btn--small"
+            onClick={() => handleRef.current?.resetView('top')}
+          >
+            {t('photo.viewTop')}
+          </Button>
+          <Button
+            variant="primary"
+            className="btn--small"
+            loading={exportingPhoto}
+            onClick={() => void exportPhoto()}
+            data-testid="photo-export"
+          >
+            {t('photo.export')}
+          </Button>
         </div>
       ) : null}
 

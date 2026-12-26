@@ -346,14 +346,16 @@ export function createDefaultShaderRegistry(): ShaderRegistry {
         vec3 shafts = vec3(0.0);
         float weight = 1.0;
         vec2 sampleUv = vUv;
-        for (int i = 0; i < 12; i++) {
-          sampleUv += stepV * 0.45;
+        float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+        sampleUv += stepV * (0.18 * jitter);
+        for (int i = 0; i < 24; i++) {
+          sampleUv += stepV * 0.2;
           vec3 s = texture2D(tDiffuse, clamp(sampleUv, 0.0, 1.0)).rgb;
           float luma = dot(s, vec3(0.2126, 0.7152, 0.0722));
           shafts += s * smoothstep(0.75, 1.6, luma) * weight;
-          weight *= 0.86;
+          weight *= 0.9;
         }
-        gl_FragColor = vec4(base.rgb + shafts * (uStrength * 0.18), base.a);
+        gl_FragColor = vec4(base.rgb + shafts * (uStrength * 0.075), base.a);
       }
     `,
     createFallback: () => new MeshBasicMaterial({ transparent: true, opacity: 0 }),

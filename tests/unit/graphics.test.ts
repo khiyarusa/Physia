@@ -15,6 +15,7 @@ import {
 } from '../../src/config/lab-visuals';
 import { en } from '../../src/i18n/en';
 import { fa } from '../../src/i18n/fa';
+import { createGravityShowcaseScene } from '../../src/render/scenes';
 import { createDefaultShaderRegistry } from '../../src/render/shader-registry';
 import { TrailSystem } from '../../src/render/trails';
 import { hasWebGpuApi, probeWebGpu } from '../../src/render/webgpu';
@@ -150,5 +151,36 @@ describe('stage 14 pooled trails system', () => {
       ).every((v) => v === 0),
     ).toBe(true);
     trails.dispose();
+  });
+});
+
+describe('stage 23 gravity showcase scene', () => {
+  it('builds a deterministic live orbital scene with star, planets, moon, belt and starfield', () => {
+    const a = createGravityShowcaseScene('dark');
+    const b = createGravityShowcaseScene('dark');
+    expect(a.descriptor.id).toBe('showcase-gravity');
+    expect(a.descriptor.lab).toBe('gravity');
+    expect(a.descriptor.floor).toBe(false);
+    expect(a.descriptor.grid).toBe(false);
+    expect(a.transforms).toEqual(b.transforms);
+    const bodies = a.descriptor.bodies;
+    expect(bodies.some((body) => body.id === 'sun' && body.materialId === 'emissive')).toBe(true);
+    expect(bodies.filter((body) => body.id.startsWith('planet-')).length).toBeGreaterThanOrEqual(5);
+    expect(bodies.filter((body) => body.id.startsWith('moon-')).length).toBe(1);
+    expect(bodies.filter((body) => body.id.startsWith('belt-')).length).toBeGreaterThan(20);
+    expect(bodies.filter((body) => body.id.startsWith('star-')).length).toBeGreaterThan(30);
+    const before = a.transforms.get('planet-lagoon')?.position.slice() ?? [];
+    const moonBefore = a.transforms.get('moon-ochre')?.position.slice() ?? [];
+    const moved = a.updateTransforms(2.5);
+    const after = moved.get('planet-lagoon')?.position ?? [];
+    const moonAfter = moved.get('moon-ochre')?.position ?? [];
+    expect(after).not.toEqual(before);
+    expect(moonAfter).not.toEqual(moonBefore);
+    expect(Number.isFinite(after[0])).toBe(true);
+    expect(Math.hypot(after[0]!, after[2]!)).toBeLessThan(10);
+    // Same time -> same transforms (deterministic screenshot/seek).
+    const again = createGravityShowcaseScene('dark');
+    again.updateTransforms(2.5);
+    expect(again.transforms.get('planet-lagoon')?.position).toEqual(after);
   });
 });

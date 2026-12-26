@@ -3218,4 +3218,12 @@ export const fa: TranslationDictionary = {
   'lab.moreOptions': 'گزینه\u200cهای بیشتر',
   'palette.groups.experiment': 'آزمایش\u200cها',
   'palette.suggestions': 'شاید این\u200cها را می\u200cگفتی…',
+  'photo.enter': 'حالت عکاسی',
+  'photo.exit': 'خروج از عکاسی',
+  'photo.bar': 'کنترل\u200cهای حالت عکاسی',
+  'photo.viewIso': 'نمای سه\u200cرخ',
+  'photo.viewFront': 'نمای روبه\u200cرو',
+  'photo.viewTop': 'نمای بالا',
+  'photo.export': 'ذخیرهٔ PNG ۲×',
+  'photo.exportFailed': 'ذخیرهٔ عکس نشد. دوباره تلاش کن.',
 };

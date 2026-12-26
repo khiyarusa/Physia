@@ -5622,3 +5622,42 @@ html[data-lab-manipulating='true'] .lab-panel-open {
 .mission-step-banner {
   inset-block-end: 14.5rem;
 }
+
+/* Stage 23 photo/cinematic mode */
+html[data-photo-mode='true'] .app-topbar,
+html[data-photo-mode='true'] .dock,
+html[data-photo-mode='true'] .lab-badge,
+html[data-photo-mode='true'] .lab-hint,
+html[data-photo-mode='true'] .perf-pill,
+html[data-photo-mode='true'] .lab-panel-tab {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.play-photo-toggle {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-start: 6.2rem;
+  inset-inline-end: var(--space-24);
+  min-height: 2.5rem;
+  padding-inline: var(--space-12);
+  background: var(--color-glass-bg-opaque);
+  box-shadow: var(--elevation-2);
+}
+
+.play-photo-bar {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-end: var(--space-24);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-full);
+}
