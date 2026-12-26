@@ -1,7 +1,7 @@
 # PROGRESS
 
 - Specification: docs 00-25, stages 00-19, 15 skills, master prompt written and pushed.
-- Build: stages 00-18 complete and CI-green; stage 19 (Release 1.0.0) pending CI/tag evidence.
+- Build: stages 00-19 complete and CI-green; **Release 1.0 published** (`v1.0.0` on `c0c3175`, release assets verified).
 - Catalog experiments shipped: **10 / 128** mechanics catalog entries (85 hand-authored lab experiments/presets total; see generated content manifest).
 
 ## Stage 00 — Project scaffold, CI, design tokens, i18n skeleton
@@ -2438,90 +2438,173 @@ ribbons are subtle in screenshots.
   field lines/particle pools if desired.
 
 
-## Stage 19 — Release 1.0
+## Stage 19 — Release 1.0 (installers, signing, updater, launch evidence)
 
-**Status: PENDING CI & TAG EVIDENCE** — implementation committed/pushed; green CI
-on the release commit and `v1.0.0` tag/release run link are recorded here after
-push.
+**Status: DONE** — pushed commits, green CI on `c0c3175` (run `51919113467`;
+tag run `51921297081` also green), Release workflow `51921297052` green, tag
+`v1.0.0` pushed on `c0c3175`, GitHub Release 1.0 published 2026-12-26
+(https://github.com/khiyarusa/Physia/releases/tag/v1.0.0), assets downloaded and
+SHA256SUMS re-verified. Evidence below.
 
 ### What was built
 
-- **Version 1.0.0 single source of truth:** `package.json`, `src/config/app.ts`
-  (`APP_VERSION`), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`/`Cargo.lock`
-  and `CHANGELOG.md` all read 1.0.0; `scripts/check-version.mjs` (`pnpm
-  check:version`) enforces consistency (and tag equality when `GITHUB_REF_NAME` is
-  a version tag), wired into CI quality and release preflight.
-- **Release notes & changelog:** `CHANGELOG.md` and bilingual
-  `docs/release-notes/1.0.0.md` cover features, honest content counts, known
-  issues, unsigned-build warning, checksum instructions, requirements, upgrade
-  notes, creator corner (Amin, `@mozrd`, `@angosht0`).
-- **Release pipeline (`.github/workflows/release.yml`):** tag `v*` /
-  workflow_dispatch trigger, `contents: write`; preflight runs version/content/
-  i18n checks, web build + bundle budgets and packages `Physia-1.0.0-web.tar.gz`;
-  parallel Tauri bundle matrix (`ubuntu-22.04` deb+AppImage, `macos-15-intel` dmg,
-  `windows-latest` nsis with installer size gate); release job normalizes artifact
-  names (`Physia-1.0.0-<os>-<arch>.<ext>`), verifies all expected files exist,
-  generates `SHA256SUMS` and re-verifies with `sha256sum -c`, and creates (or
-  uploads to) a **draft** GitHub Release with the bilingual notes. No signing
-  secrets are present or faked.
-- **Release materials:** `THIRD_PARTY_NOTICES.md` (React/Three.js MIT, Rapier
-  Apache-2.0, Tauri, Vazirmatn/Inter OFL); `docs/release/1.0.0-runbook.md`
-  (owner decision log showing unsigned/no-MSI/no-Apple-Silicon/manual-update
-  decisions, artifact checklist, beginner checksum steps fa/en, unrun clean-VM
-  cells, rollback/incident plan, post-release watch); `docs/release/updater.md`
-  (1.0 status: auto-update not shipped; signed-manifest design, staged rollout,
-  kill-switch and key rotation for 1.1+).
-- **README release docs:** English + Persian sections for downloads per OS,
-  unsigned-build SmartScreen/Gatekeeper guidance, checksum commands, requirements,
-  known issues, creator corner and license; README manifest blocks remain
-  generated/verified. Screenshot baselines regenerated for the visible `1.0.0`
-  version string.
-- **Tests:** `tests/unit/release.test.ts` (3 tests: version truth, bilingual
-  release notes/unsigned/gaps/creator, runbook/updater/workflow gates/licenses);
-  platform/UI tests updated to 1.0.0.
+- **Single version source of truth 1.0.0:** `package.json`, `src/config/app.ts`
+  (`APP_VERSION`), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`,
+  `src-tauri/Cargo.lock`, `CHANGELOG.md`, bilingual release notes and READMEs all
+  read 1.0.0; `scripts/check-version.mjs` (`pnpm check:version`) normalizes CRLF
+  (Windows checkout), fails on any disagreement or tag mismatch; wired into CI
+  quality job and release preflight.
+- **Release workflow (`.github/workflows/release.yml`):** triggered by `v*` tags
+  (and manual dispatch), least-privilege `contents: write`, no signing secrets
+  referenced. `preflight` runs check:version, check:content, check:i18n, web build
+  and bundle/font budgets, packages `Physia-1.0.0-web.tar.gz`; `bundles` matrix
+  builds Windows NSIS + MSI (WiX check/install, both installers size-budget gated),
+  macOS DMG (`macos-15-intel`), Linux deb + AppImage, with one retry for the
+  transient macOS DMG `hdiutil couldn't eject` failure; `release` normalizes assets
+  to `Physia-1.0.0-<os>-<arch>.<ext>`, generates and re-verifies `SHA256SUMS`,
+  creates a **draft** GitHub Release with bilingual notes, and uploads assets as CI
+  artifacts. Failed/partial matrix never publishes.
+- **Release materials:** `CHANGELOG.md`; `docs/release-notes/1.0.0.md` (fa + en:
+  summary, manifest-true counts, known issues, requirements, upgrade notes,
+  unsigned warning, checksum steps, creator corner); `docs/release/1.0.0-runbook.md`
+  (owner decision log, artifact checklist, beginner checksum instructions fa/en,
+  clean-machine matrix status, rollback/incident plan, post-release watch);
+  `docs/release/updater.md` (honest statement auto-update is not shipped in 1.0,
+  manual download path, target signed-manifest/rollout/kill-switch design and
+  owner checklist); `THIRD_PARTY_NOTICES.md` (React, Three.js, Rapier, Vazirmatn,
+  Inter, OFL/Apache/MIT notices).
+- **READMEs:** English and Persian install/download sections for 1.0.0 (NSIS + MSI,
+  DMG, AppImage + deb, web tar), unsigned SmartScreen/Gatekeeper guidance, SHA-256
+  verification commands, system requirements, manifest-true counts and known
+  issues, creator corner.
+- **Tests:** `tests/unit/release.test.ts` (3 tests: version consistency across
+  config/manifests/changelog/READMEs; bilingual notes with unsigned warning/honest
+  gaps/creator corner; release workflow and docs contract including MSI/retry/CRLF);
+  `tests/unit/a11y.test.ts` reduced-motion delay regression; UI lazy learn-route
+  timeout raised 8 s → 15 s (first flake fix; passes alone in ~2.7 s, behavior
+  assertion unchanged).
+- **Release-candidate fixes during stage 19 (all committed and CI-verified):**
+  - `05d96b6`: CRLF normalization in `check-version.mjs` (Windows bundle job failed
+    before building) + one retry for transient macOS DMG eject + tests.
+  - `2b92704`: waves guided-interference test click hardened via DOM button click
+    after visible/enabled assertions (Playwright click timed out during unpaused
+    SwiftShader rendering); behavior/polling unchanged, local `1 passed`.
+  - `c0c3175`: zeroed `animation-delay`/`transition-delay` in both reduced-motion
+    CSS blocks (home footer entrance delay left footer invisible at 100 ms capture
+    wait; root cause of CI-only baseline mismatch) + regression test; local
+    `a11y-home-1280x720-fa-dark` 3/3 passed.
 
-### Numbers (local, verified)
+### Owner item inventory (present/absent — no secret values recorded)
+
+| Item | State |
+|---|---|
+| Windows Authenticode signing certificate | **absent** (unsigned documented) |
+| Apple Developer ID + notarization credentials | **absent** (unsigned documented) |
+| Tauri updater keypair | **absent** (auto-update not shipped in 1.0; design + owner checklist in `docs/release/updater.md`) |
+| GitHub release permissions | **present** via `GITHUB_TOKEN` (`contents: write`) in tag workflow; local `gh` authenticated |
+
+### Numbers (CI on final commit c0c3175)
 
 | Check | Measured |
 |---|---|
-| Version | **1.0.0** across config/package/Tauri/Cargo/CHANGELOG/README |
-| Unit tests | **580 / 580** in **44** files (+3 release in 1 new file) |
-| Playwright | **254 / 254** in 18 files (190 screenshot baselines refreshed for 1.0.0) |
-| i18n parity | **2,850** keys en+fa |
-| Content manifest | 85 experiments, 27 missions, 5 starters, 10/128 catalog; floors not met (honest) |
-| Web bundle budgets | passed locally (initial JS 192.67 KB gzip / 350 budget, CSS 17.62 KB, fonts 126 KB, three 134.7 KB gzip) |
+| Version check | 1.0.0 consistent across config, manifests, docs; tag v1.0.0 matches |
+| Unit tests | **580 / 580** in **44** files (quality job, run `51919113467`) |
+| Playwright | **254 / 254** in 18 files (screenshots job, run `51919113467`) |
+| Bundle / font budgets | passed in build-web and release preflight |
+| Content manifest | 85 experiments, 27 missions, 5 sandbox starters, 0 challenges, 22 glossary terms, 10/128 catalog entries; floors not met (honest) |
+| i18n parity | 2,850 keys en+fa |
+
+### CI history / RC fix-forward record
+
+- `bcb06d8`: CI run `51907177191` green on main (all 7 jobs, 580 unit / 44 files,
+  254 Playwright / 18 files). First tag attempt `v1.0.0` on `bcb06d8` triggered
+  Release run `51909286598` which failed before publishing: Windows check:version
+  failed on CRLF Cargo.lock; macOS DMG bundling hit transient `hdiutil couldn't
+  eject` in `bundle_dmg.sh`. No draft/release was created; tag was deleted and
+  re-cut after fixes.
+- `05d96b6`: CI run `51911051313` failed only screenshots (1/254 waves guided
+  interference click timeout; 253 passed) → fix `2b92704`.
+- `2b92704`: CI run `51914509853` failed only screenshots (1/254 a11y-home
+  1280x720-fa-dark: footer captured invisible due to 120 ms animation delay; 253
+  passed) → fix `c0c3175`.
+- `c0c3175`: CI run `51919113467` green on all 7 jobs (`docs`, `quality`,
+  `build-web`, `screenshots`, `tauri` ubuntu/windows/macos); tag `v1.0.0` re-cut
+  on `c0c3175`, tag CI run `51921297081` also green.
+
+### Release 1.0 evidence
+
+- **Tag:** `v1.0.0` (annotated) → `c0c3175b7978146734ce00afed769bbfc70d0cef`
+  (exact artifact commit; lockfiles at tag). Tag push triggered both CI
+  `51921297081` (green) and Release `51921297052` (green: preflight, tauri
+  ubuntu/windows/macos, release).
+- **GitHub Release 1.0 (published, not draft, not prerelease):**
+  https://github.com/khiyarusa/Physia/releases/tag/v1.0.0 — published
+  2026-12-26T08:41:11Z, title "Physia 1.0.0", bilingual notes from
+  `docs/release-notes/1.0.0.md`. Draft was created by the workflow and promoted
+  only after all matrix bundles + checksums were present.
+- **Assets (bytes) + SHA-256 (downloaded from Release, verified with
+  `sha256sum -c SHA256SUMS`: 6/6 OK):**
+  - `Physia-1.0.0-windows-x64-setup.exe` — 8,944,257 B — `85c767cc8cb56b48fa7f5b383b4c86e7fa98034a27bd6e9c36e9339829e1b8e1`
+  - `Physia-1.0.0-windows-x64.msi` — 10,096,640 B — `4aa9d032085933eb6487c3360ae406e807c25a57af37e6a22179151958f4a9a5`
+  - `Physia-1.0.0-macos-x64.dmg` — 11,730,664 B — `68d80a005523b14b0111b23c95a3ebf90b32cca1dd5023969a705465280459c9`
+  - `Physia-1.0.0-linux-x64.AppImage` — 89,709,048 B — `d03e4fd929ed46525ec3312444dc5dba41db890b4c49ef98f9a42b67c8d65d78`
+  - `Physia-1.0.0-linux-x64.deb` — 11,599,500 B — `20eaf14cfed4f4aae2c80ea50a344b59ef4dc36bde43112feeb3b0eadf5da125`
+  - `Physia-1.0.0-web.tar.gz` — 7,735,349 B — `6b591098064dad21a129d723525f192ee420846bf522af33e0719c4682fadac0`
+  - `SHA256SUMS` — 570 B (covers all six)
+- **Artifact checks:** deb metadata Package `physia` Version `1.0.0` amd64;
+  Windows NSIS PE + MSI (WiX 3.14.1.8722) present and under size budgets; web
+  archive extracted (28 MB, 30 source maps) and scanned for `/home/`, `/Users/`,
+  token/API-key patterns — none found; no secrets/personal paths in artifacts.
+- **Gates on tagged commit:** stages 16/17/18 gates all ran green in quality and
+  screenshots jobs on `c0c3175` (unit 580/580, Playwright 254/254, content
+  manifest counts 85 experiments / 27 missions / 5 starters / 22 glossary,
+  i18n/version/token checks, render/data/UI/perf budget gates).
+- **Signing state (never ambiguous):** **unsigned documented** — Windows
+  Authenticode, Apple Developer ID/notarization and updater keypair are absent;
+  README/README.fa/CHANGELOG/release notes state installers are unsigned with
+  SmartScreen/Gatekeeper + SHA-256 verification instructions fa/en; app never
+  claims signed.
+- **Auto-update:** not shipped in 1.0; manual download path documented; target
+  signed-manifest/kill-switch/key-rotation design and owner checklist in
+  `docs/release/updater.md`.
+- **Clean-machine matrix:** all clean-VM install/first-run/upgrade/uninstall cells
+  are **unrun** in this headless agent environment (no Windows/macOS/Ubuntu VM, no
+  display/WebKitGTK); recorded as owner items in runbook and below — not claimed
+  passed. Automated CI ran on tagged commit instead.
+- **Known honest deltas:** (1) committed screenshot baselines still show `0.1.0`
+  in the dock/version text (92 px, below the 0.1% tolerance; all 254 tests pass
+  and no README/launch images exist, but baseline text refresh is deferred to
+  avoid local-host pixel drift); (2) macOS build is Intel x64 only (Apple Silicon
+  DMG deferred; arm64 hosted runner starvation documented in stage 00); (3)
+  clean-VM matrix and manual screen-reader/beginner checksum walkthrough are
+  owner items; (4) baseline files were not bulk-regenerated (only flake root
+  cause fixed).
 
 ### Decisions / deviations / honest deltas
 
-1. **Unsigned release:** Windows Authenticode certificate, Apple Developer ID +
-   notarization and updater keypair are absent owner secrets. 1.0.0 ships unsigned
-   with explicit warnings and checksum verification instructions in README,
-   CHANGELOG and release notes; SmartScreen/Gatekeeper steps documented fa/en.
-2. **Packaging scope:** Windows produces NSIS (per-user) only; MSI, Apple Silicon
-   DMG and signed updater manifests are not produced in 1.0 and are listed as
-   known issues/owner items. Linux AppImage+deb, macOS x64 DMG and NSIS are built
-   by the CI matrix. Third-party license notice file is in the source tree; a
-   combined license bundle embedded in installers is a 1.1 packaging item.
-3. **Auto-update:** disabled in 1.0 (no keypair/plugin/endpoint); manual download
-   is the supported update path and the app never claims to check online. Design,
-   signature verification, staging/kill-switch and key-rotation procedure are
-   documented in `docs/release/updater.md`.
-4. **Unrun clean-VM and manual SR matrix:** no Windows/macOS/Linux clean VMs or
-   NVDA/VoiceOver/Orca hardware in this environment; cells are marked unrun (not
-   passed) in the runbook and remain owner decisions before public announcement.
-5. **Content gaps carried into 1.0:** 27/56 missions, 5/12 sandbox starters, 0/8
-   challenges, 10/128 catalog entries, D-10 accent contrast, D-11 legacy compact
-   targets — listed as known issues; remaining waves planned for 1.1.
+1. **Unsigned builds:** no signing/notarization credentials; README, release notes
+   and runbook state plainly that installers are unsigned and provide checksum
+   verification + SmartScreen/Gatekeeper steps fa/en. The app never claims signed.
+2. **Auto-update deferred:** no updater keypair; 1.0 ships manual download only,
+   documented in README/notes with the full signed-manifest design, rollout
+   kill-switch and key-rotation plan in `docs/release/updater.md`.
+3. **Platform coverage:** Windows ships NSIS + MSI; macOS ships Intel x64 DMG
+   (`macos-15-intel`; arm64 hosted runner starvation documented in stage 00);
+   Linux ships AppImage + deb. Apple Silicon DMG deferred to 1.1.
+4. **Clean-VM install matrix and manual screen-reader passes** are unrun in this
+   headless agent environment and listed honestly in the runbook and PROGRESS as
+   owner items; automated CI gates on the tagged commit provide the available
+   evidence instead of claimed manual passes.
 
 ### Open owner items (stage 19)
 
-- Provision Windows signing cert, Apple Developer ID/notarization, updater keypair
-  in owner vault/CI secrets; rerun release with signed builds and enable 1.1
-  updater path.
-- Run clean-VM install/upgrade/uninstall/offline matrix on Windows 10/11, macOS
-  clean account, Ubuntu LTS; run manual NVDA/VoiceOver/Orca passes.
-- Publish/promote the draft GitHub Release after verifying artifacts/checksums;
-  optionally add MSI + Apple Silicon + embedded license bundle.
+- Run clean-VM install/uninstall/offline/upgrade cells per §7.1 on Windows 10/11,
+  macOS and Ubuntu; record tester/date/SHA/result.
+- Provision signing/notarization certificates and updater keypair if signed builds
+  and auto-update are desired for 1.0.1/1.1.
+- Manual beginner checksum verification and screen-reader pass on shipped binaries.
+- Optional follow-ups: refresh all 190 baselines with the 1.0.0 dock string; Apple
+  Silicon DMG; embedded license bundle in installers.
 
 ## Stage 18 — Content completion (manifest & honesty gates)
 
