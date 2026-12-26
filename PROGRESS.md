@@ -3034,12 +3034,16 @@ Rust/WASM plan: `docs/qa/rust-wasm-migration-plan.md`; frozen baselines:
 **Status: IN PROGRESS** — implementation commits `5e80b15` (Rust/WASM core), `75513ae`
 (design system 2.0 + motion), fixes `151cd38` (prettier scripts), `8537866` (v2 inventory),
 `757cf8d` (dialog tooltip / skeleton contrast), `b88d247` (hide coach marks on build route
-so sandbox Play is clickable + regression assert; full-width skeleton) pushed. Refresh
-run `51980898386` on `b88d247` (workflow_dispatch `update_baselines=true`) green:
+so sandbox Play is clickable + regression assert; full-width skeleton), `ea40960`
+(suppress transient loading toast in deterministic sandbox screenshot play — the toast
+timed out differently between CI runs and caused the only push-CI pixel diff) pushed.
+Refresh run `51980898386` on `b88d247` (workflow_dispatch `update_baselines=true`) green:
 refresh-baselines **260 / 260 tests** passed (16.8 m) and its `refreshed-baselines`
-artifact supplied all **190** baseline PNGs committed with this evidence commit;
-`audit-matrix` 129 / 129; `quality` 618 / 618; all Tauri builds + build-web green.
-Final push CI verification on the evidence commit appended before closing the stage.
+artifact supplied all **190** baseline PNGs committed in `b16e600`; follow-up refresh
+run `51987682180` on `ea40960` green (**260 / 260**, 190 PNGs) and the deterministic
+`sandbox-play-high-fa-dark.png` refreshed from it. `audit-matrix` 129 / 129; `quality`
+618 / 618; all Tauri builds + build-web green. Final push CI verification on the evidence
+commit appended before closing the stage.
 
 ### Rust/WASM simulation core (Amin directive)
 
