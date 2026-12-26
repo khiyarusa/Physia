@@ -1,4 +1,5 @@
 import { DATA_CONFIG } from '../config/data';
+import { bdiHtml } from '../i18n/bidi';
 import {
   columnName,
   decimateMinMax,
@@ -205,9 +206,9 @@ export function buildReportHtml(input: ReportInput): string {
     `<style>body{font-family:system-ui,Vazirmatn,Inter,sans-serif;margin:24px;color:#0f172a;line-height:${fa ? 1.9 : 1.5};}h1{margin:0 0 4px;font-size:22px}.meta{color:#475569;font-size:12px;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr;gap:12px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border-bottom:1px solid #e2e8f0;padding:3px 6px;text-align:start;font-variant-numeric:tabular-nums}.muted{color:#64748b;font-size:11px}.fit{margin-bottom:6px;font-size:12px}code{direction:ltr;unicode-bidi:embed}.footer{border-top:1px solid #cbd5e1;margin-top:16px;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:10mm}.no-print{display:none}}</style>`,
   );
   html.push('</head><body>');
-  html.push(`<h1>${esc(input.title || t.title)}</h1>`);
+  html.push(`<h1>${bdiHtml(esc(input.title || t.title))}</h1>`);
   html.push(
-    `<div class="meta">${esc(t.author)}: ${esc(input.author || '—')} · ${esc(t.date)}: ${esc(input.dateIso)} · ${esc(t.scene)}: ${esc(input.sceneName)} · ${esc(t.hash)}: <code dir="ltr">${esc(input.sceneHash.slice(0, 16))}</code></div>`,
+    `<div class="meta">${esc(t.author)}: ${bdiHtml(esc(input.author || '—'))} · ${esc(t.date)}: ${bdiHtml(esc(input.dateIso))} · ${esc(t.scene)}: ${bdiHtml(esc(input.sceneName))} · ${esc(t.hash)}: <code dir="ltr">${esc(input.sceneHash.slice(0, 16))}</code></div>`,
   );
   html.push('<div class="grid">');
   html.push(`<section class="card"><h2>${esc(t.graph)}</h2>${graphSvg}</section>`);

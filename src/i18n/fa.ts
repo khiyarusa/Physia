@@ -240,6 +240,7 @@ export const fa: TranslationDictionary = {
   'sim.error.invalidGravity': 'گرانش باید سه عدد متناهی باشد.',
   'sim.error.gravityRange': 'شدت گرانش باید بین ۰ تا ۱۰۰ متر بر ثانیه‌به‌توان۲ باشد.',
   'sim.error.airDensityRange': 'چگالی هوا باید بین ۰ تا ۱۰۰ کیلوگرم بر مترمکعب باشد.',
+  'sim.error.betaOutOfRange': 'سرعت نسبیتی باید کمتر از سرعت نور باشد (|β| < ۱).',
   'sim.error.dtHz': 'گام زمانی باید ۶۰، ۱۲۰ یا ۲۴۰ هرتز باشد.',
   'sim.error.integrator': 'روش انتگرال‌گیری شناخته نشد.',
   'sim.error.seed': 'بذر تصادفی باید عدد صحیح باشد.',

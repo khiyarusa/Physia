@@ -70,11 +70,8 @@ function ToastCard({ toast }: { readonly toast: ToastItem }) {
 
 export function ToastViewport() {
   const toasts = useToastStore((state) => state.toasts);
-  if (toasts.length === 0) {
-    return null;
-  }
   return (
-    <div className="toast-viewport">
+    <div className="toast-viewport" role="region" aria-label="Notifications" aria-live="polite">
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} />
       ))}

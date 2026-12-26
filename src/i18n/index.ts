@@ -18,13 +18,25 @@ const DICTIONARIES: Record<LocaleLanguage, Record<TranslationKey, string>> = {
   fa,
 };
 
+const missingKeysLogged = new Set<string>();
+
 export function translate(
   language: LocaleLanguage,
   key: TranslationKey,
   params?: Record<string, string | number>,
 ): string {
   const dictionary = DICTIONARIES[language];
-  return interpolate(dictionary[key], params);
+  const template = dictionary[key] ?? en[key];
+  if (template === undefined) {
+    if (!missingKeysLogged.has(key)) {
+      missingKeysLogged.add(key);
+      if (typeof console !== 'undefined') {
+        console.warn(`Missing translation key: ${key}`);
+      }
+    }
+    return key;
+  }
+  return interpolate(template, params);
 }
 
 export function directionFor(language: LocaleLanguage): 'rtl' | 'ltr' {

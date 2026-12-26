@@ -235,6 +235,7 @@ export const en = {
   'sim.error.invalidGravity': 'Gravity must be three finite numbers.',
   'sim.error.gravityRange': 'Gravity strength must stay within 0–100 m/s².',
   'sim.error.airDensityRange': 'Air density must be between 0 and 100 kg/m³.',
+  'sim.error.betaOutOfRange': 'Relativity speed must be below the speed of light (|β| < 1).',
   'sim.error.dtHz': 'Timestep must be 60, 120, or 240 Hz.',
   'sim.error.integrator': 'Unknown integrator.',
   'sim.error.seed': 'Seed must be an integer.',
