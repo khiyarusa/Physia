@@ -3058,7 +3058,7 @@ export function MechanicsLab({ capabilities, mode }: MechanicsLabProps) {
         ) : null}
         <button
           type="button"
-          className="sim-chip-btn"
+          className="sim-chip-btn mech-gravity-entry"
           data-testid="mech-mission-button"
           onClick={() => setMissionOpen(true)}
         >

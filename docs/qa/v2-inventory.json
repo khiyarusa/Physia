@@ -3,9 +3,9 @@
   "appVersion": "1.0.0",
   "source": {
     "tsTsxFiles": 247,
-    "tsTsxLines": 108760,
+    "tsTsxLines": 108762,
     "cssFiles": 8,
-    "cssLines": 8494,
+    "cssLines": 8514,
     "rustFiles": 3,
     "rustLines": 35,
     "unitTestFiles": 48,
