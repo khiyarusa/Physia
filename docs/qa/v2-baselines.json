@@ -2,12 +2,12 @@
   "generatedBy": "stage 20 truth audit (local build + CI weak-profile data; refreshed in CI run noted in PROGRESS.md)",
   "version": "1.0.0",
   "measured": {
-    "initialJsGzipKb": 192.16,
+    "initialJsGzipKb": 192.23,
     "initialCssGzipKb": 17.81,
     "fontsRawKb": 126.17,
     "fontsGzipKb": 126.24,
-    "rendererChunkGzipKb": 134.69,
-    "rendererChunkRawKb": 543.66,
+    "rendererChunkGzipKb": 134.72,
+    "rendererChunkRawKb": 543.7,
     "solverChunkGzipKb": 1645.15,
     "heapPeakMb": 120,
     "longestTaskMs": 0,
@@ -41,5 +41,6 @@
       "rq": 33
     }
   },
-  "notes": "ceilings live in src/config/budgets.ts (V2_BUDGETS); screenshot matrix baselines are captured in CI only; ciFcpMs/ciInteractiveMs are from the last recorded CI startup measurement and are refreshed by the stage-20 CI run."
+  "notes": "ceilings live in src/config/budgets.ts (V2_BUDGETS); screenshot matrix (113 tests = 112 captures + clutter audit) and refreshed baselines captured in CI run 51935630800; startup numbers refreshed by final stage-20 CI screenshots job.",
+  "capturedInCiRun": "51935630800"
 }

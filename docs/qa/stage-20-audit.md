@@ -101,10 +101,10 @@ Bundle diff (local build of merge d4b7126 vs stage-20 commit, same toolchain):
 
 | Asset | Before (CI `web-dist` artifact 51926227582) | After (local build) | Delta |
 |---|---:|---:|---:|
-| Initial JS gzip | 192.73 KB | 192.16 KB | **−0.57 KB** |
+| Initial JS gzip | 192.73 KB | 192.23 KB (CI run 51935630800) | **−0.50 KB** |
 | Initial CSS gzip | 17.62 KB | 17.81 KB | +0.19 KB (new layout tokens) |
 | Fonts raw | 126.17 KB | 126.17 KB | 0 |
-| Renderer chunk gzip (lazy) | 134.72 KB | 134.69 KB | −0.03 KB |
+| Renderer chunk gzip (lazy) | 134.72 KB | 134.72 KB | 0 |
 | Rapier solver chunk gzip (lazy) | 1,645.15 KB | 1,645.15 KB | 0 |
 
 No unused fonts/images found (`public/` = favicon only; 3 woff2 fonts all referenced).
@@ -205,9 +205,9 @@ stage 23 owns the visual rebuild, and baselines must be re-reviewed in fa/en lig
 | Hero Medium draw calls / tris / body calls | 35 / 10,386 / 14 | ≤80 / — / — | `tests/render-baseline.json` |
 | Instancing bench (2,500 bodies) | 8 calls / 342,315 tris / 2 body calls | ≤6 body calls | render gate |
 | Heap soak peak / longest task | 120 MB fixture / 0 ms (local soak 14.26 MB, 0 long tasks) | ≤600 MB / ≤50 ms | `tests/perf-baseline.json` + perf gate |
-| Initial JS / CSS / fonts / three / Rapier gzip | 192.16 / 17.81 / 126.17 raw / 134.69 / 1,645.15 KB | ≤200 / ≤30 / ≤300 / ≤450 / ≤1,800 KB | stage-20 build |
+| Initial JS / CSS / fonts / three / Rapier gzip | 192.23 / 17.81 / 126.17 raw / 134.72 / 1,645.15 KB | ≤200 / ≤30 / ≤300 / ≤450 / ≤1,800 KB | stage-20 build |
 | Tauri installers (Release 1.0) | Win setup 8.94, MSI 10.10, macOS 11.73, AppImage 89.71, deb 11.60 MB | ≤25 / ≤25 / ≤25 / ≤120 / ≤25 MB | GitHub Release 1.0 |
-| Committed baselines | 190 (190 stale-version refresh in stage 20) + 112 audit matrix | diff ≤0.1% | screenshots job |
+| Committed baselines | 190 refreshed fresh in CI run `51935630800` (V2-20-001) + 112 audit matrix captures | diff ≤0.1% | screenshots job |
 
 Weak-profile FPS floors frozen per tier in `V2_BUDGETS.fps` (hero 30/40/50/60/60;
 heaviest lab 30/35/40/50/60). Real-GPU weak-laptop FPS remains an owner hardware item

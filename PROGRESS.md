@@ -2942,8 +2942,37 @@ included in stage 16 (`8f047e8`) and the stage 15+16 commits went green in run
 
 ## Stage 20 — Truth audit, declutter baseline, and v2 foundations
 
-**Status: IN PROGRESS** — audit artifacts, foundations and screenshot matrix are in this
-commit; refreshed baselines + CI evidence appended before closing the stage.
+**Status: DONE** — implementation commits `8f7ed03`, `883b4e4`, `2639ddb` pushed;
+green CI run `51935630800` on `2639ddb` (all jobs success: docs, quality, build-web,
+audit-matrix, refresh-baselines, tauri ubuntu/windows/macos). Evidence commit (baselines
++ this section + refreshed contact sheets) follows on `main`; CI on the branch head must
+be green as well.
+
+### Evidence (CI run `51935630800` on `2639ddb`)
+
+- Unit tests: **595 / 595** in 45 files (CI quality job; local contended 2-core run had 3
+  timing-only failures in Rapier 60 s replay timeout / RQ orbital 86 ms>50 ms /
+  thermo 5 s timeout — untouched tests, none weakened; CI green).
+- Playwright baseline suite: **254 / 254** passed (refresh-baselines job, 27.7 m) —
+  all 190 baselines removed and re-captured fresh in CI, committed with this evidence
+  (was 190 × stale `0.1.0` dock text, now `1.0.0`).
+- Stage-20 audit matrix: **113 / 113** passed (10.4 m) — 112 screenshots
+  (14 screens × 1280×800/1920×1080 × fa/en × light/dark) + clutter audit; contact
+  sheets built in CI and committed:
+  `docs/qa/stage-20-contact-sheet-1280x800-light.png`,
+  `docs/qa/stage-20-contact-sheet-1280x800-dark.png`,
+  `docs/qa/stage-20-contact-sheet-1920x1080-light.png`,
+  `docs/qa/stage-20-contact-sheet-1920x1080-dark.png`.
+- Bundle (CI build-web): initial JS **192.23 KB gzip** (≤200 v2, ≤350 v1), initial CSS
+  **17.81 KB gzip** (≤30/≤60), fonts 126.17 KB raw (≤300), three chunk 134.72 KB gzip
+  (≤450, lazy), Rapier chunk 1,645.15 KB gzip (≤1,800 v2), `v2 budget gate passed`.
+- CI gates green: typecheck, lint + logical CSS, prettier, i18n 2,831 keys × fa/en,
+  content manifest (85/27/5/22 honest gaps), version 1.0.0, inventory freshness, token
+  audit, tokens freshness, v2 frozen budget gate, data bench gate; tauri ubuntu 3m33 /
+  windows 3m38 / macOS 6m12 (DMG retry wrapper added after transient hdiutil busy in run
+  51930948564).
+- Baselines refreshed in CI: 190/190 changed (fresh PNG capture, version 1.0.0 in dock
+  verified on `grav-solar-high-fa-dark.png`); contact sheets reviewed.
 
 ### Truth audit (generated, not hand-claimed)
 
