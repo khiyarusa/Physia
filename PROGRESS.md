@@ -2438,10 +2438,86 @@ ribbons are subtle in screenshots.
   field lines/particle pools if desired.
 
 
-## Stage 16 — Accessibility & i18n deep
+## Stage 17 — Bug sweep & usability hardening
 
 **Status: PENDING CI EVIDENCE** — implementation committed/pushed; green CI link
-follows in the stage 17 evidence commit.
+follows in the stage 18 evidence commit.
+
+### What was built
+
+- **Defect log (`docs/qa/defects.md`):** severity scale (Critical/Major/Minor), 13
+  tracked findings D-01…D-13 with fix commit + regression test; earlier fixes
+  D-01…D-09 recorded, D-10/D-11 (legacy lab compact targets, three decorative accent
+  contrasts) and D-12 (content counts, stage 18) remain documented Minors; **0 open
+  Critical/Major**.
+- **Robustness unit suite (`tests/unit/robustness.test.ts`, 6 tests):**
+  deterministic 250-case malformed-document fuzz (seeded `mulberry32(9173)`; null,
+  wrong schema versions, random key type corruption incl. ±1e9, NaN position,
+  truncated JSON) asserting validation/migration/import never throw; every
+  `sim.*` validation key present in both fa/en dictionaries; extreme invalid
+  parameters rejected with human keys plus time-scale clamping (`-100→≥0.1`,
+  `1e6→≤4`) and 5,000 mixed balanced/unbalanced `advance`/`stepOnce`/pause steps
+  with finite state buffers and hash; 60-round undo/redo/redo-branch spam with
+  valid document and branch truncation; autosave rotation across 3 slots,
+  corrupt-slot recovery (`autosave.2`), all-corrupt null, clear, and newer-version
+  (schemaVersion 9) import warning/clamp; 80 random corrupt JSON strings kind-error
+  and legacy v0/v1/v2 fixtures all migrate to v3.
+- **Migration hardening (`src/sim/migrations.ts`):** v2→v3 migration now also
+  defaults missing `groups`/`logic`/`wires`/`meta` arrays/objects so minimal legacy
+  v2 documents migrate cleanly instead of failing validation.
+- **Missing translation fixes (caught by CI screenshots + parity sweep):**
+  added `grav.presetDesc.editor` and `grav.presetDesc.guided` to en + fa (they were
+  rendering as raw keys after stage 16 missing-key fallback) and regenerated the 4
+  `grav-editor-*` baselines; `polish-help-low-en-light` refreshed for the 22-term
+  glossary; added `sim.error.betaOutOfRange` to en + fa. i18n now **2,848 keys**
+  parity.
+- **Playwright robustness flows (`tests/screenshots/robustness.spec.ts`, 2 tests):**
+  corrupt file upload into sandbox shows human "Could not open scene: That file is
+  damaged…" toast and leaves document hash intact with zero page errors;
+  valid scene with `schemaVersion: 9` loads with "newer Physia" warning toast.
+
+### Numbers (local, verified)
+
+| Check | Measured |
+|---|---|
+| Unit tests | **575 / 575** in **42** files (+6 robustness in 1 new file) |
+| Playwright | **254 / 254** in 18 files (+2 robustness flows) |
+| Screenshot baselines | **190** (unchanged) |
+| Open defects | Critical **0**, Major **0**, Minor **3 deferred** (D-10, D-11, D-12) |
+| Fuzz seed | `mulberry32(9173)` malformed docs ×250; corrupt strings seed `441` ×80 |
+
+### Decisions / deviations / honest deltas
+
+1. **Automated sweep, not a full manual QA matrix:** stage 17's 10-min importer /
+   60-min nightly fuzzers, sandbox-logic graph fuzzer, 30-min Fluids/Gravity/Sandbox
+   soaks, forced WebGL context-loss test, worker-kill chaos test, 8-hour idle run,
+   and manual Windows/macOS/Linux/GPU environment matrix were not executed this
+   pass; automated unit/E2E/perf/a11y suites cover the reduced contract. Listed as
+   owner follow-ups rather than claimed complete.
+2. **No new Critical/Major defects surfaced** in the automated sweep; previously
+   fixed defects D-01…D-09 are evidence-logged with existing regression tests.
+   D-13 baseline rasterization drift fixed by refreshing from CI render.
+3. **Deferred Minors:** D-10 three decorative lab accents below 3:1 (paired with
+   text labels; token change would invalidate 100+ baselines), D-11 pre-stage-13
+   compact lab controls below 40 px comfortable target, D-12 content counts (27
+   missions/5 sandbox starters vs stage 18 targets — stage 18 owns).
+4. **Scene import security:** imports remain schema-validated with size/entity caps,
+   no code execution or network fetch; bidi/HTML escaping in report covered by
+   stage 16 tests.
+
+### Open owner items (stage 17)
+
+- Nightly 10/60-min importer fuzzers with crash corpus; logic-graph fuzzer; 30-min
+  and 8-hour soaks; forced context-loss + worker-kill chaos tests; manual OS/GPU
+  environment matrix and full error-catalog review in fa/en.
+
+## Stage 16 — Accessibility & i18n deep
+
+**Status: DONE** — stage 16 implementation `8f047e8`, fixes `a544bd1` (missing
+gravity translation keys + gravity/help baselines) and `8f2bea2` (prettier);
+**green CI run `51892410614` on `8f2bea2`** (all jobs success, 254 Playwright
+tests incl. all 190 screenshot baselines). Earlier run `51886232409` failed
+screenshots on gravity editor raw keys + glossary-changed help, fixed above.
 
 ### What was built
 
@@ -2456,7 +2532,7 @@ follows in the stage 17 evidence commit.
   optional Jalali calendar (`fa-IR-u-ca-persian`).
 - **Missing-key fallback (`src/i18n/index.ts`):** requested locale → English →
   raw key, logging a missing key once instead of blank/crash; parity gate
-  `scripts/check-i18n.mjs` passes **2,846 keys** in en + fa, 0 empty, 0
+  `scripts/check-i18n.mjs` passes **2,848 keys** in en + fa, 0 empty, 0
   untranslated outside allowlist.
 - **Screen-reader/UI fixes:** persistent polite toast live region rendered even
   when empty (`ToastViewport`); settings dialog segmented/switch targets raised to
@@ -2485,7 +2561,7 @@ follows in the stage 17 evidence commit.
 | Unit tests (stage 16 tree) | **569 / 569** in **41** files (+7 a11y) |
 | Playwright | **252 / 252** in 17 files (+6 a11y) |
 | Screenshot baselines | **190** (186 prior + 4 a11y; 2 settings + 1 electricity refreshed) |
-| i18n parity | **2,846** keys en+fa, 0 empty, 0 untranslated outside allowlist |
+| i18n parity | **2,848** keys en+fa, 0 empty, 0 untranslated outside allowlist |
 | Glossary | **22** hand-authored bilingual entries |
 | Contrast | 17/17 semantic token pairs pass light+dark (text ≥4.5, large/focus ≥3) |
 
@@ -2531,9 +2607,9 @@ follows in the stage 17 evidence commit.
 baselines: the two `polish-settings-*` images and `elec-circuit-low-en-light`.
 The settings baselines had been regenerated locally for stage 16's dialog-target
 CSS but were not yet committed; the electricity baseline had minor bold-text
-rasterization drift (1520 px over tolerance, content identical). Both fixes are
-included in the stage 16 commit (regenerated settings baselines + refreshed
-electricity baseline from CI actual); green CI link recorded in stage 17 evidence.
+rasterization drift (1520 px over tolerance, content identical). Both fixes were
+included in stage 16 (`8f047e8`) and the stage 15+16 commits went green in run
+`51892410614` on `8f2bea2`.
 
 ### What was built
 

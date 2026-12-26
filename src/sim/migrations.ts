@@ -90,6 +90,10 @@ export function migrateSceneDocument(input: unknown): unknown {
     doc = {
       ...doc,
       schemaVersion: 3,
+      groups: Array.isArray(doc.groups) ? doc.groups : [],
+      logic: Array.isArray(doc.logic) ? doc.logic : [],
+      wires: Array.isArray(doc.wires) ? doc.wires : [],
+      meta: isRecord(doc.meta) ? doc.meta : { tags: [] },
       dataGraph: graph,
       dataRecordings: Array.isArray(doc.dataRecordings) ? doc.dataRecordings : [],
     };

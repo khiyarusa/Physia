@@ -7,7 +7,7 @@ and `tests/screenshots/a11y.spec.ts`).
 ## 1. Strings & locale
 - i18n parity gate: `scripts/check-i18n.mjs` — 100% keys in en + fa, no empty values,
   no untranslated values outside proper-noun allowlist, matching placeholders (now
-  2,846 keys).
+  2,848 keys).
 - `react/jsx-no-literals` is enforced by ESLint across standard app components;
   pre-existing canvas/lab files and data/polish overrides remain allowlisted
   (documented in `eslint.config.js`). New surface strings added in stages 12–16 use
