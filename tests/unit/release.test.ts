@@ -50,6 +50,8 @@ describe('stage 19 release truth and materials', () => {
     expect(workflow).toContain('--draft');
     expect(workflow).toContain('nsis,msi');
     expect(workflow).toContain('windows-x64.msi');
+    expect(workflow).toMatch(/attempt/);
+    expect(read('scripts/check-version.mjs')).toMatch(/\\r\\n/);
     expect(workflow).toContain('contents: write');
     expect(workflow).not.toMatch(/SIGNING_(KEY|PASSWORD)\s*[:=]\s*\S/);
 
