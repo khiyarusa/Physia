@@ -533,7 +533,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         initialQuery={helpQuery}
         onRestartTour={restartTour}
       />
-      {route !== 'home' && route !== 'learn' ? <CoachMarks /> : null}
+      {route !== 'home' && route !== 'learn' && route !== 'build' ? <CoachMarks /> : null}
       <LanguageChooser open={isFirstRun} />
     </div>
   );

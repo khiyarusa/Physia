@@ -163,6 +163,8 @@ test.describe('stage 04 sandbox interactions', () => {
     await page.waitForSelector('[data-testid="sandbox-stage"]');
     await page.waitForFunction(() => typeof window.__physiaSandbox?.docHash === 'string');
     await expect(page.locator('[data-testid="sandbox-recovery"]')).toContainText('false');
+    // Regression: the guided coach card must not cover the sandbox dock/Play control.
+    await expect(page.locator('[data-testid="coach-mark"]')).toHaveCount(0);
     const beforeObjects = await page.locator('[data-testid="sandbox-objects"]').textContent();
     // Search + keyboard/click placement.
     await page.locator('[data-testid="sandbox-search"]').fill('cone');
