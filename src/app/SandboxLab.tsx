@@ -323,11 +323,11 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
     setRecents((prev) => [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 6));
   }
 
-  async function startPlay(): Promise<void> {
+  async function startPlay(announceLoading = true): Promise<void> {
     if (playModeRef.current === 'play') return;
     setWasmError(false);
     setWasmLoading(true);
-    pushToast('sandbox.toast.playNeedsRapier');
+    if (announceLoading) pushToast('sandbox.toast.playNeedsRapier');
     try {
       await ensureRapier();
       setWasmLoading(false);
@@ -707,7 +707,7 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
 
   async function startPlayForScreenshot(): Promise<void> {
     await ensureRapier();
-    await startPlay();
+    await startPlay(false);
     setReadyForScreenshot();
   }
   function setReadyForScreenshot(): void {
