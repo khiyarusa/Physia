@@ -51,7 +51,7 @@ describe('web platform adapter', () => {
 
   it('returns the app version', async () => {
     const platform = createWebPlatform();
-    expect(await platform.appVersion()).toBe('0.1.0');
+    expect(await platform.appVersion()).toBe('1.0.0');
   });
 
   it('opens allowed links in a new browser tab', async () => {

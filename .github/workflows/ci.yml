@@ -45,6 +45,8 @@ jobs:
         run: pnpm check:i18n
       - name: Content manifest parity
         run: pnpm check:content
+      - name: Version consistency
+        run: pnpm check:version
       - name: Token audit (no raw hex/px/ms outside documented allowlist)
         run: node scripts/check-token-audit.mjs
       - name: Token freshness

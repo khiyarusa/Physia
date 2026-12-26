@@ -4,7 +4,9 @@ A jaw-dropping 3D physics laboratory you can touch: mechanics, gravity and orbit
 
 ## Status
 
-**Stage 18 (content completion — manifest & honesty gates) built.** Adds generated content manifest (`src/content/manifest.json`) computed by `scripts/content-manifest.mjs` from real files (85 lab experiments across 7 labs, 27 missions, 5 sandbox starters, 0 challenges, 22 glossary terms, mechanics catalog entries 10/128); `pnpm check:content` CI gate fails on stale manifest or README counts; README/README.fa manifest blocks generated from the script; About dialog shows manifest-true content counts and expanded library/font license attribution (React, Three.js MIT; Rapier Apache-2.0; Vazirmatn/Inter OFL); 2 new content-manifest tests + About summary test. Honest gaps recorded, not hidden: 27/56 mission floor, 5/12 sandbox starters, 0/8 challenges, 10/128 catalog entries; **no new experiment/mission content authored this pass** — remaining content waves are deferred to 1.1 and listed as known issues (see `PROGRESS.md`).
+**Stage 19 (Release 1.0) built.** Bumps version to **1.0.0** everywhere (verified by `pnpm check:version` in CI and release preflight), adds `CHANGELOG.md` and bilingual `docs/release-notes/1.0.0.md`, a tag-triggered GitHub Actions release pipeline (preflight web build + bundle budgets, Windows NSIS+MSI / macOS DMG / Linux AppImage+deb matrix, normalized `Physia-1.0.0-…` assets, `SHA256SUMS` verified twice, draft-first GitHub Release), `THIRD_PARTY_NOTICES.md`, release runbook with owner decision log/unrun clean-VM cells/rollback plan, and explicit updater design (`docs/release/updater.md` — auto-update not enabled in 1.0, manual download only). Honest state: installers are **unsigned** (no signing certificates/notarization or updater keypair provisioned; SmartScreen/Gatekeeper warnings documented fa/en with checksum verification steps); Apple Silicon and clean-VM installs remain owner items; content gaps from stage 18 (27/56 missions, 5/12 sandbox starters, 0/8 challenges, 10/128 catalog entries) are listed as known issues.
+
+**Previous — Stage 18 (content completion — manifest & honesty gates) built.** Adds generated content manifest (`src/content/manifest.json`) computed by `scripts/content-manifest.mjs` from real files (85 lab experiments across 7 labs, 27 missions, 5 sandbox starters, 0 challenges, 22 glossary terms, mechanics catalog entries 10/128); `pnpm check:content` CI gate fails on stale manifest or README counts; README/README.fa manifest blocks generated from the script; About dialog shows manifest-true content counts and expanded library/font license attribution (React, Three.js MIT; Rapier Apache-2.0; Vazirmatn/Inter OFL); 2 new content-manifest tests + About summary test. Honest gaps recorded, not hidden: 27/56 mission floor, 5/12 sandbox starters, 0/8 challenges, 10/128 catalog entries; **no new experiment/mission content authored this pass** — remaining content waves are deferred to 1.1 and listed as known issues (see `PROGRESS.md`).
 
 **Previous — Stage 17 (bug sweep & usability hardening) built.** Adds `docs/qa/defects.md` severity-scaled defect log (13 tracked findings, 0 open Critical/Major, 3 deferred Minors D-10–D-12); deterministic 250-case malformed-document fuzz + 80 corrupt-string fuzz + undo/redo spam + autosave rotation/corrupt recovery/newer-version tests in `tests/unit/robustness.test.ts` (6 tests); v2→v3 migration defaults missing groups/logic/wires/meta; added missing `sim.error.betaOutOfRange` fa/en key (2,846 keys parity); Playwright robustness flows for corrupt scene upload (human error, scene intact) and newer-version warning. Honest limits labelled (nightly 10/60-min importer fuzzers, logic-graph fuzzer, 30-min/8-hour soaks, forced context-loss/worker-kill chaos and manual OS/GPU matrix remain owner follow-ups — see `PROGRESS.md`).
 
@@ -29,12 +31,71 @@ Previous — **Stage 08 (electricity & magnetism) built.** Adds an Electricity &
 Previous — **Stage 07 (waves & optics) built.** Adds a Waves & Optics lab: CPU scalar 2D wave tank with absorbing sponge boundaries, barriers/slits, phase-locked or random-phase coherent sources, lock-in time-averaged intensity probe line and fringe-spacing measurement vs λL/d; 1D string solver (fixed/fixed–fixed/free, harmonics, zero-crossing frequency measurement) and eigenmode membrane nodal view; deterministic geometric-optics ray bench (analytic Snell, reflection, TIR, Fresnel split rays, Cauchy dispersion prism fan, thin-lens plane model, screen irradiance, protractor/normals, focal markers, drag-to-move lens); sound corner (Doppler pass-by with Mach guard + optional WebAudio oscillator after gesture, volume guard/mute persistence, beats, closed-tube λ/4 resonance, waveform/spectrum graph); 10 hand-authored wave/optics experiment files on disk (two pebbles, double-slit tank, single-slit barrier, standing string, lens bench, prism rainbow, total internal reflection, Doppler pass-by, beats/resonance, laser maze logic), measured-vs-analytic panels with error %, CSV export, guided first interference (≤5 steps), and 17 `wave.*`/`optics.*`/`sound.*` sandbox tools with logic hooks (`sensor.lightScreen`, `action.source`, `action.laser`, `action.shutter`). Models and limits are labelled honestly (scalar wave, geometric rays, scaled c, no Maxwell FDTD, no quantum build-up).
 
 - Catalog experiments shipped: **10 / 128** (mechanics catalog entries); Stage 06 adds **10 hand-authored fluid lab experiment files**, Stage 07 adds **10 hand-authored wave/optics experiment files**, Stage 08 adds **19 hand-authored electricity experiment files**, Stage 09 adds **12 hand-authored thermodynamics experiment files** Stage 10 adds **14 hand-authored relativity & quantum experiment files** and Stage 11 adds **27 hand-authored mission files** on disk mapped to deep/11 FLU/WAV/ELE/THERMO/REL/QNT entries and stage scene lists (not counted as full catalog mission completion; deferred entries are listed in `PROGRESS.md`).
-- Build stages complete: **19 / 20** (stages 00–18; stage 19 pending).
+- Build stages complete: **20 / 20** (stages 00–19; Release 1.0.0).
 <!-- content-manifest:start -->
 - Content manifest (generated): **85** lab experiments, **27** missions (floor 56), **5** sandbox starters (floor 12), **0** sandbox challenges (floor 8), **22** glossary terms; **10 / 128** catalog experiments shipped (mechanics entries); meets stage-18 floors: **false** (honest gaps: mechanics.missions: 4/8, gravity.missions: 3/8, fluids.missions: 2/8, waves.missions: 3/8, electricity.missions: 6/8, thermo.missions: 4/8, rq.missions: 5/8, sandbox.starters: 5/12, sandbox.challenges: 0/8, catalog.experiments: 10/128).
 <!-- content-manifest:end -->
-- Unit tests: **577** across 43 files; Playwright tests: **254** (190 committed screenshot baselines); **43** probe quantities; **22** glossary terms; **13** shortcuts; 27 hand-authored missions across 3 curriculum paths; sandbox palette **61 parts** (23 mechanics + 9 gravity + 12 fluid + 17 wave/optics/sound tools).
+- Unit tests: **580** across 44 files; Playwright tests: **254** (190 committed screenshot baselines); **43** probe quantities; **22** glossary terms; **13** shortcuts; 27 hand-authored missions across 3 curriculum paths; sandbox palette **61 parts** (23 mechanics + 9 gravity + 12 fluid + 17 wave/optics/sound tools).
 - Full plan: `docs/` (26 documents), stages 00–19 in `docs/stages/`, deep specs in `docs/deep/`, skills in `.opencode/skills/`.
+
+## Download & install (1.0.0)
+
+Physia **1.0.0** ships from GitHub Releases for Windows, macOS, Linux and the web.
+**Installers are unsigned** (no code-signing or notarization certificates are
+provisioned): Windows SmartScreen and macOS Gatekeeper may warn on first launch.
+Download only from the official Release page, verify `SHA256SUMS`, and follow the
+steps below.
+
+- **Windows:** download `Physia-1.0.0-windows-x64-setup.exe` (NSIS, per-user)
+  or `Physia-1.0.0-windows-x64.msi` (per-machine MSI).
+  If SmartScreen warns, choose "More info" → "Run anyway" only after the checksum
+  matches.
+- **macOS:** download `Physia-1.0.0-macos-x64.dmg` (Intel build in 1.0). If
+  Gatekeeper blocks it, right-click the app → Open, or allow it in System Settings
+  after verifying the checksum.
+- **Linux:** download `Physia-1.0.0-linux-x64.AppImage` (mark executable:
+  `chmod +x Physia-1.0.0-linux-x64.AppImage`) or
+  `Physia-1.0.0-linux-x64.deb` (`sudo apt install ./Physia-1.0.0-linux-x64.deb`).
+- **Web:** download `Physia-1.0.0-web.tar.gz` and serve `dist/` over a static
+  server; a WebGL 2 capable browser is required.
+
+### Verify the checksum (fa below)
+
+- Windows PowerShell: `Get-FileHash .\Physia-1.0.0-windows-x64-setup.exe -Algorithm SHA256`
+  (or the `.msi` file) and compare with the matching line in `SHA256SUMS`.
+- macOS: `shasum -a 256 Physia-1.0.0-macos-x64.dmg`.
+- Linux: `sha256sum -c SHA256SUMS` or `sha256sum Physia-1.0.0-linux-x64.AppImage`.
+- Match = safe to install; mismatch = delete and re-download, then report via the
+  creator corner. Full steps: `docs/release/1.0.0-runbook.md`.
+
+### Requirements & known issues
+
+- WebGL 2 GPU/driver (desktop uses the system webview; WebView2 on Windows).
+- Window minimum 960×600 (1280×720 recommended). Exact minimum OS versions below
+  Windows 10 / macOS 13 / Ubuntu 22.04 are untested and stated honestly.
+- Known issues: content is **85** lab experiments, **27** missions (floor 56),
+  **5** sandbox starters (floor 12), **0** challenges (floor 8), **10 / 128**
+  catalog mechanics entries — remaining content waves are planned for 1.1. Three
+  decorative accent colours and some legacy compact controls remain below target
+  contrast/size (documented in `docs/qa/defects.md`). Apple Silicon
+  build, code signing and in-app auto-update (manual download only) are not shipped
+  in 1.0. Manual NVDA/VoiceOver/Orca passes and clean-VM install cells are owner
+  items listed in `PROGRESS.md`.
+- **Creator corner:** Amin — Telegram `@mozrd`, Rubika `@angosht0`. License MIT;
+  third-party notices in `THIRD_PARTY_NOTICES.md`.
+
+### بررسی چک‌سام (فارسی)
+
+۱. فایل نصب و `SHA256SUMS` را از صفحهٔ رسمی GitHub Releases بارگیری کنید.
+۲. در ویندوز PowerShell را در پوشهٔ بارگیری باز کنید و
+`Get-FileHash .\Physia-1.0.0-windows-x64-setup.exe -Algorithm SHA256` را اجرا و با
+سطر `SHA256SUMS` مقایسه کنید.
+۳. در مک `shasum -a 256 Physia-1.0.0-macos-x64.dmg` و در لینوکس
+`sha256sum -c SHA256SUMS`.
+۴. تطابق یعنی نصب امن؛ عدم تطابق یعنی فایل را پاک کنید، دوباره بارگیری کنید و از
+گوشهٔ سازنده اطلاع دهید. نصب‌کننده‌ها **امضای دیجیتال ندارند**؛ ممکن است ویندوز
+(SmartScreen) یا مک (Gatekeeper) هشدار دهند. جزئیات در
+`docs/release/1.0.0-runbook.md`.
 
 ## Development
 

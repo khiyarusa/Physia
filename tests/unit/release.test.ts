@@ -1,0 +1,82 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { APP_VERSION } from '../../src/config/app';
+import manifest from '../../src/content/manifest.json';
+
+const read = (file: string) => fs.readFileSync(path.resolve(file), 'utf8');
+
+describe('stage 19 release truth and materials', () => {
+  it('keeps one 1.0.0 version across app config, package, Tauri, Cargo and changelog', () => {
+    expect(APP_VERSION).toBe('1.0.0');
+    expect(JSON.parse(read('package.json')).version).toBe('1.0.0');
+    expect(JSON.parse(read('src-tauri/tauri.conf.json')).version).toBe('1.0.0');
+    expect(read('src-tauri/Cargo.toml')).toMatch(/^version = "1\.0\.0"$/m);
+    expect(read('src-tauri/Cargo.lock')).toMatch(/name = "physia"\nversion = "1\.0\.0"/);
+    expect(read('CHANGELOG.md')).toMatch(/^## 1\.0\.0 /m);
+    expect(read('README.md')).toContain('1.0.0');
+    expect(read('README.fa.md')).toContain('۱٫۰٫۰');
+  });
+
+  it('ships bilingual release notes with unsigned warning, honest gaps and creator corner', () => {
+    const notes = read('docs/release-notes/1.0.0.md');
+    const changelog = read('CHANGELOG.md');
+    for (const text of [notes, changelog]) {
+      expect(text).toContain('Amin');
+      expect(text).toContain('@mozrd');
+      expect(text).toContain('@angosht0');
+      expect(text).toMatch(/unsigned|بدون امضا/i);
+      expect(text).toContain('SHA256SUMS');
+      expect(text).toMatch(/1\.0\.0|۱٫۰٫۰/);
+    }
+    expect(notes).toContain(manifest.totals.experiments.toString());
+    expect(notes).toContain(manifest.totals.missions.toString());
+    expect(notes).toMatch(/Known issues|مشکلات شناخته/);
+    expect(notes).toContain('@mozrd');
+    expect(notes).toContain('@angosht0');
+    expect(notes).toMatch(/auto-update|به‌روزرسانی خودکار/i);
+    expect(notes).toMatch(/MSI/);
+    expect(notes).toContain('Physia-1.0.0-windows-x64.msi');
+  });
+
+  it('documents release runbook, updater limits, third-party licenses and release workflow gates', () => {
+    const workflow = read('.github/workflows/release.yml');
+    expect(workflow).toContain('tags:');
+    expect(workflow).toContain("'v*'");
+    expect(workflow).toContain('pnpm check:version');
+    expect(workflow).toContain('pnpm check:content');
+    expect(workflow).toContain('sha256sum');
+    expect(workflow).toContain('SHA256SUMS');
+    expect(workflow).toContain('--draft');
+    expect(workflow).toContain('nsis,msi');
+    expect(workflow).toContain('windows-x64.msi');
+    expect(workflow).toContain('contents: write');
+    expect(workflow).not.toMatch(/SIGNING_(KEY|PASSWORD)\s*[:=]\s*\S/);
+
+    const runbook = read('docs/release/1.0.0-runbook.md');
+    expect(runbook).toContain('unsigned documented');
+    expect(runbook).toContain('Rollback');
+    expect(runbook).toMatch(/unrun/i);
+    expect(runbook).toContain('Get-FileHash');
+    expect(runbook).toContain('sha256sum -c SHA256SUMS');
+
+    const updater = read('docs/release/updater.md');
+    expect(updater).toMatch(/not shipped in 1\.0\.0/i);
+    expect(updater).toMatch(/manual download/i);
+    expect(updater).toMatch(/signature/i);
+    expect(updater).toMatch(/kill-switch|killSwitch/i);
+
+    const notices = read('THIRD_PARTY_NOTICES.md');
+    for (const component of [
+      'React',
+      'Three.js',
+      'Rapier',
+      'Vazirmatn',
+      'Inter',
+      'SIL Open Font License',
+    ]) {
+      expect(notices).toContain(component);
+    }
+    expect(read('docs/qa/defects.md')).toContain('Open Critical: **0**');
+  });
+});

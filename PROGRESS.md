@@ -1,8 +1,8 @@
 # PROGRESS
 
 - Specification: docs 00-25, stages 00-19, 15 skills, master prompt written and pushed.
-- Build: stages 00-07 complete and CI-green; stages 08-19 pending.
-- Catalog experiments shipped: **10 / 128** mechanics + 10 fluid files + 10 wave/optics files on disk (stages 08-19 pending).
+- Build: stages 00-18 complete and CI-green; stage 19 (Release 1.0.0) pending CI/tag evidence.
+- Catalog experiments shipped: **10 / 128** mechanics catalog entries (85 hand-authored lab experiments/presets total; see generated content manifest).
 
 ## Stage 00 — Project scaffold, CI, design tokens, i18n skeleton
 
@@ -2438,10 +2438,97 @@ ribbons are subtle in screenshots.
   field lines/particle pools if desired.
 
 
+## Stage 19 — Release 1.0
+
+**Status: PENDING CI & TAG EVIDENCE** — implementation committed/pushed; green CI
+on the release commit and `v1.0.0` tag/release run link are recorded here after
+push.
+
+### What was built
+
+- **Version 1.0.0 single source of truth:** `package.json`, `src/config/app.ts`
+  (`APP_VERSION`), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`/`Cargo.lock`
+  and `CHANGELOG.md` all read 1.0.0; `scripts/check-version.mjs` (`pnpm
+  check:version`) enforces consistency (and tag equality when `GITHUB_REF_NAME` is
+  a version tag), wired into CI quality and release preflight.
+- **Release notes & changelog:** `CHANGELOG.md` and bilingual
+  `docs/release-notes/1.0.0.md` cover features, honest content counts, known
+  issues, unsigned-build warning, checksum instructions, requirements, upgrade
+  notes, creator corner (Amin, `@mozrd`, `@angosht0`).
+- **Release pipeline (`.github/workflows/release.yml`):** tag `v*` /
+  workflow_dispatch trigger, `contents: write`; preflight runs version/content/
+  i18n checks, web build + bundle budgets and packages `Physia-1.0.0-web.tar.gz`;
+  parallel Tauri bundle matrix (`ubuntu-22.04` deb+AppImage, `macos-15-intel` dmg,
+  `windows-latest` nsis with installer size gate); release job normalizes artifact
+  names (`Physia-1.0.0-<os>-<arch>.<ext>`), verifies all expected files exist,
+  generates `SHA256SUMS` and re-verifies with `sha256sum -c`, and creates (or
+  uploads to) a **draft** GitHub Release with the bilingual notes. No signing
+  secrets are present or faked.
+- **Release materials:** `THIRD_PARTY_NOTICES.md` (React/Three.js MIT, Rapier
+  Apache-2.0, Tauri, Vazirmatn/Inter OFL); `docs/release/1.0.0-runbook.md`
+  (owner decision log showing unsigned/no-MSI/no-Apple-Silicon/manual-update
+  decisions, artifact checklist, beginner checksum steps fa/en, unrun clean-VM
+  cells, rollback/incident plan, post-release watch); `docs/release/updater.md`
+  (1.0 status: auto-update not shipped; signed-manifest design, staged rollout,
+  kill-switch and key rotation for 1.1+).
+- **README release docs:** English + Persian sections for downloads per OS,
+  unsigned-build SmartScreen/Gatekeeper guidance, checksum commands, requirements,
+  known issues, creator corner and license; README manifest blocks remain
+  generated/verified. Screenshot baselines regenerated for the visible `1.0.0`
+  version string.
+- **Tests:** `tests/unit/release.test.ts` (3 tests: version truth, bilingual
+  release notes/unsigned/gaps/creator, runbook/updater/workflow gates/licenses);
+  platform/UI tests updated to 1.0.0.
+
+### Numbers (local, verified)
+
+| Check | Measured |
+|---|---|
+| Version | **1.0.0** across config/package/Tauri/Cargo/CHANGELOG/README |
+| Unit tests | **580 / 580** in **44** files (+3 release in 1 new file) |
+| Playwright | **254 / 254** in 18 files (190 screenshot baselines refreshed for 1.0.0) |
+| i18n parity | **2,850** keys en+fa |
+| Content manifest | 85 experiments, 27 missions, 5 starters, 10/128 catalog; floors not met (honest) |
+| Web bundle budgets | passed locally (initial JS 192.67 KB gzip / 350 budget, CSS 17.62 KB, fonts 126 KB, three 134.7 KB gzip) |
+
+### Decisions / deviations / honest deltas
+
+1. **Unsigned release:** Windows Authenticode certificate, Apple Developer ID +
+   notarization and updater keypair are absent owner secrets. 1.0.0 ships unsigned
+   with explicit warnings and checksum verification instructions in README,
+   CHANGELOG and release notes; SmartScreen/Gatekeeper steps documented fa/en.
+2. **Packaging scope:** Windows produces NSIS (per-user) only; MSI, Apple Silicon
+   DMG and signed updater manifests are not produced in 1.0 and are listed as
+   known issues/owner items. Linux AppImage+deb, macOS x64 DMG and NSIS are built
+   by the CI matrix. Third-party license notice file is in the source tree; a
+   combined license bundle embedded in installers is a 1.1 packaging item.
+3. **Auto-update:** disabled in 1.0 (no keypair/plugin/endpoint); manual download
+   is the supported update path and the app never claims to check online. Design,
+   signature verification, staging/kill-switch and key-rotation procedure are
+   documented in `docs/release/updater.md`.
+4. **Unrun clean-VM and manual SR matrix:** no Windows/macOS/Linux clean VMs or
+   NVDA/VoiceOver/Orca hardware in this environment; cells are marked unrun (not
+   passed) in the runbook and remain owner decisions before public announcement.
+5. **Content gaps carried into 1.0:** 27/56 missions, 5/12 sandbox starters, 0/8
+   challenges, 10/128 catalog entries, D-10 accent contrast, D-11 legacy compact
+   targets — listed as known issues; remaining waves planned for 1.1.
+
+### Open owner items (stage 19)
+
+- Provision Windows signing cert, Apple Developer ID/notarization, updater keypair
+  in owner vault/CI secrets; rerun release with signed builds and enable 1.1
+  updater path.
+- Run clean-VM install/upgrade/uninstall/offline matrix on Windows 10/11, macOS
+  clean account, Ubuntu LTS; run manual NVDA/VoiceOver/Orca passes.
+- Publish/promote the draft GitHub Release after verifying artifacts/checksums;
+  optionally add MSI + Apple Silicon + embedded license bundle.
+
 ## Stage 18 — Content completion (manifest & honesty gates)
 
-**Status: PENDING CI EVIDENCE** — committed/pushed; green CI link follows in the
-stage 19 evidence commit.
+**Status: DONE** — implementation `cfb2b4d` pushed; green CI run
+`51899011458` on `cfb2b4d` (all jobs success: docs, quality, build-web,
+screenshots, Tauri ubuntu/windows/macos). Evidence recorded here in the stage 19
+commit.
 
 ### What was built
 

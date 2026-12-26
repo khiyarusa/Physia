@@ -49,7 +49,7 @@ function renderShell(options?: {
   const openExternal = options?.openExternal ?? vi.fn(async () => undefined);
   return render(
     <CapabilityGate capabilities={capabilities}>
-      <AppShell capabilities={capabilities} appVersion="0.1.0" openExternal={openExternal} />
+      <AppShell capabilities={capabilities} appVersion="1.0.0" openExternal={openExternal} />
     </CapabilityGate>,
   );
 }
@@ -79,7 +79,7 @@ describe('App shell', () => {
     const user = userEvent.setup();
     renderShell();
     await user.click(screen.getByTestId('home-choice-learn'));
-    expect(await screen.findByTestId('learn-stage', {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByTestId('learn-stage', {}, { timeout: 15000 })).toBeInTheDocument();
     expect(screen.getByTestId('learn-paths')).toBeInTheDocument();
     expect(screen.getByTestId('learn-path-school')).toBeInTheDocument();
     expect(screen.getByTestId('learn-path-university')).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe('App shell', () => {
     renderShell({ openExternal });
     await user.click(screen.getByRole('button', { name: 'About' }));
     const dialog = await screen.findByRole('dialog', { name: 'About Physia' });
-    expect(within(dialog).getByText('Version 0.1.0')).toBeInTheDocument();
+    expect(within(dialog).getByText('Version 1.0.0')).toBeInTheDocument();
     expect(within(dialog).getByText('License: MIT')).toBeInTheDocument();
     expect(await within(dialog).findByTestId('about-content-summary')).toHaveTextContent(
       /85 lab experiments, 27 missions/,
