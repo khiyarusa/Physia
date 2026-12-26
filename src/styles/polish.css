@@ -138,6 +138,7 @@ html[lang='fa'] .palette__group-label {
   border-radius: var(--radius-lg);
   color: var(--color-text);
   box-shadow: var(--elevation-2);
+  pointer-events: none;
   animation: coach-in 220ms var(--ease-spring-panel);
 }
 
@@ -179,6 +180,7 @@ html[lang='fa'] .palette__group-label {
 }
 
 .coach-mark__actions {
+  pointer-events: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;

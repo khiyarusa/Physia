@@ -103,6 +103,7 @@ export function CoachMarks() {
             variant="primary"
             className="btn--small"
             onClick={advance}
+            aria-label={isLast ? t('coach.doneA11y') : t('coach.nextA11y')}
             data-testid="coach-next"
           >
             {isLast ? t('coach.done') : t('coach.next')}

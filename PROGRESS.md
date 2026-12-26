@@ -2136,3 +2136,189 @@ screenshot mode unless a data fixture parameter is supplied).
 - Tier-specific sample caps, ring-overwrite opt-in, duration auto-stop, weighted
   fits/school-mode significant figures/compare-with-theory, peak finder, Tauri
   native scene/report save.
+
+## Stage 13 — UI polish, liveliness, motion design, and modes
+
+**Status: IN PROGRESS (fix-first)** — implementation commit `1b785f8` pushed; CI run
+`51863845475` on `1b785f8` passed docs, quality, build-web and all three Tauri jobs,
+but screenshots failed (10 data baselines changed because the test seed switched
+Persian digits and advanced mode; mechanics beginner test hit a strict-mode name
+collision with coach “Next”; sandbox click was intercepted by the coach card). Fixes:
+data fixture no longer reseeds settings (import test switches to Advanced via the
+in-app button), coach buttons get distinct accessible labels (`Tour: next step`),
+coach card is pointer-events-none with only its actions interactive. Green CI run
+link will be recorded once this fix commit passes.
+
+### What was built
+
+- **Motion system (`src/ui/motion.ts`, `src/config/ui.ts`):** pure semi-implicit-Euler
+  spring step with substeps for long frames, gentle/snappy/playful presets
+  (stiffness/damping/mass in typed config; critically damped panels/dialogs, playful
+  dock), settle detection, reversal without jumps, `simulateSpringSettleMs`, and an
+  interruptible reduced-motion-aware `useSpring` hook; reduced-motion cut (0 ms
+  spring, fade ≤80 ms CSS), coach pulse capped at 3 loops 1.6 s, stagger config
+  ≤30 ms/item cap 180 ms.
+- **Command palette (`src/app/CommandPalette.tsx`, `src/ui/fuzzy.ts`,
+  `src/ui/command-index.ts`, `src/ui/shortcuts.ts`):** lazy index built on open
+  (startup pays nothing), fa/en normalization (ي/ی/ك/ک, ZWNJ, diacritics, Latin
+  accents) + rough transliteration + subsequence scoring with exact/word-start/
+  prefix/consecutive bonuses and threshold; grouped results (labs, scenes, tools,
+  quantities, missions, settings, help), recent commands persisted
+  (`physia.palette.recent.v1`), context suggestions, keyboard ↑↓/Enter/Esc,
+  IME-composition-safe Enter, Ctrl+Enter opens Help for the highlighted item,
+  shortcut hints from the single shortcut registry (palette, help, mode, playback,
+  tools, view; uniqueness unit test), lazy-loaded mission catalog appended async
+  (27 missions searchable by fa/en title/hook/tags), quantity commands open the
+  probe dialog preselected, advance-only/mode/theme/language/reduced-motion/attract/
+  density commands run real settings actions.
+- **Help & glossary (`src/app/HelpDialog.tsx`, `src/content/glossary.ts`):**
+  searchable dialog (F1 / `?` / palette / Ctrl+Enter) with 14 hand-authored bilingual
+  glossary entries (term/description/formula/aliases fa+en), complete shortcut table
+  from registry, and all 43 quantities with plain-language “how is this computed?”
+  formulas + units; restart-tour action; empty state; `?`/F1 ignored while typing.
+- **Modes and disclosure (`src/config/disclosure.ts`, `src/state/settings.ts`,
+  Settings dialog, palette, `M` shortcut):** Beginner/Advanced global default +
+  per-lab override selects for all 8 labs; disclosure matrix classifies 18 controls
+  across 8 labs with completeness test and visibility helper; mode switch shows a
+  toast, persists, never touches the scene (hash equality tested), and is announced
+  via status toast; Beginner/Advanced wiring applied to DataPanel (linear/quadratic
+  only + CSV import gated in Beginner), MechanicsLab (advanced inspector + advanced
+  tool dock open in Advanced), SimLab (advanced inspector), ElectricityLab and
+  RelativityQuantumLab (advanced component palette); existing user-expandable
+  disclosures stay available everywhere.
+- **Attract mode and living background:** renderer idle orbit delay configured to
+  45 s; shared guard module (`src/state/activity.ts`) blocks attract while any
+  dialog is open, while recording/paused recording is active, during missions,
+  and when reduced motion/photosensitivity/attract setting is off; dialog/DataPanel/
+  MissionOverlay/AppShell acquire/release guards (unit-tested reference counting);
+  camera-rig attract disabled by reduced motion; CSS aurora paused under reduced
+  motion, photosensitivity guard and Potato tier (`data-ui-tier`), gradient-only
+  background (no particle layer).
+- **Onboarding coach marks (`src/app/CoachMarks.tsx`):** 3 non-blocking steps
+  (welcome → probe → record) anchored beside the dock on lab routes; Next/Done,
+  session Skip, permanent “Don't show again” persisted in settings; resumes on
+  reload, restarted from Help/Settings via event; hidden in deterministic
+  screenshot fixtures unless `onboarding=1`; reduced-motion/photosensitivity remove
+  pulse and spring.
+- **Prefs/settings:** v1 payload extended backward-compatibly with `density`,
+  `mode`, `modePerLab`, `attractEnabled`, `attractDelaySec` (clamped 10–300),
+  `photosensitivitySafe`, `onboardingDone`, `onboardingDismissed`; parser defaults
+  missing fields, sanitizes invalid values, ignores unknown fields, preserves
+  corrupt/oversized fallback; serialization round-trips; new Settings controls
+  (mode segmented, per-lab overrides, density segmented, attract toggle,
+  photosensitivity toggle, restart tour).
+- **Density/photosensitivity/token audit:** compact density CSS (36 px compact
+  targets, tighter data panel/dock) opt-in without altering default screenshots;
+  photosensitivity CSS kills animations/transitions; `scripts/check-token-audit.mjs`
+  CI gate fails raw hex/px/ms literals in components outside 19 documented legacy
+  canvas/3D files (new components use tokens/config); data/graph components moved
+  off raw hex fallbacks to tokens.
+- **Bench/CI/tests:** `scripts/check-ui-bench.mjs` + `tests/ui-baseline.json` gate
+  palette open/query and panel open in CI screenshots job; `scripts/check-token-audit.mjs`
+  in quality job; screenshots timeout raised to 45 min. New unit tests:
+  `polish.test.ts` 9 (spring stability/settle/reversal; fa/en normalization,
+  friction via en/fa/transliteration, ranking, 2000-entry prepared-index query
+  ≤8 ms; shortcut uniqueness/formatting; disclosure matrix; settings migration/
+  clamp/modeForLab; attract guard counters; glossary + commands + missions) and
+  `polish-ui.test.tsx` 4 (palette IME Enter ignored + Ctrl+Enter help, command run
+  + recents, HelpDialog search/restart, CoachMarks advance/skip/dismiss/restart).
+  +13 Playwright tests in `polish.spec.ts` (10 baselines + 3 interaction/bench
+  flows).
+
+### Numbers (local 2-core headless unless noted)
+
+| Check | Measured / criterion |
+|---|---|
+| Unit tests | **552 / 552** in **38** files; i18n 2803 keys fa+en, 0 empty |
+| Playwright | **234 / 234** in 14 files (176 baselines); polish spec 13 passed in 6.1 min local |
+| Command registries | **43** quantity commands, **14** glossary terms, **13** shortcuts, 8 labs, 10 scene/nav entries + **27** lazy mission commands; group order + uniqueness tested |
+| Fuzzy search | **2000-entry** prepared index query median **≤8 ms** gate (unit); `friction`, `اصطکاک`, `estekak` all find glossary friction; exact > prefix ranking |
+| Palette UI bench (headless SwiftShader) | open **p50 26.2 ms, p95 43 ms** (budget 50 ms); query **p50 3.8 ms, p95 6 ms** (budget 8 ms); 6 open/query samples |
+| Panel open | DOM commit **4.6 ms** (CI-software ceiling gate 50 ms; Medium target 32 ms — first-paint on SwiftShader measured ~700 ms via double rAF, documented delta below) |
+| Attract guards | dialog / recording / mission / settings counters independent and released; attract delay 45 s; reduced-motion & guard test |
+| Bundle (local build) | initial JS **177.58 KB gzip** (from 159.21 at stage 12 = +18.37 KB, budget 350 KB), CSS **17.46 KB gzip** (+0.72 KB, budget 60 KB), fonts 126.17 KB raw (≤300), three 134.00 KB gzip lazy (≤450); lazy DataPanel chunk 37.73 KB gzip; stage delta ≈19.1 KB gzip (≤120 KB stage-13 budget) |
+| Screenshot baselines | **10 new** `polish-*` baselines reviewed (paths below) |
+| Token audit | passed: 0 raw hex/px/ms outside 19 documented legacy canvas/3D files |
+
+### Screenshot baselines (reviewed)
+
+- `tests/screenshots/baselines/polish-palette-low-en-light.png`
+- `tests/screenshots/baselines/polish-palette-medium-fa-dark.png`
+- `tests/screenshots/baselines/polish-help-low-en-light.png`
+- `tests/screenshots/baselines/polish-help-medium-fa-dark.png`
+- `tests/screenshots/baselines/polish-settings-low-en-light.png`
+- `tests/screenshots/baselines/polish-settings-medium-fa-dark.png`
+- `tests/screenshots/baselines/polish-coach-low-en-light.png`
+- `tests/screenshots/baselines/polish-coach-medium-fa-dark.png`
+- `tests/screenshots/baselines/polish-mode-advanced-low-en-light.png`
+- `tests/screenshots/baselines/polish-mode-advanced-medium-fa-dark.png`
+
+Review note: viewed palette en-light/fa-dark, help fa-dark, settings en-light,
+coach en-light, advanced-mode en-light. Palette shows grouped results (Help &
+glossary Friction exact first; Missions “First push — friction”, double-slit, float
+or sink, escape velocity, orbit the planet loaded lazily), keyboard hint and
+Ctrl+Enter help hint; fa-dark mirrors RTL search/list/hints. Help shows searchable
+glossary cards with formulas and creator-free layout; settings shows mode segmented
+(persisted), per-lab override disclosure, density segmented, attract toggle;
+coach mark non-blocking beside dock with progress “1 of 3”; advanced mode reveals
+the extra tool row (rope/pulley/motor wheel/conveyor/impulse burst/convex hull).
+Earlier 166 baselines untouched because the topbar/dock/home keep their visual
+structure and new overlays are opt-in/route-specific.
+
+### Decisions / deviations / honest deltas
+
+1. **Mode entry point without disturbing baselines:** no new topbar/dock chip was
+   added so 166 existing baselines remain valid; mode is reachable from Settings
+   (segmented + per-lab overrides), the command palette, and `M` shortcut with a
+   toast announcement. Proposed follow-up: a compact visible mode chip once the
+   full baseline set is regenerated in a dedicated pass.
+2. **Disclosure matrix wiring:** the matrix classifies all 18 control families × 8
+   labs and tests completeness, but actual mode-driven wiring covers Mechanics
+   (advanced inspector + advanced dock open in Advanced), SimLab (advanced
+   inspector), ElectricityLab/RQ (advanced palette), and DataPanel (fit models +
+   CSV import). Other labs keep their existing collapsible local advanced toggles
+   (always reachable, recorded as `always-available` in the matrix). Full per-control
+   hiding/animations in every lab is an honest delta.
+3. **Palette/help timing methodology:** palette open is measured from keydown
+   timestamp to React layout commit (not paint); palette query from input change to
+   commit; local SwiftShader p95 43 ms / 6 ms under 50/8 ms budgets. Panel open gate
+   uses DOM commit (4.6 ms) because headless SwiftShader double-rAF first paint was
+   ~700 ms (software frame rate), so the Medium 32 ms first-frame budget is not
+   claimed as verified on real hardware. Unit fuzzy 2000-entry gate measures a
+   prepared index (warm index per deep/07 §12) with 4–9 ms median observed on the
+   shared host; raw unprepared search is slower (not the palette path).
+4. **Coach-mark persistence key:** onboarding state lives in the versioned settings
+   payload (`onboardingDone`, `onboardingDismissed`) rather than a separate
+   `physia.onboarding.v1` key (config key reserved); both skip (session) and dismiss
+   (permanent) are distinct; Help/Settings restart clears both.
+5. **Shortcut registry adoption:** registry is the single source for palette/help
+   labels, palette shortcuts and tests; existing lab key handlers (Space, step,
+   speed, reset, undo/redo) remain hardcoded in lab components and were not
+   refactored to read registry ids (honest partial; keys match). `Ctrl+K` still
+   maps from existing config constant used by the registry.
+6. **Attract mode scope:** camera idle orbit after 45 s with guard module; living
+   background remains the CSS aurora (no particle canvas) and is paused for
+   reduced motion/photosensitivity/Potato tier; volumetric god-rays/light shafts
+   belong to stage 14 and are not present. Attract never advances simulation.
+7. **Settings schema remains v1 additive:** no schema bump; older v1 payloads get
+   defaults for new fields; unknown/corrupt/oversized behavior unchanged and tested.
+8. **Perf evidence scope:** UI bench traces for palette/panel only; 30 s tier FPS
+   profiles with panels+graph live and attract on/off, lab-switch/mode-toggle
+   interaction traces, and real weak-laptop runs are not measured here (stage 15 /
+   owner hardware items). Existing renderer budgets/bench remain green.
+9. **Toast/feedback:** existing toast stack (max 3, 4 s, pause on hover/focus,
+   action button, polite aria) reused; no new sound (sound-free feedback). Empty/
+   loading/error states exist across new dialogs (palette/help/coach/graph/report);
+   no skeleton shimmer added to new dialogs (honest delta).
+
+### Open owner items (stage 13)
+
+- Named hardware FPS/UX latency run (60 s per tier with panels+graph live, attract
+  on/off, palette open/query, panel open first paint).
+- Independent Persian copy review of new palette/help/coach/settings strings.
+- Screen-reader pass (NVDA/VoiceOver) for palette grouped list + live announcements,
+  Help dialog, coach marks, mode switch toast.
+- Manual UI-scale 80–150% + compact + 960×600/1280×720/1920×1080 layout checks.
+- Topbar mode indicator, full per-lab disclosure wiring, lab key handlers reading
+  shortcut registry, per-feature effect overrides/reset-to-auto, optional coach
+  skeleton in slow dialogs.

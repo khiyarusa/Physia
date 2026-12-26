@@ -55,26 +55,6 @@ async function openDataFixture(
   if (options.dock) params.set('dock', options.dock);
   if (options.dual) params.set('dual', '1');
   params.set('date', '2026-12-25');
-  await page.addInitScript(() => {
-    const key = 'physia.settings.v1';
-    if (window.localStorage.getItem(key) === null) {
-      window.localStorage.setItem(
-        key,
-        JSON.stringify({
-          schema: 1,
-          language: 'en',
-          theme: 'light',
-          quality: 'low',
-          reducedMotion: false,
-          uiScale: 1,
-          persianDigits: false,
-          colorBlindPalette: false,
-          showPerfMeter: false,
-          mode: 'advanced',
-        }),
-      );
-    }
-  });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
@@ -367,6 +347,9 @@ test.describe('stage 12 data interactions', () => {
 
     // Import CSV with Persian digits and a unit declaration (mm → m).
     await page.locator('[data-testid="data-tab-export"]').click();
+    if ((await page.locator('[data-testid="switch-mode-advanced"]').count()) > 0) {
+      await page.locator('[data-testid="switch-mode-advanced"]').click();
+    }
     await page.locator('[data-testid="open-import"]').click();
     await expect(page.locator('[data-testid="import-dialog"]')).toBeVisible();
     await page

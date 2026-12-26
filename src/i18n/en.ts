@@ -3113,6 +3113,8 @@ export const en = {
   'coach.record.body':
     'Press Record while the simulation runs, fit a model in Analysis, then export CSV or a printable report.',
   'coach.next': 'Next',
+  'coach.nextA11y': 'Tour: next step',
+  'coach.doneA11y': 'Tour: finish',
   'coach.done': 'Done',
   'coach.skip': 'Skip tour',
   'coach.dismiss': "Don't show again",
@@ -3126,6 +3128,50 @@ export const en = {
   'lab.sandbox': 'Sandbox workshop',
   'scene.starter': 'Mechanics starter playground',
   'scene.sandbox': 'Sandbox workshop scene',
+  'render.shader.volumetrics': 'Light shafts (screen-space approximation)',
+  'render.shader.caustics': 'Water caustics (procedural visual model)',
+  'fx.vignette': 'Vignette',
+  'fx.vignetteDesc':
+    'Subtle darkening at the frame corners. Pure styling; never blocks the physics.',
+  'fx.grain': 'Film grain',
+  'fx.grainDesc': 'Very subtle static noise over the render. Turn off for clean stills.',
+  'fx.dof': 'Depth of field',
+  'fx.dofDesc': 'Softly blurs far objects around the selected body (Ultra tier).',
+  'fx.volumetrics': 'Light shafts',
+  'fx.volumetricsDesc':
+    'Screen-space approximation of light scattering near bright highlights (High/Ultra).',
+  'fx.bloom': 'Bloom',
+  'fx.bloomDesc': 'Soft glow around emissive bodies and lasers above the brightness threshold.',
+  'fx.ssao': 'Contact shading (SSAO)',
+  'fx.ssaoDesc': 'Adds soft contact darkening where surfaces meet (High/Ultra).',
+  'fx.caustics': 'Water caustics',
+  'fx.causticsDesc':
+    'Animated procedural light pattern painted under the scene as a visual-only model.',
+  'fx.trails': 'Motion trails',
+  'fx.trailsDesc':
+    'Fading ribbons of exact past positions for moving bodies (visual history only).',
+  'fx.contactShadows': 'Contact shadows',
+  'fx.contactShadowsDesc':
+    'Soft blob shadows under bodies on Low/Potato where shadow maps are expensive.',
+  'fx.fieldLines': 'Field lines and arrows',
+  'fx.fieldLinesDesc':
+    'Direction of electric, magnetic, and gravitational fields from the active lab model.',
+  'fx.shockwave': 'Impact shockwave',
+  'fx.shockwaveDesc':
+    'Expanding ring and brief flash scaled by impact energy, photosensitivity-safe.',
+  'fx.taa': 'Temporal anti-aliasing',
+  'fx.taaDesc':
+    'Temporal jitter accumulation for smoother edges (Ultra; smoke-tested on hardware).',
+  'fx.note.artistic': 'Artistic styling, not a physical measurement.',
+  'fx.note.volumetrics':
+    'Screen-space light scattering approximation, not volumetric ray marching.',
+  'fx.note.caustics': 'Procedural visual-only caustic pattern, not ray-traced refraction.',
+  'fx.note.trails': 'Exact past body positions; taper and colour are styling.',
+  'fx.note.contact': 'Soft contact cue; not a contact-force measurement.',
+  'fx.note.fieldLines': 'Density is illustrative; direction comes from the lab field model.',
+  'fx.note.shockwave':
+    'Radius scales with impact energy; amplitude is capped for photosensitivity.',
+  'fx.note.taa': 'Temporal approximation with history rejection; ghosting checked before enabling.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
