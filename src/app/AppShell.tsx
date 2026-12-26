@@ -21,6 +21,7 @@ import { AppBackground } from './AppBackground';
 import { CoachMarks } from './CoachMarks';
 import { CommandPalette } from './CommandPalette';
 import { HelpDialog } from './HelpDialog';
+import { PerfOverlay } from './PerfOverlay';
 import { HomeScreen } from './HomeScreen';
 import { LanguageChooser } from './LanguageChooser';
 import { qualityLabelKey } from './qualityLabels';
@@ -523,6 +524,7 @@ export function AppShell({ capabilities, appVersion, openExternal }: AppShellPro
         appVersion={appVersion}
         onOpenExternal={openExternalSafe}
       />
+      <PerfOverlay />
       <CommandPalette open={paletteOpen} onClose={closePalette} host={paletteHost} />
       <HelpDialog
         open={helpOpen}

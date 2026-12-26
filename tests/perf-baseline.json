@@ -1,0 +1,4 @@
+{
+  "heapPeakMb": 120,
+  "note": "Headless SwiftShader mechanics-starter soak with forced GC between samples; absolute stage-15 heap ceiling (600 MB Medium), 0.5 MB/min leak slope and 50 ms longest-task budgets remain CI gates."
+}

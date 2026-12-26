@@ -3141,4 +3141,10 @@ export const fa: TranslationDictionary = {
   'fx.note.fieldLines': 'تراکم نمایشی است؛ جهت از مدل میدان آزمایشگاه می‌آید.',
   'fx.note.shockwave': 'شعاع با انرژی برخورد مقیاس می‌گیرد؛ دامنه برای حساسیت نوری محدود شده.',
   'fx.note.taa': 'تقریب زمانی با رد تاریخچه؛ پیش از فعال‌سازی شبح بررسی می‌شود.',
+  'perf.title': 'کارایی',
+  'perf.fps': '{fps} فریم · صدک ۹۵ {p95} میلی‌ثانیه',
+  'perf.software': 'نرم‌افزاری/محدودشده',
+  'perf.render': 'فراخوان {calls} · مثلث {tris} · رده {tier}',
+  'perf.recorder': 'ثبت {status} · ازدست‌رفته {dropped} · پشته {heap} مگابایت',
+  'perf.reduced': 'کاهش حرکت: سنجه مکث شد',
 };

@@ -2328,9 +2328,12 @@ structure and new overlays are opt-in/route-specific.
 
 ## Stage 14 — Graphics overhaul: HDR, volumetrics, caustics, trails, Ultra
 
-**Status: PENDING CI EVIDENCE** — implementation pushed; green CI link to be recorded
-in the evidence commit. (Stage 13 evidence above is final: green run `51876130372` on
-`fd1ab31`.)
+**Status: DONE** — implementation commit `dd252a3` pushed; green CI run
+**`51878587353`** on `dd252a3` (all jobs success: docs, quality, build-web,
+screenshots 245 tests, tauri ubuntu/macos/windows). Stage 13 evidence above is final:
+green run `51876130372` on `fd1ab31`. Evidence/README commit follows. (Stage 14
+implementation commit `dd252a3` already includes the stage 13 evidence; stage 15
+implementation is committed together with this evidence update.)
 
 ### What was built
 
@@ -2433,3 +2436,92 @@ ribbons are subtle in screenshots.
 - WebGPU backend decision (manual adapter evidence required in CI-less environment);
   TAA ghosting test scene; PCSS; Settings per-effect overrides/reset-to-auto; 3D
   field lines/particle pools if desired.
+
+
+## Stage 15 — Performance hardening and weak-device QA
+
+**Status: PENDING CI EVIDENCE** — implementation pushed; green CI link follows in
+the evidence commit (stage 16 pipeline). 
+
+### What was built
+
+- **Unified performance budget table (`src/config/performance.ts`):**
+  `PERF_BUDGETS` per tier for frame p95/p99, solver/worker, render submit, UI,
+  recorder, draw calls hero/stress, triangles, heap ceiling and particle cap; common
+  budgets (0.5 MB/min leak slope, 8 ms GC p99, 50 ms long task, 1 s worker restart,
+  150 ms autosave, 3 s cold start, 220 KB per-lab gzip / 650 KB total, 10%
+  regression); throttling profile descriptions; soak windows; monotonicity test.
+  Reconciled drift with `TIER_CONFIG`: Ultra draw-call budget 320→300, Potato 60→80,
+  Low 90→110 so one table's numbers agree with `PERF_BUDGETS` (quality unit test
+  updated; rationale: stage 15 §13 normative table).
+- **Leak slope helper (`leakSlopeMbPerMin`):** linear regression over heap-vs-time
+  samples returning MB/min + R² (flat/linear tests).
+- **Performance meter (`src/app/PerfOverlay.tsx`, opt-in Settings → Performance
+  meter):** compact glass overlay with localized fa/en readouts (fps, p95 ms,
+  draw calls, triangles, tier, recorder status/dropped samples, heap MB where
+  `performance.memory` exists), rAF loop throttled to 400 ms, pointer-events none,
+  reduced-motion path pauses sampling and says so; hidden by default (no baseline
+  impact).
+- **Perf soak/long-task trace (`tests/screenshots/perf.spec.ts` + CI gate
+  `scripts/check-perf.mjs` + `tests/perf-baseline.json`):** enables the meter, runs
+  palette open/search/close + data panel open/close while a PerformanceObserver
+  records long tasks, then 15 GC-forced CDP heap samples over 15 s; asserts heap
+  peak ≤ Medium 600 MB, |slope| ≤ 0.5 MB/min, longest long task ≤ 50 ms; writes
+  `test-results/perf/report.json`.
+- **Found & fixed during trace:** the first palette open loaded the lazy mission
+  catalog synchronously inside the interaction window causing a **54 ms** long task
+  (over the 50 ms budget); deferred the mission catalog load by 120 ms (cancelable on
+  close) so a quick open/query/close never blocks on it — re-measured long tasks
+  **0**, longest **0 ms**.
+- **Soak/regression tests (`tests/unit/perf.test.ts`, 4 tests):** monotonic budget
+  table aligned with `TIER_CONFIG`; leak-slope math; adaptive controller oscillation
+  trace + user override precedence; recorder soak 10 simulated minutes at 60 Hz ×
+  12 probes (**36,000 samples**, memory unchanged, dropped 0, elapsed 0.24 s local,
+  under Medium heap ceiling).
+- **Existing gates reused:** renderer draw-call/triangle/CPU-p95 + memory growth
+  gate (stage 01/14), data recorder/CSV/graph gate (stage 12), UI palette/panel gate
+  (stage 13), bundle/font budgets (stage 00). Perf gate wired into CI screenshots
+  job after UI/data gates.
+
+### Numbers (local 2-core headless unless noted)
+
+| Check | Measured / criterion |
+|---|---|
+| Unit tests | **562 / 562** in **40** files (perf adds 4) |
+| Playwright | **246 / 246** in 16 files (perf adds 1 soak/trace) |
+| Perf soak (mechanics-starter, SwiftShader low, forced GC) | heap 14.16 → peak **14.26 MB** (≤600 MB Medium), slope **0.332 MB/min** (≤0.5, R² 0.893), long tasks **0** / longest **0 ms** (≤50 ms); before deferral: 1 long task 54 ms |
+| Recorder soak | 12 probes × 36,000 samples (600 s sim @60 Hz): memory constant, droppedSamples 0, 0.24 s |
+| Adaptive controller | alternating spike/smooth trace stays stable (<8 decisions); manual override low wins over sustained 40 ms frames |
+| Budget table | monotonic across 5 tiers; drawCalls/triangles/particle caps match `TIER_CONFIG`; tied table test green |
+| Bundle (CI build) | initial JS/CSS/fonts/three under budgets (see build-web artifact; unchanged from stage 14) |
+
+### Decisions / deviations / honest deltas
+
+1. **CI GPU/FPS traces are approximations:** headless Chromium uses SwiftShader
+   software rendering; real-GPU frame p95/p99 per tier (60 fps Medium, 30 fps Potato),
+   30-min soak, thermal/battery bias and weak-laptop manual checklist are **owner
+   hardware items**, not claimed measured here. What is gated in CI: CPU submit p95,
+   draw calls/triangles, recorder/CSV/graph benches, UI palette/panel latency, heap
+   soak ceiling/slope, long tasks, bundle/font budgets.
+2. **Perf soak scope:** 15 s GC-forced heap sampling on the mechanics-starter
+   screenshot scene (not 30-min nightly churn); leak slope R² reported; recovers
+   retained-growth only, not transient allocation rate. Proposed nightly soak job
+   remains follow-up.
+3. **Worker/solver hardening:** existing deterministic hash, dropped-time reporting
+   and worker restart/fast-forward code/tests retained; a timed worker-kill chaos
+   test in CI and snapshot layout rework were not added this pass (owner follow-up).
+   Restart recovery budget ≤1 s is configured in PERF_BUDGETS but not measured on
+   hardware.
+4. **PerfOverlay localization:** all strings via new i18n keys; memory/heap shown
+   only when `performance.memory` exists (otherwise `—`); reduced-motion pauses the
+   sampling loop rather than animating a meter.
+5. **Budget drift fix:** updated quality tiers to match stage 15 normative table
+   (Ultra 300 draw calls, Potato 80, Low 110) and noted rationale per CI gate rule;
+   existing hero/instancing measurements are far under these caps.
+
+### Open owner items (stage 15)
+
+- Named weak-laptop manual run (startup, lab tour ×8, 300-body pile-up, 5-min
+  recording + fit/export) with specs and traces.
+- Nightly 30-min soak + worker-kill chaos test in CI; real-GPU effect-toggle cost
+  traces; shader compile timing; autosave largest-scene timing.

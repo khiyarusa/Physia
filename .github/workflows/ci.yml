@@ -104,6 +104,8 @@ jobs:
         run: node scripts/check-data-bench.mjs
       - name: UI polish benchmark gate
         run: node scripts/check-ui-bench.mjs
+      - name: Performance soak and long-task gate
+        run: node scripts/check-perf.mjs
       - name: Upload screenshots and Playwright report
         if: always()
         uses: actions/upload-artifact@v4

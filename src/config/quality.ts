@@ -33,7 +33,7 @@ const POTATO: TierConfig = Object.freeze({
   ssao: false,
   dof: false,
   maxParticles: 2_000,
-  maxDrawCalls: 60,
+  maxDrawCalls: 80,
   maxTriangles: 150_000,
   anisotropy: 1,
 });
@@ -46,7 +46,7 @@ const LOW: TierConfig = Object.freeze({
   ssao: false,
   dof: false,
   maxParticles: 8_000,
-  maxDrawCalls: 90,
+  maxDrawCalls: 110,
   maxTriangles: 400_000,
   anisotropy: 2,
 });
@@ -85,7 +85,7 @@ const ULTRA: TierConfig = Object.freeze({
   ssao: true,
   dof: true,
   maxParticles: 150_000,
-  maxDrawCalls: 320,
+  maxDrawCalls: 300,
   maxTriangles: 5_000_000,
   anisotropy: 16,
 });

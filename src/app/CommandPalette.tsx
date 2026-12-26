@@ -92,9 +92,12 @@ export function CommandPalette({ open, onClose, host }: CommandPaletteProps) {
         // mission catalog is optional for palette
       }
     };
-    void load();
+    const timer = setTimeout(() => {
+      void load();
+    }, 120);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [open, language, host, missionCommands.length]);
 

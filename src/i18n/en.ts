@@ -3172,6 +3172,12 @@ export const en = {
   'fx.note.shockwave':
     'Radius scales with impact energy; amplitude is capped for photosensitivity.',
   'fx.note.taa': 'Temporal approximation with history rejection; ghosting checked before enabling.',
+  'perf.title': 'Perf',
+  'perf.fps': '{fps} fps · p95 {p95} ms',
+  'perf.software': 'software/throttled',
+  'perf.render': 'calls {calls} · tris {tris} · tier {tier}',
+  'perf.recorder': 'rec {status} · dropped {dropped} · heap {heap} MB',
+  'perf.reduced': 'Reduced motion: meter paused',
 } as const;
 
 export type TranslationKey = keyof typeof en;

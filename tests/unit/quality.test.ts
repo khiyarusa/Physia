@@ -32,7 +32,7 @@ const EXPECTED_TIERS: Record<
     ssao: false,
     dof: false,
     maxParticles: 2_000,
-    maxDrawCalls: 60,
+    maxDrawCalls: 80,
     maxTriangles: 150_000,
   },
   low: {
@@ -43,7 +43,7 @@ const EXPECTED_TIERS: Record<
     ssao: false,
     dof: false,
     maxParticles: 8_000,
-    maxDrawCalls: 90,
+    maxDrawCalls: 110,
     maxTriangles: 400_000,
   },
   medium: {
@@ -76,7 +76,7 @@ const EXPECTED_TIERS: Record<
     ssao: true,
     dof: true,
     maxParticles: 150_000,
-    maxDrawCalls: 320,
+    maxDrawCalls: 300,
     maxTriangles: 5_000_000,
   },
 };
