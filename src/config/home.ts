@@ -51,6 +51,8 @@ export const HOME_HERO_CONFIG = {
     starAlphaBase: 0.18,
     starAlphaRange: 0.5,
     starThemeAlphaDark: 0.85,
+    starColorDark: '#dbeafe',
+    starColorLight: '#3b4a6b',
     starThemeAlphaLight: 0.35,
     orbitStrokeDark: 0.14,
     orbitStrokeLight: 0.13,

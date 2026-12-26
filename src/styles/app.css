@@ -5395,7 +5395,7 @@ html[data-reduced-motion='true'] .lab-switcher__orb--two {
 }
 
 .lab-panel-tab--start {
-  inset-block-start: 6.2rem;
+  inset-block-start: 12rem;
   inset-inline-start: var(--space-24);
 }
 

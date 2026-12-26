@@ -91,7 +91,7 @@ export function HomeHeroScene({ paused, reducedMotion, tier }: HomeHeroSceneProp
       for (const star of starsRef.current) {
         ctx.globalAlpha =
           star.alpha * (dark ? visual.starThemeAlphaDark : visual.starThemeAlphaLight);
-        ctx.fillStyle = dark ? '#dbeafe' : '#3b4a6b';
+        ctx.fillStyle = dark ? visual.starColorDark : visual.starColorLight;
         ctx.beginPath();
         ctx.arc(star.x * width, star.y * height, star.size, 0, FULL_CIRCLE_RAD);
         ctx.fill();
