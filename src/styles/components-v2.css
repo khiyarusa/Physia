@@ -821,7 +821,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: var(--color-surface-muted);
+  background: color-mix(in srgb, var(--color-text-muted) 18%, var(--color-surface-muted));
 }
 
 .skeleton__line {

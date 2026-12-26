@@ -8,6 +8,7 @@ interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   readonly children: ReactNode;
   readonly active?: boolean;
   readonly loading?: boolean;
+  readonly tooltipSide?: 'top' | 'bottom';
 }
 
 export function IconButton({
@@ -16,13 +17,14 @@ export function IconButton({
   children,
   active = false,
   loading = false,
+  tooltipSide = 'bottom',
   className,
   type = 'button',
   disabled,
   ...rest
 }: IconButtonProps) {
   return (
-    <Tooltip content={tooltip}>
+    <Tooltip content={tooltip} side={tooltipSide}>
       <button
         type={type}
         aria-label={label}

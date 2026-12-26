@@ -71,6 +71,11 @@ export function Dialog({
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       const active = document.activeElement;
+      if (active === dialog) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+        return;
+      }
       if (event.shiftKey && active === first) {
         event.preventDefault();
         last?.focus();
@@ -114,7 +119,12 @@ export function Dialog({
             {title}
           </h2>
           {hideClose ? null : (
-            <IconButton label={closeLabel} tooltip={closeTooltip} onClick={onClose}>
+            <IconButton
+              label={closeLabel}
+              tooltip={closeTooltip}
+              tooltipSide="top"
+              onClick={onClose}
+            >
               <IconClose size={20} />
             </IconButton>
           )}
