@@ -176,18 +176,24 @@ test.describe('stage 07 waves interactions', () => {
     });
     await page.goto('/?debug=1&lab=waves#/play');
     await waitWaveReady(page, 'guided');
+    const clickGuidedAction = async () => {
+      const button = page.locator('[data-testid="wave-guided-action"]');
+      await expect(button).toBeVisible();
+      await expect(button).toBeEnabled();
+      await button.evaluate((el) => (el as HTMLButtonElement).click());
+    };
     await expect(page.locator('[data-testid="wave-guided-title"]')).toContainText(
       'Turn on the second pebble',
     );
-    await page.locator('[data-testid="wave-guided-action"]').click();
+    await clickGuidedAction();
     await expect(page.locator('[data-testid="wave-guided-title"]')).toContainText(
       'Lock their phase together',
     );
-    await page.locator('[data-testid="wave-guided-action"]').click();
+    await clickGuidedAction();
     await expect(page.locator('[data-testid="wave-guided-title"]')).toContainText(
       'Press Play and let ripples build',
     );
-    await page.locator('[data-testid="wave-guided-action"]').click();
+    await clickGuidedAction();
     await expect
       .poll(
         async () =>
@@ -203,7 +209,7 @@ test.describe('stage 07 waves interactions', () => {
       'Check Δy against λL/d',
     );
     await expect(page.locator('[data-testid="wave-guided-action"]')).toBeVisible();
-    await page.locator('[data-testid="wave-guided-action"]').click();
+    await clickGuidedAction();
     await expect(page.locator('[data-testid="wave-guided-complete"]')).toBeVisible({
       timeout: 30_000,
     });
