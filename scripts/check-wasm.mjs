@@ -87,7 +87,9 @@ if (!fs.existsSync(committedFile)) {
   const rawKb = bytes.byteLength / 1024;
   const gzipKb = gzipSync(bytes, { level: 9 }).byteLength / 1024;
   if (rawKb > V2_BUDGETS.wasm.coreMaxRawKb) {
-    failures.push(`wasm raw size ${rawKb.toFixed(2)} KB exceeds ${V2_BUDGETS.wasm.coreMaxRawKb} KB`);
+    failures.push(
+      `wasm raw size ${rawKb.toFixed(2)} KB exceeds ${V2_BUDGETS.wasm.coreMaxRawKb} KB`,
+    );
   }
   if (gzipKb > V2_BUDGETS.wasm.coreMaxGzipKb) {
     failures.push(
@@ -99,7 +101,9 @@ if (!fs.existsSync(committedFile)) {
     const module = new WebAssembly.Module(bytes);
     const imports = WebAssembly.Module.imports(module);
     if (imports.length > 0) {
-      failures.push(`wasm must be import-free, found: ${imports.map((i) => i.module + '.' + i.name).join(', ')}`);
+      failures.push(
+        `wasm must be import-free, found: ${imports.map((i) => i.module + '.' + i.name).join(', ')}`,
+      );
     }
     const exports = new Set(WebAssembly.Module.exports(module).map((entry) => entry.name));
     for (const name of REQUIRED_EXPORTS) {
@@ -108,12 +112,15 @@ if (!fs.existsSync(committedFile)) {
       }
     }
   } catch (error) {
-    failures.push(`wasm is not a valid module: ${error instanceof Error ? error.message : String(error)}`);
+    failures.push(
+      `wasm is not a valid module: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 
 const rustDir = path.join(root, 'crates/physia-core/src');
-const forbidden = /std::time|SystemTime|Instant::now|std::thread|rand::|unsafe\s*\{\s*transmute|mul_add/;
+const forbidden =
+  /std::time|SystemTime|Instant::now|std::thread|rand::|unsafe\s*\{\s*transmute|mul_add/;
 for (const file of fs.readdirSync(rustDir)) {
   if (!file.endsWith('.rs')) continue;
   const source = fs.readFileSync(path.join(rustDir, file), 'utf8');

@@ -13,10 +13,7 @@ import { gzipSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = path.join(root, 'src/wasm/physia_core.wasm');
 const targetDir = path.join(root, 'crates/physia-core/target');
-const builtFile = path.join(
-  targetDir,
-  'wasm32-unknown-unknown/release/physia_core.wasm',
-);
+const builtFile = path.join(targetDir, 'wasm32-unknown-unknown/release/physia_core.wasm');
 
 export function buildWasm({ quiet = false } = {}) {
   execFileSync(
