@@ -896,8 +896,10 @@ export const fa: TranslationDictionary = {
   'grav.presetDesc.hohmann-leo-geo': 'ماموریت انتقال دومرحله‌ای هومان با نمایش بودجهٔ Δv.',
   'grav.presetDesc.lagrange-playground': 'قاب دوار خورشید–زمین با نشانگرهای محاسبه‌شدهٔ L1 تا L5.',
   'grav.presetDesc.escape-velocity': 'پرتاب کاوشگر بالای یا زیر v_esc=√(2GM/R).',
-  'grav.presetDesc.editor': 'جسم‌ها را بگذارید و جرم، سرعت و گزینه‌های شبکه را تنظیم کنید؛ مدار با ویرایش شما به‌روز می‌شود.',
-  'grav.presetDesc.guided': 'گام‌های کوتاه را دنبال کنید تا سیاره‌ای بگذارید و مدارش را دایره‌ای کنید.',
+  'grav.presetDesc.editor':
+    'جسم‌ها را بگذارید و جرم، سرعت و گزینه‌های شبکه را تنظیم کنید؛ مدار با ویرایش شما به‌روز می‌شود.',
+  'grav.presetDesc.guided':
+    'گام‌های کوتاه را دنبال کنید تا سیاره‌ای بگذارید و مدارش را دایره‌ای کنید.',
   'grav.tool.select': 'انتخاب',
   'grav.tool.place': 'گذاشتن جسم',
   'grav.tool.velocity': 'پیکان سرعت',

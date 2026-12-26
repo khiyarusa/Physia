@@ -895,7 +895,8 @@ export const en = {
   'grav.presetDesc.hohmann-leo-geo': 'Two-burn Hohmann transfer mission with Δv budget readout.',
   'grav.presetDesc.lagrange-playground': 'Sun–Earth rotating frame with computed L1–L5 markers.',
   'grav.presetDesc.escape-velocity': 'Launch the probe above or below v_esc=√(2GM/R).',
-  'grav.presetDesc.editor': 'Place bodies and set mass, velocity, and grid options; the orbit updates as you edit.',
+  'grav.presetDesc.editor':
+    'Place bodies and set mass, velocity, and grid options; the orbit updates as you edit.',
   'grav.presetDesc.guided': 'Follow short steps to place a planet and make its orbit circular.',
   'grav.tool.select': 'Select',
   'grav.tool.place': 'Place body',
