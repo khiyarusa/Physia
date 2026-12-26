@@ -3199,3 +3199,77 @@ ubuntu/windows/macos, build-web).
 6. **Bundle headroom:** initial JS is 194.89 KB gzip vs the frozen 200 KB v2 ceiling
    (~5.1 KB headroom); stage 22 must lazy-load shell dialogs/palettes as planned or trim
    before adding shell code.
+
+## Stage 22 — Spacious shell, home, and navigation — canvas-first, uncluttered
+
+**Status: IN PROGRESS** — implementation commit `6ed72c8`, fixes `25ab25f` (lint/FBD
+assertion), `119e03f` (token audit star colors in typed config; edge tabs below lab
+chips), `c7c4fb7` (mission badge clickability, click-through toasts, mission banner
+clear of time cluster, inventory) and this baseline/evidence commit. CI on `c7c4fb7`
+(workflow_dispatch `update_baselines=true`, run `52009369429`): `quality` green,
+`audit-matrix` green (134 tests incl. new stage 22 suite), `build-web` + all Tauri
+green; `refresh-baselines` 259/260 (only the mission stuck-reset click was still
+blocked by the step banner at 10.5rem; fixed to 14.5rem in this commit) and uploaded
+190 baseline PNGs committed here. Final push CI verification appended before DONE.
+
+### What shipped
+
+- **Home:** real deterministic Newtonian orbital simulation on a 2D canvas hero
+  (`src/app/HomeHeroScene.tsx`, `src/sim/home-hero.ts`, typed `HOME_HERO_CONFIG` in
+  `src/config/home.ts`): fixed 1/120 s semi-implicit Euler with warm-up, seeded star
+  field, glow trails, 30 fps cap, DPR cap, pauses when a dialog opens or tab hidden,
+  static frame under reduced motion/screenshot; unit tests check determinism and bounded
+  orbits. Continue-where-you-left-off strip (`src/state/recents.ts`, schema-validated
+  local recents cap 5) appears on home only when local history exists; corrupt storage
+  falls back cleanly. Still exactly 3 primary choice cards and creator corner.
+- **Navigation / shell:** compact lab topbar (static logo + animated-preview lab
+  switcher + overflow menu with Home/Play/Learn/Build/palette/language/help/settings/
+  about); home/learn keep the full top bar (language/settings/about quiet icons).
+  Dialogs (settings/about/palette/help) are lazy-loaded on open; designed lab skeleton
+  fallback (`LabSkeleton`) replaces the plain loading pill.
+- **Canvas-first labs:** every lab panel/dock collapses behind persistent edge tabs
+  (`useLabPanelState`, `lab-panels:v1` schema-validated localStorage; `LabPanelTab` /
+  `LabPanelCollapse`); panels fade during canvas direct manipulation with a 320 ms
+  hysteresis reveal; all 8 labs <= 12 visible controls by default (DOM gate in
+  `tests/audit/matrix.spec.ts`), canvas >= 75% even with every panel opened (same test).
+  Time clusters reduced to play/pause + speed select + reset (rewind/step/lock options
+  moved into the Tools drawer); mechanics energy collapses to a chip; badge cross-lab
+  links removed in favour of the lab switcher; sandbox palette closed by default,
+  dock behind Build/More with search/tools retained; gravity bodies/presets, fluids
+  materials/predict/view modes, waves display modes, electricity wiring rows, thermo
+  modes/species, RQ topics moved behind their drawers. Existing screenshots refresh
+  shows the uncluttered state.
+- **Settings:** reorganized by intent (Language & reading / Graphics & performance /
+  Motion & accessibility / Learning & tour / Data) with live search, zero-result state,
+  reset-to-defaults per section, reset-all, two-step clear-local-activity (recents,
+  palette recents, sandbox gallery, progress), every setting keeps its plain-language
+  description; all old testids preserved.
+- **Search:** command palette now also fuzzy-searches 85 lab experiments + 27 missions
+  + 8 labs (local-only aliases found by real lab names, id words and fa/en titles;
+  lazy-loaded experiment index keeps the initial bundle small) and offers closest
+  matches (`closestMatches`) when a query finds nothing; clicking navigates to
+  `?lab=…&preset=…`.
+- **Responsive:** <= 900 px windows turn open panels/docks into bottom sheets; 1024×640
+  and 960×600 scale-150 home layouts have no horizontal overflow (audit + shell tests).
+- **Onboarding/loading/error:** existing first-run chooser + resumable/skippable tour +
+  Help/settings restart remain; capability screen copy now honestly explains there is
+  no 2D fallback in this build and that Help/glossary stay readable offline.
+
+### Tests / gates (stage 22)
+
+- Unit: `tests/unit/v2-shell.test.ts` (7 tests: recents parse/cap/round-trip, panel
+  state persistence/corruption, closest suggestions en/fa, bilingual experiment commands,
+  deterministic bounded hero simulation); existing 625-test suite green in CI.
+- Audit: `tests/audit/stage22.spec.ts` (5 tests: home hero + 3 choices, palette
+  experiment/mission/fa search + zero-result suggestion navigation, settings search/
+  section reset/clear local, continue strip, bottom-sheet + 1024×640 overflow + lab
+  switcher); `tests/audit/matrix.spec.ts` clutter gate now asserts <= 12 controls per lab
+  and >= 75% canvas with all panels open.
+- Screenshot specs updated to open hidden panels explicitly; deterministic sandbox
+  loading-toast fix retained; 190 baselines regenerated from CI refresh artifact.
+- Decisions/deviations: home remains 13 visible controls (not a lab; 3 choices + chrome
+  + 2 creator links per stage 20 audit); panels are closed by default for the audit
+  budget, so opened panels are user-invoked progressive disclosure; toast messages are
+  click-through except their own action/dismiss buttons so transient feedback can never
+  block controls (also fixed the mission stuck-reset flow); photo/cinematic camera
+  remains stage 23; no 2D WebGL-less fallback shipped (copy states the limitation).

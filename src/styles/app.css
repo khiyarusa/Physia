@@ -4883,7 +4883,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 .mission-step-banner {
   position: absolute;
-  inset-block-end: 10.5rem;
+  inset-block-end: 14.5rem;
   inset-inline-start: 50%;
   transform: translateX(-50%);
   inline-size: min(92vw, 32.5rem);
@@ -5620,5 +5620,5 @@ html[data-lab-manipulating='true'] .lab-panel-open {
 
 /* Keep the mission step banner clear of the time cluster controls. */
 .mission-step-banner {
-  inset-block-end: 10.5rem;
+  inset-block-end: 14.5rem;
 }
