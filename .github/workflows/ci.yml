@@ -190,7 +190,11 @@ jobs:
       - name: Build web bundle
         run: pnpm build
       - name: Regenerate screenshot baselines in CI
-        run: pnpm exec playwright test --update-snapshots
+        run: |
+          # Remove old baselines so Playwright writes every snapshot fresh in CI
+          # (snapshots within the diff tolerance are otherwise not rewritten).
+          rm -f tests/screenshots/baselines/*.png
+          pnpm exec playwright test --update-snapshots
       - name: Upload refreshed baselines
         if: always()
         uses: actions/upload-artifact@v4
