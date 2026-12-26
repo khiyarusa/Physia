@@ -113,8 +113,8 @@ html[data-theme='dark'] .aurora__glow {
   position: absolute;
   inset: 0;
   background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in srgb, var(--color-text) 10%, transparent) 1px,
+    circle at var(--component-hairline) var(--component-hairline),
+    color-mix(in srgb, var(--color-text) 10%, transparent) var(--component-hairline),
     transparent 0
   );
   background-size: 2rem 2rem;
@@ -180,7 +180,7 @@ html[data-theme='dark'] .aurora__glow {
   min-height: 2.5rem;
   padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-full);
-  border: 1px solid transparent;
+  border: var(--component-hairline) solid transparent;
   font-size: var(--font-size-body);
   font-weight: 600;
   line-height: 1.4;
@@ -194,7 +194,7 @@ html[data-theme='dark'] .aurora__glow {
 }
 
 .btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-var(--component-hairline));
 }
 
 .btn:active {
@@ -239,7 +239,7 @@ html[data-theme='dark'] .aurora__glow {
 
 .btn--danger {
   background: var(--color-danger);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .icon-btn {
@@ -248,7 +248,7 @@ html[data-theme='dark'] .aurora__glow {
   width: 2.5rem;
   height: 2.5rem;
   flex: none;
-  border: 1px solid transparent;
+  border: var(--component-hairline) solid transparent;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
@@ -271,9 +271,9 @@ html[data-theme='dark'] .aurora__glow {
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--color-border);
+  gap: var(--component-stroke-medium);
+  padding: var(--component-stroke-strong);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface-muted);
 }
@@ -308,7 +308,7 @@ html[data-theme='dark'] .aurora__glow {
   width: 100%;
   min-height: 2.5rem;
   padding: 0.45rem 0.75rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -365,7 +365,7 @@ html[data-theme='dark'] .aurora__glow {
   width: 3rem;
   height: 1.75rem;
   padding: 0;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface-muted);
   transition:
@@ -375,10 +375,10 @@ html[data-theme='dark'] .aurora__glow {
 
 .switch__thumb {
   position: absolute;
-  inset-block-start: 2px;
-  inset-inline-start: 2px;
-  width: calc(1.75rem - 6px);
-  height: calc(1.75rem - 6px);
+  inset-block-start: var(--component-stroke-medium);
+  inset-inline-start: var(--component-stroke-medium);
+  width: calc(1.75rem - 0.375rem);
+  height: calc(1.75rem - 0.375rem);
   border-radius: 50%;
   background: var(--color-surface);
   box-shadow: var(--elevation-1);
@@ -391,7 +391,7 @@ html[data-theme='dark'] .aurora__glow {
 }
 
 .switch--on .switch__thumb {
-  inset-inline-start: calc(100% - (1.75rem - 6px) - 2px);
+  inset-inline-start: calc(100% - (1.75rem - 0.375rem) - var(--component-stroke-medium));
   background: var(--color-on-accent);
 }
 
@@ -454,8 +454,8 @@ html[lang='fa'] .brand__name {
 .topnav {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--component-stroke-medium);
+  padding: var(--component-stroke-strong);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-surface-muted) 82%, transparent);
 }
@@ -498,7 +498,7 @@ html[lang='fa'] .brand__name {
   gap: 0.35rem;
   min-height: 2.5rem;
   padding: 0.35rem 0.7rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text);
@@ -619,7 +619,7 @@ html[lang='fa'] .home__title {
 
 .choice-card:hover,
 .choice-card:focus-visible {
-  transform: translateY(-2px);
+  transform: translateY(-var(--component-stroke-medium));
   border-color: color-mix(in srgb, var(--choice-accent) 55%, transparent);
   box-shadow:
     var(--elevation-3),
@@ -656,7 +656,8 @@ html[lang='fa'] .home__title {
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--choice-accent) 18%, var(--color-surface));
   color: var(--color-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--choice-accent) 35%, transparent);
+  box-shadow: inset 0 0 0 var(--component-hairline)
+    color-mix(in srgb, var(--choice-accent) 35%, transparent);
 }
 
 .choice-card__title {
@@ -690,12 +691,12 @@ html[lang='fa'] .home__title {
 
 html[dir='ltr'] .choice-card:hover .choice-card__arrow,
 html[dir='ltr'] .choice-card:focus-visible .choice-card__arrow {
-  transform: translateX(3px);
+  transform: translateX(var(--component-stroke-strong));
 }
 
 html[dir='rtl'] .choice-card:hover .choice-card__arrow,
 html[dir='rtl'] .choice-card:focus-visible .choice-card__arrow {
-  transform: translateX(-3px);
+  transform: translateX(-var(--component-stroke-strong));
 }
 
 .home-footer {
@@ -810,7 +811,7 @@ html[dir='rtl'] .choice-card:focus-visible .choice-card__arrow {
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-16);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--color-surface-muted) 62%, transparent);
 }
@@ -839,7 +840,8 @@ html[lang='fa'] .capability-summary__title {
   justify-content: space-between;
   gap: var(--space-16);
   padding-block: 0.4rem;
-  border-block-end: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border-block-end: var(--component-hairline) solid
+    color-mix(in srgb, var(--color-border) 70%, transparent);
 }
 
 .capability-list__row:last-child {
@@ -889,7 +891,7 @@ html[lang='fa'] .capability-summary__title {
   height: 0.5rem;
   border-radius: 50%;
   background: var(--color-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 22%, transparent);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--color-success) 22%, transparent);
 }
 
 .dock__sep {
@@ -927,7 +929,7 @@ html[lang='fa'] .capability-summary__title {
   padding-block: 0.6rem;
   padding-inline-start: 1.1rem;
   padding-inline-end: 0.5rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text);
@@ -987,8 +989,8 @@ html[lang='fa'] .capability-summary__title {
   padding: var(--space-24);
   overflow-y: auto;
   background: color-mix(in srgb, var(--neutral-1000) 46%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(0.375rem);
+  backdrop-filter: blur(0.375rem);
   animation: fade-in var(--duration-fast) var(--ease-ease-out);
 }
 
@@ -1074,7 +1076,7 @@ html[lang='fa'] .capability-summary__title {
   place-items: center;
   min-height: 7rem;
   padding: var(--space-16);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
   color: var(--color-text);
@@ -1088,14 +1090,15 @@ html[lang='fa'] .capability-summary__title {
 
 .language-choice:hover,
 .language-choice:focus-visible {
-  transform: translateY(-2px);
+  transform: translateY(-var(--component-stroke-medium));
   border-color: var(--color-accent);
   box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 .language-choice--guessed {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);
+  box-shadow: 0 0 0 var(--component-stroke-medium)
+    color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .palette {
@@ -1109,7 +1112,7 @@ html[lang='fa'] .capability-summary__title {
   align-items: center;
   gap: var(--space-8);
   padding: 0.65rem 0.85rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -1117,7 +1120,8 @@ html[lang='fa'] .capability-summary__title {
 
 .palette__search:focus-within {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  box-shadow: 0 0 0 var(--component-stroke-strong)
+    color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 .palette__input {
@@ -1133,7 +1137,7 @@ html[lang='fa'] .capability-summary__title {
 .palette__list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--component-stroke-medium);
   max-height: 16rem;
   overflow-y: auto;
 }
@@ -1193,7 +1197,7 @@ html[lang='fa'] .capability-summary__title {
   gap: 0.3rem;
   margin-block-start: var(--space-8);
   padding-block-start: var(--space-12);
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--component-hairline) solid var(--color-border);
 }
 
 .about__section-title {
@@ -1469,8 +1473,8 @@ html[lang='fa'] .about__section-title {
 }
 
 .lab-stage:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: -4px;
+  outline: var(--component-stroke-medium) solid var(--color-focus-ring);
+  outline-offset: -0.25rem;
 }
 
 .lab-canvas {
@@ -1605,7 +1609,7 @@ html[data-lab-glass='opaque'] .glass {
   width: 100%;
   min-height: 2.25rem;
   padding: 0.4rem 0.65rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -1671,7 +1675,7 @@ html[data-lab-glass='opaque'] .glass {
 .sim-legend-swatch {
   width: 0.9rem;
   height: 0.2rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   display: inline-block;
 }
 
@@ -1734,13 +1738,13 @@ html[data-lab-glass='opaque'] .glass {
 
 .sim-actions--files {
   padding-block-start: var(--space-8);
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--component-hairline) solid var(--color-border);
 }
 
 .sim-advanced-toggle,
 .sim-vector-toggle,
 .sim-chip-btn {
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text);
@@ -1764,7 +1768,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: var(--space-8);
   padding-block-start: var(--space-8);
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--component-hairline) solid var(--color-border);
 }
 
 .sim-field-error {
@@ -1822,7 +1826,7 @@ html[data-lab-glass='opaque'] .glass {
 .sim-graph__table th,
 .sim-graph__table td {
   padding: 0.15rem 0.3rem;
-  border-block-end: 1px solid var(--color-border);
+  border-block-end: var(--component-hairline) solid var(--color-border);
   text-align: start;
 }
 
@@ -1872,8 +1876,8 @@ html[data-lab-glass='opaque'] .glass {
   display: inline-block;
   width: 0.65rem;
   height: 0.9rem;
-  border-inline-start: 3px solid currentColor;
-  border-inline-end: 3px solid currentColor;
+  border-inline-start: var(--component-stroke-strong) solid currentColor;
+  border-inline-end: var(--component-stroke-strong) solid currentColor;
 }
 
 .time-cluster__timeline {
@@ -1923,8 +1927,8 @@ html[data-lab-glass='opaque'] .glass {
   }
 
   .sim-graph__canvas {
-    width: 220px;
-    height: 140px;
+    width: 13.75rem;
+    height: 8.75rem;
   }
 }
 
@@ -1945,19 +1949,19 @@ html[data-lab-glass='opaque'] .glass {
 
 .mech-arrow__label,
 .mech-arrow__overflow {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--color-bg);
-  stroke-width: 3px;
+  stroke-width: var(--component-stroke-strong);
   stroke-linejoin: round;
 }
 
 .mech-selection-ring {
   fill: none;
-  stroke: var(--lab-mechanics, #f97316);
-  stroke-width: 3px;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lab-mechanics, #f97316) 65%, transparent));
+  stroke: var(--lab-mechanics);
+  stroke-width: var(--component-stroke-strong);
+  filter: drop-shadow(0 0 0.375rem color-mix(in srgb, var(--lab-mechanics) 65%, transparent));
   animation: mech-ring-pulse 1.4s ease-in-out infinite;
 }
 
@@ -1978,7 +1982,7 @@ html[data-lab-glass='opaque'] .glass {
 .mech-ghost {
   fill: color-mix(in srgb, var(--color-success) 18%, transparent);
   stroke: var(--color-success);
-  stroke-width: 2.5px;
+  stroke-width: 0.15625rem;
   stroke-dasharray: 7 5;
 }
 
@@ -1992,7 +1996,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .mech-particle--spark {
-  filter: drop-shadow(0 0 4px currentColor);
+  filter: drop-shadow(0 0 0.25rem currentColor);
 }
 
 @keyframes mech-particle-fade {
@@ -2001,14 +2005,14 @@ html[data-lab-glass='opaque'] .glass {
   }
   to {
     opacity: 0;
-    transform: translateY(-14px) scale(0.4);
+    transform: translateY(-0.875rem) scale(0.4);
   }
 }
 
 .mech-flash {
-  fill: color-mix(in srgb, #fbbf24 35%, transparent);
-  stroke: #fbbf24;
-  stroke-width: 3px;
+  fill: color-mix(in srgb, var(--vector-acceleration) 35%, transparent);
+  stroke: var(--vector-acceleration);
+  stroke-width: var(--component-stroke-strong);
   animation: mech-flash-fade 420ms ease-out forwards;
 }
 
@@ -2065,7 +2069,7 @@ html[data-lab-glass='opaque'] .glass {
   min-height: 2rem;
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   color: var(--color-text);
   font-size: var(--font-size-caption);
   font-weight: 700;
@@ -2113,8 +2117,8 @@ html[data-lab-glass='opaque'] .glass {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: var(--lab-mechanics, #f97316);
-  color: #fff;
+  background: var(--lab-mechanics);
+  color: var(--color-on-accent);
   font-weight: 800;
   font-size: 0.75rem;
 }
@@ -2141,7 +2145,7 @@ html[data-lab-glass='opaque'] .glass {
 .mech-card__step {
   padding: 0.5rem 0.65rem;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--lab-mechanics, #f97316) 12%, var(--color-surface));
+  background: color-mix(in srgb, var(--lab-mechanics) 12%, var(--color-surface));
   font-weight: 600;
 }
 
@@ -2173,7 +2177,7 @@ html[data-lab-glass='opaque'] .glass {
   width: 1.65rem;
   height: 1.65rem;
   border-radius: 50%;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background: transparent;
   color: var(--color-text);
   font-weight: 700;
@@ -2182,13 +2186,14 @@ html[data-lab-glass='opaque'] .glass {
 
 .mech-step-dot--current {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);
+  box-shadow: 0 0 0 var(--component-stroke-medium)
+    color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .mech-step-dot--done {
   background: var(--color-success);
   border-color: var(--color-success);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .mech-steps__label {
@@ -2240,7 +2245,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.2rem;
   padding: 0.45rem 0.55rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background: var(--color-surface);
 }
 
@@ -2283,7 +2288,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.25rem;
   padding: 0.1rem 0.45rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--color-text-muted);
@@ -2345,7 +2350,7 @@ html[data-lab-glass='opaque'] .glass {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background: var(--lab-mechanics, #f97316);
+  background: var(--lab-mechanics);
 }
 
 .mech-inspector {
@@ -2388,7 +2393,7 @@ html[data-lab-glass='opaque'] .glass {
 
 .mech-toggle-row {
   padding-block-start: 0.35rem;
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--component-hairline) solid var(--color-border);
 }
 
 .mech-components {
@@ -2400,7 +2405,7 @@ html[data-lab-glass='opaque'] .glass {
 .mech-components th,
 .mech-components td {
   padding: 0.15rem 0.25rem;
-  border-block-end: 1px solid var(--color-border);
+  border-block-end: var(--component-hairline) solid var(--color-border);
   text-align: start;
 }
 
@@ -2440,7 +2445,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.3rem;
   padding-block-start: 0.35rem;
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--component-hairline) solid var(--color-border);
 }
 
 .mech-energy__subtitle {
@@ -2473,9 +2478,9 @@ html[data-lab-glass='opaque'] .glass {
   background-image: repeating-linear-gradient(
     45deg,
     transparent,
-    transparent 4px,
-    color-mix(in srgb, var(--color-text) 12%, transparent) 4px,
-    color-mix(in srgb, var(--color-text) 12%, transparent) 7px
+    transparent 0.25rem,
+    color-mix(in srgb, var(--color-text) 12%, transparent) 0.25rem,
+    color-mix(in srgb, var(--color-text) 12%, transparent) 0.4375rem
   );
 }
 
@@ -2487,23 +2492,23 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .mech-energy-bar__fill--ke {
-  background: #f97316;
+  background: var(--lab-mechanics);
 }
 
 .mech-energy-bar__fill--pe {
-  background: #7c3aed;
+  background: var(--lab-gravity);
 }
 
 .mech-energy-bar__fill--total {
-  background: #16a34a;
+  background: var(--lab-sandbox);
 }
 
 .mech-energy-bar__fill--loss {
-  background: #ef4444;
+  background: var(--vector-force);
 }
 
 .mech-energy-bar__fill--input {
-  background: #0ea5e9;
+  background: var(--lab-fluids);
 }
 
 .mech-energy-bar__fill--negative {
@@ -2519,7 +2524,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .mech-drift-chip {
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   padding: 0.12rem 0.5rem;
   background: transparent;
@@ -2554,7 +2559,7 @@ html[data-lab-glass='opaque'] .glass {
 .mech-energy__table th,
 .mech-energy__table td {
   padding: 0.1rem 0.2rem;
-  border-block-end: 1px solid var(--color-border);
+  border-block-end: var(--component-hairline) solid var(--color-border);
   text-align: start;
 }
 
@@ -2584,13 +2589,13 @@ html[data-lab-glass='opaque'] .glass {
 
 .mech-dock__row--advanced {
   padding-block-start: 0.3rem;
-  border-block-start: 1px dashed var(--color-border);
+  border-block-start: var(--component-hairline) dashed var(--color-border);
 }
 
 .mech-tool-btn {
   min-height: 2rem;
   padding: 0.25rem 0.55rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text);
@@ -2689,7 +2694,7 @@ html[data-lab-glass='opaque'] .glass {
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -2708,7 +2713,7 @@ html[data-lab-glass='opaque'] .glass {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--lab-mechanics, #f97316) 18%, var(--color-surface));
+  background: color-mix(in srgb, var(--lab-mechanics) 18%, var(--color-surface));
   font-weight: 800;
   font-size: 0.75rem;
 }
@@ -2750,7 +2755,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.35rem;
   min-height: 2.25rem;
   padding: 0.35rem 0.75rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text);
@@ -2774,7 +2779,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.65rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
@@ -2836,7 +2841,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.25rem;
   padding-block-start: 0.3rem;
-  border-block-start: 1px dashed var(--color-border);
+  border-block-start: var(--component-hairline) dashed var(--color-border);
   font-size: 0.72rem;
 }
 
@@ -2875,7 +2880,7 @@ html[data-lab-glass='opaque'] .glass {
   inset-block-start: 5rem;
   width: 0.45rem;
   height: 0.75rem;
-  border-radius: 2px;
+  border-radius: var(--component-stroke-medium);
   animation: mech-confetti-fall 1.5s ease-out forwards;
 }
 
@@ -2954,9 +2959,9 @@ html[data-lab-glass='opaque'] .glass {
 
 .sandbox-select {
   fill: none;
-  stroke: #16a34a;
-  stroke-width: 3px;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, #16a34a 60%, transparent));
+  stroke: var(--lab-sandbox);
+  stroke-width: var(--component-stroke-strong);
+  filter: drop-shadow(0 0 0.375rem color-mix(in srgb, var(--lab-sandbox) 60%, transparent));
   animation: mech-ring-pulse 1.4s ease-in-out infinite;
 }
 
@@ -2967,7 +2972,7 @@ html[data-lab-glass='opaque'] .glass {
 .sandbox-ghost circle {
   fill: color-mix(in srgb, var(--color-success) 20%, transparent);
   stroke: var(--color-success);
-  stroke-width: 2.5px;
+  stroke-width: 0.15625rem;
   stroke-dasharray: 6 4;
 }
 
@@ -2977,24 +2982,24 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .sandbox-ghost text {
-  font-size: 10px;
+  font-size: 0.625rem;
   fill: var(--color-text);
   paint-order: stroke;
   stroke: var(--color-bg);
-  stroke-width: 3px;
+  stroke-width: var(--component-stroke-strong);
 }
 
 .sandbox-marquee {
-  fill: color-mix(in srgb, #16a34a 14%, transparent);
-  stroke: #16a34a;
-  stroke-width: 1.5px;
+  fill: color-mix(in srgb, var(--lab-sandbox) 14%, transparent);
+  stroke: var(--lab-sandbox);
+  stroke-width: 0.09375rem;
   stroke-dasharray: 5 4;
 }
 
 .sandbox-gizmo circle,
 .sandbox-gizmo rect {
-  stroke: #0f172a;
-  stroke-width: 1.5px;
+  stroke: var(--color-text);
+  stroke-width: 0.09375rem;
 }
 
 .sandbox-badge {
@@ -3060,7 +3065,7 @@ html[data-lab-glass='opaque'] .glass {
   display: flex;
   align-items: stretch;
   gap: 0.2rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
@@ -3092,7 +3097,7 @@ html[data-lab-glass='opaque'] .glass {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 0.4rem;
-  background: color-mix(in srgb, #16a34a 16%, var(--color-surface-muted));
+  background: color-mix(in srgb, var(--lab-sandbox) 16%, var(--color-surface-muted));
   font-size: 0.85rem;
 }
 
@@ -3124,7 +3129,7 @@ html[data-lab-glass='opaque'] .glass {
   inset-block-start: 7.6rem;
   inset-inline-start: var(--space-24);
   padding: 0.35rem 0.75rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-full);
   color: var(--color-text);
   font-size: 0.7rem;
@@ -3183,7 +3188,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.2rem;
   padding: 0.4rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background: var(--color-glass-bg-opaque);
   pointer-events: auto;
   font-size: 0.66rem;
@@ -3234,7 +3239,7 @@ html[data-lab-glass='opaque'] .glass {
   min-height: 1.5rem;
   padding: 0.05rem 0.35rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 0.58rem;
@@ -3242,17 +3247,17 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .sandbox-port--in {
-  border-color: #38bdf8;
+  border-color: var(--lab-fluids);
 }
 
 .sandbox-port--out {
-  border-color: #f97316;
+  border-color: var(--lab-mechanics);
 }
 
 .sandbox-port--active,
 .sandbox-port--ready {
-  background: color-mix(in srgb, #38bdf8 18%, var(--color-surface));
-  border-color: #38bdf8;
+  background: color-mix(in srgb, var(--lab-fluids) 18%, var(--color-surface));
+  border-color: var(--lab-fluids);
 }
 
 .sandbox-wire--pulse path {
@@ -3273,7 +3278,7 @@ html[data-lab-glass='opaque'] .glass {
   justify-content: space-between;
   gap: 0.4rem;
   padding: 0.4rem 0.55rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -3282,7 +3287,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .sandbox-history-node--path {
-  border-inline-start: 3px solid #16a34a;
+  border-inline-start: var(--component-stroke-strong) solid var(--lab-sandbox);
 }
 
 .sandbox-history-node--current {
@@ -3304,7 +3309,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.3rem;
   padding: 0.5rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -3368,27 +3373,27 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   fill: var(--color-text);
   paint-order: stroke;
   stroke: var(--color-bg);
-  stroke-width: 3px;
+  stroke-width: var(--component-stroke-strong);
   stroke-linejoin: round;
   pointer-events: none;
 }
 
 .grav-label--strong {
-  fill: var(--lab-gravity, #7c3aed);
-  font-size: 12px;
+  fill: var(--lab-gravity);
+  font-size: 0.75rem;
 }
 
 .grav-selection {
   fill: none;
-  stroke: var(--lab-gravity, #7c3aed);
-  stroke-width: 3px;
+  stroke: var(--lab-gravity);
+  stroke-width: var(--component-stroke-strong);
   stroke-dasharray: 5 4;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lab-gravity, #7c3aed) 60%, transparent));
+  filter: drop-shadow(0 0 0.375rem color-mix(in srgb, var(--lab-gravity) 60%, transparent));
   animation: grav-ring-pulse 1.4s ease-in-out infinite;
 }
 
@@ -3434,7 +3439,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.3rem;
   padding: 0.14rem 0.55rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
   color: var(--color-text);
   font-size: 0.68rem;
@@ -3444,7 +3449,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-chip--scale {
-  border-color: color-mix(in srgb, var(--lab-gravity, #7c3aed) 55%, var(--color-border));
+  border-color: color-mix(in srgb, var(--lab-gravity) 55%, var(--color-border));
 }
 
 .grav-chip--model {
@@ -3459,7 +3464,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-chip--info {
-  border-color: color-mix(in srgb, var(--lab-gravity, #7c3aed) 45%, var(--color-border));
+  border-color: color-mix(in srgb, var(--lab-gravity) 45%, var(--color-border));
 }
 
 .grav-inline-btn {
@@ -3473,10 +3478,10 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-chip-btn {
-  min-height: 26px;
+  min-height: 1.625rem;
   padding: 0.15rem 0.55rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 0.68rem;
@@ -3484,8 +3489,8 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-chip-btn--active {
-  border-color: var(--lab-gravity, #7c3aed);
-  background: color-mix(in srgb, var(--lab-gravity, #7c3aed) 18%, var(--color-surface));
+  border-color: var(--lab-gravity);
+  background: color-mix(in srgb, var(--lab-gravity) 18%, var(--color-surface));
 }
 
 .grav-chip-btn:disabled {
@@ -3516,7 +3521,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.65rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-glass-bg-opaque);
   font-size: var(--font-size-caption);
@@ -3540,7 +3545,7 @@ html[data-lab-glass='opaque'] .glass {
 .grav-card__progress {
   font-size: 0.68rem;
   font-weight: 800;
-  color: var(--lab-gravity, #7c3aed);
+  color: var(--lab-gravity);
 }
 
 .grav-card__subtitle {
@@ -3593,20 +3598,21 @@ html[data-lab-glass='opaque'] .glass {
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 50%;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   font-size: 0.65rem;
   font-weight: 800;
 }
 
 .grav-step-dot--current {
-  border-color: var(--lab-gravity, #7c3aed);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lab-gravity, #7c3aed) 30%, transparent);
+  border-color: var(--lab-gravity);
+  box-shadow: 0 0 0 var(--component-stroke-medium)
+    color-mix(in srgb, var(--lab-gravity) 30%, transparent);
 }
 
 .grav-step-dot--done {
   background: var(--color-success);
   border-color: var(--color-success);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .grav-details {
@@ -3653,7 +3659,7 @@ html[data-lab-glass='opaque'] .glass {
   align-items: center;
   gap: 0.4rem;
   padding: 0.2rem 0.4rem;
-  border: 1px solid transparent;
+  border: var(--component-hairline) solid transparent;
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -3662,8 +3668,8 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-body-item--selected {
-  border-color: var(--lab-gravity, #7c3aed);
-  background: color-mix(in srgb, var(--lab-gravity, #7c3aed) 12%, var(--color-surface));
+  border-color: var(--lab-gravity);
+  background: color-mix(in srgb, var(--lab-gravity) 12%, var(--color-surface));
 }
 
 .grav-body-dot {
@@ -3708,16 +3714,16 @@ html[data-lab-glass='opaque'] .glass {
   display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 2px;
+  border-radius: var(--component-stroke-medium);
   margin-inline-end: 0.25rem;
 }
 
 .grav-swatch--dist {
-  background: #7c3aed;
+  background: var(--lab-gravity);
 }
 
 .grav-swatch--speed {
-  background: #0ea5e9;
+  background: var(--lab-fluids);
 }
 
 .grav-inspector {
@@ -3765,7 +3771,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.35rem;
   padding-block-start: 0.45rem;
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--component-hairline) solid var(--color-border);
 }
 
 .grav-section__title {
@@ -3786,7 +3792,7 @@ html[data-lab-glass='opaque'] .glass {
   justify-content: space-between;
   gap: 0.45rem;
   padding-block: 0.1rem;
-  border-block-end: 1px dashed var(--color-border);
+  border-block-end: var(--component-hairline) dashed var(--color-border);
 }
 
 .grav-readout dt {
@@ -3831,7 +3837,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.25rem;
   padding: 0.45rem 0.65rem;
   border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
 }
 
@@ -3873,7 +3879,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.15rem;
   padding: 0.4rem 0.75rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
   font-size: 0.68rem;
   text-align: center;
@@ -3891,7 +3897,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.55rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -3900,7 +3906,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .grav-preset-card:hover {
-  border-color: var(--lab-gravity, #7c3aed);
+  border-color: var(--lab-gravity);
 }
 
 .grav-preset-card strong {
@@ -3958,7 +3964,7 @@ html[data-lab-glass='opaque'] .glass {
 /* ── Stage 06 Fluids lab ──────────────────────────────────────────────── */
 
 .fluid-stage {
-  --lab-gravity: var(--lab-fluids, #0284c7);
+  --lab-gravity: var(--lab-fluids);
 }
 
 .fluid-canvas {
@@ -3995,13 +4001,13 @@ html[data-lab-glass='opaque'] .glass {
   text-align: start;
   font-weight: 700;
   color: var(--color-text-muted);
-  border-block-end: 1px solid var(--color-border);
+  border-block-end: var(--component-hairline) solid var(--color-border);
   padding-block: 0.15rem;
 }
 
 .fluid-table td {
   padding-block: 0.18rem;
-  border-block-end: 1px dashed var(--color-border);
+  border-block-end: var(--component-hairline) dashed var(--color-border);
   vertical-align: top;
 }
 
@@ -4017,36 +4023,36 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .fluid-line-analytic {
-  stroke: var(--lab-gravity, #0284c7);
+  stroke: var(--lab-gravity);
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
 
 .fluid-line-measured {
-  stroke: #f97316;
+  stroke: var(--lab-mechanics);
   stroke-width: 2.2;
 }
 
 .fluid-band {
-  fill: color-mix(in srgb, var(--lab-gravity, #0284c7) 16%, transparent);
+  fill: color-mix(in srgb, var(--lab-gravity) 16%, transparent);
   stroke: none;
 }
 
 .fluid-dot-measured {
-  fill: #f97316;
+  fill: var(--lab-mechanics);
   stroke: var(--color-surface);
   stroke-width: 1.5;
 }
 
 .fluid-graph-label {
-  font-size: 8px;
+  font-size: 0.5rem;
   fill: var(--color-text-muted);
   font-weight: 600;
 }
 
 .fluid-slider {
   width: 100%;
-  accent-color: var(--lab-gravity, #0284c7);
+  accent-color: var(--lab-gravity);
   min-height: 1.4rem;
 }
 
@@ -4060,7 +4066,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.25rem;
   padding: 0.3rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
   max-width: 28rem;
 }
@@ -4076,7 +4082,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.22rem;
   padding: 0.4rem 0.55rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
   font-size: 0.64rem;
   pointer-events: none;
@@ -4089,8 +4095,8 @@ html[data-lab-glass='opaque'] .glass {
 
 .fluid-legend__bar {
   height: 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  border: var(--component-hairline) solid var(--color-border);
 }
 
 .fluid-legend__scale {
@@ -4103,8 +4109,8 @@ html[data-lab-glass='opaque'] .glass {
 .fluid-legend__model {
   align-self: flex-start;
   padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-full);
+  border: var(--component-hairline) dashed var(--color-border);
   color: var(--color-text-muted);
   font-size: 0.58rem;
   font-weight: 700;
@@ -4165,7 +4171,7 @@ html[data-lab-glass='opaque'] .glass {
 /* ── Stage 07 Waves & Optics lab ───────────────────────────────────────── */
 
 .wave-stage {
-  --lab-gravity: var(--lab-waves, #db2777);
+  --lab-gravity: var(--lab-waves);
 }
 
 .wave-canvas {
@@ -4198,13 +4204,13 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .wave-line-measured {
-  stroke: var(--lab-waves, #db2777);
+  stroke: var(--lab-waves);
   stroke-width: 2.2;
 }
 
 .wave-slider {
   width: 100%;
-  accent-color: var(--lab-waves, #db2777);
+  accent-color: var(--lab-waves);
   min-height: 1.4rem;
 }
 
@@ -4227,9 +4233,9 @@ html[data-lab-glass='opaque'] .glass {
   display: flex;
   gap: 0.15rem;
   height: 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
 }
 
 .wave-swatch {
@@ -4253,7 +4259,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.25rem;
   padding: 0.3rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
   max-width: 28rem;
 }
@@ -4269,7 +4275,7 @@ html[data-lab-glass='opaque'] .glass {
   gap: 0.22rem;
   padding: 0.4rem 0.55rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   background-color: var(--color-glass-bg-opaque);
   font-size: 0.64rem;
   pointer-events: none;
@@ -4282,8 +4288,8 @@ html[data-lab-glass='opaque'] .glass {
 
 .wave-legend__bar {
   height: 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  border: var(--component-hairline) solid var(--color-border);
 }
 
 .wave-legend__scale {
@@ -4296,8 +4302,8 @@ html[data-lab-glass='opaque'] .glass {
 .wave-legend__model {
   align-self: flex-start;
   padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-full);
+  border: var(--component-hairline) dashed var(--color-border);
   color: var(--color-text-muted);
   font-size: 0.58rem;
   font-weight: 700;
@@ -4366,7 +4372,7 @@ html[data-lab-glass='opaque'] .glass {
 
 /* ── Stage 08 Electricity lab ─────────────────────────────────────────── */
 .elec-stage {
-  --lab-gravity: var(--lab-electricity, #eab308);
+  --lab-gravity: var(--lab-electricity);
 }
 
 .elec-inspector {
@@ -4405,7 +4411,7 @@ html[data-lab-glass='opaque'] .glass {
   justify-content: space-between;
   gap: 0.35rem;
   padding: 0.28rem 0.45rem;
-  border: 1px solid var(--color-border);
+  border: var(--component-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
@@ -4414,8 +4420,8 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .elec-comp-btn--selected {
-  border-color: var(--lab-electricity, #eab308);
-  box-shadow: 0 0 0 1px var(--lab-electricity, #eab308);
+  border-color: var(--lab-electricity);
+  box-shadow: 0 0 0 var(--component-hairline) var(--lab-electricity);
 }
 
 .elec-source-block {
@@ -4423,7 +4429,7 @@ html[data-lab-glass='opaque'] .glass {
   flex-direction: column;
   gap: 0.25rem;
   padding-block-start: 0.3rem;
-  border-block-start: 1px dashed var(--color-border);
+  border-block-start: var(--component-hairline) dashed var(--color-border);
 }
 
 .elec-slider {
@@ -4455,10 +4461,10 @@ html[data-lab-glass='opaque'] .glass {
 }
 
 .elec-alert {
-  border-color: rgba(244, 63, 94, 0.5);
+  border-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
 }
 .elec-row--selected {
-  background: rgba(34, 211, 238, 0.12);
+  background: color-mix(in srgb, var(--vector-magnetic-field) 12%, transparent);
 }
 .elec-dock .mech-dock__row {
   flex-wrap: wrap;
@@ -4472,7 +4478,7 @@ html[data-lab-glass='opaque'] .glass {
 
 /* ── Stage 09 Thermodynamics lab ──────────────────────────────────────── */
 .thermo-stage {
-  --lab-gravity: var(--lab-thermo, #dc2626);
+  --lab-gravity: var(--lab-thermo);
 }
 .thermo-inspector {
   inset-block-start: 12.3rem;
@@ -4488,7 +4494,7 @@ html[data-lab-glass='opaque'] .glass {
 
 /* ── Stage 10 Relativity & Quantum lab ────────────────────────────────── */
 .rq-stage {
-  --lab-gravity: var(--lab-rq, #7c3aed);
+  --lab-gravity: var(--lab-rq);
 }
 .rq-inspector {
   inset-block-start: 12.3rem;
@@ -4520,35 +4526,35 @@ html[data-lab-glass='opaque'] .glass {
   stroke-width: 1;
 }
 .rq-svg-cone {
-  stroke: #ca8a04;
+  stroke: var(--lab-electricity);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
 .rq-svg-earth {
-  stroke: #2563eb;
+  stroke: var(--color-info);
   stroke-width: 2;
 }
 .rq-svg-star {
-  stroke: #d97706;
+  stroke: var(--color-warning);
   stroke-width: 2;
 }
 .rq-svg-traveler {
-  stroke: #db2777;
+  stroke: var(--lab-waves);
   stroke-width: 2.2;
 }
 .rq-svg-sim {
-  stroke: #0891b2;
+  stroke: var(--lab-fluids);
   stroke-width: 1.4;
   stroke-dasharray: 4 3;
 }
 .rq-svg-event {
   fill: var(--color-surface);
-  stroke: #db2777;
+  stroke: var(--lab-waves);
   stroke-width: 2;
 }
 .rq-svg-label {
   fill: var(--color-text-muted);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 .field-description.small {
@@ -4560,7 +4566,7 @@ html[data-lab-glass='opaque'] .glass {
 .learn-stage {
   position: relative;
   z-index: 2;
-  max-inline-size: 1180px;
+  max-inline-size: 73.75rem;
   margin-inline: auto;
   padding-block: 6.4rem 5.2rem;
   padding-inline: 1.2rem;
@@ -4593,7 +4599,7 @@ html[data-lab-glass='opaque'] .glass {
   align-items: flex-end;
   padding: 0.5rem 0.85rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
 }
 .learn-header__stat .num {
   font-size: 1.2rem;
@@ -4601,14 +4607,14 @@ html[data-lab-glass='opaque'] .glass {
 }
 .learn-paths {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15.625rem, 1fr));
   gap: 0.9rem;
 }
 .learn-path-card {
   position: relative;
   padding: 1rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   background: var(--color-glass-surface);
   display: flex;
   flex-direction: column;
@@ -4634,21 +4640,21 @@ html[data-lab-glass='opaque'] .glass {
 }
 .learn-progress-ring {
   block-size: 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-text) 12%, transparent);
   overflow: hidden;
 }
 .learn-progress-ring__bar {
   block-size: 100%;
-  background: linear-gradient(90deg, var(--lab-gravity, #7c3aed), #22d3ee);
-  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lab-gravity), var(--vector-magnetic-field));
+  border-radius: var(--radius-full);
 }
 .learn-resume,
 .learn-tools,
 .learn-surprises {
   padding: 0.85rem 1rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   background: var(--color-glass-surface);
   display: flex;
   flex-direction: column;
@@ -4695,13 +4701,13 @@ html[data-lab-glass='opaque'] .glass {
   justify-content: flex-end;
 }
 .learn-node {
-  inline-size: min(100%, 560px);
+  inline-size: min(100%, 35rem);
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.7rem 0.85rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   background: var(--color-glass-surface);
   color: inherit;
   text-align: start;
@@ -4712,15 +4718,16 @@ html[data-lab-glass='opaque'] .glass {
 }
 .learn-node:hover,
 .learn-node:focus-visible {
-  transform: translateY(-1px);
-  border-color: var(--lab-gravity, #7c3aed);
+  transform: translateY(-var(--component-hairline));
+  border-color: var(--lab-gravity);
 }
 .learn-node--done {
-  border-color: color-mix(in srgb, #16a34a 55%, transparent);
+  border-color: color-mix(in srgb, var(--lab-sandbox) 55%, transparent);
 }
 .learn-node--current {
-  border-color: var(--lab-gravity, #7c3aed);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lab-gravity, #7c3aed) 25%, transparent);
+  border-color: var(--lab-gravity);
+  box-shadow: 0 0 0 var(--component-stroke-medium)
+    color-mix(in srgb, var(--lab-gravity) 25%, transparent);
 }
 .learn-node--locked {
   opacity: 0.72;
@@ -4729,11 +4736,11 @@ html[data-lab-glass='opaque'] .glass {
   inline-size: 2rem;
   block-size: 2rem;
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   display: grid;
   place-items: center;
   font-weight: 800;
-  background: color-mix(in srgb, var(--lab-gravity, #7c3aed) 18%, transparent);
+  background: color-mix(in srgb, var(--lab-gravity) 18%, transparent);
 }
 .learn-node__body {
   display: flex;
@@ -4769,7 +4776,7 @@ html[data-lab-glass='opaque'] .glass {
   color: color-mix(in srgb, var(--color-text) 20%, transparent);
 }
 .mission-star--on {
-  color: #f59e0b;
+  color: var(--vector-acceleration);
 }
 .mission-overlay {
   position: fixed;
@@ -4785,10 +4792,10 @@ html[data-lab-glass='opaque'] .glass {
   inset-block-start: 6.2rem;
   inset-inline-start: 50%;
   transform: translateX(-50%);
-  inline-size: min(92vw, 520px);
+  inline-size: min(92vw, 32.5rem);
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -4813,7 +4820,7 @@ html[data-lab-glass='opaque'] .glass {
 .mission-step-dot {
   inline-size: 1.15rem;
   block-size: 1.15rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   display: grid;
   place-items: center;
   font-size: 0.62rem;
@@ -4822,11 +4829,11 @@ html[data-lab-glass='opaque'] .glass {
   color: var(--color-text-muted);
 }
 .mission-step-dot--done {
-  background: #16a34a;
+  background: var(--lab-sandbox);
   color: white;
 }
 .mission-step-dot--current {
-  background: var(--lab-gravity, #7c3aed);
+  background: var(--lab-gravity);
   color: white;
 }
 .mission-goal__count {
@@ -4866,10 +4873,10 @@ html[data-lab-glass='opaque'] .glass {
   position: absolute;
   inset-block-start: 15.5rem;
   inset-inline-end: 1rem;
-  inline-size: min(88vw, 320px);
+  inline-size: min(88vw, 20rem);
   padding: 0.75rem 0.9rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -4880,10 +4887,10 @@ html[data-lab-glass='opaque'] .glass {
   inset-block-end: 8.4rem;
   inset-inline-start: 50%;
   transform: translateX(-50%);
-  inline-size: min(92vw, 520px);
+  inline-size: min(92vw, 32.5rem);
   padding: 0.65rem 0.9rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4896,21 +4903,21 @@ html[data-lab-glass='opaque'] .glass {
 .mission-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.55);
+  background: color-mix(in srgb, var(--neutral-1000) 55%, transparent);
   display: grid;
   place-items: center;
   padding: 1rem;
   z-index: 40;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(0.25rem);
 }
 .mission-modal {
   position: relative;
-  inline-size: min(94vw, 540px);
+  inline-size: min(94vw, 33.75rem);
   max-block-size: 88dvh;
   overflow-y: auto;
   padding: 1.1rem 1.2rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -4935,7 +4942,7 @@ html[data-lab-glass='opaque'] .glass {
   text-align: start;
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   color: inherit;
   font-size: 0.84rem;
@@ -4944,7 +4951,7 @@ html[data-lab-glass='opaque'] .glass {
 }
 .mission-option-btn:hover,
 .mission-option-btn:focus-visible {
-  border-color: var(--lab-gravity, #7c3aed);
+  border-color: var(--lab-gravity);
 }
 .mission-predict-result {
   margin: 0;
@@ -4952,7 +4959,7 @@ html[data-lab-glass='opaque'] .glass {
   font-size: 0.9rem;
 }
 .mission-predict-result--correct {
-  color: #15803d;
+  color: var(--lab-sandbox);
 }
 .mission-complete {
   text-align: center;
@@ -4978,9 +4985,9 @@ html[data-lab-glass='opaque'] .glass {
   position: absolute;
   inset-block-start: -10%;
   inset-inline-start: calc((var(--i) * 7%) + 2%);
-  inline-size: 6px;
-  block-size: 12px;
-  background: hsl(calc(var(--i) * 47), 85%, 60%);
+  inline-size: 0.375rem;
+  block-size: 0.75rem;
+  background: var(--vector-acceleration);
   opacity: 0.8;
   animation: mission-fall 2.2s ease-in forwards;
   animation-delay: calc(var(--i) * 0.06s);
@@ -4990,7 +4997,7 @@ html[data-lab-glass='opaque'] .glass {
     transform: translateY(0) rotate(0deg);
   }
   to {
-    transform: translateY(360px) rotate(540deg);
+    transform: translateY(22.5rem) rotate(540deg);
     opacity: 0;
   }
 }
@@ -5007,11 +5014,11 @@ html[data-lab-glass='opaque'] .glass {
 }
 .learn-preview-stage {
   position: relative;
-  min-block-size: 460px;
+  min-block-size: 28.75rem;
   display: grid;
   place-items: center;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   background: color-mix(in srgb, var(--color-surface) 55%, transparent);
   overflow: hidden;
 }
@@ -5041,6 +5048,6 @@ html[data-lab-glass='opaque'] .glass {
   cursor: pointer;
 }
 .elec-row-btn:focus-visible {
-  outline: 2px solid var(--color-focus, #38bdf8);
-  outline-offset: 2px;
+  outline: var(--component-stroke-medium) solid var(--color-focus-ring);
+  outline-offset: var(--component-stroke-medium);
 }

@@ -40,28 +40,17 @@ describe('stage 16 accessibility, contrast and bidi contracts', () => {
     }
   });
 
-  it('documents lab accent contrast audit (three low-contrast accents are decorative-only fill tokens)', () => {
+  it('stage-21 lab accent contrast audit: every lab accent clears 4.5:1 in its theme', () => {
     const lightSurface = tokens.color.themes.light.surface;
     const darkSurface = tokens.color.themes.dark.surface;
-    const ratios: Record<string, { light: number; dark: number }> = {};
-    for (const [lab, accent] of Object.entries(tokens.color.labs)) {
-      ratios[lab] = {
-        light: contrast(accent, lightSurface),
-        dark: contrast(accent, darkSurface),
-      };
-    }
-    // Baseline audit: all but mechanics/electricity (light) and quantum (dark) clear 3:1.
-    const lowLight = Object.entries(ratios)
-      .filter(([, r]) => r.light < A11Y_CONFIG.contrast.largeMin)
-      .map(([lab]) => lab)
-      .sort();
-    const lowDark = Object.entries(ratios)
-      .filter(([, r]) => r.dark < A11Y_CONFIG.contrast.largeMin)
-      .map(([lab]) => lab)
-      .sort();
-    expect(lowLight).toEqual(['electricity', 'mechanics']);
-    expect(lowDark).toEqual(['quantum']);
-    expect(lowLight.length + lowDark.length).toBeLessThanOrEqual(3);
+    const lowLight = Object.entries(tokens.color.labThemes.light)
+      .filter(([, accent]) => contrast(accent, lightSurface) < A11Y_CONFIG.contrast.textMin)
+      .map(([lab]) => lab);
+    const lowDark = Object.entries(tokens.color.labThemes.dark)
+      .filter(([, accent]) => contrast(accent, darkSurface) < A11Y_CONFIG.contrast.textMin)
+      .map(([lab]) => lab);
+    expect(lowLight).toEqual([]);
+    expect(lowDark).toEqual([]);
     // Text-bearing accent pairs remain accessible (checked in the pair test above).
     expect(
       contrast(tokens.color.themes.light.onAccent, tokens.color.themes.light.accent),

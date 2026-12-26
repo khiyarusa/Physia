@@ -8,6 +8,7 @@ import './styles/utilities.css';
 import './styles/app.css';
 import './styles/data.css';
 import './styles/polish.css';
+import './styles/components-v2.css';
 
 const container = document.getElementById('root');
 if (!container) {

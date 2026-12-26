@@ -17,5 +17,5 @@ export function effectiveDuration(durationMs: number, reducedMotion: boolean): n
   if (!reducedMotion) {
     return durationMs;
   }
-  return Math.min(durationMs, MOTION_TOKENS.duration.fast);
+  return Math.min(durationMs, MOTION_TOKENS.duration.micro);
 }

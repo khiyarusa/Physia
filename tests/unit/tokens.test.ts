@@ -57,6 +57,24 @@ describe('design tokens', () => {
     const labs = tokens.color.labs;
     expect(Object.keys(labs)).toHaveLength(9);
     expect(new Set(Object.values(labs)).size).toBe(9);
+    for (const theme of ['light', 'dark'] as const) {
+      const themed = tokens.color.labThemes[theme];
+      expect(Object.keys(themed).sort()).toEqual(Object.keys(labs).sort());
+      expect(new Set(Object.values(themed)).size).toBe(9);
+    }
+  });
+
+  it('stage-21 theme-tuned lab accents all clear WCAG large contrast (>=3:1, actually >=4.5:1)', () => {
+    for (const theme of themes) {
+      const background = tokens.color.themes[theme].surface;
+      for (const [lab, accent] of Object.entries(tokens.color.labThemes[theme])) {
+        expect(contrastRatio(accent, background), `${theme} ${lab}`).toBeGreaterThanOrEqual(4.5);
+      }
+      const bg = tokens.color.themes[theme].bg;
+      for (const [lab, accent] of Object.entries(tokens.color.labThemes[theme])) {
+        expect(contrastRatio(accent, bg), `${theme} ${lab} on bg`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it('defines semantic vector colors and a color-blind palette with matching keys', () => {
@@ -80,8 +98,12 @@ describe('design tokens', () => {
   it('uses the required radius, type, and motion scales', () => {
     expect(tokens.radius).toMatchObject({ sm: 8, md: 12, lg: 16, xl: 24, full: 9999 });
     expect(TYPE_SCALE_VALUES).toEqual([12, 14, 16, 20, 28, 40]);
-    expect(MOTION_DURATIONS).toEqual([120, 200, 320]);
+    expect(MOTION_DURATIONS).toEqual([120, 200, 320, 450]);
     expect(tokens.typography.lineHeight.en).toBeLessThan(tokens.typography.lineHeight.fa);
+    expect(tokens.typography.optical.numeralSize).toBeGreaterThan(0);
+    expect(tokens.components.controlHeight).toBe(40);
+    expect(tokens.components.targetMin).toBeGreaterThanOrEqual(40);
+    expect(tokens.components.hairline).toBe(1);
   });
 
   it('encodes the glass recipe from deep/13', () => {

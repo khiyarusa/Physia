@@ -68,6 +68,21 @@ for (const [key, value] of Object.entries(tokens.typography.weight)) {
 for (const [key, value] of Object.entries(tokens.motion.duration)) {
   lines.push(`  --duration-${key}: ${value}ms;`);
 }
+// Back-compat aliases used by v1 CSS (micro/standard/expressive/scene are canonical).
+lines.push(`  --duration-fast: ${tokens.motion.duration.micro}ms;`);
+lines.push(`  --duration-base: ${tokens.motion.duration.standard}ms;`);
+lines.push(`  --duration-slow: ${tokens.motion.duration.expressive}ms;`);
+for (const [key, value] of Object.entries(tokens.components)) {
+  if (key.endsWith('Ms')) {
+    lines.push(`  --component-${kebab(key).replace(/-ms$/, '')}: ${value}ms;`);
+  } else {
+    lines.push(`  --component-${kebab(key)}: ${rem(value)};`);
+  }
+}
+lines.push(`  --tracking-fa: ${tokens.typography.optical.faTrackingEm}em;`);
+lines.push(`  --tracking-en: ${tokens.typography.optical.enTrackingEm}em;`);
+lines.push(`  --tracking-display: ${tokens.typography.optical.displayTrackingEm}em;`);
+lines.push(`  --type-numeral-size: ${rem(tokens.typography.optical.numeralSize)};`);
 for (const [key, value] of Object.entries(tokens.motion.easing)) {
   lines.push(`  --ease-${kebab(key)}: ${value};`);
 }
@@ -110,6 +125,9 @@ lines.push(`  --color-glass-shadow: ${tokens.elevation.level3};`);
 for (const [key, value] of Object.entries(tokens.color.neutral.light)) {
   lines.push(`  --neutral-${key}: ${value};`);
 }
+for (const [key, value] of Object.entries(tokens.color.labThemes.light)) {
+  lines.push(`  --lab-${key}: ${value};`);
+}
 lines.push('}');
 lines.push('');
 lines.push("[data-theme='dark'] {");
@@ -123,6 +141,9 @@ lines.push(`  --color-glass-border: ${hexToRgba('#EDF1FA', tokens.glass.borderAl
 lines.push(`  --color-glass-shadow: ${tokens.elevation.level3};`);
 for (const [key, value] of Object.entries(tokens.color.neutral.dark)) {
   lines.push(`  --neutral-${key}: ${value};`);
+}
+for (const [key, value] of Object.entries(tokens.color.labThemes.dark)) {
+  lines.push(`  --lab-${key}: ${value};`);
 }
 lines.push('}');
 lines.push('');

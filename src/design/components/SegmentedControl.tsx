@@ -1,6 +1,6 @@
 import { cx } from './cx';
 import { Tooltip } from './Tooltip';
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 
 export interface SegmentedOption<T extends string> {
   readonly value: T;
@@ -14,6 +14,7 @@ interface SegmentedControlProps<T extends string> {
   readonly options: readonly SegmentedOption<T>[];
   readonly onChange: (value: T) => void;
   readonly className?: string;
+  readonly wrap?: boolean;
 }
 
 export function SegmentedControl<T extends string>({
@@ -22,7 +23,12 @@ export function SegmentedControl<T extends string>({
   options,
   onChange,
   className,
+  wrap = false,
 }: SegmentedControlProps<T>) {
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const currentIndex = options.findIndex((option) => option.value === value);
     if (currentIndex < 0) {
@@ -43,14 +49,20 @@ export function SegmentedControl<T extends string>({
       }
     }
   };
+  const style = {
+    '--seg-index': String(selectedIndex),
+    '--seg-count': String(Math.max(1, options.length)),
+  } as CSSProperties;
 
   return (
     <div
-      className={cx('segmented', className)}
+      className={cx('segmented', wrap && 'segmented--wrap', className)}
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
+      style={style}
     >
+      <span className="segmented__thumb" aria-hidden="true" />
       {options.map((option) => {
         const selected = option.value === value;
         const button = (

@@ -8,7 +8,9 @@ import {
   Tooltip,
 } from '../design/components';
 import { useI18n, type TranslationKey } from '../i18n';
+import { useSettingsStore } from '../state/settings';
 import { navigateToRoute } from './routes';
+import type { PointerEvent } from 'react';
 import type { ReactElement } from 'react';
 
 interface HomeScreenProps {
@@ -22,6 +24,8 @@ interface HomeChoice {
   readonly tooltipKey: TranslationKey;
   readonly icon: ReactElement;
 }
+
+const PARALLAX_PRECISION = 3;
 
 const HOME_CHOICES: readonly HomeChoice[] = [
   {
@@ -49,6 +53,21 @@ const HOME_CHOICES: readonly HomeChoice[] = [
 
 export function HomeScreen({ onOpenExternal }: HomeScreenProps) {
   const { t } = useI18n();
+  const reducedMotion = useSettingsStore((state) => state.settings.reducedMotion);
+  const onCardPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (reducedMotion || event.pointerType === 'touch') return;
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+    card.style.setProperty('--parallax-x', x.toFixed(PARALLAX_PRECISION));
+    card.style.setProperty('--parallax-y', y.toFixed(PARALLAX_PRECISION));
+  };
+  const resetParallax = (card: HTMLElement) => {
+    card.style.removeProperty('--parallax-x');
+    card.style.removeProperty('--parallax-y');
+  };
   return (
     <main id="main" className="home" data-testid="home">
       <section className="home__hero">
@@ -65,7 +84,10 @@ export function HomeScreen({ onOpenExternal }: HomeScreenProps) {
               className="choice-card glass"
               data-choice={choice.route}
               data-testid={`home-choice-${choice.route}`}
-              onClick={() => navigateToRoute(choice.route)}
+              onPointerMove={onCardPointerMove}
+              onPointerLeave={(event) => resetParallax(event.currentTarget)}
+              onBlur={(event) => resetParallax(event.currentTarget)}
+              onClick={() => navigateToRoute(choice.route, { transition: true })}
             >
               <span className="choice-card__glow" aria-hidden="true" />
               <span className="choice-card__icon" aria-hidden="true">

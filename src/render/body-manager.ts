@@ -36,6 +36,8 @@ interface BodyState {
   poolKey: string;
   transform: Transform;
   readonly radius: number;
+  spawnStartedMs: number | null;
+  spawnScale: number;
 }
 
 const IDENTITY_QUATERNION: readonly [number, number, number, number] = [0, 0, 0, 1];
@@ -45,7 +47,13 @@ function bodyRadius(descriptor: BodyDescriptor): number {
   return maxDim / 2;
 }
 
-function composeMatrix(descriptor: BodyDescriptor, transform: Transform): Matrix4 {
+export function easeOutBack(t: number, overshoot: number): number {
+  const c3 = overshoot + 1;
+  const p = t - 1;
+  return 1 + c3 * p * p * p + overshoot * p * p;
+}
+
+function composeMatrix(descriptor: BodyDescriptor, transform: Transform, scale = 1): Matrix4 {
   scratchPosition.set(transform.position[0], transform.position[1], transform.position[2]);
   scratchQuaternion.set(
     transform.quaternion[0],
@@ -53,7 +61,11 @@ function composeMatrix(descriptor: BodyDescriptor, transform: Transform): Matrix
     transform.quaternion[2],
     transform.quaternion[3],
   );
-  scratchScale.set(descriptor.size[0], descriptor.size[1], descriptor.size[2]);
+  scratchScale.set(
+    descriptor.size[0] * scale,
+    descriptor.size[1] * scale,
+    descriptor.size[2] * scale,
+  );
   return scratchMatrix.compose(scratchPosition, scratchQuaternion, scratchScale);
 }
 
@@ -228,6 +240,9 @@ export class BodyManager {
   private blobShadows: InstancedMesh | null = null;
   private blobTexture: CanvasTexture | null = null;
   private showBlobShadows = false;
+  private animationTimeMs = 0;
+  private spawnAnimationEnabled = true;
+  private activeSpawns = 0;
 
   constructor(parent: Group, geometryCatalog: GeometryCatalog, materialLibrary: MaterialLibrary) {
     this.parent = parent;
@@ -306,6 +321,7 @@ export class BodyManager {
         position: [0, 0, 0],
         quaternion: IDENTITY_QUATERNION,
       };
+      const spawn = this.spawnAnimationEnabled;
       const state: BodyState = {
         descriptor,
         color: new Color().setStyle(descriptor.color),
@@ -314,10 +330,19 @@ export class BodyManager {
         poolKey: materialPoolKey(descriptor.shape, descriptor.materialId, colorKey),
         transform,
         radius: bodyRadius(descriptor),
+        spawnStartedMs: spawn ? this.animationTimeMs : null,
+        spawnScale: spawn ? RENDER_CONFIG.motion.spawnMinScale : 1,
       };
+      if (spawn) {
+        this.activeSpawns += 1;
+      }
       this.bodies.set(descriptor.id, state);
       const bucket = this.bucketFor(state, state.lod);
-      bucket.add(descriptor.id, composeMatrix(descriptor, transform), state.color);
+      bucket.add(
+        descriptor.id,
+        composeMatrix(descriptor, transform, state.spawnScale),
+        state.color,
+      );
       bucket.setShadows(descriptor.castShadow, descriptor.receiveShadow);
     }
     if (transforms) {
@@ -344,8 +369,48 @@ export class BodyManager {
     }
     const bucket = this.buckets.get(`${state.poolKey}|${state.lod}`);
     bucket?.remove(id);
+    if (state.spawnStartedMs !== null) {
+      this.activeSpawns = Math.max(0, this.activeSpawns - 1);
+    }
     this.bodies.delete(id);
     this.boundsDirty = true;
+  }
+
+  setSpawnAnimationEnabled(enabled: boolean): void {
+    if (this.spawnAnimationEnabled === enabled) return;
+    this.spawnAnimationEnabled = enabled;
+    this.activeSpawns = 0;
+    for (const state of this.bodies.values()) {
+      state.spawnStartedMs = null;
+      if (state.spawnScale !== 1) {
+        state.spawnScale = 1;
+        const bucket = this.buckets.get(`${state.poolKey}|${state.lod}`);
+        bucket?.updateMatrix(state.descriptor.id, composeMatrix(state.descriptor, state.transform));
+      }
+    }
+  }
+
+  /** Visual-only spawn pop-in clock (overshoot spring curve); rendered, never simulated. */
+  setAnimationTime(nowMs: number): void {
+    this.animationTimeMs = nowMs;
+    if (this.activeSpawns <= 0 || !this.spawnAnimationEnabled) return;
+    const { spawnPopMs, spawnBackOvershoot, spawnMinScale } = RENDER_CONFIG.motion;
+    for (const state of this.bodies.values()) {
+      if (state.spawnStartedMs === null) continue;
+      const elapsed = Math.max(0, nowMs - state.spawnStartedMs);
+      const t = spawnPopMs > 0 ? Math.min(1, elapsed / spawnPopMs) : 1;
+      const scale = t >= 1 ? 1 : Math.max(spawnMinScale, easeOutBack(t, spawnBackOvershoot));
+      state.spawnScale = scale;
+      if (t >= 1) {
+        state.spawnStartedMs = null;
+        this.activeSpawns = Math.max(0, this.activeSpawns - 1);
+      }
+      const bucket = this.buckets.get(`${state.poolKey}|${state.lod}`);
+      bucket?.updateMatrix(
+        state.descriptor.id,
+        composeMatrix(state.descriptor, state.transform, scale),
+      );
+    }
   }
 
   setTransforms(transforms: ReadonlyMap<string, Transform>): void {
@@ -356,7 +421,7 @@ export class BodyManager {
       }
       state.transform = transform;
       const bucket = this.buckets.get(`${state.poolKey}|${state.lod}`);
-      bucket?.updateMatrix(id, composeMatrix(state.descriptor, transform));
+      bucket?.updateMatrix(id, composeMatrix(state.descriptor, transform, state.spawnScale));
       this.lodDirty = true;
       this.boundsDirty = true;
     }
@@ -383,7 +448,7 @@ export class BodyManager {
         newBucket.setShadows(state.descriptor.castShadow, state.descriptor.receiveShadow);
         newBucket.add(
           state.descriptor.id,
-          composeMatrix(state.descriptor, state.transform),
+          composeMatrix(state.descriptor, state.transform, state.spawnScale),
           state.color,
         );
         this.boundsDirty = true;

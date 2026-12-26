@@ -223,3 +223,69 @@ export function IconTelegram({ size, ...rest }: IconProps) {
     </svg>
   );
 }
+
+export function IconPause({ size, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps({ size, ...rest })}>
+      <rect x="7" y="5.5" width="3.4" height="13" rx="1" fill="currentColor" stroke="none" />
+      <rect x="13.6" y="5.5" width="3.4" height="13" rx="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconMore({ size, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps({ size, ...rest })}>
+      <circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconChevron({ size, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps({ size, ...rest })} className="icon-chevron">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+export function IconOrbit({ size, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps({ size, ...rest })}>
+      <circle cx="12" cy="12" r="3" />
+      <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-24 12 12)" />
+      <circle cx="19" cy="7.4" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Play/pause icon morph driven by state class (transform/opacity only). */
+export function PlayPauseIcon({
+  playing,
+  size = 20,
+}: {
+  readonly playing: boolean;
+  readonly size?: number;
+}) {
+  return (
+    <span className={`icon-morph${playing ? ' icon-morph--playing' : ''}`} aria-hidden="true">
+      <span className="icon-morph__layer icon-morph__layer--play">
+        <IconPlay size={size} />
+      </span>
+      <span className="icon-morph__layer icon-morph__layer--pause">
+        <IconPause size={size} />
+      </span>
+    </span>
+  );
+}
+
+/** Orbit spinner for lazy lab loading (static ring under reduced motion). */
+export function OrbitSpinner({ size = 28 }: { readonly size?: number }) {
+  return (
+    <span className="orbit-spinner" style={{ width: size, height: size }} aria-hidden="true">
+      <IconOrbit size={size} />
+    </span>
+  );
+}

@@ -1,9 +1,9 @@
 .sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--component-hairline);
+  height: var(--component-hairline);
   padding: 0;
-  margin: -1px;
+  margin: -var(--component-hairline);
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
@@ -24,7 +24,7 @@
 
 .glass {
   background-color: var(--color-glass-bg);
-  border: 1px solid var(--color-glass-border);
+  border: var(--component-hairline) solid var(--color-glass-border);
   box-shadow: var(--color-glass-shadow);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));

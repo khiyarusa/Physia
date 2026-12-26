@@ -59,6 +59,8 @@ jobs:
         run: pnpm check:v2-budgets
       - name: Token audit (no raw hex/px/ms outside documented allowlist)
         run: node scripts/check-token-audit.mjs
+      - name: CSS token gate (no raw colors/px outside tokens.css)
+        run: pnpm check:css-tokens
       - name: Token freshness
         run: pnpm check:tokens
       - name: Rust/WASM core freshness and size

@@ -37,10 +37,12 @@
   --home-choices-max: 3;
   --topbar-height: 4rem;
   --dock-height: 2.5rem;
+  --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
   --radius-full: 9999px;
   --font-size-caption: 0.75rem;
   --font-size-body: 0.875rem;
@@ -51,14 +53,40 @@
   --font-weight-regular: 400;
   --font-weight-emphasis: 600;
   --font-weight-display: 800;
+  --duration-micro: 120ms;
+  --duration-standard: 200ms;
+  --duration-expressive: 320ms;
+  --duration-scene: 450ms;
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
+  --component-control-height: 2.5rem;
+  --component-control-height-compact: 2.25rem;
+  --component-target-min: 2.5rem;
+  --component-focus-ring-width: 0.125rem;
+  --component-focus-ring-offset: 0.125rem;
+  --component-hairline: 0.0625rem;
+  --component-stroke-medium: 0.125rem;
+  --component-stroke-strong: 0.1875rem;
+  --component-slider-track: 0.375rem;
+  --component-slider-thumb: 1.125rem;
+  --component-toggle-width: 2.75rem;
+  --component-toggle-height: 1.5rem;
+  --component-panel-width: 20rem;
+  --component-panel-width-wide: 22.5rem;
+  --component-toast-width: 21.25rem;
+  --component-skeleton-shimmer: 1400ms;
+  --tracking-fa: 0em;
+  --tracking-en: -0.005em;
+  --tracking-display: -0.02em;
+  --type-numeral-size: 0.9375rem;
   --ease-spring-panel: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-spring-dock: cubic-bezier(0.28, 1.3, 0.5, 1);
   --ease-ease-out: ease-out;
   --ease-ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-ripple: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-camera-dolly: 600ms;
   --motion-hint-pulse: 1200ms;
   --motion-star-stagger: 90ms;
@@ -79,15 +107,15 @@
   --z-dialog: 30;
   --z-toast: 40;
   --z-tooltip: 50;
-  --lab-mechanics: #F97316;
-  --lab-gravity: #7C3AED;
-  --lab-fluids: #0284C7;
-  --lab-waves: #DB2777;
-  --lab-electricity: #EAB308;
-  --lab-thermo: #DC2626;
+  --lab-mechanics: #C2410C;
+  --lab-gravity: #6D28D9;
+  --lab-fluids: #0369A1;
+  --lab-waves: #BE185D;
+  --lab-electricity: #A16207;
+  --lab-thermo: #B91C1C;
   --lab-relativity: #0F766E;
-  --lab-quantum: #4F46E5;
-  --lab-sandbox: #16A34A;
+  --lab-quantum: #4338CA;
+  --lab-sandbox: #15803D;
   --vector-velocity: #22C55E;
   --vector-acceleration: #F59E0B;
   --vector-force: #EF4444;
@@ -144,6 +172,15 @@
   --neutral-900: #1C2740;
   --neutral-950: #111A2E;
   --neutral-1000: #080D18;
+  --lab-mechanics: #C2410C;
+  --lab-gravity: #6D28D9;
+  --lab-fluids: #0369A1;
+  --lab-waves: #BE185D;
+  --lab-electricity: #A16207;
+  --lab-thermo: #B91C1C;
+  --lab-relativity: #0F766E;
+  --lab-quantum: #4338CA;
+  --lab-sandbox: #15803D;
 }
 
 [data-theme='dark'] {
@@ -181,6 +218,15 @@
   --neutral-900: #171F35;
   --neutral-950: #0F1526;
   --neutral-1000: #0B0F1A;
+  --lab-mechanics: #FB923C;
+  --lab-gravity: #A78BFA;
+  --lab-fluids: #38BDF8;
+  --lab-waves: #F472B6;
+  --lab-electricity: #FACC15;
+  --lab-thermo: #F87171;
+  --lab-relativity: #2DD4BF;
+  --lab-quantum: #818CF8;
+  --lab-sandbox: #4ADE80;
 }
 
 [data-colorblind='true'] {

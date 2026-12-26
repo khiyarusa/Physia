@@ -162,6 +162,8 @@ export function createRenderer(options: RendererOptions): RendererHandle {
   let lightRig: LightRig | null = null;
   let post: PostChainHandle | null = null;
   const bodyManager = new BodyManager(bodyGroup, geometryCatalog, materialLibrary);
+  const spawnAnimationEnabled = () => !screenshotMode && !reducedMotion;
+  bodyManager.setSpawnAnimationEnabled(spawnAnimationEnabled());
   let propMaterials: Material[] = [];
   let propGeometries: TubeGeometry[] = [];
   let resizeObserver: ResizeObserver | null = null;
@@ -591,6 +593,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
 
     const frameStart = performance.now();
     options.onBeforeFrame?.(elapsed, dtSeconds);
+    bodyManager.setAnimationTime(nowMs);
     updateCameraAndLod(dtMs, nowMs, !screenshotMode && !isAttractBlocked());
     renderFrame(dtSeconds);
     const frameMs = performance.now() - frameStart;
@@ -818,6 +821,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       } else if (accentChanged) {
         rebuildEnvironment();
       }
+      bodyManager.setAnimationTime(performance.now());
       bodyManager.setBodies(nextDescriptor.bodies);
       buildProps(nextDescriptor.props);
       trails?.clear();
@@ -1007,6 +1011,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       const start = performance.now();
       elapsed = timeSeconds;
       options.onBeforeFrame?.(timeSeconds, 0);
+      bodyManager.setAnimationTime(performance.now());
       updateCameraAndLod(0, performance.now(), false);
       renderFrame(0);
       pushFrameTime(Math.max(performance.now() - start, RENDER_CONFIG.timing.minCanvasPx));
@@ -1018,6 +1023,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       reducedMotion = next;
       rig.setReducedMotion(next);
       post?.setGrainEnabled(!next);
+      bodyManager.setSpawnAnimationEnabled(spawnAnimationEnabled());
     },
     setTheme(theme) {
       if (theme === currentTheme) {

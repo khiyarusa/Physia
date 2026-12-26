@@ -7,6 +7,7 @@ interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   readonly tooltip: string;
   readonly children: ReactNode;
   readonly active?: boolean;
+  readonly loading?: boolean;
 }
 
 export function IconButton({
@@ -14,8 +15,10 @@ export function IconButton({
   tooltip,
   children,
   active = false,
+  loading = false,
   className,
   type = 'button',
+  disabled,
   ...rest
 }: IconButtonProps) {
   return (
@@ -23,10 +26,17 @@ export function IconButton({
       <button
         type={type}
         aria-label={label}
-        className={cx('icon-btn', active && 'icon-btn--active', className)}
+        aria-busy={loading || undefined}
+        disabled={disabled || loading}
+        className={cx(
+          'icon-btn',
+          active && 'icon-btn--active',
+          loading && 'icon-btn--loading',
+          className,
+        )}
         {...rest}
       >
-        {children}
+        {loading ? <span className="btn__spinner" aria-hidden="true" /> : children}
       </button>
     </Tooltip>
   );

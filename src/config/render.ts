@@ -261,6 +261,11 @@ export const RENDER_CONFIG = {
       dofBytes: 4,
     },
   },
+  motion: {
+    spawnPopMs: 320,
+    spawnBackOvershoot: 1.70158,
+    spawnMinScale: 0.001,
+  },
   timing: {
     resizeDebounceMs: 100,
     minCanvasPx: 1,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { APP_VERSION } from '../config/app';
 import { ToastViewport } from '../design/components';
 import { useI18n } from '../i18n';
@@ -16,6 +16,11 @@ import { AppShell } from './AppShell';
 import { CapabilityGate } from './CapabilityGate';
 import { ErrorBoundary } from './ErrorBoundary';
 import { readScreenshotParams } from './screenshot-mode';
+
+const LazyGallery = lazy(async () => {
+  const module = await import('./ComponentGallery');
+  return { default: module.ComponentGallery };
+});
 
 type BootState =
   | { readonly status: 'loading' }
@@ -102,6 +107,21 @@ export function App() {
     return (
       <ErrorBoundary>
         <ThrowError error={boot.error} />
+      </ErrorBoundary>
+    );
+  }
+
+  const showGallery =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('gallery') === '1';
+  if (showGallery) {
+    return (
+      <ErrorBoundary>
+        <AppBackground />
+        <Suspense fallback={null}>
+          <LazyGallery />
+        </Suspense>
+        <ToastViewport />
       </ErrorBoundary>
     );
   }

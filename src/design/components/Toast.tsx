@@ -43,6 +43,7 @@ function ToastCard({ toast }: { readonly toast: ToastItem }) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
+      <span className="toast__progress" aria-hidden="true" />
       <span className="toast__message">{message}</span>
       {toast.action ? (
         <button

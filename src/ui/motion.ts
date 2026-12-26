@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { UI_CONFIG, type UiSpringPreset } from '../config/ui';
+import { addFrameCallback } from './raf-scheduler';
 
 export interface SpringConfig {
   readonly stiffness: number;
@@ -67,7 +68,10 @@ export function simulateSpringSettleMs(config: SpringConfig, target = 1): number
   return Math.round(t);
 }
 
-/** React hook animating a scalar with the spring integrator; interruptible on target change. */
+/**
+ * React hook animating a scalar with the spring integrator through the shared
+ * rAF scheduler; interruptible on target change and idle-cost free.
+ */
 export function useSpring(
   target: number,
   options: {
@@ -80,7 +84,6 @@ export function useSpring(
   const reduced = options.reducedMotion === true || options.immediate === true;
   const [value, setValue] = useState(target);
   const stateRef = useRef<SpringState>({ position: target, velocity: 0 });
-  const rafRef = useRef<number | null>(null);
   const lastRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -91,6 +94,7 @@ export function useSpring(
     }
     let cancelled = false;
     lastRef.current = null;
+    let unsubscribe: (() => void) | null = null;
     const loop = (now: number) => {
       if (cancelled) return;
       const last = lastRef.current ?? now;
@@ -99,25 +103,21 @@ export function useSpring(
       const next = stepSpring(stateRef.current, target, config, dt);
       stateRef.current = next;
       setValue(next.position);
-      if (!springSettled(next, target)) {
-        rafRef.current = requestAnimationFrame(loop);
-      } else {
-        rafRef.current = null;
+      if (springSettled(next, target)) {
+        unsubscribe?.();
+        unsubscribe = null;
         setValue(target);
       }
     };
     if (typeof requestAnimationFrame === 'function') {
-      rafRef.current = requestAnimationFrame(loop);
+      unsubscribe = addFrameCallback(loop);
     } else {
       stateRef.current = { position: target, velocity: 0 };
       setValue(target);
     }
     return () => {
       cancelled = true;
-      if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
+      unsubscribe?.();
     };
   }, [target, config, reduced]);
 

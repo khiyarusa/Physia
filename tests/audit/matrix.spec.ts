@@ -24,6 +24,7 @@ interface ScreenDef {
   readonly hash: string;
   readonly waitFor: string;
   readonly waitingIsCanvas?: boolean;
+  readonly fullPage?: boolean;
   readonly open?: (page: Page, locale: Locale) => Promise<void>;
 }
 
@@ -140,6 +141,23 @@ const SCREENS: readonly ScreenDef[] = [
       await page.waitForSelector('[data-testid="help-dialog"]', { timeout: 10_000 });
     },
   },
+  {
+    id: 'gallery',
+    query: 'screenshot=1&gallery=1',
+    hash: '#/',
+    waitFor: '[data-testid="component-gallery"]',
+    fullPage: true,
+  },
+  {
+    id: 'gallery-dialog',
+    query: 'screenshot=1&gallery=1',
+    hash: '#/',
+    waitFor: '[data-testid="component-gallery"]',
+    open: async (page) => {
+      await page.getByTestId('gallery-open-dialog').click();
+      await page.waitForSelector('[role="dialog"]', { timeout: 10_000 });
+    },
+  },
 ];
 
 const LOCALES: readonly Locale[] = ['en', 'fa'];
@@ -171,7 +189,7 @@ async function openScreen(
   return errors;
 }
 
-test.describe('stage 20 audit screenshot matrix', () => {
+test.describe('stage 20/21 audit screenshot matrix', () => {
   test.beforeAll(() => {
     fs.mkdirSync(OUT_DIR, { recursive: true });
   });
@@ -186,7 +204,7 @@ test.describe('stage 20 audit screenshot matrix', () => {
             const body = page.locator('body');
             await expect(body).not.toContainText(APP_VERSION.replace(/^1\./, '0.1.'));
             const file = path.join(OUT_DIR, `${screen.id}-${viewport}-${locale}-${theme}.png`);
-            await page.screenshot({ path: file, fullPage: false });
+            await page.screenshot({ path: file, fullPage: screen.fullPage === true });
             expect(fs.existsSync(file)).toBe(true);
           });
         }
