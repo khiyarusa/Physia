@@ -2,13 +2,13 @@
   "generatedBy": "scripts/audit-inventory.mjs",
   "appVersion": "1.0.0",
   "source": {
-    "tsTsxFiles": 225,
-    "tsTsxLines": 104633,
+    "tsTsxFiles": 228,
+    "tsTsxLines": 105358,
     "cssFiles": 7,
     "cssLines": 6636,
     "rustFiles": 3,
     "rustLines": 35,
-    "unitTestFiles": 45,
+    "unitTestFiles": 46,
     "screenshotSpecFiles": 18,
     "committedBaselines": 190
   },
