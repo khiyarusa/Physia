@@ -18,7 +18,11 @@ function expectMatch(label, value) {
   }
 }
 
-if (!/export const APP_VERSION: string = __APP_VERSION__;/.test(read('src/config/app.ts'))) {
+if (
+  !/export const APP_VERSION: string =\s*\n?\s*typeof __APP_VERSION__ === 'string' \? __APP_VERSION__ : '0\.0\.0-dev';/.test(
+    read('src/config/app.ts'),
+  )
+) {
   errors.push('src/config/app.ts must derive APP_VERSION from package.json (__APP_VERSION__)');
 }
 if (!/__APP_VERSION__: JSON\.stringify\(packageVersion\)/.test(read('vite.config.ts'))) {

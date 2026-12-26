@@ -29,18 +29,20 @@ const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 
 const groups = [
-  { suffix: '1280x800-light', name: '1280x800-light' },
-  { suffix: '1280x800-dark', name: '1280x800-dark' },
-  { suffix: '1920x1080-light', name: '1920x1080-light' },
-  { suffix: '1920x1080-dark', name: '1920x1080-dark' },
+  { viewport: '1280x800', theme: 'light', name: '1280x800-light' },
+  { viewport: '1280x800', theme: 'dark', name: '1280x800-dark' },
+  { viewport: '1920x1080', theme: 'light', name: '1920x1080-light' },
+  { viewport: '1920x1080', theme: 'dark', name: '1920x1080-dark' },
 ];
 
 for (const group of groups) {
-  const items = files.filter((f) => f.includes(`-${group.suffix}.png`));
+  const items = files.filter(
+    (f) => f.includes(`-${group.viewport}-`) && f.endsWith(`-${group.theme}.png`),
+  );
   if (items.length === 0) continue;
   const cards = items
     .map((file) => {
-      const label = file.replace(`-${group.suffix}.png`, '');
+      const label = file.replace(`-${group.viewport}`, '').replace(`-${group.theme}.png`, '');
       return `<figure><img src="file://${path.join(srcDir, file)}" alt="${label}"/><figcaption>${label}</figcaption></figure>`;
     })
     .join('\n');

@@ -1,14 +1,17 @@
 {
-  "capturedAt": "2026-12-26T09:41:58.706Z",
+  "capturedAt": "2026-12-26T10:00:52.225Z",
   "results": [
     {
       "screen": "home",
-      "totalVisibleInteractive": 10,
+      "totalVisibleInteractive": 13,
       "byGroup": {
         "brand": 1,
         "topnav__item": 3,
         "icon-btn": 3,
         "lang-switch": 1,
+        "home-choice-play": 1,
+        "home-choice-learn": 1,
+        "home-choice-build": 1,
         "home": 2
       },
       "samples": [
@@ -20,6 +23,9 @@
         "Switch between Persian and English.",
         "Settings",
         "About",
+        "PlayOpen a guided physics experi",
+        "LearnFollow short tasks that exp",
+        "BuildCreate your own scene with ",
         "Telegram@mozrd",
         "Rubika@angosht0"
       ]

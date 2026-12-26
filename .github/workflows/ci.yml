@@ -241,7 +241,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build Tauri bundles
-        run: pnpm tauri build --ci --bundles ${{ matrix.bundles }}
+        shell: bash
+        run: |
+          # macOS DMG creation can transiently fail when hdiutil cannot eject the
+          # mounted image; retry once before failing the CI matrix (same as release).
+          for attempt in 1 2; do
+            if pnpm tauri build --ci --bundles ${{ matrix.bundles }}; then
+              exit 0
+            fi
+            if [ "$attempt" = 2 ]; then
+              exit 1
+            fi
+            echo "Tauri bundle attempt ${attempt} failed; retrying once"
+            sleep 10
+          done
       - name: Check Windows installer size budget
         if: matrix.os == 'windows-latest'
         shell: pwsh

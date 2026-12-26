@@ -5,7 +5,8 @@
  */
 export const APP_NAME = 'Physia';
 /** Single source of truth: package.json version, injected by Vite define. */
-export const APP_VERSION: string = __APP_VERSION__;
+export const APP_VERSION: string =
+  typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0-dev';
 
 export const SETTINGS_STORAGE_KEY = 'physia.settings.v1';
 export const SETTINGS_STORE_FILE = 'settings.json';

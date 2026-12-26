@@ -17,10 +17,13 @@ const checkOnly = process.argv.includes('--check');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const readJson = (file) => JSON.parse(read(file));
 
+const IGNORED_DIRS = new Set(['node_modules', 'target', 'gen', 'dist', '.git']);
+
 function walk(dir, filter = () => true, out = []) {
   const full = path.join(root, dir);
   if (!fs.existsSync(full)) return out;
   for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
+    if (IGNORED_DIRS.has(entry.name)) continue;
     const rel = path.join(dir, entry.name).replaceAll('\\', '/');
     if (entry.isDirectory()) walk(rel, filter, out);
     else if (filter(rel)) out.push(rel);

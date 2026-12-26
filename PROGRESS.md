@@ -2953,7 +2953,7 @@ Full tables: `docs/qa/stage-20-audit.md`; machine-readable inventory:
 Rust/WASM plan: `docs/qa/rust-wasm-migration-plan.md`; frozen baselines:
 `docs/qa/v2-baselines.json`.
 
-- **Inventory:** 225 TS/TSX files / 104,632 lines, 7 Rust files / 129 lines (Tauri shell),
+- **Inventory:** 225 TS/TSX files / 104,632 lines, 3 Rust files / 35 lines (Tauri shell),
   45 unit test files, 18 Playwright spec files, 190 committed baselines, 2,831 i18n keys
   × fa/en, 16 settings fields, 12 dialogs/panels, 4 routes, 8 labs, 85 hand-authored
   lab experiments/presets, 27 hand-authored missions (all with predict), 5 sandbox
@@ -2964,8 +2964,8 @@ Rust/WASM plan: `docs/qa/rust-wasm-migration-plan.md`; frozen baselines:
 - **Physics truth:** all 8 labs audited (solver, integrator, timestep, units, limits,
   measured validation errors); no experiment number contradicts its documentation.
 - **Clutter audit (1280×800, en, light, visible interactive controls outside canvas):**
-  home 10, learn 11 (OK); mechanics 37, sandbox 53, gravity 51, fluids 40, waves 25,
-  electricity 33, thermo 32, rq 33 (all over the 12 budget). Written declutter plans per
+  home 13, learn 11 (OK; home is not a lab); mechanics 37, sandbox 53, gravity 51, fluids 40, waves 25,
+  electricity 33, thermo 32, rq 33 (all over the 12 budget; home 13 includes 8 shell chrome + 3 choices + 2 creator links; learn 11). Written declutter plans per
   lab are in `docs/qa/stage-20-audit.md` §3; execution + DOM gate owned by stage 22.
 - **Dead-code sweep:** removed `RouteShell.tsx`, unused `src/i18n/keys.ts`, empty
   `src/labs/registry.ts` (type moved to `src/labs/types.ts`) and 22 orphaned i18n keys.

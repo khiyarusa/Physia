@@ -1,7 +1,7 @@
 # Rust/WASM simulation core migration plan (Amin directive 2026-12-26)
 
 > Owner directive (verbatim): «هسته شبیه‌سازی Physia رو توی v2 ببر Rust/WASM».
-> v1 is ~104k lines of TypeScript with only 129 lines of Rust (the Tauri shell).
+> v1 is ~104k lines of TypeScript with only 32 lines of Rust (the Tauri shell).
 > This overrides the v2 guardrail in `docs/110-v2-mega-plan.md` §4 that keeps the
 > simulation core in TypeScript. UI and rendering stay in TypeScript.
 

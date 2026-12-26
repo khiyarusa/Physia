@@ -3,11 +3,11 @@
   "appVersion": "1.0.0",
   "source": {
     "tsTsxFiles": 225,
-    "tsTsxLines": 104632,
+    "tsTsxLines": 104633,
     "cssFiles": 7,
     "cssLines": 6636,
-    "rustFiles": 7,
-    "rustLines": 129,
+    "rustFiles": 3,
+    "rustLines": 35,
     "unitTestFiles": 45,
     "screenshotSpecFiles": 18,
     "committedBaselines": 190

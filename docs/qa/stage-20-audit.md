@@ -16,7 +16,7 @@ Source: `docs/qa/v2-inventory.json` (regenerate with `pnpm audit:inventory`).
 | Routes | 4 (`home`, `play`, `learn`, `build`) |
 | TS/TSX files · lines | 225 · 104,632 |
 | CSS files · lines | 7 · 6,636 |
-| Rust files · lines (v1) | 7 · 129 (`src-tauri` shell only — no simulation core in Rust yet) |
+| Rust files · lines (v1) | 3 · 35 (`src-tauri` shell only — no simulation core in Rust yet) |
 | Unit test files | 45 |
 | Playwright spec files | 18 (+1 stage-20 audit spec) |
 | Committed screenshot baselines | 190 (+ stage-20 audit matrix captured in CI, contact sheets in `docs/qa/`) |
@@ -67,7 +67,7 @@ canvas (top bar chrome included). Target from the v2 plan: **≤ 12 per lab**.
 
 | Screen | Visible interactive | Status | Declutter plan (stage 22) |
 |---|---:|---|---|
-| home | 10 | OK (3 primary choices + top bar + creator links) | Keep 3 choices; creator links stay in footer/About. |
+| home | 13 | OK (3 primary choices + top bar + creator links) | Keep 3 choices; creator links stay in footer/About. |
 | learn | 11 | OK | Keep path cards; advanced progress tools collapse behind "Progress". |
 | mechanics | 37 | Over | Merge undo/redo into a compact history menu; collapse energy readout into a chip that expands; move Save/Open/Missions into one Menu; hide the tool dock behind a single "Tools" edge tab (beginner shows 4 primary tools); inspector advanced fields already behind mode toggle, keep beginner fields to 3. Top bar in lab collapses to brand + overflow menu. |
 | sandbox | 53 | Over | Close the 24-item parts palette by default (edge tab opens it on demand); dock tools collapse into 3 groups behind one "Build" launcher with search; inspector collapses to selection chip until a body is selected; top bar collapses in lab. |
