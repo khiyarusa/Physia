@@ -13,6 +13,7 @@ AGENTS.md
 src/styles/tokens.css
 tests/screenshots/baselines
 src/assets/fonts
+src/content/manifest.json
 .github
 .opencode
 

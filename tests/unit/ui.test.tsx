@@ -124,6 +124,9 @@ describe('App shell', () => {
     const dialog = await screen.findByRole('dialog', { name: 'About Physia' });
     expect(within(dialog).getByText('Version 0.1.0')).toBeInTheDocument();
     expect(within(dialog).getByText('License: MIT')).toBeInTheDocument();
+    expect(await within(dialog).findByTestId('about-content-summary')).toHaveTextContent(
+      /85 lab experiments, 27 missions/,
+    );
     expect(within(dialog).getByText(/no telemetry/i)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: /Telegram/ }));
     expect(openExternal).toHaveBeenCalledWith('https://t.me/mozrd');

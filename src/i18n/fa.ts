@@ -111,7 +111,11 @@ export const fa: TranslationDictionary = {
   'about.title': 'دربارهٔ فیزیا',
   'about.version': 'نسخهٔ {version}',
   'about.license': 'مجوز: MIT',
-  'about.licenseNote': 'قلم‌های همراه برنامه با پروانهٔ SIL OFL 1.1 هستند.',
+  'about.licenseNote':
+    'کتابخانه‌های همراه: React و Three.js (MIT)، Rapier (Apache-2.0)؛ قلم‌های وزیرمتن و Inter (SIL OFL 1.1).',
+  'about.contentTitle': 'داخل این نسخه',
+  'about.contentSummary':
+    '{experiments} آزمایش آزمایشگاهی، {missions} ماموریت و {starters} شروع‌کنندهٔ سندباکس؛ شکاف‌های صادقانه در یادداشت انتشار آمده است.',
   'about.privacyTitle': 'حریم خصوصی از پایه',
   'about.privacyBody':
     'فیزیا آفلاین اجرا می‌شود. نه حساب کاربری دارد، نه ردیابی، نه هوش مصنوعی متصل.',

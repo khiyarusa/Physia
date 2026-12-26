@@ -1,4 +1,5 @@
 import { CREATOR_HANDLES, CREATOR_LINKS } from '../config/app';
+import manifest from '../content/manifest.json';
 import { Button, Dialog, IconCopy, IconTelegram } from '../design/components';
 import { useI18n } from '../i18n';
 import { getRendererDiagnostics } from '../render/diagnostics';
@@ -12,7 +13,7 @@ interface AboutDialogProps {
 }
 
 export function AboutDialog({ open, onClose, appVersion, onOpenExternal }: AboutDialogProps) {
-  const { t, language } = useI18n();
+  const { t, language, number } = useI18n();
   const pushToast = useToastStore((state) => state.pushToast);
   const copyDiagnostics = async () => {
     const payload = JSON.stringify(
@@ -54,6 +55,17 @@ export function AboutDialog({ open, onClose, appVersion, onOpenExternal }: About
             {t('error.copy')}
           </Button>
         </div>
+
+        <section className="about__section">
+          <h3 className="about__section-title">{t('about.contentTitle')}</h3>
+          <p className="about__line" data-testid="about-content-summary">
+            {t('about.contentSummary', {
+              experiments: number(manifest.totals.experiments),
+              missions: number(manifest.totals.missions),
+              starters: number(manifest.totals.sandboxStarters),
+            })}
+          </p>
+        </section>
 
         <section className="about__section">
           <h3 className="about__section-title">{t('about.privacyTitle')}</h3>

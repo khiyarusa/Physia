@@ -107,7 +107,11 @@ export const en = {
   'about.title': 'About Physia',
   'about.version': 'Version {version}',
   'about.license': 'License: MIT',
-  'about.licenseNote': 'Bundled fonts are under the SIL Open Font License 1.1.',
+  'about.licenseNote':
+    'Bundled open source: React, Three.js (MIT), Rapier (Apache-2.0); fonts Vazirmatn and Inter (SIL OFL 1.1).',
+  'about.contentTitle': 'Inside this build',
+  'about.contentSummary':
+    '{experiments} lab experiments, {missions} missions, and {starters} sandbox starters; honest gaps are listed in the release notes.',
   'about.privacyTitle': 'Private by design',
   'about.privacyBody':
     'Physia runs offline. There is no account, no telemetry, and no connected AI.',

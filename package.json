@@ -21,6 +21,8 @@
     "test:unit": "vitest run",
     "test:screenshots": "playwright test",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:content": "node scripts/content-manifest.mjs --check",
+    "generate:content": "node scripts/content-manifest.mjs",
     "check:tokens": "node scripts/gen-tokens.mjs --check",
     "generate:tokens": "node scripts/gen-tokens.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": [
+    "src/labs/mechanics/experiments.ts",
+    "src/content/{gravity,fluids,waves,electricity,thermo,rq,sandbox}/*.physia.json",
+    "src/content/missions/*.mission.json",
+    "src/content/glossary.ts"
+  ],
+  "labs": {
+    "mechanics": {
+      "experiments": 10,
+      "missions": 4,
+      "presets": 10,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    },
+    "gravity": {
+      "experiments": 10,
+      "missions": 3,
+      "presets": 10,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    },
+    "fluids": {
+      "experiments": 10,
+      "missions": 2,
+      "presets": 10,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    },
+    "waves": {
+      "experiments": 10,
+      "missions": 3,
+      "presets": 10,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    },
+    "electricity": {
+      "experiments": 19,
+      "missions": 6,
+      "presets": 19,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    },
+    "thermo": {
+      "experiments": 12,
+      "missions": 4,
+      "presets": 12,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    },
+    "rq": {
+      "experiments": 14,
+      "missions": 5,
+      "presets": 14,
+      "locales": [
+        "fa",
+        "en"
+      ]
+    }
+  },
+  "sandbox": {
+    "starters": 5,
+    "challenges": 0,
+    "starterFiles": [
+      "01-first-machine.physia.json",
+      "02-seesaw-balance.physia.json",
+      "03-domino-run.physia.json",
+      "04-pendulum-clock.physia.json",
+      "05-cannon-target.physia.json"
+    ]
+  },
+  "totals": {
+    "experiments": 85,
+    "missions": 27,
+    "presets": 85,
+    "sandboxStarters": 5,
+    "sandboxChallenges": 0,
+    "glossaryTerms": 22,
+    "missionsWithPredict": 27,
+    "catalogExperimentsShipped": 10,
+    "catalogExperimentsTotal": 128
+  },
+  "targets": {
+    "perLab": {
+      "experiments": 10,
+      "missions": 8,
+      "presets": 4
+    },
+    "sandbox": {
+      "starters": 12,
+      "challenges": 8
+    },
+    "catalogExperiments": 128
+  },
+  "meetsStage18Floors": false,
+  "gaps": [
+    "mechanics.missions: 4/8",
+    "gravity.missions: 3/8",
+    "fluids.missions: 2/8",
+    "waves.missions: 3/8",
+    "electricity.missions: 6/8",
+    "thermo.missions: 4/8",
+    "rq.missions: 5/8",
+    "sandbox.starters: 5/12",
+    "sandbox.challenges: 0/8",
+    "catalog.experiments: 10/128"
+  ]
+}
