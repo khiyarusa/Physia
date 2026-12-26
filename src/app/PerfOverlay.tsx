@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { PERF_BUDGETS } from '../config/performance';
+import { useI18n } from '../i18n';
 import { getActiveRenderer } from '../state/active-lab';
 import { useDataStore } from '../state/data';
-import { useI18n } from '../i18n';
 import { useSettingsStore } from '../state/settings';
 
 interface PerfSample {
@@ -18,7 +18,10 @@ interface PerfSample {
 function percentile(values: readonly number[], p: number): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const index = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
+  const index = Math.min(
+    sorted.length - 1,
+    Math.ceil((p / PERF_BUDGETS.meter.percentScale) * sorted.length) - 1,
+  );
   return sorted[index] ?? 0;
 }
 
@@ -46,18 +49,18 @@ export function PerfOverlay() {
       if (lastRef.current !== null && now > lastRef.current) {
         const delta = now - lastRef.current;
         framesRef.current.push(delta);
-        if (framesRef.current.length > 90) framesRef.current.shift();
+        if (framesRef.current.length > PERF_BUDGETS.meter.frameWindow) framesRef.current.shift();
       }
       lastRef.current = now;
-      if (now - lastUpdateRef.current >= 400) {
+      if (now - lastUpdateRef.current >= PERF_BUDGETS.meter.updateMs) {
         lastUpdateRef.current = now;
         const frames = framesRef.current;
-        const p50 = percentile(frames, 50);
-        const p95 = percentile(frames, 95);
+        const p50 = percentile(frames, PERF_BUDGETS.meter.p50);
+        const p95 = percentile(frames, PERF_BUDGETS.meter.p95);
         const renderer = getActiveRenderer();
         const stats = renderer?.stats() ?? null;
         setSample({
-          fps: p50 > 0 ? Math.round(1000 / p50) : 0,
+          fps: p50 > 0 ? Math.round(PERF_BUDGETS.meter.msPerSecond / p50) : 0,
           p95Ms: p95,
           drawCalls: stats?.drawCalls ?? null,
           triangles: stats?.triangles ?? null,
@@ -81,7 +84,7 @@ export function PerfOverlay() {
   const heap = (() => {
     if (typeof performance === 'undefined') return null;
     const memory = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
-    return memory ? memory.usedJSHeapSize / (1024 * 1024) : null;
+    return memory ? memory.usedJSHeapSize / PERF_BUDGETS.meter.bytesPerMb : null;
   })();
   const budget = PERF_BUDGETS.tiers.medium.frameP95Ms;
 

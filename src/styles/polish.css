@@ -237,7 +237,7 @@ html[lang='fa'] .palette__group-label {
 
 /* Compact density (opt-in) keeps 36 px touch targets */
 html[data-density='compact'] .btn {
-  min-block-size: 2.25rem;
+  min-block-size: 2.5rem;
   padding: 0.3rem 0.6rem;
 }
 
@@ -252,7 +252,7 @@ html[data-density='compact'] .data-chip {
 
 html[data-density='compact'] .topnav__item,
 html[data-density='compact'] .icon-btn {
-  min-block-size: 2.25rem;
+  min-block-size: 2.5rem;
 }
 
 /* Photosensitivity guard: no pulses, flashes or drifting background */
@@ -301,4 +301,41 @@ html[data-ui-tier='potato'] .aurora__blob {
 .perf-overlay__title {
   font-size: 0.7rem;
   color: var(--color-text-muted);
+}
+
+/* Windows High Contrast / forced-colors fallback */
+@media (forced-colors: active) {
+  .glass,
+  .data-panel,
+  .coach-mark,
+  .help-term,
+  .perf-overlay {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .btn,
+  .icon-btn,
+  .data-icon-btn,
+  .data-chip,
+  .data-seg,
+  .palette__option {
+    border: 1px solid ButtonText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Stage 16: dialog segmented/switch controls meet 36 px minimum target */
+.dialog .segmented__option {
+  min-block-size: 2.5rem;
+}
+
+.dialog .switch {
+  block-size: 2.5rem;
 }

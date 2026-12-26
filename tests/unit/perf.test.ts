@@ -7,10 +7,10 @@ import {
   perfBudgetsFor,
 } from '../../src/config/performance';
 import { QUALITY_TIERS, TIER_CONFIG } from '../../src/config/quality';
-import { AdaptiveQualityController } from '../../src/render/adaptive-quality';
 import { Recorder } from '../../src/data/recorder';
-import type { ProbeContext } from '../../src/data/quantities';
+import { AdaptiveQualityController } from '../../src/render/adaptive-quality';
 import { createDefaultSceneDocument, createProjectileEntity } from '../../src/sim/ir';
+import type { ProbeContext } from '../../src/data/quantities';
 
 function makeCtx(): ProbeContext {
   const doc = createDefaultSceneDocument({ name: 'soak', seed: 1, lab: 'mechanics' });

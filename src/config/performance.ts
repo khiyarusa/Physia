@@ -85,6 +85,15 @@ export const PERF_BUDGETS = {
     lowApprox: { cpuRate: 2, label: '2× CPU throttle, screenshot fixture capabilities' },
     medium: { cpuRate: 1, label: 'no throttle (headless software GPU)' },
   },
+  meter: {
+    frameWindow: 90,
+    updateMs: 400,
+    p50: 50,
+    p95: 95,
+    msPerSecond: 1_000,
+    bytesPerMb: 1_048_576,
+    percentScale: 100,
+  },
   soak: {
     sampleWindowSec: 12,
     sampleIntervalMs: 1_000,
@@ -128,7 +137,9 @@ export function budgetsAreMonotonic(): boolean {
 }
 
 /** Linear regression slope in MB/min over (tSec, heapMb) samples. */
-export function leakSlopeMbPerMin(samples: readonly { readonly tSec: number; readonly heapMb: number }[]): {
+export function leakSlopeMbPerMin(
+  samples: readonly { readonly tSec: number; readonly heapMb: number }[],
+): {
   readonly slopeMbPerMin: number;
   readonly r2: number;
 } {
