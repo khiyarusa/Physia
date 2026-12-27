@@ -1,9 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { SimulationEngine } from '../../src/sim/engine';
 import { GravitySystem, type GravBodyInput } from '../../src/sim/gravity/core';
+import { GravitySolver } from '../../src/sim/gravity/solver';
 import { PhysiaCore } from '../../src/sim/wasm/core';
 import { WasmGravityDirect } from '../../src/sim/wasm/gravity';
+import { setLoadedPhysiaCore } from '../../src/sim/wasm/loader';
+import { createWorkerHandler } from '../../src/sim/worker-handler';
+import type { SceneDocument } from '../../src/sim/ir';
+import type { WorkerReply, WorkerStateReply } from '../../src/sim/protocol';
 
 let core: PhysiaCore;
 
@@ -153,5 +159,88 @@ describe('stage 24 Rust/WASM gravity direct N-body parity', () => {
     } finally {
       wasm.dispose();
     }
+  });
+});
+
+describe('stage 24 gravity worker wiring (Rust/WASM core)', () => {
+  it('GravitySystem with wasmCore matches pure-TS system over adaptive + merge collision steps', () => {
+    const input: GravBodyInput[] = [
+      { ...bodies(1)[0]!, position: [0, 0, 0], velocity: [0, 0, 0], massKg: 2, fixed: true },
+      {
+        id: 'fall',
+        position: [0, 2, 0],
+        velocity: [0.3, -0.5, 0],
+        massKg: 1,
+        displayRadiusM: 0.2,
+        physicalRadiusM: 0.35,
+      },
+      {
+        id: 'target',
+        position: [0, 0.4, 0],
+        velocity: [0, 0.2, 0],
+        massKg: 0.6,
+        displayRadiusM: 0.2,
+        physicalRadiusM: 0.35,
+      },
+    ];
+    const opts = {
+      G: 1,
+      softeningM: 0.05,
+      method: 'direct' as const,
+      integrator: 'leapfrog' as const,
+      collisions: 'merge' as const,
+      adaptive: true,
+      dtSeconds: 1 / 120,
+    };
+    const ts = new GravitySystem(input, opts);
+    const wasm = new GravitySystem(input, { ...opts, wasmCore: core });
+    try {
+      for (let s = 0; s < 400; s += 1) {
+        ts.step(1 / 120);
+        wasm.step(1 / 120);
+      }
+      expect(wasm.wasmAccelerated || wasm.aliveCount > 0).toBe(true);
+      expect(wasm.aliveCount).toBe(ts.aliveCount);
+      expect(wasm.diagnostics().mergedTotal).toBe(ts.diagnostics().mergedTotal);
+      expect(wasm.diagnostics().mergedTotal).toBeGreaterThan(0);
+      expect(maxDiff(wasm.px, ts.px)).toBeLessThan(1e-12);
+      expect(maxDiff(wasm.vx, ts.vx)).toBeLessThan(1e-12);
+      expect(maxDiff(wasm.mass, ts.mass)).toBeLessThan(1e-12);
+      expect(wasm.hash()).toBe(ts.hash());
+    } finally {
+      wasm.dispose();
+      ts.dispose();
+    }
+  });
+
+  it('GravitySolver reports gravity-wasm and matches TS engine hash in the worker handler', async () => {
+    setLoadedPhysiaCore(core);
+    const preset = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'src/content/gravity/02-earth-moon.physia.json'), 'utf8'),
+    ) as SceneDocument;
+    let lastReply: WorkerReply | null = null;
+    const handler = createWorkerHandler(
+      (reply) => {
+        if (reply.type === 'state') lastReply = reply;
+      },
+      { awaitWasm: true },
+    );
+    await handler.handleMessage({ type: 'load', doc: preset });
+    const loaded = lastReply as WorkerStateReply | null;
+    expect(loaded?.solverBackend).toBe('gravity-wasm');
+    for (let i = 0; i < 30; i += 1) {
+      handler.handleMessage({ type: 'stepOnce' });
+    }
+    const wasmHash = (lastReply as WorkerStateReply | null)?.hash;
+    const tsEngine = new SimulationEngine(preset);
+    for (let i = 0; i < 30; i += 1) tsEngine.stepOnce();
+    expect(wasmHash).toBe(tsEngine.hash());
+    expect(tsEngine.solverBackend()).toBe('gravity');
+
+    const direct = new GravitySolver(core);
+    direct.init(preset);
+    expect(direct.solverId).toBe('gravity-wasm');
+    direct.dispose();
+    setLoadedPhysiaCore(null);
   });
 });

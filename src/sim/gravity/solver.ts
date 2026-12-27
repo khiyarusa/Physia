@@ -9,8 +9,12 @@ import {
 import type { SimCommand } from '../commands';
 import type { EntityIR, SceneDocument, Vec3 } from '../ir';
 import type { Solver, StepEvents } from '../solvers';
+import type { PhysiaCore } from '../wasm/core';
 
-export function gravityOptionsFromDoc(doc: SceneDocument): GravityOptions {
+export function gravityOptionsFromDoc(
+  doc: SceneDocument,
+  wasmCore?: PhysiaCore | null,
+): GravityOptions {
   const env = doc.gravity;
   return {
     G: env?.G ?? GRAVITY_CONFIG.G,
@@ -25,6 +29,7 @@ export function gravityOptionsFromDoc(doc: SceneDocument): GravityOptions {
     ...(env?.uniformGravityMps2 !== undefined
       ? { uniformGravityMps2: env.uniformGravityMps2 }
       : {}),
+    ...(wasmCore ? { wasmCore } : {}),
   };
 }
 
@@ -55,6 +60,15 @@ export class GravitySolver implements Solver {
   readonly id = 'gravity';
   private doc: SceneDocument | null = null;
   private system: GravitySystem | null = null;
+  private readonly wasmCore: PhysiaCore | null;
+
+  constructor(wasmCore?: PhysiaCore | null) {
+    this.wasmCore = wasmCore ?? null;
+  }
+
+  get solverId(): string {
+    return this.system?.wasmAccelerated ? 'gravity-wasm' : 'gravity';
+  }
   private sortedEntities: EntityIR[] = [];
   private previous: Float64Array = new Float64Array(0);
   private current: Float64Array = new Float64Array(0);
@@ -80,7 +94,8 @@ export class GravitySolver implements Solver {
             kind: 'marker',
           },
     );
-    this.system = new GravitySystem(bodies, gravityOptionsFromDoc(doc));
+    this.system?.dispose();
+    this.system = new GravitySystem(bodies, gravityOptionsFromDoc(doc, this.wasmCore));
     this.previous = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
     this.current = new Float64Array(this.sortedEntities.length * STATE_STRIDE);
     this.writeState(this.previous);
@@ -171,6 +186,7 @@ export class GravitySolver implements Solver {
   }
 
   dispose(): void {
+    this.system?.dispose();
     this.system = null;
   }
 

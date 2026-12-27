@@ -2,7 +2,12 @@ import { DATA_CONFIG } from '../config/data';
 import { extractQuantity, listSceneTargets, type ProbeContext } from '../data/quantities';
 import { Recorder, type ProbeDef, type RecorderOptions } from '../data/recorder';
 import { canonicalJson } from './canonical';
-import { SimulationEngine, documentUsesAnalytic, documentUsesRapier } from './engine';
+import {
+  SimulationEngine,
+  documentUsesAnalytic,
+  documentUsesGravity,
+  documentUsesRapier,
+} from './engine';
 import { hashText } from './hash';
 import { createDefaultSceneDocument } from './ir';
 import { ensureRapier } from './solvers/rapier/init';
@@ -461,9 +466,9 @@ export function createWorkerHandler(reply: WorkerReplySink, options?: WorkerHand
       if (
         options?.awaitWasm === true &&
         request.type === 'load' &&
-        documentUsesAnalytic(request.doc)
+        (documentUsesAnalytic(request.doc) || documentUsesGravity(request.doc))
       ) {
-        // Analytic scenes prefer the Rust/WASM core; TS fallback when unavailable.
+        // Analytic and gravity scenes prefer the Rust/WASM core; TS fallback when unavailable.
         const next: Promise<void> = loadPhysiaCore()
           .then((core) => {
             pendingWasmCore = core;

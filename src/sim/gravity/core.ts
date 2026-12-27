@@ -1,5 +1,7 @@
 import { GRAVITY_CONFIG } from '../../config/gravity';
+import { WasmGravityDirect } from '../wasm/gravity';
 import type { Vec3 } from '../ir';
+import type { PhysiaCore } from '../wasm/core';
 
 export interface GravBodyInput {
   readonly id: string;
@@ -26,6 +28,8 @@ export interface GravityOptions {
   readonly eta?: number;
   readonly dtSeconds?: number;
   readonly uniformGravityMps2?: number;
+  /** Optional Rust/WASM core: accelerates direct N-body stepping when available. */
+  readonly wasmCore?: PhysiaCore | null;
 }
 
 export interface GravityDiagnostics {
@@ -578,6 +582,8 @@ export class GravitySystem {
   private lastMergeEvents: GravityDiagnostics['mergeEvents'] = [];
   private stepMsLast = 0;
   private bodiesCache: GravityBodyState[] | null = null;
+  private wasmCore: PhysiaCore | null = null;
+  private wasm: WasmGravityDirect | null = null;
   private phiScratch = new Float64Array(0);
   private cachedPotential = 0;
   private accelValid = false;
@@ -634,6 +640,82 @@ export class GravitySystem {
     this.eta = options?.eta ?? GRAVITY_CONFIG.adaptive.eta;
     this.dtSeconds = options?.dtSeconds ?? 1 / 120;
     this.uniformGravityMps2 = options?.uniformGravityMps2 ?? null;
+    this.wasmCore = options?.wasmCore ?? null;
+    this.initWasm();
+  }
+
+  /** True when the direct N-body loop is currently running on the Rust/WASM core. */
+  get wasmAccelerated(): boolean {
+    return this.wasm !== null && this.activeMethod() === 'direct';
+  }
+
+  private initWasm(): void {
+    this.disposeWasm();
+    const core = this.wasmCore;
+    if (!core || this.n === 0) return;
+    try {
+      this.wasm = new WasmGravityDirect(core, {
+        px: this.px,
+        py: this.py,
+        pz: this.pz,
+        vx: this.vx,
+        vy: this.vy,
+        vz: this.vz,
+        mass: this.mass,
+        fixed: this.fixed,
+        alive: this.alive,
+        G: this.G,
+        softening: this.softeningM,
+        uniformGravity: this.uniformGravityMps2,
+        integrator: this.integrator,
+      });
+    } catch {
+      this.wasm = null;
+    }
+  }
+
+  private disposeWasm(): void {
+    if (this.wasm) {
+      this.wasm.dispose();
+      this.wasm = null;
+    }
+  }
+
+  /** Rebuild the WASM handle after a structural change (merge/restore/mass edit). */
+  private resyncWasm(): void {
+    if (!this.wasmCore) return;
+    this.initWasm();
+    if (this.wasm) {
+      this.wasm.writeState(
+        {
+          px: this.px,
+          py: this.py,
+          pz: this.pz,
+          vx: this.vx,
+          vy: this.vy,
+          vz: this.vz,
+        },
+        this.stepIndex,
+        this.timeSec,
+      );
+    }
+  }
+
+  /** Push in-place velocity edits (impulse burn) into the WASM handle. */
+  private syncWasmKinematics(): void {
+    if (!this.wasm) return;
+    this.wasm.writeState(
+      {
+        px: this.px,
+        py: this.py,
+        pz: this.pz,
+        vx: this.vx,
+        vy: this.vy,
+        vz: this.vz,
+      },
+      this.stepIndex,
+      this.timeSec,
+    );
   }
 
   get aliveCount(): number {
@@ -883,13 +965,14 @@ export class GravitySystem {
     this.leapfrog(w1 * h, computePotential);
   }
 
-  private handleCollisions(): void {
+  private handleCollisions(): boolean {
     this.lastMerged = 0;
     this.lastMergeEvents = [];
-    if (this.collisions === 'pass') return;
+    if (this.collisions === 'pass') return false;
     const count = this.aliveCount;
-    if (count < 2) return;
-    if (count > GRAVITY_CONFIG.methodThresholdN) return;
+    if (count < 2) return false;
+    if (count > GRAVITY_CONFIG.methodThresholdN) return false;
+    let touched = false;
     for (let i = 0; i < this.n; i += 1) {
       if (!this.alive[i]) continue;
       const ri = this.physicalRadius[i] ?? 0;
@@ -905,27 +988,29 @@ export class GravitySystem {
         const limit = ri + rj;
         if (d > limit) continue;
         if (this.collisions === 'bounce') {
-          this.bouncePair(i, j, dx / (d || 1), dy / (d || 1), dz / (d || 1));
+          if (this.bouncePair(i, j, dx / (d || 1), dy / (d || 1), dz / (d || 1))) touched = true;
         } else {
           this.mergePair(i, j);
+          touched = true;
           if (!this.alive[i]) break;
         }
       }
     }
-    this.bodiesCache = null;
+    if (touched) this.bodiesCache = null;
+    return touched;
   }
 
-  private bouncePair(i: number, j: number, nx: number, ny: number, nz: number): void {
+  private bouncePair(i: number, j: number, nx: number, ny: number, nz: number): boolean {
     const mi = this.mass[i]!;
     const mj = this.mass[j]!;
     const fi = this.fixed[i] === 1;
     const fj = this.fixed[j] === 1;
-    if (fi && fj) return;
+    if (fi && fj) return false;
     const rvx = this.vx[j]! - this.vx[i]!;
     const rvy = this.vy[j]! - this.vy[i]!;
     const rvz = this.vz[j]! - this.vz[i]!;
     const vn = rvx * nx + rvy * ny + rvz * nz;
-    if (vn >= 0) return;
+    if (vn >= 0) return false;
     const e = GRAVITY_CONFIG.collisions.bounceRestitution;
     const invI = fi ? 0 : 1 / mi;
     const invJ = fj ? 0 : 1 / mj;
@@ -940,6 +1025,7 @@ export class GravitySystem {
       this.vy[j] = this.vy[j]! + jImp * invJ * ny;
       this.vz[j] = this.vz[j]! + jImp * invJ * nz;
     }
+    return true;
   }
 
   private mergePair(i: number, j: number): void {
@@ -1018,13 +1104,56 @@ export class GravitySystem {
       this.accuracyLimited = false;
     }
     this.lastSubsteps = substeps;
-    if (!this.accelValid) this.computeAccelerations(false);
-    for (let s = 0; s < substeps; s += 1) {
-      const last = s === substeps - 1;
-      if (this.integrator === 'yoshida4') this.yoshida(subDt, last);
-      else this.leapfrog(subDt, last);
-      this.handleCollisions();
-      if (this.lastMerged > 0) this.computeAccelerations(last);
+    const useWasm = this.wasm !== null && this.activeMethod(this.aliveCount) === 'direct';
+    if (useWasm) {
+      let wasm = this.wasm as WasmGravityDirect;
+      let completed = 0;
+      for (let s = 0; s < substeps; s += 1) {
+        const code = wasm.step(subDt);
+        completed = s + 1;
+        if (code !== 0) {
+          this.disposeWasm();
+          this.accelValid = false;
+          break;
+        }
+        wasm.readState({
+          px: this.px,
+          py: this.py,
+          pz: this.pz,
+          vx: this.vx,
+          vy: this.vy,
+          vz: this.vz,
+        });
+        if (this.handleCollisions()) {
+          this.resyncWasm();
+          if (this.wasm) wasm = this.wasm;
+          else this.accelValid = false;
+        }
+      }
+      if (completed < substeps) {
+        // WASM refused a step (non-finite state): finish remaining substeps in TS.
+        if (!this.accelValid) this.computeAccelerations(false);
+        for (let s = completed; s < substeps; s += 1) {
+          const last = s === substeps - 1;
+          if (this.integrator === 'yoshida4') this.yoshida(subDt, last);
+          else this.leapfrog(subDt, last);
+          if (this.handleCollisions()) {
+            if (this.lastMerged > 0) this.computeAccelerations(last);
+            if (this.wasmCore) this.resyncWasm();
+          }
+        }
+      }
+      this.accelValid = false;
+      this.cachedPotential = this.potentialEnergy();
+    } else {
+      if (!this.accelValid) this.computeAccelerations(false);
+      for (let s = 0; s < substeps; s += 1) {
+        const last = s === substeps - 1;
+        if (this.integrator === 'yoshida4') this.yoshida(subDt, last);
+        else this.leapfrog(subDt, last);
+        this.handleCollisions();
+        if (this.lastMerged > 0) this.computeAccelerations(last);
+      }
     }
     this.stepIndex += 1;
     this.timeSec += baseDt;
@@ -1216,6 +1345,7 @@ export class GravitySystem {
     }
     this.bodiesCache = null;
     this.accelValid = false;
+    this.resyncWasm();
   }
 
   applyDeltaV(index: number, deltaV: Vec3): boolean {
@@ -1225,7 +1355,13 @@ export class GravitySystem {
     this.vz[index] = (this.vz[index] ?? 0) + deltaV[2];
     this.bodiesCache = null;
     this.accelValid = false;
+    this.syncWasmKinematics();
     return true;
+  }
+
+  /** Release the optional WASM handle. */
+  dispose(): void {
+    this.disposeWasm();
   }
 
   indexOf(id: string): number {

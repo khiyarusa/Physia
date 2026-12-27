@@ -104,7 +104,7 @@ function createSolverFor(doc: SceneDocument, wasmCore?: PhysiaCore | null): Solv
   if (documentUsesElectricity(doc)) return new ElectricitySolver();
   if (documentUsesWaves(doc)) return new WaveSolver();
   if (documentUsesFluids(doc)) return new FluidSolver();
-  if (documentUsesGravity(doc)) return new GravitySolver();
+  if (documentUsesGravity(doc)) return new GravitySolver(wasmCore);
   if (documentUsesRapier(doc)) return new RapierSolver();
   return wasmCore ? new WasmAnalyticSolver(wasmCore) : new AnalyticSolver();
 }
@@ -172,6 +172,7 @@ export class SimulationEngine {
   private spawnedCount = 0;
   private lastSpawnTick = -100;
   private stepObserver: StepObserver | null = null;
+  private readonly wasmCore: PhysiaCore | null;
 
   constructor(doc: SceneDocument, options?: SimulationEngineOptions) {
     this.doc = doc;
@@ -179,7 +180,8 @@ export class SimulationEngine {
     this.sortedEntities = [...doc.entities].sort((a, b) =>
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
-    this.solver = createSolverFor(doc, options?.wasmCore ?? null);
+    this.wasmCore = options?.wasmCore ?? null;
+    this.solver = createSolverFor(doc, this.wasmCore);
     this.solver.init(doc);
     this.events = this.emptyEvents();
     this.snapshots = new SnapshotRing(this.solver.snapshot().byteLength);
@@ -239,8 +241,12 @@ export class SimulationEngine {
     return this.doc;
   }
 
-  /** Active solver backend id (`analytic-wasm` when running on the Rust core). */
+  /** Active solver backend id (`analytic-wasm` / `gravity-wasm` when running on the Rust core). */
   solverBackend(): string {
+    if (this.solver.id === 'gravity') {
+      const gravity = this.solver as Solver & { solverId?: string };
+      return gravity.solverId ?? 'gravity';
+    }
     return this.solver.id;
   }
 
@@ -712,7 +718,7 @@ export class SimulationEngine {
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     );
     this.solver.dispose();
-    this.solver = createSolverFor(doc);
+    this.solver = createSolverFor(doc, this.wasmCore);
     this.solver.init(doc);
     this.logicRuntime = (doc.logic ?? []).length > 0 ? new LogicRuntime(doc) : null;
     this.spawnedCount = 0;
