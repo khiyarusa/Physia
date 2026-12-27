@@ -3767,7 +3767,7 @@ test/tolerance/budget was weakened.
 
 ## Stage 29 — Release 2.0 — installers, screenshots, perf evidence, launch
 
-**Status: IN PROGRESS**
+**Status: DONE — release commit `89737ba` (tag `v2.0.0`), main CI `52095741834`, tag CI `52098543925`, Release workflow `52098543991`, published https://github.com/khiyarusa/Physia/releases/tag/v2.0.0**
 
 ### Step 1 — version 2.0.0 single source, bilingual notes/runbook, release matrix, in-app releases link
 
@@ -3803,5 +3803,105 @@ test/tolerance/budget was weakened.
   release commit.
 - Next: wait final green CI on baseline commit, tag `v2.0.0`, run tag-triggered
   release workflow, verify/publish GitHub Release + checksums, final evidence.
+### Stage-29 final evidence & Release 2.0.0 close
+
+- **Final CI green on release commit `89737ba` (run `52095741834`, 2026-12-27):**
+  quality green — **671/671** unit tests in 56 files; lint/typecheck/format/i18n
+  3001 keys; catalog 82/128 shipped + 46 cut reasons; content manifest 95 exp / 27
+  missions / 8 starters / 22 glossary; version 2.0.0; inventory/token/wasm
+  (55.20 KB raw / 19.956 KB gzip)/data-bench; build-web bundle initial JS
+  **197.14 KB gzip** (≤200), CSS **23.05 KB** (≤30); audit-matrix **144/144**
+  (9.5m); screenshots **271/271** (18.6m) + render/data/UI/perf gates; all Tauri
+  bundles + docs green. Tag CI run `52098543925` also green.
+- **Final perf numbers (`52095741834`):** startup 4× CPU FCP 244 ms / interactive
+  348.7 ms / DOMContentLoaded 68 ms; lab tour 10×2 tours heap 6.75 → 6.79 MB growth
+  0.04 MB, peak 12.94 MB; perf soak 14.12→14.14 MB, slope 0.144 MB/min, long tasks
+  0 max 0 ms; render hero 35 draws / 10,386 tris, CPU low 0.2 / medium 4.9 ms;
+  instancing 8 draws / 342,315 tris / CPU 0.3 ms; context restore 518 ms.
+- **Release workflow `52098543991` on `v2.0.0` = success (all 5 jobs):** preflight
+  + windows NSIS/MSI + linux AppImage/deb + macOS x64 + macOS arm64 + web tar +
+  release normalization/checksums/draft upload. Release published (`isDraft=false`)
+  at **https://github.com/khiyarusa/Physia/releases/tag/v2.0.0** on
+  `2026-12-27T11:24:52Z`, target commit `89737ba`.
+- **Published assets + sizes (all under frozen V2 installer ceilings):**
+  `Physia-2.0.0-windows-x64-setup.exe` 9,181,102 B (8.76 MB ≤25),
+  `Physia-2.0.0-windows-x64.msi` 10,330,112 B (9.85 MB ≤25),
+  `Physia-2.0.0-macos-x64.dmg` 11,983,547 B (11.43 MB ≤25),
+  `Physia-2.0.0-macos-arm64.dmg` 11,938,519 B (11.39 MB ≤25),
+  `Physia-2.0.0-linux-x64.AppImage` 89,950,712 B (85.78 MB ≤120),
+  `Physia-2.0.0-linux-x64.deb` 11,831,786 B (11.28 MB ≤25),
+  `Physia-2.0.0-web.tar.gz` 7,982,205 B (7.61 MB), `SHA256SUMS` 665 B.
+  Released checksums (SHA-256): AppImage `45623fd5898c20f7113b72e7b8b47265d7572ae0eaa939f6c186cb5faa1bf86f`;
+  deb `5632ded9a6d18bfaaf293fb201b88cbfd14add81f9cc0919b3f19fec53424b6b`;
+  mac arm64 `7ac120d6ab1ac41d3c630b8f59e9c6ff6214c4007e41230627e76d74d86573b6`;
+  mac x64 `41450d834141668430b97b0c686c2f6c05c6093772cfb57b990d7d45965f32e4`;
+  web `bca97cd12799d3618098377716f58928be66d5ce541d47516036274290aac16b`;
+  win setup `de560d474cce10210daf84f914a336170ef1dd974e7b8b16297d94a4fc8515d6`;
+  win msi `762808b4953bb5fb866b1d883535d7a95da900bad55b534d1bbd47f50161b1c0`.
+  Downloaded `Physia-2.0.0-web.tar.gz` independently and `sha256sum -c` OK;
+  workflow also ran double `sha256sum -c` over all artifacts.
+- **Unsigned notice:** no signing/notarization certificates or updater keypair
+  exist (owner items); installers are unsigned, README/release notes carry
+  SmartScreen/Gatekeeper + checksum steps; auto-update disabled (About → Check
+  releases opens official Releases page, manual download).
+- **Honest remaining owner items (never claimed passed):** clean-VM install smoke
+  per OS, macOS arm64 clean-machine install, real weak-laptop FPS feel, manual
+  NVDA/VoiceOver/Orca passes, Persian human copy review, code-signing/notarization
+  + updater keys/store submissions. Deferred v3 content: 46 cut catalog entries,
+  remaining mission/challenge floors, circuit-playground sandbox template, GPU
+  gallery thumbnails, snapshot compression/keyframe plan, WebGPU backend.
+- **Post-release watch & hotfix path:** first-week issue triage recorded in
+  `docs/release/2.0.0-runbook.md`; Critical/Major regression, installer/import/
+  security defect or content-manifest break triggers `v2.0.1` from a fix branch
+  with new tag (never overwrite tagged assets; rollback = draft/unpublish + notice
+  fa/en). Auto-update disabled so installed users are unaffected by remote pushes.
+
+## v2 closing index (stages 20–29)
+
+| Stage | Status | Evidence commit / CI |
+|---|---|---|
+| 20 Truth audit & baselines | DONE | `2639ddb` / run `51935630800` |
+| 21 Design system 2.0 + motion + WASM foundation | DONE | `5c7bc3d` / run `51992888740` |
+| 22 Spacious shell & home | DONE | `3faeb66` / run `52012263451` |
+| 23 3D graphics detail overhaul | DONE | `d56a11d` / run `52023860628` |
+| 24 Honest physics depth I (mechanics/gravity/fluids + WASM) | DONE | `3a66ec9` / run `52042269253` |
+| 25 Honest physics depth II (model cards, vdW, validation, wave WASM) | DONE | `4f98c23` / run `52058146890` |
+| 26 Content depth (catalog coverage, starters, migration, lab paths, gallery) | DONE | `089a5fa` / run `52066118339` |
+| 27 Performance & weak-system hardening | DONE | `4399b3e` / run `52070531869` |
+| 28 fa/en depth, accessibility, bug sweep, beginner proof | DONE | `1019679` / run `52077192034` |
+| 29 Release 2.0.0 | DONE | `89737ba` / CI `52095741834`, tag CI `52098543925`, release `52098543991`, https://github.com/khiyarusa/Physia/releases/tag/v2.0.0 |
+
+### Validation vectors final summary (stage 25 measured in CI unit tests)
+
+String wave speed/frequency 0.024% (<1%); double-slit fringe 0% (<1%); Snell 0°
+(<0.1°); thin lens 0% (<0.5%); Malus 1.1e-14% (<1%); closed tube 0% (<1%);
+Kirchhoff series current 1.3e-8% (<0.1%), KCL 1.5e-11 A, KVL 3.0e-14 V; RC τ
+0.0006% (<1%); Lorentz radius 0.012% (<1%); ideal gas pV 0.13% (<2%);
+Maxwell–Boltzmann histogram agreement 0.935 / mean speed 0% (<3%); Carnot bound
+never exceeded (excess 0); Wien 0% (<1%); Stefan–Boltzmann 94.27 W; gamma and
+particle-in-box level ratio exact (0 error). Stage-24 mechanic/gravity/fluid
+vectors remained green in the same suite. WASM parity: analytic/gravity/SPH/wave
+kernels exact hash parity vs TS core with fallback tests; core 55.20 KB raw /
+19.96 KB gzip.
+
+### Final budgets table (release commit `89737ba`, CI `52095741834`)
+
+| Budget | Ceiling | Measured | Status |
+|---|---|---|---|
+| Initial JS gzip | 200 KB (v1 350) | 197.14 KB | green |
+| Initial CSS gzip | 30 KB (v1 60) | 23.05 KB | green |
+| Fonts raw/gzip | 300 KB | 126.17 / 126.24 KB | green |
+| Renderer lazy chunk | 450 KB gzip | 134.69 KB gzip | green |
+| Solver/Rapier chunk | 1800 KB gzip | ~1645 KB gzip | accepted delta |
+| WASM core | 120 KB gzip / 300 raw | 19.96 gzip / 55.20 raw | green |
+| Startup (4× CPU) | FCP 1500 / interactive 2500 ms | 244 / 348.7 ms | green |
+| Hero Medium draws/tris | 80 / 600k | 35 / 10,386 | green |
+| Render CPU p95 low/medium | 6 ms | 0.2 / 4.9 ms | green |
+| Context restore | 2000 ms | 518 ms | green |
+| Lab-tour heap peak/growth | 600 MB / 12 MB | 12.94 MB / 0.04 MB | green |
+| Perf soak heap/slope/long task | 600 MB / 0.5 MB·min⁻¹ / 50 ms | 14.14 MB / 0.144 / 0 ms | green |
+| Visible controls / canvas / home choices | ≤12 / ≥75% / ≤3 | audit green (144/144) | green |
+| Windows/macOS/Linux installers | 25 / 25 / 120 MB | 8.76–11.43 / 11.39–11.43 / 85.78 MB | green |
+
 
 
