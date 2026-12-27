@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -332,7 +333,7 @@ export function PlayLab({ capabilities }: PlayLabProps) {
     }
   }, [settings.quality, screenshot.active]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof document === 'undefined') return;
     if (photoMode) document.documentElement.dataset.photoMode = 'true';
     else delete document.documentElement.dataset.photoMode;

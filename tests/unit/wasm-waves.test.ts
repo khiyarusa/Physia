@@ -82,6 +82,47 @@ describe('stage 25 Rust/WASM wave-tank kernel parity', () => {
     }
   });
 
+  it('publishes the lock-in demodulated average across real-time outer steps', () => {
+    // Regression: the guided interference flow steps at frame dt (1/60 s) with
+    // 5 Hz sources; avg_count must persist across outer step calls so the
+    // lock-in average publishes after one full source period (12 substeps).
+    const opts = {
+      gridSize: 96,
+      sizeM: 4,
+      waveSpeedMps: 0.4,
+      damping: 0.015,
+      absorbing: true,
+      reflective: false,
+      maxSubsteps: 4,
+      seed: 5,
+      sources: [
+        {
+          id: 'a',
+          kind: 'point' as const,
+          xM: 0.8,
+          yM: 1.68,
+          frequencyHz: 5.0,
+          amplitude: 0.09,
+          phaseRad: 0,
+        },
+      ],
+    };
+    const ts = new WaveTank(opts);
+    const wasm = new WaveTank({ ...opts, wasmCore: core });
+    try {
+      for (let i = 0; i < 40; i += 1) {
+        ts.step(1 / 60, { maxSubsteps: 4 });
+        wasm.step(1 / 60, { maxSubsteps: 4 });
+      }
+      const tsMax = Math.max(...ts.avgIntensity);
+      expect(tsMax).toBeGreaterThan(0);
+      expect(maxDiff(wasm.currentEta, ts.currentEta)).toBeLessThan(1e-6);
+      expect(maxDiff(wasm.avgIntensity, ts.avgIntensity)).toBeLessThan(1e-5);
+    } finally {
+      wasm.dispose();
+    }
+  });
+
   it('reflective walls + barrier changes + snapshot restore parity', () => {
     const opts = { ...tankOptions, reflective: true, absorbing: false, barriers: [] };
     const ts = new WaveTank(opts);

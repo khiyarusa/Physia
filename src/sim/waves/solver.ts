@@ -8,7 +8,7 @@ import {
   type ScreenHit,
 } from './optics';
 import { SoundSystem, waveformSamples, spectrumMagnitude } from './sound';
-import { MembraneSystem, StringSystem } from './string';
+import { MembraneSystem, StringSystem, type StringDiagnostics } from './string';
 import {
   WaveTank,
   type WaveTankBarrierSpec,
@@ -25,7 +25,6 @@ import type {
 } from '../ir';
 import type { Solver, StepEvents } from '../solvers';
 import type { PhysiaCore } from '../wasm/core';
-import type { StringDiagnostics, MembraneSystem as MembraneSystemType } from './string';
 
 export type WaveMode = 'ripple' | 'string' | 'membrane' | 'optics' | 'sound';
 
@@ -319,7 +318,7 @@ export class WaveSolver implements Solver {
   private mode: WaveMode = 'ripple';
   private tank: WaveTank | null = null;
   private stringSys: StringSystem | null = null;
-  private membrane: MembraneSystemType | null = null;
+  private membrane: MembraneSystem | null = null;
   private bench: OpticsBench | null = null;
   private sound: SoundSystem | null = null;
   private sortedEntities: EntityIR[] = [];

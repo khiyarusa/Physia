@@ -84,7 +84,10 @@ pub extern "C" fn physia_wave_write_state(
     for v in accel.next.iter_mut() {
         *v = 0.0;
     }
-    accel.avg_count = 0;
+    // NOTE: do not reset avg_count here. `WaveTank.step` calls write_state at the
+    // start of every outer step to sync the TS-held fields; resetting the
+    // lock-in counter there prevented the demodulated average from ever
+    // publishing during real-time stepping. Reset lives in wave_reset_avg/new.
     0
 }
 
