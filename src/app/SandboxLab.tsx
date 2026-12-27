@@ -3010,7 +3010,7 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
                 setStartersOpen(false);
               }}
             >
-              <img src={thumbnailForDoc(starter.doc)} alt="" />
+              <img src={thumbnailForDoc(starter.doc)} alt={t(starterTitleKey(starter.file))} />
               <span>{t(starterTitleKey(starter.file))}</span>
             </button>
           ))}
@@ -3093,7 +3093,7 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
               className="sandbox-gallery-card"
               data-builtin={starter.file}
             >
-              <img src={thumbnailForDoc(starter.doc)} alt="" />
+              <img src={thumbnailForDoc(starter.doc)} alt={t(starterTitleKey(starter.file))} />
               <strong>{t(starterTitleKey(starter.file))}</strong>
               <div className="sim-actions">
                 <button
@@ -3120,7 +3120,7 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
         <div className="sandbox-gallery-grid">
           {galleryVisible.map((item) => (
             <article key={item.id} className="sandbox-gallery-card" data-gallery-id={item.id}>
-              <img src={item.thumbnail} alt="" />
+              <img src={item.thumbnail} alt={item.name} />
               <strong>{item.name}</strong>
               <small className="num">{item.updatedAt.slice(0, 16).replace('T', ' ')}</small>
               <div className="sim-actions">

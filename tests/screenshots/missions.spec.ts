@@ -38,6 +38,28 @@ async function seedEnglishSettings(page: Page) {
   });
 }
 
+async function seedFaSettings(page: Page) {
+  await page.addInitScript(() => {
+    const key = 'physia.settings.v1';
+    if (window.localStorage.getItem(key) === null) {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          schema: 1,
+          language: 'fa',
+          theme: 'light',
+          quality: 'low',
+          reducedMotion: true,
+          uiScale: 1,
+          persianDigits: true,
+          colorBlindPalette: false,
+          showPerfMeter: false,
+        }),
+      );
+    }
+  });
+}
+
 async function openLearnScreenshot(
   page: Page,
   options: {
@@ -185,6 +207,80 @@ test.describe('stage 11 missions interactions', () => {
     });
     await expect(page.locator('[data-testid="mission-star-2"]')).toBeVisible();
     await expect(page.locator('[data-testid="mission-complete-learned"]')).not.toBeEmpty();
+    const stored = await page.evaluate(() => {
+      const raw = window.localStorage.getItem('physia.progress.v1');
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(stored).not.toBeNull();
+    expect(stored.missions['elec-01-first-light'].stars).toBe(2);
+    expect(stored.missions['elec-01-first-light'].hintsUsed).toBe(1);
+    expect(stored.session ?? null).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('zero-knowledge keyboard-only fa-RTL: home → school path → first mission → predict → hint 1 → complete', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await seedFaSettings(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+    });
+    await page.goto('/#/');
+    await page.waitForSelector('[data-testid="home"]');
+    expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
+    await page.locator('[data-testid="home-choice-learn"]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-testid="learn-paths"]', { timeout: 30_000 });
+    await page.locator('[data-testid="learn-open-path-school"]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-testid="learn-map"]');
+    await page.locator('[data-testid="learn-mission-elec-01-first-light"]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-testid="mission-preview-dialog"]');
+    await page.locator('[data-testid="mission-preview-start"]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-testid="elec-stage"]', { timeout: 60_000 });
+    await page.waitForSelector('[data-testid="mission-predict-card"]', { timeout: 60_000 });
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-testid="mission-predict-result"]')).toBeVisible();
+    await expect(page.locator('[data-testid="mission-predict-result"]')).toHaveAttribute(
+      'data-correct',
+      'true',
+    );
+    await page.locator('[data-testid="mission-predict-continue"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-testid="mission-goal-card"]')).toBeVisible();
+    const inspectorTab = page.locator('[data-testid="lab-tab-electricity-inspector"]');
+    if (await inspectorTab.isVisible().catch(() => false)) {
+      await inspectorTab.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(150);
+    }
+    await page.locator('[data-testid="elec-row-sw"]').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-testid="elec-switch-toggle"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-testid="mission-step-banner"]')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.locator('[data-testid="mission-step-continue"]').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-testid="mission-hint-button"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-testid="mission-hint-drawer"]')).toBeVisible();
+    await expect(page.locator('[data-testid="mission-hint-text"]')).not.toBeEmpty();
+    await expect(page.locator('[data-testid="mission-hints-used"]')).toHaveText(/[1۱]/);
+    await page.locator('[data-testid="mission-hint-close"]').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-testid="elec-stage"]').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('[data-testid="mission-complete-card"]')).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.locator('[data-testid="mission-star-2"]')).toBeVisible();
     const stored = await page.evaluate(() => {
       const raw = window.localStorage.getItem('physia.progress.v1');
       return raw ? JSON.parse(raw) : null;

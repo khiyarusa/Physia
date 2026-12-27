@@ -69,4 +69,52 @@ test.describe('stage 17 robustness flows in the sandbox', () => {
     await expect(page.locator('.toast').filter({ hasText: 'newer Physia' })).toBeVisible();
     expect(errors).toEqual([]);
   });
+  test('rapid lab switching and resize storm leaves labs alive without errors', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.addInitScript(() => {
+      const key = 'physia.settings.v1';
+      if (window.localStorage.getItem(key) === null) {
+        window.localStorage.setItem(
+          key,
+          JSON.stringify({
+            schema: 1,
+            language: 'en',
+            theme: 'light',
+            quality: 'low',
+            reducedMotion: true,
+            uiScale: 1,
+            persianDigits: false,
+            colorBlindPalette: false,
+            showPerfMeter: false,
+          }),
+        );
+      }
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+    });
+    const labs: readonly [string, string][] = [
+      ['mechanics', 'mech-stage'],
+      ['gravity', 'grav-stage'],
+      ['fluids', 'fluid-stage'],
+      ['waves', 'wave-stage'],
+      ['electricity', 'elec-stage'],
+      ['thermo', 'thermo-stage'],
+      ['rq', 'rq-stage'],
+    ];
+    for (const [lab, stage] of labs) {
+      await page.goto(`/?debug=1&lab=${lab}#/play`);
+      await page.waitForSelector(`[data-testid="${stage}"]`, { timeout: 60_000 });
+      await page.setViewportSize({ width: 1024, height: 640 });
+      await page.waitForTimeout(80);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(80);
+    }
+    await expect(page.locator('[data-testid="rq-stage"]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

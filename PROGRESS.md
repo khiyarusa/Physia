@@ -3670,7 +3670,7 @@ test/tolerance/budget was weakened.
 
 ## Stage 27 — Performance, lightness, and weak-system hardening
 
-**Status: IN PROGRESS**
+**Status: DONE — final commit `4399b3e`, green CI run `52070531869`**
 
 ### Step 1 — battery-saver FPS cap + full lab-tour leak gate
 
@@ -3689,5 +3689,63 @@ test/tolerance/budget was weakened.
   JS **196.88 KB gzip** (≤200), initial CSS **23.05 KB gzip** (≤30), fonts 126.17 KB
   raw (≤300), three lazy chunk 134.69 KB gzip (≤450), WASM core **55.20 KB raw /
   19.96 KB gzip** (≤300 raw / ≤120 gzip).
+### Stage-27 final evidence + before/after table (vs stage 20 baselines)
+
+- **Final green CI `52070531869` on `4399b3e`:** quality green — **667/667** unit
+  tests in 55 files, lint/typecheck/format/i18n 2999 keys/content+catalog/version/
+  inventory/token/wasm/data-bench; audit-matrix **144/144** (7.3m); screenshots
+  **269/269** (18.3m) incl. new lab-tour test + render/data/UI/perf gates; all Tauri
+  bundles + docs + build-web/bundle gate green. WASM core 55.20 KB raw / 19.956 KB
+  gzip.
+- **CI perf measurements (`52070531869`):** startup (4× CPU throttle) FCP 240 ms,
+  interactive 305.5 ms, DOMContentLoaded 64 ms; lab tour soak 10 routes ×2: tour1
+  6.81 → tour2 6.80 MB, growth 0 MB, peak 12.89 MB (ceilings ≤600 MB peak, ≤12 MB
+  growth); perf soak heap 14.11→14.15 MB, slope 0.159 MB/min (R² 0.529), long tasks
+  0 max 0 ms; render bench hero medium draw calls 35, triangles 10,386, body draw
+  calls 14, CPU p95 low 0.3 ms / medium 4.9 ms; instancing draw calls 8, tris
+  342,315, body draw calls 2, CPU p95 2.8 ms; context restore 589 ms (≤2000);
+  UI palette open 4.2 ms p50 / 12.3 ms p95 (≤50), query 1.2/1.9 ms (≤8), panel
+  2 ms; CI bundle initial JS **196.96 KB gzip** (≤200), CSS **23.05 KB gzip** (≤30).
+
+| Metric | Stage-20 baseline | Stage-27 measured | Verdict |
+|---|---|---|---|
+| Initial JS gzip | 192.23 KB | 196.96 KB (CI) | +4.73 KB from stage-25 model cards + stage-26 catalog/coverage/gallery; within frozen ≤200 KB ceiling (honest trade, no ceiling loosened) |
+| Initial CSS gzip | 17.81 KB | 23.05 KB | within frozen ≤30 KB ceiling |
+| Fonts total | 126.17 KB raw | 126.17 KB raw | unchanged, ≤300 KB |
+| Renderer lazy chunk | 134.72 KB gzip | 134.69 KB gzip | slightly lighter, lazy, ≤450 KB |
+| Solver/Rapier chunk | 1645.15 KB gzip | 1645.15 KB gzip | unchanged, under frozen 1800 KB solver ceiling (accepted delta V2-20-006) |
+| WASM core | — (stage 20 baseline pre-port) | 55.20 KB raw / 19.96 KB gzip | new deterministic core (analytic+gravity+SPH+wave kernels), ≤120 KB gzip |
+| Startup FCP (4× CPU) | 204 ms | 240 ms | ≤1500 ms ceiling (headless variance) |
+| Startup interactive (4× CPU) | 319 ms | 305.5 ms | 13.5 ms faster; ≤2500 ms |
+| Hero draw calls / tris (Medium) | 35 / 10,386 | 35 / 10,386 | unchanged, ≤80 / ≤600k |
+| Renderer CPU p95 Low | recorded 0.3 ms | 0.3 ms | ≤6 ms |
+| Context restore | recorded 579–731 ms | 589 ms | ≤2000 ms, faster than prior CI run |
+| Heap soak peak | recorded 120 MB (stage 20 audit) | 14.15 MB headless low / 12.89 MB lab tour peak | different methodology (headless JSHeapUsedSize vs audit estimate); well under ≤600 MB |
+| Long tasks | 0 max 0 ms | 0 max 0 ms | ≤50 ms; new lab-tour test also zero page errors |
+| Adaptive/battery | stage 20 baseline | 30 fps cap on Auto + low battery, hysteresis/override/battery tests green | manual override + charging exempt |
+
+## Stage 28 — Persian/English depth, accessibility, bug sweep, and beginner proof
+
+**Status: IN PROGRESS**
+
+### Step 1 — fa-RTL beginner proof, ledger closure, gallery alt text, checklist
+
+- Added a second zero-knowledge keyboard-only Playwright scenario in **fa-RTL**
+  (home → Learn → school path → first mission → predict → hint → complete with 2
+  stars, verifies `dir=rtl`, Persian hint counter, persisted progress); local pass
+  15.0 s; existing en scenario unchanged.
+- New robustness Playwright test: rapid switch across all seven specialized labs
+  with a 1024×640 ↔ 1280×800 resize storm on each, zero console/page errors.
+- Gallery starter + saved-scene thumbnails now carry visible-title alt text;
+  accessibility checklist recorded at `docs/qa/stage-28-accessibility-checklist.md`
+  with explicit automated vs owner/manual (NVDA/VoiceOver, clean-VM, real weak
+  laptop, Persian copy review) split.
+- Bug ledger swept: open Critical **0**, open Major **0**; V2-20-001/002/003/004/007
+  closed with evidence (stage-26 catalog cut reasons, stage-22 clutter gate ≤12,
+  stage-23 gravity showcase/audit, refreshed fa/dark baselines); minor items
+  explicitly deferred/accepted/owner with reasons. `tests/unit/stage28.test.ts`
+  checks ledger, creator handles (`Amin`, `@mozrd`, `@angosht0`), glossary parity
+  and checklist existence.
+- Next: final CI on the stage-28 commit.
 
 
