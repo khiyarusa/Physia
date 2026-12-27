@@ -3515,5 +3515,37 @@ test/tolerance/budget was weakened.
   benchmark 256² ripple tank **TS 4.59 ms/step → WASM 2.87 ms/step (1.60×)**.
   `waves-core` + `waves-integration` green (30 tests incl. wasm). WASM artifact now
   **55.21 KB raw / 19.96 KB gzip** (≤120 KB gzip budget, fresh/import-free/deterministic).
-- Next: cross-lab model cards (100% experiments fa/en), formula reference integration,
-  advanced von der Waals toggle, stage-25 validation evidence.
+### Step 2 — cross-lab model cards, formula references, advanced van der Waals, validation vectors
+
+- **Cross-lab model cards (100% of waves/electricity/thermo experiments, fa/en):**
+  `src/content/model-cards.ts` (10 hand-authored model families: scalar ripple/string/
+  geometric optics/sound; MNA DC/AC/electrostatics/Boris Lorentz/induction; kinetic gas/
+  conduction/radiation/phase/cycles + 41 per-experiment formula + variable + validation
+  references) and shared `src/app/ModelCard.tsx` rendered in the Waves, Electricity and
+  Thermo experiment panels (one-click `<details data-testid="model-card">` with icon ◈,
+  shows, model/solver, assumptions & scales, limits/what it does not claim, formula with
+  tappable variable chips that focus their control, validation + docs/deep/12 reference,
+  source/epoch). RQ card aligned with the same icon and shows validation reference.
+- **Formula reference + dimensional checks:** variables carry SI units parsed by
+  `unitDimension`; `tests/unit/model-cards.test.ts` asserts 100% coverage (41 cards,
+  no stale entries), fa/en parity, formula-contains-symbol, units parse to non-zero SI
+  base vectors, `validationRef` sections exist in `docs/deep/12`, and explicit dimension
+  equations (c=λf, thin lens, X_C, Lorentz radius, pV=nRT, Q=mcΔT, Wien, conduction,
+  Carnot dimensionless). i18n send 2971 keys.
+- **Advanced van der Waals toggle:** `vdwPressurePa`/`vdwCompressibilityZ` in
+  `src/sim/thermo/stats.ts`; advanced-only checkbox `thermo-vdw-toggle` in gas panel
+  shows p_vdW and Z for same n,T,V using `THERMO_CONFIG.vdw`, with explicit note that
+  particles remain ideal elastic collisions and liquefaction is not simulated.
+- **Stage-25 validation vectors (`tests/unit/stage25.test.ts`, 4/4 local, measured):**
+  string wave speed/frequency **0.024%** (<1%), double-slit fringe **0%** (<1%),
+  Snell **0°** (<0.1°), thin lens **0%** (<0.5%), Malus **1.1e-14%** (<1%), closed
+  tube **0%** (<1%); Kirchhoff series current **1.3e-8%** (<0.1%), KCL 1.5e-11 A,
+  KVL 3.0e-14 V, RC τ **0.0006%** (<1%), Lorentz radius **0.012%** (<1%); ideal gas
+  pV **0.13%** (<2%), MB histogram agreement 0.935 / mean speed 0% (<3%), Carnot
+  excess 0 (never exceeds bound), Wien **0%** (<1%), Stefan–Boltzmann 94.27 W, gamma
+  and particle-in-box ratio exact (0 error).
+- `tests/audit/stage25.spec.ts`: waves model card en/fa + formula variable focuses
+  `wave-lens-f`; electricity/thermo cards + docs/deep/12 reference; vdW toggle hidden
+  until Advanced and reveals pressure when checked; RQ card consistent icon/ref.
+  Local unit `stage25.test.ts` + `model-cards.test.ts` 6/6 green.
+- Next: stage-25 evidence/baselines refresh + PROGRESS final; then stage 26.
