@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from '../../src/app/AppShell';
 import { CapabilityGate } from '../../src/app/CapabilityGate';
 import { ErrorBoundary } from '../../src/app/ErrorBoundary';
+import { RELEASES_URL } from '../../src/config/app';
 import {
   Button,
   Dialog,
@@ -49,7 +50,7 @@ function renderShell(options?: {
   const openExternal = options?.openExternal ?? vi.fn(async () => undefined);
   return render(
     <CapabilityGate capabilities={capabilities}>
-      <AppShell capabilities={capabilities} appVersion="1.0.0" openExternal={openExternal} />
+      <AppShell capabilities={capabilities} appVersion="2.0.0" openExternal={openExternal} />
     </CapabilityGate>,
   );
 }
@@ -122,7 +123,7 @@ describe('App shell', () => {
     renderShell({ openExternal });
     await user.click(screen.getByRole('button', { name: 'About' }));
     const dialog = await screen.findByRole('dialog', { name: 'About Physia' });
-    expect(within(dialog).getByText('Version 1.0.0')).toBeInTheDocument();
+    expect(within(dialog).getByText('Version 2.0.0')).toBeInTheDocument();
     expect(within(dialog).getByText('License: MIT')).toBeInTheDocument();
     expect(await within(dialog).findByTestId('about-content-summary')).toHaveTextContent(
       /95 lab experiments, 27 missions/,
@@ -130,6 +131,8 @@ describe('App shell', () => {
     expect(within(dialog).getByText(/no telemetry/i)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: /Telegram/ }));
     expect(openExternal).toHaveBeenCalledWith('https://t.me/mozrd');
+    await user.click(within(dialog).getByTestId('about-check-releases'));
+    expect(openExternal).toHaveBeenCalledWith(RELEASES_URL);
   });
 
   it('opens the command palette with Ctrl+K and lists only real actions', async () => {

@@ -1,8 +1,8 @@
-# Auto-update design (1.0 status: not enabled)
+# Auto-update design (2.0 status: not enabled)
 
-## Status in 1.0.0
+## Status in 2.0.0
 
-Auto-update is **not shipped in 1.0.0**. The Tauri updater plugin is not wired,
+Auto-update is **not shipped in 2.0.0** (nor 1.0.0). In 2.0.0 About → “Check releases” opens the official GitHub Releases page for manual download. The Tauri updater plugin is not wired,
 no updater signing keypair exists in the repository or CI, and no update manifest
 endpoint is published. Users update by downloading a new installer from GitHub
 Releases and verifying `SHA256SUMS`. This is honest and explicit in README,

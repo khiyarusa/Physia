@@ -64,6 +64,9 @@ jobs:
           - os: macos-15-intel
             bundles: dmg
             artifact: physia-macos
+          - os: macos-15
+            bundles: dmg
+            artifact: physia-macos-arm64
           - os: windows-latest
             bundles: nsis,msi
             artifact: physia-windows
@@ -161,8 +164,10 @@ jobs:
                 *.AppImage) cp "$f" "release/Physia-${VERSION}-linux-x64.AppImage" ;;
               esac
             done
-          find artifacts -type f -name '*.dmg' -print0 |
+          find artifacts -path '*physia-macos/*' -type f -name '*.dmg' -print0 |
             while IFS= read -r -d '' f; do cp "$f" "release/Physia-${VERSION}-macos-x64.dmg"; done
+          find artifacts -path '*physia-macos-arm64/*' -type f -name '*.dmg' -print0 |
+            while IFS= read -r -d '' f; do cp "$f" "release/Physia-${VERSION}-macos-arm64.dmg"; done
           find artifacts -type f -name '*.exe' -print0 |
             while IFS= read -r -d '' f; do cp "$f" "release/Physia-${VERSION}-windows-x64-setup.exe"; done
           find artifacts -type f -name '*.msi' -print0 |
@@ -173,6 +178,7 @@ jobs:
             "Physia-${VERSION}-linux-x64.deb" \
             "Physia-${VERSION}-linux-x64.AppImage" \
             "Physia-${VERSION}-macos-x64.dmg" \
+            "Physia-${VERSION}-macos-arm64.dmg" \
             "Physia-${VERSION}-windows-x64-setup.exe" \
             "Physia-${VERSION}-windows-x64.msi" \
             "Physia-${VERSION}-web.tar.gz"; do

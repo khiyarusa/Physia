@@ -99,6 +99,9 @@ export const fa: TranslationDictionary = {
   'about.creatorTitle': 'سازنده',
   'about.openExternalTooltip': 'در مرورگر باز می‌شود.',
   'about.copyTooltip': 'جزئیات برنامه و رندر را برای گزارش مشکل کپی می‌کند.',
+  'about.checkReleases': 'بررسی نسخه‌های جدید',
+  'about.checkReleasesTooltip':
+    'صفحهٔ رسمی GitHub Releases را در مرورگر باز می‌کند؛ فقط بارگیری دستی.',
 
   'capability.blockedTitle': 'گرافیک این دستگاه آماده نیست',
   'capability.blockedBody':

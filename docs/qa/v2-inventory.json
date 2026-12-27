@@ -1,9 +1,9 @@
 {
   "generatedBy": "scripts/audit-inventory.mjs",
-  "appVersion": "1.0.0",
+  "appVersion": "2.0.0",
   "source": {
     "tsTsxFiles": 253,
-    "tsTsxLines": 113565,
+    "tsTsxLines": 113581,
     "cssFiles": 8,
     "cssLines": 8577,
     "rustFiles": 3,
@@ -25,7 +25,7 @@
     },
     {
       "file": "src/app/AboutDialog.tsx",
-      "lines": 100
+      "lines": 108
     },
     {
       "file": "src/app/HelpDialog.tsx",
@@ -197,8 +197,8 @@
     ]
   },
   "i18n": {
-    "enKeys": 2999,
-    "faKeys": 2999,
+    "enKeys": 3001,
+    "faKeys": 3001,
     "keysNotLiteralInUi": []
   },
   "settings": {

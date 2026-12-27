@@ -3726,7 +3726,7 @@ test/tolerance/budget was weakened.
 
 ## Stage 28 — Persian/English depth, accessibility, bug sweep, and beginner proof
 
-**Status: IN PROGRESS**
+**Status: DONE — final commit `1019679`, green CI run `52077192034`**
 
 ### Step 1 — fa-RTL beginner proof, ledger closure, gallery alt text, checklist
 
@@ -3747,5 +3747,48 @@ test/tolerance/budget was weakened.
   checks ledger, creator handles (`Amin`, `@mozrd`, `@angosht0`), glossary parity
   and checklist existence.
 - Next: final CI on the stage-28 commit.
+### Stage-28 final evidence
+
+- **Final green CI `52077192034` on `1019679` (2026-12-27):** quality green —
+  **671/671** unit tests in 56 files (incl. `stage28.test.ts`), lint/typecheck/format/
+  i18n 2999 keys/content+catalog/version/inventory/token/wasm/data-bench; audit-matrix
+  **144/144** (8.7m); screenshots **271/271** (28.0m) incl. fa-RTL beginner flow,
+  rapid lab-switch/resize storm, lab-tour soak, render/data/UI/perf gates; all Tauri
+  bundles + docs + web build/budget green. Lab tour soak tour1 6.8 → tour2 6.8 MB,
+  growth 0 MB, peak 12.68 MB; perf soak 14.07→14.15 MB slope 0.218 MB/min long tasks
+  0; startup FCP 368 ms / interactive 542 ms at 4× CPU throttle (still far under
+  1500/2500 ceilings); render hero 35 draws / 10,386 tris, CPU low 1.3 / medium
+  4.6 ms; context restore 579 ms.
+- Audit-matrix photo-mode flake root-caused: CSS opacity transition (0.01ms under
+  reduced motion) could still read starting opacity in a single evaluate snapshot;
+  test now polls `toHaveCSS('opacity','0')` in `1019679` (assertion unchanged).
+- Manual/owner items remain explicitly unclaimed: NVDA/VoiceOver passes, clean-VM
+  installs, real weak-laptop FPS, Persian human copy review beyond automated parity.
+
+## Stage 29 — Release 2.0 — installers, screenshots, perf evidence, launch
+
+**Status: IN PROGRESS**
+
+### Step 1 — version 2.0.0 single source, bilingual notes/runbook, release matrix, in-app releases link
+
+- Version bumped to **2.0.0** in package.json, `src-tauri/tauri.conf.json`,
+  `src-tauri/Cargo.toml` + lock, `crates/physia-core/Cargo.toml` + lock;
+  `src/config/app.ts` still derives `APP_VERSION` from `__APP_VERSION__` (Vite
+  injects package version); `pnpm check:version` green across config/manifests/docs.
+- Added bilingual `CHANGELOG.md` 2.0.0 entry + `docs/release-notes/2.0.0.md` (real
+  generated counts: 95 experiments, 27 missions, 8 starters, 22 glossary, 82/128
+  catalog shipped + 46 cut reasons; unsigned warning; SHA256SUMS; creator corner),
+  `docs/release/2.0.0-runbook.md` (owner decisions, artifact checklist incl. macOS
+  arm64, clean-VM unrun matrix, rollback/hotfix/post-release watch), refreshed
+  README/README.fa status + 2.0.0 install/checksum/requirements sections.
+- Release workflow matrix adds `macos-15` arm64 DMG alongside `macos-15-intel` x64;
+  release normalization expects/names `Physia-2.0.0-macos-arm64.dmg` plus existing
+  Windows NSIS+MSI, Linux AppImage+deb, web tar and double-verified SHA256SUMS.
+- About dialog gains bilingual “Check releases / بررسی نسخه‌های جدید” button opening
+  `https://github.com/khiyarusa/Physia/releases/latest` (allowlist updated to the
+  official github.com host, tooltip says manual download; auto-update remains
+  disabled without owner keys; `docs/release/updater.md` updated to 2.0.0 status).
+- Next: CI baseline refresh for 2.0.0 version label + About button, final green CI,
+  tag `v2.0.0`, release workflow build/checksums/publication, evidence close.
 
 

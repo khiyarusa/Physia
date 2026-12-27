@@ -1,4 +1,4 @@
-import { CREATOR_HANDLES, CREATOR_LINKS } from '../config/app';
+import { CREATOR_HANDLES, CREATOR_LINKS, RELEASES_URL } from '../config/app';
 import manifest from '../content/manifest.json';
 import { Button, Dialog, IconCopy, IconTelegram } from '../design/components';
 import { useI18n } from '../i18n';
@@ -53,6 +53,14 @@ export function AboutDialog({ open, onClose, appVersion, onOpenExternal }: About
             onClick={() => void copyDiagnostics()}
           >
             {t('error.copy')}
+          </Button>
+          <Button
+            variant="secondary"
+            tooltip={t('about.checkReleasesTooltip')}
+            onClick={() => onOpenExternal(RELEASES_URL)}
+            data-testid="about-check-releases"
+          >
+            {t('about.checkReleases')}
           </Button>
         </div>
 

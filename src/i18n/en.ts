@@ -96,6 +96,9 @@ export const en = {
   'about.creatorTitle': 'Creator',
   'about.openExternalTooltip': 'Opens in your browser.',
   'about.copyTooltip': 'Copies app and renderer diagnostics for a bug report.',
+  'about.checkReleases': 'Check releases',
+  'about.checkReleasesTooltip':
+    'Opens the official GitHub Releases page in your browser; manual download only.',
 
   'capability.blockedTitle': "Graphics aren't ready on this device",
   'capability.blockedBody':

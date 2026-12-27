@@ -1,5 +1,110 @@
 # Changelog
 
+## 2.0.0 — 2026-12-27
+
+### English
+
+**Physia 2.0.0** is the v2 mega update: tidier, lighter, faster, deeper and livelier,
+with a Rust/WASM simulation core, honest model cards, more content and a full
+performance/a11y/ci evidence pack. Offline, account-free, no telemetry, Persian
+(RTL) and English (LTR), **unsigned build** with checksum verification (see below).
+
+- **Rust/WASM simulation core (owner directive):** zero-dependency
+  `crates/physia-core` (55.20 KB raw / 19.96 KB gzip) compiled to WebAssembly with
+  a typed TypeScript boundary: deterministic RNG/FNV hash/fixed-step support,
+  analytic projectile+spring solvers, N-body gravity hot paths, WCSPH fluid
+  density/pressure/force/XSPH loop, and scalar 2D wave-tank kernel. Property tests
+  prove exact hash parity against the old TS core with TS fallback retained;
+  measured benches recorded in PROGRESS.
+- **Honest physics depth II:** one-click Model cards for 41 waves/electricity/thermo
+  experiments plus per-experiment RQ cards (model/solver, assumptions & scales,
+  limits/what it does not claim, formula reference with tappable variables that
+  focus controls, validation + docs/deep/12 reference); Malus polarization
+  calculator panel; advanced van der Waals comparison toggle; progressive advanced
+  damping control; stage-25 validation vectors (Snell, lens, Malus, Kirchhoff, RC,
+  Lorentz, ideal gas, Maxwell–Boltzmann, Carnot, Wien, gamma, box levels) measured
+  in CI.
+- **Content depth:** 95 hand-authored lab experiments, 27 bilingual missions in 3
+  curriculum paths + 7 validated per-lab paths, 8 hand-authored sandbox starters
+  (new orbit-system N-body and ripple-tank scenes), gallery built-in remix cards
+  with search/sort, progress migration from legacy mechanics + v1/v2 shapes,
+  deep/11 catalog coverage generated honestly (82/128 shipped across labs, 46 cut
+  with bilingual reasons in `docs/qa/catalog-coverage.json`), authoring guardrails.
+- **Design, graphics & shell:** design system 2.0, motion tokens and reduced-motion
+  safe liveliness, spacious canvas-first shell (≤12 visible controls per lab,
+  canvas ≥75% with panels open), premium PBR/HDRI/shadows/bloom/SSAO tiers,
+  living gravity showcase and detailed lab visuals, photo/cinematic mode export.
+- **Performance & weak systems:** adaptive quality with hysteresis + manual
+  override, battery-saver 30 fps cap with toast/undo, full lab-tour heap growth
+  0 MB/peak 12.89 MB, zero long tasks, startup FCP 240 ms / interactive 306 ms at
+  4× CPU throttle, initial JS 196.96 KB gzip (≤200), CSS 23.05 KB (≤30), lazy
+  renderer chunk 134.69 KB gzip, wasm 19.96 KB gzip; all budgets frozen and green.
+- **fa/en, RTL & accessibility:** 100% dictionary parity, logical CSS only,
+  keyboard-only zero-knowledge beginner flow in en and fa-RTL, keyboard palette/
+  help/settings/panels/sandbox, contrast ≥4.5:1, color-blind palettes, forced
+  colors, UI scale 80–150%, reduced motion/photosensitivity guards, gallery alt
+  text; honest automated vs owner-manual a11y checklist (NVDA/VoiceOver, clean-VM,
+  real weak laptop remain owner items).
+- **Release:** `CHANGELOG.md`, bilingual `docs/release-notes/2.0.0.md`,
+  `docs/release/2.0.0-runbook.md`, GitHub Actions release matrix (Windows
+  NSIS+MSI, macOS x64 + arm64 DMG, Linux AppImage+deb, web tar), double-verified
+  `SHA256SUMS`, in-app About “Check releases” link (manual download; auto-update
+  remains disabled without owner signing/updater keys).
+
+**Honest content status (2.0.0):** 95 lab experiments, 27 missions (floor 56),
+8 sandbox starters (floor 12), 0 challenges (floor 8), 22 glossary terms, 82/128
+deep/11 catalog entries shipped across labs (46 explicitly cut with reasons).
+Privacy, offline and creator corner (Amin — Telegram @mozrd — Rubika @angosht0)
+unchanged.
+
+### فارسی
+
+**فیزیا ۲٫۰٫۰** به‌روزرسانی بزرگ v2 است: مرتب‌تر، سبک‌تر، سریع‌تر، عمیق‌تر و زنده‌تر،
+با هستهٔ شبیه‌سازی Rust/WASM، کارت‌های مدل صادقانه، محتوای بیشتر و بستهٔ کامل شواهد
+عملکرد/دسترس‌پذیری/CI. آفلاین، بدون حساب و ردیابی، فارسی (راست‌به‌چپ) و انگلیسی،
+**ساخت بدون امضای دیجیتال** با بررسی چک‌سام.
+
+- **هستهٔ شبیه‌سازی Rust/WASM (دستور مالک):** بستهٔ `crates/physia-core` بدون
+  وابستگی (۵۵٫۲۰ کیلوبایت خام / ۱۹٫۹۶ گزیپ) با مرز تایپ‌شدهٔ TypeScript: RNG/هش
+  قطعی، حل‌گرهای تحلیلی، گرانش N-جسمی، حلقهٔ WCSPH و هستهٔ حوضچهٔ موج دوبعدی؛
+  تست‌های خاصیت برابری هش دقیق با هستهٔ TypeScript قدیمی و جایگزین TS را ثابت
+  می‌کنند و بنچمارک‌ها در PROGRESS ثبت شده‌اند.
+- **عمق فیزیک صادقانه II:** کارت مدل یک‌کلیکی برای ۴۱ آزمایش موج/برق/ترمو + کارت
+  RQ هر آزمایش (مدل، فرض‌ها، محدودیت‌ها، فرمول با متغیرهای لمسی، اعتبارسنجی و
+  مرجع docs/deep/12)؛ پنل ماشین‌حساب قطبش مالوس؛ کلید پیشرفتهٔ مقایسهٔ ون‌دروالس؛
+  کنترل پیشرفتهٔ میرایی؛ بردارهای اعتبارسنجی گام ۲۵ با خطای اندازه‌گیری‌شده در CI.
+- **عمق محتوا:** ۹۵ آزمایش دست‌نویس، ۲۷ ماموریت دوزبانه در ۳ مسیر درسی + ۷ مسیر
+  اعتبارسنجی‌شدهٔ آزمایشگاهی، ۸ صحنهٔ آمادهٔ سندباکس (مداری و حوضچهٔ موج تازه)،
+  گالری با جست‌وجو/مرتب‌سازی و بازسازی، مهاجرت پیشرفت از شکل قدیمی مکانیک و v1/v2،
+  پوشش تولیدشدهٔ کاتالوگ deep/11 (۸۲ از ۱۲۸ ساخته‌شده، ۴۶ با دلیل دوزبانه حذف
+  شده در `docs/qa/catalog-coverage.json`)، راهنمای نگارش به‌روز.
+- **طراحی، گرافیک و پوسته:** سیستم طراحی ۲٫۰، حرکت‌های معنادار و امن با کاهش حرکت،
+  پوستهٔ جادار با بوم‌محور (≤۱۲ کنترل نمایان در هر آزمایشگاه، بوم ≥۷۵٪ با پنل‌های
+  باز)، رده‌های PBR/HDRI/سایه/بلوم/SSAO، نمایشگاه گرانش زنده و جزئیات آزمایشگاه‌ها،
+  حالت عکاسی/سینمایی و خروجی ۲×.
+- **عملکرد و سیستم‌های ضعیف:** کیفیت تطبیقی با هیسترزیس و بازنویسی دستی، سقف
+  ۳۰ fps صرفه‌جویی باتری با اعلان/واگرد، رشد حافظهٔ تور کامل آزمایشگاه‌ها ۰
+  مگابایت/اوج ۱۲٫۸۹ مگابایت، کار طولانی صفر، راه‌اندازی FCP ۲۴۰ میلی‌ثانیه /
+  تعاملی ۳۰۶ میلی‌ثانیه با ۴× کندسازی CPU، JS اولیه ۱۹۶٫۹۶ کیلوبایت گزیپ
+  (≤۲۰۰)، CSS ۲۳٫۰۵ (≤۳۰)، بستهٔ رندر تنبل ۱۳۴٫۶۹ گزیپ، wasm ۱۹٫۹۶ گزیپ؛ همهٔ
+  بودجه‌ها ثابت و سبز.
+- **فارسی/انگلیسی، RTL و دسترس‌پذیری:** برابری ۱۰۰٪ کلیدها، فقط CSS منطقی،
+  جریان مبتدی بدون دانش قبلی فقط با صفحه‌کلید در انگلیسی و فارسی راست‌به‌چپ،
+  فرمان‌یاب/راهنما/تنظیمات/پنل‌ها/سندباکس با صفحه‌کلید، کنتراست ≥۴٫۵:۱، پالت
+  کوررنگی، forced-colors، مقیاس رابط ۸۰–۱۵۰٪، نگهبان کاهش حرکت/حساسیت نوری،
+  متن جایگزین گالری؛ چک‌لیست صادقانهٔ خودکار در برابر دستی مالک (NVDA/VoiceOver،
+  نصب تمیز، لپ‌تاپ ضعیف واقعی باقی‌ماندهٔ مالک).
+- **انتشار:** `CHANGELOG.md`، یادداشت دوزبانهٔ `docs/release-notes/2.0.0.md`،
+  `docs/release/2.0.0-runbook.md`، ماتریس انتشار GitHub Actions (ویندوز
+  NSIS+MSI، مک x64 + arm64 DMG، لینوکس AppImage+deb، وب)، `SHA256SUMS` با بررسی
+  دوباره، پیوند «بررسی نسخه‌های جدید» در درباره (بارگیری دستی؛ به‌روزرسانی خودکار
+  بدون کلید امضای مالک غیرفعال است).
+
+**وضعیت صادقانهٔ محتوا (۲٫۰٫۰):** ۹۵ آزمایش آزمایشگاهی، ۲۷ ماموریت (کف ۵۶)، ۸
+شروع‌کنندهٔ سندباکس (کف ۱۲)، ۰ چالش (کف ۸)، ۲۲ اصطلاح واژه‌نامه، ۸۲ از ۱۲۸ ورودی
+کاتالوگ deep/11 در آزمایشگاه‌ها ساخته شده (۴۶ با دلیل صریح حذف شده). حریم خصوصی،
+آفلاین و گوشهٔ سازنده (امین — تلگرام @mozrd — روبیکا @angosht0) بی‌تغییر است.
+
 All notable changes to Physia are recorded here. Versions follow semantic
 versioning; the app version is checked against `package.json`, `src/config/app.ts`,
 Tauri config and Cargo manifests by `pnpm check:version`.

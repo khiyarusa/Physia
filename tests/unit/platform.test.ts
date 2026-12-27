@@ -11,7 +11,11 @@ beforeEach(() => {
 });
 
 describe('external link allowlist', () => {
-  it.each(['https://t.me/mozrd', 'https://rubika.ir/angosht0'])('allows %s', (url) => {
+  it.each([
+    'https://t.me/mozrd',
+    'https://rubika.ir/angosht0',
+    'https://github.com/khiyarusa/Physia/releases/latest',
+  ])('allows %s', (url) => {
     expect(isAllowedExternalUrl(url)).toBe(true);
   });
 
@@ -51,7 +55,7 @@ describe('web platform adapter', () => {
 
   it('returns the app version', async () => {
     const platform = createWebPlatform();
-    expect(await platform.appVersion()).toBe('1.0.0');
+    expect(await platform.appVersion()).toBe('2.0.0');
   });
 
   it('opens allowed links in a new browser tab', async () => {

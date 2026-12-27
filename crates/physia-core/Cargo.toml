@@ -1,6 +1,6 @@
 [package]
 name = "physia-core"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2021"
 description = "Physia simulation core compiled to WebAssembly (deterministic core + analytic solvers)."
 license = "MIT"

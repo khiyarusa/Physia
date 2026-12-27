@@ -28,12 +28,14 @@ export const TOOLTIP_LONG_PRESS_MS = 500;
 export const DEFAULT_FRACTION_DIGITS = 3;
 
 /** Only these hosts may ever be opened in the system browser. */
-export const EXTERNAL_LINK_HOSTS = ['t.me', 'rubika.ir'] as const;
+export const EXTERNAL_LINK_HOSTS = ['t.me', 'rubika.ir', 'github.com'] as const;
 
 export const CREATOR_HANDLES = {
   telegram: '@mozrd',
   rubika: '@angosht0',
 } as const;
+
+export const RELEASES_URL = 'https://github.com/khiyarusa/Physia/releases/latest';
 
 export const CREATOR_LINKS = {
   telegram: 'https://t.me/mozrd',
