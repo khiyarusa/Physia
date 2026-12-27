@@ -23,10 +23,7 @@ test.describe('stage 23 photo/cinematic mode and gravity showcase', () => {
     await page.waitForSelector('[data-render-ready="true"]', { timeout: 120_000 });
     await page.locator('[data-testid="photo-toggle"]').click();
     await expect(page.locator('[data-testid="photo-bar"]')).toBeVisible();
-    const topbarOpacity = await page
-      .locator('.app-topbar')
-      .evaluate((el) => window.getComputedStyle(el).opacity);
-    expect(topbarOpacity).toBe('0');
+    await expect(page.locator('.app-topbar')).toHaveCSS('opacity', '0');
     await expect(page.getByRole('button', { name: 'Top view' })).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
     await page.locator('[data-testid="photo-export"]').click();
