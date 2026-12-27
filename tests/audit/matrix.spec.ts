@@ -202,7 +202,10 @@ test.describe('stage 20/21 audit screenshot matrix', () => {
             const errors = await openScreen(page, screen, { locale, theme, viewport });
             expect(errors).toEqual([]);
             const body = page.locator('body');
-            await expect(body).not.toContainText(APP_VERSION.replace(/^1\./, '0.1.'));
+            // Stale pre-1.0 version string in chrome/baselines is a release bug.
+            const staleVersion = '0.1.0';
+            expect(APP_VERSION).not.toBe(staleVersion);
+            await expect(body).not.toContainText(staleVersion);
             const file = path.join(OUT_DIR, `${screen.id}-${viewport}-${locale}-${theme}.png`);
             await page.screenshot({ path: file, fullPage: screen.fullPage === true });
             expect(fs.existsSync(file)).toBe(true);
