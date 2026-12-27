@@ -1745,6 +1745,8 @@ export const fa: TranslationDictionary = {
   'wave.tool.csv': 'خروجی CSV',
   'wave.tool.protractor': 'نقاله و خطوط عمود',
   'wave.tool.labels': 'برچسب‌ها',
+  'wave.tool.advanced': 'پیشرفته',
+  'wave.panel.tank.damping': 'میرایی عددی (پیشرفته)',
   'wave.guided.title': 'نخستین تداخل راهنما',
   'wave.polarization.title': 'فیلترهای قطبش (قانون مالوس)',
   'wave.polarization.angle': 'زاویهٔ قطبش‌گر θ',

@@ -1765,6 +1765,8 @@ export const en = {
   'wave.tool.csv': 'Export CSV',
   'wave.tool.protractor': 'Protractor & normals',
   'wave.tool.labels': 'Labels',
+  'wave.tool.advanced': 'Advanced',
+  'wave.panel.tank.damping': 'Numerical damping (advanced)',
   'wave.guided.title': 'Guided first interference',
   'wave.polarization.title': 'Polarization filters (Malus law)',
   'wave.polarization.angle': 'Polarizer angle θ',

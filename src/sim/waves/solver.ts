@@ -625,6 +625,11 @@ export class WaveSolver implements Solver {
   updateDocument(doc: SceneDocument, command?: SimCommand): void {
     if (!command) return;
     if (command.type === 'waveSetting') {
+      if (command.key === 'damping' && this.tank && typeof command.value === 'number') {
+        this.tank.setDamping(command.value);
+        this.cached = this.buildDiagnostics(0);
+        return;
+      }
       this.build(doc);
       this.cached = this.buildDiagnostics(0);
       return;

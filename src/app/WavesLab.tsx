@@ -203,6 +203,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
   const tickRef = useRef(0);
   const [colorMode, setColorMode] = useState<WaveColorMode>('height');
   const [polarAngleDeg, setPolarAngleDeg] = useState(60);
+  const [advanced, setAdvanced] = useState(false);
   const colorModeRef = useRef<WaveColorMode>('height');
   colorModeRef.current = colorMode;
   const [colorBlindSafe, setColorBlindSafe] = useState(settings.colorBlindPalette);
@@ -1075,6 +1076,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
     return { polyline, samples: vals.length };
   })();
   const tankSizeM = docState.wave?.tank?.sizeM ?? 4;
+  const tankDamping = docState.wave?.tank?.damping ?? WAVES_CONFIG.tank.defaultDamping;
   const legendStops = mapForWaveMode(colorMode, colorBlindSafe);
   const legendTitle =
     colorMode === 'energy'
@@ -1568,6 +1570,30 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
                     {t('wave.panel.tank.pulse')}
                   </button>
                 </div>
+                {advanced ? (
+                  <>
+                    <label className="field-label" htmlFor="wave-damping">
+                      {t('wave.panel.tank.damping')}: {fmt(tankDamping, 3)}
+                    </label>
+                    <input
+                      id="wave-damping"
+                      type="range"
+                      className="fluid-slider"
+                      min={0}
+                      max={0.2}
+                      step={0.005}
+                      value={tankDamping}
+                      data-testid="wave-damping"
+                      onChange={(event) =>
+                        applyCmd({
+                          type: 'waveSetting',
+                          key: 'damping',
+                          value: Number(event.target.value),
+                        })
+                      }
+                    />
+                  </>
+                ) : null}
               </div>
             </section>
           ) : null}
@@ -2694,6 +2720,15 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
                 {audioOn ? t('wave.panel.sound.audioOn') : t('wave.panel.sound.audioOff')}
               </button>
             ) : null}
+            <button
+              type="button"
+              className={`mech-tool-btn${advanced ? ' mech-tool-btn--active' : ''}`}
+              aria-pressed={advanced}
+              data-testid="wave-advanced-toggle"
+              onClick={() => setAdvanced((v) => !v)}
+            >
+              {t('wave.tool.advanced')}
+            </button>
             <button
               type="button"
               className="mech-tool-btn"

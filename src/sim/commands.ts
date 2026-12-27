@@ -1798,6 +1798,26 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
             },
           };
           break;
+        case 'damping':
+          if (!numVal || (command.value as number) < 0 || (command.value as number) > 0.5) {
+            return {
+              ok: false,
+              doc: null,
+              error: {
+                path: 'damping',
+                code: 'out-of-range',
+                messageKey: 'sim.error.commandFailed',
+              },
+            };
+          }
+          next.wave = {
+            ...wave,
+            tank: {
+              ...(wave.tank ?? { sizeM: 4, waveSpeedMps: 0.4 }),
+              damping: command.value as number,
+            },
+          };
+          break;
         case 'tubeLengthM':
         case 'temperatureC':
           if (!numVal) {

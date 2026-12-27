@@ -197,6 +197,14 @@ describe('stage 07 WaveSolver modes, determinism, snapshot/restore and commands'
     expect(engine.applyCommand({ type: 'waveSetting', key: 'gridSize', value: 999 }).ok).toBe(
       false,
     );
+    // Advanced damping control updates the doc/tank live and rejects bad values.
+    expect(engine.applyCommand({ type: 'waveSetting', key: 'damping', value: 0.08 }).ok).toBe(true);
+    expect(engine.applyCommand({ type: 'waveSetting', key: 'damping', value: -1 }).ok).toBe(false);
+    expect(engine.applyCommand({ type: 'waveSetting', key: 'damping', value: Number.NaN }).ok).toBe(
+      false,
+    );
+    engine.stepOnce();
+    expect(Number.isFinite(engine.waveDiagnostics()?.tank?.maxAbsEta ?? 0)).toBe(true);
     engine.dispose();
 
     const optics = new SimulationEngine(waveDoc('optics'));

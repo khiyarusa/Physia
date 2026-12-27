@@ -116,4 +116,23 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     await slider.fill('90');
     await expect(readout).toContainText('0');
   });
+  test('waves advanced damping toggle is progressive and rejects hidden default', async ({
+    page,
+  }) => {
+    await seed(page, 'en');
+    await page.goto('/?debug=1&lab=waves&preset=two-pebbles&tier=low#/play');
+    await page.waitForSelector('[data-testid="wave-preset-name"]', { timeout: 60_000 });
+    const left = page.locator('[data-testid="lab-tab-waves-left"]');
+    if (await left.isVisible().catch(() => false)) await left.click();
+    const tools = page.locator('[data-testid="lab-tab-waves-tools"]');
+    if (await tools.isVisible().catch(() => false)) await tools.click();
+    await expect(page.locator('[data-testid="wave-damping"]')).toHaveCount(0);
+    await page.locator('[data-testid="wave-advanced-toggle"]').click();
+    await expect(page.locator('[data-testid="wave-damping"]')).toBeVisible();
+    await page.locator('[data-testid="wave-damping"]').fill('0.05');
+    await expect(page.locator('[data-testid="wave-advanced-toggle"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
 });

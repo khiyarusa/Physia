@@ -3509,12 +3509,21 @@ test/tolerance/budget was weakened.
   parity. Typed boundary `src/sim/wasm/waves.ts`; `WaveTank` accepts optional
   `wasmCore`, `WaveSolver`/engine/worker select `wave-wasm` with TS fallback;
   source injection stays TS (so sin/exp parity is identical) and syncs once per step.
-- Tests: `tests/unit/wasm-waves.test.ts` 4/4 green locally — 25-step parity vs TS
+- Tests: `tests/unit/wasm-waves.test.ts` **5/5** green locally — 25-step parity vs TS
   (eta/prev/avg, exact hash) with sources+barrier+Mur edges, reflective walls +
   snapshot/restore + barrier update parity, worker `wave-wasm` engine hash match,
-  benchmark 256² ripple tank **TS 4.59 ms/step → WASM 2.87 ms/step (1.60×)**.
+  real-time lock-in average publication regression (40 outer steps at 1/60 s, 5 Hz),
+  benchmark 256² ripple tank **TS 4.17 ms/step → WASM 3.03 ms/step (1.38×)** on
+  latest moz2 run (prior 1.60× run; box is contended/noisy — both recorded honestly).
   `waves-core` + `waves-integration` green (30 tests incl. wasm). WASM artifact now
-  **55.21 KB raw / 19.96 KB gzip** (≤120 KB gzip budget, fresh/import-free/deterministic).
+  **55.20 KB raw / 19.96 KB gzip** (≤120 KB gzip budget, fresh/import-free/deterministic).
+- **CI fix `5a16539`:** (1) `waves.rs` `write_state` was resetting `avg_count` on
+  every outer `WaveTank.step` sync, so the demodulated lock-in average never published
+  on the WASM backend and the guided fringe verification stayed null; removed reset
+  (reset lives in `wave_reset_avg`/new) and added the real-time average regression test.
+  (2) `solver.ts` folded `./string` type import into existing import (import-x/order).
+  (3) `PlayLab` sets `html[data-photo-mode]` in `useLayoutEffect` so photo mode chrome
+  hiding happens before paint (removes race with the computed-opacity assertion).
 ### Step 2 — cross-lab model cards, formula references, advanced van der Waals, validation vectors
 
 - **Cross-lab model cards (100% of waves/electricity/thermo experiments, fa/en):**
@@ -3556,4 +3565,16 @@ test/tolerance/budget was weakened.
   calculator (not a full EM polarization solver), fa/en copy. Tests: audit
   `stage25.spec.ts` asserts 0°→100%, 60°→25%, 90°→0%, alongside model cards and the
   advanced-only van der Waals toggle.
-- Next: CI baseline refresh for model-card/polarization UI changes + final green CI.
+### Step 4 — progressive advanced damping control (waves)
+
+- `waveSetting` command `damping` (validated 0–0.5, rejects negative/NaN); `WaveTank`
+  mutable damping + `setDamping`; `WaveSolver` updates damping live without rebuilding
+  the tank; Waves inspector/left panel exposes `wave-advanced-toggle` in the dock and a
+  `wave-damping` slider (0–0.2) only when Advanced is on, fa/en copy, audit test asserts
+  hidden-by-default + reveal.
+- Model-card variable chips now focus real controls for 12 waves variables (source
+  frequency, string tension/density/length, lens f/x, prism wavelength, TIR angle,
+  Doppler speed, beats f₂, laser-maze angle); dimensional/unit content test remains
+  100% coverage of 41 waves/electricity/thermo experiments.
+- Next: CI baseline refresh for model-card/polarization/damping UI changes + final
+  green CI on the pushed commit.

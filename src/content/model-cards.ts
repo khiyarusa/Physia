@@ -351,7 +351,10 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     family: 'waves-ripple',
     formula: 'λ = c / f, Δy = λL/d',
     resultUnit: 'm',
-    variables: [v('c', 'm/s', 'سرعت موج', 'wave speed'), v('f', 'Hz', 'بسامد', 'frequency')],
+    variables: [
+      v('c', 'm/s', 'سرعت موج', 'wave speed'),
+      v('f', 'Hz', 'بسامد', 'frequency', 'wave-freq'),
+    ],
   },
   {
     lab: 'waves',
@@ -380,9 +383,9 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     formula: 'fₙ = n/(2L) · √(T/μ)',
     resultUnit: 'Hz',
     variables: [
-      v('T', 'N', 'کشش طناب', 'tension'),
-      v('μ', 'kg/m', 'چگالی خطی', 'linear density'),
-      v('L', 'm', 'طول', 'length'),
+      v('T', 'N', 'کشش طناب', 'tension', 'wave-string-tension'),
+      v('μ', 'kg/m', 'چگالی خطی', 'linear density', 'wave-string-density'),
+      v('L', 'm', 'طول', 'length', 'wave-string-length'),
     ],
   },
   {
@@ -402,7 +405,10 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     family: 'waves-optics',
     formula: 'n(λ) = A + B / λ²',
     resultUnit: '1',
-    variables: [v('λ', 'm', 'طول موج', 'wavelength'), v('n', '1', 'ضریب شکست', 'refractive index')],
+    variables: [
+      v('λ', 'm', 'طول موج', 'wavelength', 'wave-wavelength'),
+      v('n', '1', 'ضریب شکست', 'refractive index'),
+    ],
   },
   {
     lab: 'waves',
@@ -411,7 +417,7 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     formula: 'n₁ sin θ₁ = n₂ sin θ₂, sin θc = n₂/n₁',
     resultUnit: 'rad',
     variables: [
-      v('θ₁', 'rad', 'زاویهٔ تابش', 'incidence angle'),
+      v('θ₁', 'rad', 'زاویهٔ تابش', 'incidence angle', 'wave-laser-angle'),
       v('n₁', '1', 'ضریب شکست محیط', 'medium index'),
     ],
   },
@@ -422,7 +428,7 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     formula: 'f_obs = f (v / (v ± v_s))',
     resultUnit: 'Hz',
     variables: [
-      v('f', 'Hz', 'بسامد چشمه', 'source frequency'),
+      v('f', 'Hz', 'بسامد چشمه', 'source frequency', 'wave-sound-freq'),
       v('v_s', 'm/s', 'سرعت منبع', 'source speed', 'wave-doppler-speed'),
     ],
   },
@@ -433,7 +439,7 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     formula: 'f_beat = |f₂ − f₁|, L = (2n−1)λ/4',
     resultUnit: 'Hz',
     variables: [
-      v('f₁', 'Hz', 'بسامد اول', 'first frequency'),
+      v('f₁', 'Hz', 'بسامد اول', 'first frequency', 'wave-sound-freq'),
       v('f₂', 'Hz', 'بسامد دوم', 'second frequency', 'wave-beat-f2'),
     ],
   },
@@ -445,7 +451,7 @@ export const EXPERIMENT_MODEL_CARDS: readonly ExperimentModelCard[] = [
     resultUnit: 'rad',
     variables: [
       v('θ_r', 'rad', 'زاویهٔ بازتاب', 'reflection angle'),
-      v('θ_i', 'rad', 'زاویهٔ تابش', 'incidence angle'),
+      v('θ_i', 'rad', 'زاویهٔ تابش', 'incidence angle', 'wave-laser-angle-2'),
     ],
   },
   // Electricity (19)

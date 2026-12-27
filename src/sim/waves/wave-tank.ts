@@ -74,7 +74,7 @@ export class WaveTank {
   readonly sizeM: number;
   readonly cellM: number;
   readonly waveSpeedMps: number;
-  readonly damping: number;
+  damping: number;
   readonly absorbing: boolean;
   readonly reflective: boolean;
   readonly maxSubsteps: number;
@@ -151,6 +151,10 @@ export class WaveTank {
   /** True when the 2D grid kernel runs on the Rust/WASM core. */
   get wasmAccelerated(): boolean {
     return this.wasm !== null;
+  }
+
+  setDamping(value: number): void {
+    if (Number.isFinite(value) && value >= 0) this.damping = value;
   }
 
   dispose(): void {
