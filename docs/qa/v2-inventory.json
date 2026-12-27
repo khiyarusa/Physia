@@ -3,9 +3,9 @@
   "appVersion": "1.0.0",
   "source": {
     "tsTsxFiles": 252,
-    "tsTsxLines": 112982,
+    "tsTsxLines": 113035,
     "cssFiles": 8,
-    "cssLines": 8553,
+    "cssLines": 8577,
     "rustFiles": 3,
     "rustLines": 35,
     "unitTestFiles": 54,
@@ -194,8 +194,8 @@
     ]
   },
   "i18n": {
-    "enKeys": 2971,
-    "faKeys": 2971,
+    "enKeys": 2975,
+    "faKeys": 2975,
     "keysNotLiteralInUi": []
   },
   "settings": {

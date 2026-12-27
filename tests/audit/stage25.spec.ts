@@ -99,4 +99,21 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
       'docs/deep/12',
     );
   });
+
+  test('Malus polarization panel: 0° = 100%, 60° = 25%, 90° = 0%', async ({ page }) => {
+    await seed(page, 'en');
+    await page.goto('/?debug=1&lab=waves&preset=lens-bench&tier=low#/play');
+    await page.waitForSelector('[data-testid="wave-preset-name"]', { timeout: 60_000 });
+    const left = page.locator('[data-testid="lab-tab-waves-left"]');
+    if (await left.isVisible().catch(() => false)) await left.click();
+    await expect(page.locator('[data-testid="wave-polarization-panel"]')).toBeVisible();
+    const slider = page.locator('[data-testid="wave-polarization-angle"]');
+    const readout = page.locator('[data-testid="wave-polarization-intensity"]');
+    await slider.fill('0');
+    await expect(readout).toContainText('100');
+    await slider.fill('60');
+    await expect(readout).toContainText('25');
+    await slider.fill('90');
+    await expect(readout).toContainText('0');
+  });
 });

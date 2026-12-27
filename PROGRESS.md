@@ -3548,4 +3548,12 @@ test/tolerance/budget was weakened.
   `wave-lens-f`; electricity/thermo cards + docs/deep/12 reference; vdW toggle hidden
   until Advanced and reveals pressure when checked; RQ card consistent icon/ref.
   Local unit `stage25.test.ts` + `model-cards.test.ts` 6/6 green.
-- Next: stage-25 evidence/baselines refresh + PROGRESS final; then stage 26.
+### Step 3 — Malus polarization calculator panel + audit
+
+- Added an interactive polarization-filters panel (Malus law) to the Waves inspector:
+  angle slider 0–90°, live transmitted intensity I/I₀ = cos²θ readout with a tokenized
+  animated meter (reduced-motion collapse), explicitly labelled an analytic optics
+  calculator (not a full EM polarization solver), fa/en copy. Tests: audit
+  `stage25.spec.ts` asserts 0°→100%, 60°→25%, 90°→0%, alongside model cards and the
+  advanced-only van der Waals toggle.
+- Next: CI baseline refresh for model-card/polarization UI changes + final green CI.

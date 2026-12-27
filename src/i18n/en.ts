@@ -1766,6 +1766,11 @@ export const en = {
   'wave.tool.protractor': 'Protractor & normals',
   'wave.tool.labels': 'Labels',
   'wave.guided.title': 'Guided first interference',
+  'wave.polarization.title': 'Polarization filters (Malus law)',
+  'wave.polarization.angle': 'Polarizer angle θ',
+  'wave.polarization.intensity': 'Transmitted intensity I / I₀ = cos²θ = {value}%',
+  'wave.polarization.note':
+    'Interactive calculator: ideal linear polarizers with unpolarized light entering the first filter; I = I₀ cos²θ. This is an analytic optics panel, not a full electromagnetic polarization solver.',
   'wave.guided.progress': 'Step {step} of {total}',
   'wave.guided.complete':
     'Guided interference complete — you made coherent ripples, saw quiet lines and checked Δy = λL/d!',

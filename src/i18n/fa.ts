@@ -1746,6 +1746,11 @@ export const fa: TranslationDictionary = {
   'wave.tool.protractor': 'نقاله و خطوط عمود',
   'wave.tool.labels': 'برچسب‌ها',
   'wave.guided.title': 'نخستین تداخل راهنما',
+  'wave.polarization.title': 'فیلترهای قطبش (قانون مالوس)',
+  'wave.polarization.angle': 'زاویهٔ قطبش‌گر θ',
+  'wave.polarization.intensity': 'شدت عبوری I / I₀ = cos²θ = {value}٪',
+  'wave.polarization.note':
+    'ماشین‌حساب تعاملی: قطبش‌گرهای خطی ایده‌آل با نور غیرقطبیده در فیلتر اول؛ I = I₀ cos²θ. این یک پنل تحلیلی اپتیک است، نه حل‌کنندهٔ کامل الکترومغناطیسی قطبش.',
   'wave.guided.progress': 'گام {step} از {total}',
   'wave.guided.complete':
     'تداخل راهنما کامل شد — موج‌های هم‌فاز ساختی، خطوط آرام دیدی و Δy = λL/d را بررسی کردی!',

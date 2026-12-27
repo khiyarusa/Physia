@@ -1250,3 +1250,27 @@ html[data-reduced-motion='true'] .sandbox-ghost {
     animation: none;
   }
 }
+
+.wave-polarization-track {
+  block-size: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.wave-polarization-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--color-accent);
+  transition: inline-size var(--duration-standard) var(--ease-spring-pop);
+}
+
+html[data-reduced-motion='true'] .wave-polarization-fill {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-polarization-fill {
+    transition: none;
+  }
+}

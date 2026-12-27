@@ -17,6 +17,7 @@ import { startMissionForLab } from '../missions/loader';
 import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
+import { malusIntensity } from '../sim/waves/formulas';
 import { criticalAngle, refractiveIndex } from '../sim/waves/optics';
 import { fringeBandForDoc, lensReading, prismReading, tankFringe } from '../sim/waves/readings';
 import { useLabPanelState } from '../state/lab-panels';
@@ -201,6 +202,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
   const [tick, setTick] = useState(0);
   const tickRef = useRef(0);
   const [colorMode, setColorMode] = useState<WaveColorMode>('height');
+  const [polarAngleDeg, setPolarAngleDeg] = useState(60);
   const colorModeRef = useRef<WaveColorMode>('height');
   colorModeRef.current = colorMode;
   const [colorBlindSafe, setColorBlindSafe] = useState(settings.colorBlindPalette);
@@ -2442,6 +2444,47 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
               {number(WAVES_CONFIG.soundDefaults.gainGuard * 100)}% ·{' '}
               {t('wave.inspector.strobeGuard')}: {number(WAVES_CONFIG.render.strobeMaxHz)} Hz
             </p>
+            <div className="grav-section" data-testid="wave-polarization-panel">
+              <h3 className="grav-section__title">{t('wave.polarization.title')}</h3>
+              <label className="sim-field">
+                <span className="field-label num">
+                  {t('wave.polarization.angle')}: {number(polarAngleDeg)}°
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={90}
+                  step={1}
+                  value={polarAngleDeg}
+                  data-testid="wave-polarization-angle"
+                  onChange={(event) => setPolarAngleDeg(Number(event.target.value))}
+                />
+              </label>
+              <div
+                className="wave-polarization-track"
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={1}
+                aria-valuenow={malusIntensity(1, (polarAngleDeg * Math.PI) / 180)}
+                aria-label={t('wave.polarization.title')}
+                data-testid="wave-polarization-meter"
+              >
+                <span
+                  className="wave-polarization-fill"
+                  style={{
+                    width: `${(malusIntensity(1, (polarAngleDeg * Math.PI) / 180) * 100).toFixed(1)}%`,
+                  }}
+                />
+              </div>
+              <p className="field-description num" data-testid="wave-polarization-intensity">
+                {t('wave.polarization.intensity', {
+                  value: number(malusIntensity(1, (polarAngleDeg * Math.PI) / 180) * 100, {
+                    maximumFractionDigits: 1,
+                  }),
+                })}
+              </p>
+              <p className="field-description">{t('wave.polarization.note')}</p>
+            </div>
           </section>
         </aside>
       ) : (
