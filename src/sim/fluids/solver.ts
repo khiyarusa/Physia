@@ -8,6 +8,7 @@ import { VenturiSystem, type VenturiDiagnostics } from './venturi';
 import type { SimCommand } from '../commands';
 import type { EntityIR, FluidEnvIR, FluidOutletIR, SceneDocument } from '../ir';
 import type { Solver, StepEvents } from '../solvers';
+import type { PhysiaCore } from '../wasm/core';
 
 export type FluidMode = 'sph' | 'heightfield' | 'venturi' | 'pipe';
 
@@ -504,6 +505,15 @@ export function resolveFluidFromDoc(doc: SceneDocument): ResolvedFluid | null {
 
 export class FluidSolver implements Solver {
   readonly id = 'fluid';
+  private readonly wasmCore: PhysiaCore | null;
+
+  constructor(wasmCore?: PhysiaCore | null) {
+    this.wasmCore = wasmCore ?? null;
+  }
+
+  get solverId(): string {
+    return this.mode === 'sph' && this.sph?.wasmAccelerated ? 'fluid-wasm' : this.id;
+  }
   private mode: FluidMode = 'sph';
   private sph: SphSystem | null = null;
   private hf: HeightfieldSystem | null = null;
@@ -561,6 +571,7 @@ export class FluidSolver implements Solver {
         maxParticles,
         maxSubsteps: this.maxSubsteps,
         seed,
+        ...(this.wasmCore ? { wasmCore: this.wasmCore } : {}),
         ...(tank.overflowY !== undefined ? { overflowY: tank.overflowY } : {}),
         ...(tank.outlet
           ? { outlet: { side: tank.outlet.side, yMin: tank.outlet.yMinM, yMax: tank.outlet.yMaxM } }
@@ -957,6 +968,7 @@ export class FluidSolver implements Solver {
   }
 
   dispose(): void {
+    this.sph?.dispose();
     this.sph = null;
     this.hf = null;
     this.venturi = null;

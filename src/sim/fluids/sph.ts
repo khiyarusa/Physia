@@ -1,5 +1,7 @@
 import { FLUIDS_CONFIG } from '../../config/fluids';
 import { mulberry32 } from '../../render/random';
+import { WasmSphFluid } from '../wasm/fluids';
+import type { PhysiaCore } from '../wasm/core';
 
 export interface SphBodySpec {
   readonly id: string;
@@ -124,6 +126,23 @@ export interface SphOptions {
   };
   readonly overflowY?: number;
   readonly overflowOffsetM?: number;
+  /** Optional Rust/WASM core: accelerates the WCSPH density/pressure/force loop. */
+  readonly wasmCore?: PhysiaCore | null;
+}
+
+interface SphBodyForce {
+  fx: number;
+  fy: number;
+  torque: number;
+}
+
+const WASM_MAX_BODIES = 64;
+const EMPTY_BODY_FORCE: SphBodyForce = { fx: 0, fy: 0, torque: 0 };
+
+function integerPow(base: number, exp: number): number {
+  let result = 1;
+  for (let e = 0; e < exp; e += 1) result *= base;
+  return result;
 }
 
 export interface SphDiagnostics {
@@ -260,6 +279,19 @@ export class SphSystem {
   slowed = false;
   nonFinite = false;
   private rng: ReturnType<typeof mulberry32>;
+  private wasm: WasmSphFluid | null = null;
+  private bodyOf = new Int32Array(0);
+  private readonly wasmBodyFx = new Float64Array(WASM_MAX_BODIES);
+  private readonly wasmBodyFy = new Float64Array(WASM_MAX_BODIES);
+  private readonly wasmBodyTq = new Float64Array(WASM_MAX_BODIES);
+  private readonly wasmOut = {
+    rho: new Float32Array(0),
+    pressure: new Float32Array(0),
+    ax: new Float32Array(0),
+    ay: new Float32Array(0),
+    dvx: new Float32Array(0),
+    dvy: new Float32Array(0),
+  };
   private emitterAcc = 0;
   private drainAcc = 0;
   private pumpAcc = 0;
@@ -310,11 +342,23 @@ export class SphSystem {
     this.waveMakerSide = options.waveMaker?.side ?? 'left';
     this.rng = mulberry32(options.seed ?? 17);
     this.allocate(this.maxParticles);
+    if (options.wasmCore) {
+      try {
+        this.wasm = new WasmSphFluid(options.wasmCore, this.maxParticles, WASM_MAX_BODIES);
+      } catch {
+        this.wasm = null;
+      }
+    }
     this.buildTankBoundary();
     this.staticCount = this.count;
     this.tankBaseX = this.px.slice(0, this.staticCount);
     this.fluidEnd = this.count;
     if (options.fillHeight > 0) this.fillFluid(options.fillHeight);
+  }
+
+  /** True when density/pressure/force kernels run on the Rust/WASM core. */
+  get wasmAccelerated(): boolean {
+    return this.wasm !== null;
   }
 
   private allocate(cap: number): void {
@@ -336,6 +380,7 @@ export class SphSystem {
     this.corrMyx = new Float32Array(cap);
     this.corrMyy = new Float32Array(cap);
     this.corrOk = new Uint8Array(cap);
+    this.bodyOf = new Int32Array(cap);
     this.cellSize = this.support;
     this.gridW = Math.ceil((this.tankWidth + 2 * this.wallThickness) / this.cellSize) + 2;
     this.gridH = Math.ceil((this.tankHeight + 2 * this.wallThickness) / this.cellSize) + 2;
@@ -749,7 +794,7 @@ export class SphSystem {
       }
       this.rho[i] = rho;
       const ratio = rho / this.restDensity;
-      let p = B * (Math.pow(ratio, gamma) - 1);
+      let p = B * (integerPow(ratio, gamma) - 1);
       if (!Number.isFinite(p)) {
         p = 0;
         this.nonFinite = true;
@@ -785,7 +830,7 @@ export class SphSystem {
     }
   }
 
-  private computeForces(dt: number): void {
+  private computeForcesLegacy(): SphBodyForce[] {
     const h = this.h;
     const r2max = this.support * this.support;
     const m = this.particleMass;
@@ -798,16 +843,7 @@ export class SphSystem {
       this.dvx[i] = 0;
       this.dvy[i] = 0;
     }
-    // reset body fluid force accumulators (reuse ax? keep separate arrays on body? local map)
-    const bodyFx = new Map<number, { fx: number; fy: number; torque: number }>();
-    for (let b = 0; b < this.bodies.length; b += 1) bodyFx.set(b, { fx: 0, fy: 0, torque: 0 });
-    const bodyIndexByParticle = new Map<number, number>();
-    for (let b = 0; b < this.bodies.length; b += 1) {
-      const body = this.bodies[b]!;
-      for (let k = body.boundaryStart; k < body.boundaryStart + body.boundaryCount; k += 1) {
-        bodyIndexByParticle.set(k, b);
-      }
-    }
+    const bodyFx: SphBodyForce[] = this.bodies.map(() => ({ fx: 0, fy: 0, torque: 0 }));
     const gradCoeffBase = (-5 * this.kernelAlpha) / (h * h);
     const h2 = h * h;
     // Kernel gradient correction matrix per fluid particle (linear-field exactness, improves hydrostatics)
@@ -925,9 +961,9 @@ export class SphSystem {
         ayi += fyi;
         // opposite force on j (for pressure + viscosity; cohesion symmetric opposite? pair force should be opposite; we add to j only if j fluid or body boundary)
         if (typeJ === 2) {
-          const b = bodyIndexByParticle.get(j);
-          if (b !== undefined) {
-            const acc = bodyFx.get(b)!;
+          const b = (this.bodyOf[j] ?? 0) - 1;
+          if (b >= 0) {
+            const acc = bodyFx[b]!;
             const forceFx = -fxi * m;
             const forceFy = -fyi * m;
             acc.fx += forceFx;
@@ -972,6 +1008,10 @@ export class SphSystem {
         void eps;
       }
     }
+    return bodyFx;
+  }
+
+  private integrateSubstep(dt: number, bodyFx: readonly SphBodyForce[]): void {
     // integrate fluid particles (semi-implicit Euler) and apply XSPH smoothing
     for (let i = 0; i < this.count; i += 1) {
       if (this.type[i] !== 0) continue;
@@ -1018,7 +1058,7 @@ export class SphSystem {
     // integrate bodies
     for (let b = 0; b < this.bodies.length; b += 1) {
       const body = this.bodies[b]!;
-      const acc = bodyFx.get(b)!;
+      const acc = bodyFx[b] ?? EMPTY_BODY_FORCE;
       if (body.fixed) continue;
       let fx = acc.fx;
       let fy = acc.fy;
@@ -1074,6 +1114,87 @@ export class SphSystem {
     }
     // process tools (emitters/drains/pumps) after integration
     this.processTools(dt);
+  }
+
+  private computeSubstep(dt: number): void {
+    this.bodyOf.fill(0, 0, this.count);
+    for (let b = 0; b < this.bodies.length; b += 1) {
+      const body = this.bodies[b]!;
+      const end = Math.min(this.count, body.boundaryStart + body.boundaryCount);
+      for (let k = body.boundaryStart; k < end; k += 1) this.bodyOf[k] = b + 1;
+    }
+    if (this.wasm && this.bodies.length <= WASM_MAX_BODIES) {
+      if (this.wasmOut.rho.length < this.maxParticles) {
+        const cap = this.maxParticles;
+        this.wasmOut.rho = new Float32Array(cap);
+        this.wasmOut.pressure = new Float32Array(cap);
+        this.wasmOut.ax = new Float32Array(cap);
+        this.wasmOut.ay = new Float32Array(cap);
+        this.wasmOut.dvx = new Float32Array(cap);
+        this.wasmOut.dvy = new Float32Array(cap);
+      }
+      const bodyX = this.bodies.map((b) => b.x);
+      const bodyY = this.bodies.map((b) => b.y);
+      const flags = this.wasm.run(
+        {
+          n: this.count,
+          px: this.px,
+          py: this.py,
+          vx: this.vx,
+          vy: this.vy,
+          type: this.type,
+          bodyOf: this.bodyOf,
+        },
+        {
+          h: this.h,
+          support: this.support,
+          kernelAlpha: this.kernelAlpha,
+          restDensity: this.restDensity,
+          particleMass: this.particleMass,
+          c0: this.c0,
+          gamma: this.gamma,
+          alpha: this.alpha,
+          viscosityModel: this.viscosityModel === 'morris' ? 1 : 0,
+          viscosity: this.viscosity,
+          xsph: this.xsph,
+          surfaceTension: this.surfaceTension,
+          gravity: this.gravity,
+          gridW: this.gridW,
+          gridH: this.gridH,
+          cellSize: this.cellSize,
+          originX: this.originX,
+          originY: this.originY,
+          minDensityRatio: FLUIDS_CONFIG.sph.minDensityRatio,
+        },
+        bodyX,
+        bodyY,
+        this.wasmOut,
+      );
+      if ((flags & 1) !== 0 || (flags & 2) !== 0) this.nonFinite = true;
+      this.rho.set(this.wasmOut.rho.subarray(0, this.count));
+      this.pressure.set(this.wasmOut.pressure.subarray(0, this.count));
+      this.ax.set(this.wasmOut.ax.subarray(0, this.count));
+      this.ay.set(this.wasmOut.ay.subarray(0, this.count));
+      this.dvx.set(this.wasmOut.dvx.subarray(0, this.count));
+      this.dvy.set(this.wasmOut.dvy.subarray(0, this.count));
+      this.wasm.readBodyForces(
+        this.bodies.length,
+        this.wasmBodyFx,
+        this.wasmBodyFy,
+        this.wasmBodyTq,
+      );
+      const bodyFx: SphBodyForce[] = this.bodies.map((_b, idx) => ({
+        fx: this.wasmBodyFx[idx] ?? 0,
+        fy: this.wasmBodyFy[idx] ?? 0,
+        torque: this.wasmBodyTq[idx] ?? 0,
+      }));
+      this.integrateSubstep(dt, bodyFx);
+      return;
+    }
+    this.buildGrid();
+    this.computeDensityPressure();
+    const bodyFx = this.computeForcesLegacy();
+    this.integrateSubstep(dt, bodyFx);
   }
 
   private processTools(dt: number): void {
@@ -1263,9 +1384,7 @@ export class SphSystem {
           if (isSide) this.px[k] = bx + offset;
         }
       }
-      this.buildGrid();
-      this.computeDensityPressure();
-      this.computeForces(dt);
+      this.computeSubstep(dt);
       this.simulatedTime += dt;
     }
     const ended = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -1686,6 +1805,11 @@ export class SphSystem {
   }
 
   /** Toggle deterministic modes or query particle count. */
+  dispose(): void {
+    this.wasm?.dispose();
+    this.wasm = null;
+  }
+
   fluidCount(): number {
     let n = 0;
     for (let i = 0; i < this.count; i += 1) if (this.type[i] === 0) n += 1;

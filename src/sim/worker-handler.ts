@@ -5,6 +5,7 @@ import { canonicalJson } from './canonical';
 import {
   SimulationEngine,
   documentUsesAnalytic,
+  documentUsesFluids,
   documentUsesGravity,
   documentUsesRapier,
 } from './engine';
@@ -466,9 +467,11 @@ export function createWorkerHandler(reply: WorkerReplySink, options?: WorkerHand
       if (
         options?.awaitWasm === true &&
         request.type === 'load' &&
-        (documentUsesAnalytic(request.doc) || documentUsesGravity(request.doc))
+        (documentUsesAnalytic(request.doc) ||
+          documentUsesGravity(request.doc) ||
+          documentUsesFluids(request.doc))
       ) {
-        // Analytic and gravity scenes prefer the Rust/WASM core; TS fallback when unavailable.
+        // Analytic, gravity and fluids scenes prefer the Rust/WASM core; TS fallback when unavailable.
         const next: Promise<void> = loadPhysiaCore()
           .then((core) => {
             pendingWasmCore = core;

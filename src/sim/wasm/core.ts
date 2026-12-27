@@ -92,8 +92,16 @@ export class PhysiaCore {
     return new Uint32Array(this.memory.buffer, ptr, len);
   }
 
+  i32View(ptr: number, len: number): Int32Array {
+    return new Int32Array(this.memory.buffer, ptr, len);
+  }
+
   f64View(ptr: number, len: number): Float64Array {
     return new Float64Array(this.memory.buffer, ptr, len);
+  }
+
+  f32View(ptr: number, len: number): Float32Array {
+    return new Float32Array(this.memory.buffer, ptr, len);
   }
 
   // ── Deterministic core ────────────────────────────────────────────────────
@@ -442,5 +450,66 @@ export class PhysiaCore {
 
   gravityHash(handle: number): string {
     return formatHash(this.callBigInt('physia_gravity_hash', handle));
+  }
+
+  // ── WCSPH fluids hot-loop handle ABI (stage 24) ───────────────────────────
+
+  sphNew(cap: number, maxBodies: number): number {
+    const handle = this.callNumber('physia_sph_new', cap >>> 0, maxBodies >>> 0);
+    if (!handle) {
+      throw new Error('physia-core: failed to allocate sph solver');
+    }
+    return handle;
+  }
+
+  sphFree(handle: number): void {
+    if (handle) this.callNumber('physia_sph_free', handle);
+  }
+
+  sphForces(
+    handle: number,
+    n: number,
+    paramsPtr: number,
+    typePtr: number,
+    pxPtr: number,
+    pyPtr: number,
+    vxPtr: number,
+    vyPtr: number,
+    rhoPtr: number,
+    pressurePtr: number,
+    axPtr: number,
+    ayPtr: number,
+    dvxPtr: number,
+    dvyPtr: number,
+    bodyOfPtr: number,
+    bodyXPtr: number,
+    bodyYPtr: number,
+    bodyFxPtr: number,
+    bodyFyPtr: number,
+    bodyTqPtr: number,
+  ): number {
+    return this.callNumber(
+      'physia_sph_forces',
+      handle,
+      n,
+      paramsPtr,
+      typePtr,
+      pxPtr,
+      pyPtr,
+      vxPtr,
+      vyPtr,
+      rhoPtr,
+      pressurePtr,
+      axPtr,
+      ayPtr,
+      dvxPtr,
+      dvyPtr,
+      bodyOfPtr,
+      bodyXPtr,
+      bodyYPtr,
+      bodyFxPtr,
+      bodyFyPtr,
+      bodyTqPtr,
+    );
   }
 }

@@ -60,6 +60,9 @@ const REQUIRED_EXPORTS = [
   'physia_gravity_alive_count',
   'physia_gravity_read_mass',
   'physia_gravity_hash',
+  'physia_sph_new',
+  'physia_sph_free',
+  'physia_sph_forces',
 ];
 
 if (!fs.existsSync(committedFile)) {

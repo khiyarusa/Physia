@@ -103,7 +103,7 @@ function createSolverFor(doc: SceneDocument, wasmCore?: PhysiaCore | null): Solv
   if (documentUsesThermo(doc)) return new ThermoSolver();
   if (documentUsesElectricity(doc)) return new ElectricitySolver();
   if (documentUsesWaves(doc)) return new WaveSolver();
-  if (documentUsesFluids(doc)) return new FluidSolver();
+  if (documentUsesFluids(doc)) return new FluidSolver(wasmCore);
   if (documentUsesGravity(doc)) return new GravitySolver(wasmCore);
   if (documentUsesRapier(doc)) return new RapierSolver();
   return wasmCore ? new WasmAnalyticSolver(wasmCore) : new AnalyticSolver();
@@ -241,13 +241,10 @@ export class SimulationEngine {
     return this.doc;
   }
 
-  /** Active solver backend id (`analytic-wasm` / `gravity-wasm` when running on the Rust core). */
+  /** Active solver backend id (`*-wasm` when running on the Rust core). */
   solverBackend(): string {
-    if (this.solver.id === 'gravity') {
-      const gravity = this.solver as Solver & { solverId?: string };
-      return gravity.solverId ?? 'gravity';
-    }
-    return this.solver.id;
+    const candidate = this.solver as Solver & { solverId?: string };
+    return candidate.solverId ?? this.solver.id;
   }
 
   paused(): boolean {

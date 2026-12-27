@@ -9,6 +9,8 @@
 use std::alloc::{alloc, dealloc, Layout};
 use std::slice;
 
+mod fluids;
+
 const STATE_STRIDE: usize = 13;
 const PARAM_STRIDE: usize = 5;
 
