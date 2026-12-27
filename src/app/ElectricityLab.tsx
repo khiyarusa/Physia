@@ -51,6 +51,7 @@ import { GlossaryCard, ModePanel, type HistorySample } from './electricity/panel
 import { drawElectricityScene, fieldScreenProjection } from './electricity/render';
 import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
+import { ModelCard } from './ModelCard';
 import { readScreenshotParams } from './screenshot-mode';
 import type { ElectricityDiagnostics } from '../sim/electricity/solver';
 import type { SceneDocument } from '../sim/ir';
@@ -1341,19 +1342,7 @@ export function ElectricityLab({ capabilities }: { readonly capabilities: Capabi
                 </button>
               </header>
               <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-              {presetMeta ? (
-                <details className="grav-details">
-                  <summary>{t('electricity.presets.notes')}</summary>
-                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-                </details>
-              ) : null}
-              {presetMeta?.source ? (
-                <details className="grav-details">
-                  <summary>{t('electricity.presets.source')}</summary>
-                  <p>{presetMeta.source}</p>
-                  {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
-                </details>
-              ) : null}
+              <ModelCard lab="electricity" experimentId={experimentId} presetMeta={presetMeta} />
               <div className="grav-card__actions">
                 <Button variant="primary" onClick={startGuided}>
                   {t('electricity.tool.guided')}

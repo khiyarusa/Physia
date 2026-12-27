@@ -1966,7 +1966,9 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
 
           <section className="grav-card fluid-card" data-testid="rq-model-card">
             <header className="grav-card__head">
-              <h3 className="grav-card__subtitle">{t('rq.section.modelCard')}</h3>
+              <h3 className="grav-card__subtitle">
+                <span aria-hidden="true">◈</span> {t('rq.section.modelCard')}
+              </h3>
             </header>
             {content ? (
               <>
@@ -1987,6 +1989,12 @@ export function RelativityQuantumLab({ capabilities }: { readonly capabilities: 
                 <p className="field-description">
                   <strong>{t('rq.section.tryThis')}:</strong> {loc(content.modelCard.tryThis)}
                 </p>
+                {content.validationRef ? (
+                  <p className="field-description" data-testid="rq-model-validation-ref">
+                    <strong>{t('modelCard.reference')}:</strong>{' '}
+                    <bdi dir="ltr">{content.validationRef}</bdi>
+                  </p>
+                ) : null}
               </>
             ) : null}
           </section>

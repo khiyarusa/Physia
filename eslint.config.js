@@ -138,6 +138,7 @@ export default tseslint.config(
       'src/data/**/*.ts',
       'src/app/data/**/*.{ts,tsx}',
       'src/design/tokens.ts',
+      'src/content/model-cards.ts',
       'tests/**/*.{ts,tsx}',
       'vite.config.ts',
       'playwright.config.ts',

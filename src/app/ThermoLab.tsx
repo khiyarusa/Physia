@@ -23,6 +23,7 @@ import { startMissionForLab } from '../missions/loader';
 import { SimulationClient } from '../sim/client';
 import { applyCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
+import { vdwCompressibilityZ, vdwPressurePa } from '../sim/thermo/stats';
 import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
@@ -34,6 +35,7 @@ import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
+import { ModelCard } from './ModelCard';
 import { readScreenshotParams } from './screenshot-mode';
 import {
   buildGuidedScene,
@@ -147,6 +149,7 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
   const [tick, setTick] = useState(0);
   const tickRef = useRef(0);
   const [advanced, setAdvanced] = useState(false);
+  const [vdwEnabled, setVdwEnabled] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [presetLoading, setPresetLoading] = useState(false);
   const [presetError, setPresetError] = useState<string | null>(null);
@@ -637,6 +640,14 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
   const modeLabel = t(`thermo.mode.${mode}` as TranslationKey);
   const presetMeta = docState.meta?.preset;
   const gas = diag?.gas ?? null;
+  const vdwPressure =
+    gas && vdwEnabled
+      ? vdwPressurePa(gas.moles, gas.temperatureK, gas.volumeM3, gas.species)
+      : null;
+  const vdwZ =
+    gas && vdwEnabled
+      ? vdwCompressibilityZ(gas.moles, gas.temperatureK, gas.volumeM3, gas.species)
+      : null;
   const cycle = diag?.cycle ?? null;
   const rod = diag?.conduction ?? null;
   const rad = diag?.radiation ?? null;
@@ -891,18 +902,7 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
                 </button>
               </header>
               <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-              {presetMeta ? (
-                <details className="grav-details">
-                  <summary>{t('thermo.presets.notes')}</summary>
-                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-                </details>
-              ) : null}
-              {presetMeta?.source ? (
-                <details className="grav-details">
-                  <summary>{t('thermo.presets.source')}</summary>
-                  <p>{presetMeta.source}</p>
-                </details>
-              ) : null}
+              <ModelCard lab="thermo" experimentId={experimentId} presetMeta={presetMeta} />
               <div className="grav-card__actions">
                 <Button variant="primary" onClick={startGuided}>
                   {t('thermo.tool.guided')}
@@ -1069,6 +1069,22 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
                       <span>{t('thermo.gas.collisions')}</span>
                     </label>
                   </div>
+                  <div className="wave-toggle-row">
+                    <label className="wave-check">
+                      <input
+                        type="checkbox"
+                        checked={vdwEnabled}
+                        data-testid="thermo-vdw-toggle"
+                        onChange={(e) => setVdwEnabled(e.target.checked)}
+                      />
+                      <span>{t('thermo.gas.vdw')}</span>
+                    </label>
+                  </div>
+                  {vdwEnabled ? (
+                    <p className="field-description" data-testid="thermo-vdw-note">
+                      {t('thermo.gas.vdwNote')}
+                    </p>
+                  ) : null}
                 </>
               ) : null}
               <div className="grav-card__actions">
@@ -1463,6 +1479,18 @@ export function ThermoLab({ capabilities }: { readonly capabilities: Capabilitie
                     <th scope="row">{t('thermo.gas.pIdeal')}</th>
                     <td data-testid="thermo-gas-pideal">{`${fmt(gas.pressureIdealPa, 0)} Pa`}</td>
                   </tr>
+                  {vdwEnabled && vdwPressure !== null ? (
+                    <>
+                      <tr>
+                        <th scope="row">{t('thermo.gas.vdwPressure')}</th>
+                        <td data-testid="thermo-vdw-pressure">{`${fmt(vdwPressure, 0)} Pa`}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('thermo.gas.vdwZ')}</th>
+                        <td data-testid="thermo-vdw-z">{fmt(vdwZ, 4)}</td>
+                      </tr>
+                    </>
+                  ) : null}
                   <tr>
                     <th scope="row">{t('thermo.gas.pError')}</th>
                     <td data-testid="thermo-gas-perror">

@@ -30,6 +30,7 @@ import { useSettingsStore } from '../state/settings';
 import { useToastStore } from '../state/toasts';
 import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
+import { ModelCard } from './ModelCard';
 import { readScreenshotParams } from './screenshot-mode';
 import {
   buildWaveCsv,
@@ -151,7 +152,7 @@ function buildGuidedScene(): SceneDocument {
 }
 
 export function WavesLab({ capabilities }: { readonly capabilities: Capabilities }) {
-  const { t, language, number } = useI18n();
+  const { t, number } = useI18n();
   const labels = useDialogLabels();
   const settings = useSettingsStore((state) => state.settings);
   const pushToast = useToastStore((state) => state.pushToast);
@@ -1338,19 +1339,7 @@ export function WavesLab({ capabilities }: { readonly capabilities: Capabilities
                 </button>
               </header>
               <p className="grav-card__body">{experimentDesc(experimentId)}</p>
-              {presetMeta ? (
-                <details className="grav-details">
-                  <summary>{t('wave.presets.notes')}</summary>
-                  <p>{language === 'fa' ? presetMeta.notesFa : presetMeta.notesEn}</p>
-                </details>
-              ) : null}
-              {presetMeta?.source ? (
-                <details className="grav-details">
-                  <summary>{t('wave.presets.source')}</summary>
-                  <p>{presetMeta.source}</p>
-                  {presetMeta.epoch ? <p>{presetMeta.epoch}</p> : null}
-                </details>
-              ) : null}
+              <ModelCard lab="waves" experimentId={experimentId} presetMeta={presetMeta} />
               <div className="grav-card__actions">
                 <Button variant="primary" onClick={startGuided}>
                   {t('wave.tool.guided')}

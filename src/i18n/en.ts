@@ -540,6 +540,16 @@ export const en = {
   'mech.experiments.stepsChecks': '{steps} steps · {checks} checks',
   'mech.experiment.prediction': 'Predict first',
   'mech.experiment.notice': 'What to notice',
+  'modelCard.title': 'Model card — what it shows / what it does not claim',
+  'modelCard.shows': 'What it shows',
+  'modelCard.model': 'Model / solver',
+  'modelCard.assumptions': 'Assumptions & scales',
+  'modelCard.limits': 'What it does not show / claim',
+  'modelCard.formula': 'Formula reference',
+  'modelCard.variables': 'Variables (tap to highlight its control)',
+  'modelCard.validation': 'Validation',
+  'modelCard.reference': 'Reference',
+  'modelCard.source': 'Source & epoch',
   'mech.experiment.whyDiffer':
     'Small differences come from the 120 Hz fixed-step solver, contact softness, and friction; the tolerance shows what counts as close enough.',
   'sandbox.lab': 'Sandbox builder',
@@ -2222,6 +2232,11 @@ export const en = {
   'thermo.gas.pistonSpeed': 'Piston speed',
   'thermo.gas.particles': 'Visual particles N',
   'thermo.gas.collisions': 'Elastic particle collisions (scaled radius)',
+  'thermo.gas.vdw': 'van der Waals correction (advanced)',
+  'thermo.gas.vdwNote':
+    'Equation-of-state comparison for the same n, T and V: p = nRT/(V − nb) − a n²/V² with species constants. The particle box still uses ideal elastic collisions; liquefaction/phase change is not simulated.',
+  'thermo.gas.vdwPressure': 'van der Waals pressure p_vdW',
+  'thermo.gas.vdwZ': 'Compressibility Z = pV/(nRT)',
   'thermo.gas.dragHint':
     'Particle positions and pressure come from the solver; dots are visual packets, not literal molecules.',
   'thermo.gas.readouts': 'Kinetic-theory readouts',

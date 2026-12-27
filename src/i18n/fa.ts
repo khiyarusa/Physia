@@ -544,6 +544,16 @@ export const fa: TranslationDictionary = {
   'mech.experiments.stepsChecks': '{steps} گام · {checks} بررسی',
   'mech.experiment.prediction': 'اول پیش‌بینی کن',
   'mech.experiment.notice': 'چه چیزی را ببین',
+  'modelCard.title': 'کارت مدل — چه چیزی را نشان می‌دهد / چه چیزی را ادعا نمی‌کند',
+  'modelCard.shows': 'چه چیزی را نشان می‌دهد',
+  'modelCard.model': 'مدل / حل‌کننده',
+  'modelCard.assumptions': 'فرض‌ها و مقیاس‌ها',
+  'modelCard.limits': 'چه چیزی را نشان نمی‌دهد / ادعا نمی‌کند',
+  'modelCard.formula': 'مرجع فرمول',
+  'modelCard.variables': 'متغیرها (برای برجسته‌سازی کنترلش بزن)',
+  'modelCard.validation': 'اعتبارسنجی',
+  'modelCard.reference': 'مرجع',
+  'modelCard.source': 'منبع و دوره',
   'mech.experiment.whyDiffer':
     'اختلاف‌های کوچک از حل‌کنندهٔ گام‌ثابت ۱۲۰ هرتز، نرمی تماس و اصطکاک می‌آید؛ تلورانس نشان می‌دهد چه اندازه نزدیک قابل قبول است.',
   'sandbox.lab': 'کارگاه ساخت صحنه',
@@ -2203,6 +2213,11 @@ export const fa: TranslationDictionary = {
   'thermo.gas.pistonSpeed': 'سرعت پیستون',
   'thermo.gas.particles': 'ذرات نمایشی N',
   'thermo.gas.collisions': 'برخورد کشسان ذرات (شعاع مقیاس‌شده)',
+  'thermo.gas.vdw': 'تصحیح ون‌دروالس (پیشرفته)',
+  'thermo.gas.vdwNote':
+    'مقایسهٔ معادلهٔ حالت برای همان n، T و V: p = nRT/(V − nb) − a n²/V² با ثابت‌های گونه. جعبهٔ ذرات همچنان برخوردهای کشسان ایده‌آل دارد؛ مایع‌شدن یا تغییر فاز شبیه‌سازی نمی‌شود.',
+  'thermo.gas.vdwPressure': 'فشار ون‌دروالس p_vdW',
+  'thermo.gas.vdwZ': 'تراکم‌پذیری Z = pV/(nRT)',
   'thermo.gas.dragHint':
     'موقعیت ذرات و فشار از حل‌کننده می‌آید؛ نقطه‌ها بسته‌های نمایشی‌اند نه مولکول واقعی.',
   'thermo.gas.readouts': 'خوانش‌های نظریهٔ جنبشی',

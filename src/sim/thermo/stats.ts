@@ -140,3 +140,31 @@ export function boilingPointAtPressureAtm(pressureAtm: number): number {
   const invT = 1 / t1 - (R / mWater / lv) * Math.log(Math.max(1e-6, pressureAtm));
   return 1 / invT - 273.15;
 }
+
+/** Van der Waals equation of state p = nRT/(V − nb) − a n²/V² (advanced comparison). */
+export function vdwPressurePa(
+  moles: number,
+  temperatureK: number,
+  volumeM3: number,
+  species: keyof typeof THERMO_CONFIG.vdw,
+): number {
+  const n = Math.max(0, moles);
+  const T = Math.max(THERMO_CONFIG.gas.minTemperatureK, temperatureK);
+  const V = Math.max(1e-12, volumeM3);
+  const coeff = THERMO_CONFIG.vdw[species] ?? THERMO_CONFIG.vdw.N2;
+  if (V <= n * coeff.b) return 1e9;
+  const p = (n * R * T) / (V - n * coeff.b) - (coeff.a * n * n) / (V * V);
+  return Math.max(0, p);
+}
+
+export function vdwCompressibilityZ(
+  moles: number,
+  temperatureK: number,
+  volumeM3: number,
+  species: keyof typeof THERMO_CONFIG.vdw,
+): number {
+  const n = Math.max(0, moles);
+  const ideal = n * R * Math.max(THERMO_CONFIG.gas.minTemperatureK, temperatureK);
+  if (!(ideal > 0) || !(volumeM3 > 0)) return 0;
+  return (vdwPressurePa(n, temperatureK, volumeM3, species) * volumeM3) / ideal;
+}

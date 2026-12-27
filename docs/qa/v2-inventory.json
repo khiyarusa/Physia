@@ -2,13 +2,13 @@
   "generatedBy": "scripts/audit-inventory.mjs",
   "appVersion": "1.0.0",
   "source": {
-    "tsTsxFiles": 250,
-    "tsTsxLines": 111895,
+    "tsTsxFiles": 252,
+    "tsTsxLines": 112982,
     "cssFiles": 8,
     "cssLines": 8553,
     "rustFiles": 3,
     "rustLines": 35,
-    "unitTestFiles": 52,
+    "unitTestFiles": 54,
     "screenshotSpecFiles": 19,
     "committedBaselines": 197
   },
@@ -194,8 +194,8 @@
     ]
   },
   "i18n": {
-    "enKeys": 2957,
-    "faKeys": 2957,
+    "enKeys": 2971,
+    "faKeys": 2971,
     "keysNotLiteralInUi": []
   },
   "settings": {
