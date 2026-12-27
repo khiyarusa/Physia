@@ -217,7 +217,7 @@ test.describe('stage 05 gravity interactions', () => {
     await page.locator('[data-testid="grav-presets-dock"]').click();
     await expect(page.locator('[data-testid="grav-preset-dialog"]')).toBeVisible();
     await expect(page.locator('[data-testid="grav-preset-dialog"] [data-preset-id]')).toHaveCount(
-      10,
+      13,
     );
     await page.locator('[data-testid="grav-preset-earth-moon"]').click();
     await expect

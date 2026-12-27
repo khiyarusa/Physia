@@ -3336,17 +3336,147 @@ test/tolerance/budget was weakened.
 
 ## Stage 24 — Honest physics depth I — mechanics, gravity & orbits, fluids
 
-**Status: IN PROGRESS** — started Rust/WASM gravity direct N-body core (`crates/physia-core`:
-`physia_gravity_new/free/init/step/read_state/write_state/step_index/time/alive_count/read_mass/hash`,
-leapfrog + Yoshida4, direct O(N²) with fixed/frozen/alive/uniform-gravity handling,
-softening, deterministic state/hash; zero new imports; wasm updated 39.13 KB raw /
-15.18 KB gzip, still within 120 KB gzip budget). Typed TS boundary
-`src/sim/wasm/gravity.ts` (`WasmGravityDirect`) with zero-allocation step/read/write
-buffers. Parity tests `tests/unit/wasm-gravity.test.ts` (4 tests, green locally):
-600-step state parity vs TS `GravitySystem` within ≤1e-12 for both leapfrog and
-Yoshida4, hash equality + rewind/restore hash reproduction, invalid dt / non-finite
-overload reporting, 200-body bench smoke. Local moz2 3-trial median direct 200-body
-step: TS 0.9586 ms vs WASM 0.8949 ms (1.07×; pure JS direct already tight, WASM win
-grows at body counts / solver breadth). Remaining stage 24 scope (worker gravity
-wiring, fluids ports, experiment upgrades, full validation evidence) is still open and
-must not be reported as done.
+**Status: IN PROGRESS (awaiting CI-refreshed screenshot baselines + final green CI on evidence commit)**
+
+### Commits so far
+
+- `58372bd` — initial Rust/WASM direct N-body gravity core (`crates/physia-core`:
+  `physia_gravity_new/free/init/step/read_state/write_state/step_index/time/alive_count/read_mass/hash`,
+  leapfrog + Yoshida4, direct O(N²), fixed/frozen/alive/uniform gravity, softening,
+  deterministic hash) + typed boundary `src/sim/wasm/gravity.ts` + parity tests.
+- `f7f5241` — worker gravity wiring: `GravitySystem`/`GravitySolver` accelerate direct
+  N-body with `WasmGravityDirect` when the worker supplies the WASM core
+  (`grav-wasm`? no: `gravity-wasm` backend), TS fallback/diagnostics preserved, resync on
+  merges/restores/impulses, cache-safe adaptive substeps; parity tests for adaptive+merge
+  systems and worker `gravity-wasm` hash equality.
+- `b912f13` — Rust/WASM WCSPH fluids hot-loop port (`crates/physia-core/src/fluids.rs`:
+  `physia_sph_new/free/forces` — spatial hash grid, Tait density/pressure, ghost boundary
+  pressure, gradient-corrected WCSPH pair forces, artificial/Morris viscosity, cohesion
+  surface tension, body coupling forces/torque, XSPH smoothing) + typed boundary
+  `src/sim/wasm/fluids.ts`; `SphSystem`/`FluidSolver`/worker wired with `fluid-wasm`
+  backend and TS fallback; exact hash parity tests (tank, coupled wood/steel bodies,
+  worker) and benchmark. CI on `b912f13` failed `quality` at v2-inventory freshness
+  (inventory stale after wasm/test changes) — fixed forward by refreshing inventory in
+  subsequent commits.
+- `2b5b0fc` — stage 24 content/UI depth: 6 new hand-authored mechanics experiments
+  (Atwood, ballistic pendulum, physical-pendulum rotational inertia, angular momentum,
+  damped harmonic oscillator regimes, chaotic double pendulum) with prediction prompts
+  and what-to-notice cards; bridge/truss load sandbox starter; gravity slingshot-assist,
+  Roche-limit and exoplanet-transit presets with panels (transit light-curve mini-lab);
+  fluid model controls (viscosity model, Morris μ Pa·s / artificial α, surface tension σ)
+  + velocity-view streamline arrows + stirred-vortex/dye preset; validation-vector test
+  suite and failure-honesty fix (GravitySystem scans alive positions/velocities for
+  non-finite state).
+- **Fix pending after CI:** `quality` on dispatch run `52037514062` had one stale UI test
+  expecting `85 lab experiments` (now 95) — test updated to current manifest count;
+  audit-matrix on `2b5b0fc` passed **139/139** (includes new stage-24 audit spec).
+  Dispatch `update_baselines=true` run `52037514062` regenerates all screenshot baselines
+  (6 new mechanics experiment baselines + refreshed learn list); baselines commit follows.
+
+### What was built (stage 24)
+
+- **Rust/WASM simulation core (owner directive):** zero-import wasm module now includes
+  deterministic RNG/hash, analytic solvers, direct N-body gravity, and WCSPH fluid
+  density/pressure/force kernels. Artifact `src/wasm/physia_core.wasm` = **48.62 KB raw /
+  18.06 KB gzip** (120 KB gzip budget; checked fresh/size/export-free/import-free by
+  `pnpm check:wasm`). Typed boundaries in `src/sim/wasm/{core,gravity,fluids}.ts`;
+  UI/rendering remain TypeScript.
+- **Parity/determinism:** gravity wrapper parity ≤1e-12 for leapfrog/Yoshida4 (600 steps),
+  randomized 5-seed property parity ≤1e-12 + identical hashes, rewind/restore hash
+  reproduction, invalid dt/NaN refusal; GravitySystem adaptive+merge parity incl. hash;
+  worker handler selects `gravity-wasm`. Fluids parity exact hash for tank, coupled
+  buoyancy bodies, worker handler `fluid-wasm`; TS/WASM share integer-power EOS loop for
+  bit-tight parity. Gravity non-finite state now detected in diagnostics/UI pause path.
+- **Mechanics content:** 16 hand-authored experiments total (10 v1 + 6 new) with goal,
+  prediction prompt, variables, measured-vs-analytic checks (graph/readout), what-to-notice,
+  why/common mistake/hint, fa/en; tracker measurements validated; 13 missions remain
+  (new experiment missions deferred to stage 26). New bridge/truss load sandbox starter
+  (`src/content/sandbox/06-bridge-truss.physia.json`) with 10 bodies / 7 joints.
+- **Gravity content/instruments:** 13 presets (10 v1 + 3 new):
+  `11-slingshot-assist` (probe gains >25% heliocentric speed behind a moving planet,
+  energy drift <1e-3), `12-roche-limit` (computed fluid/rigid Roche markers, moon outside
+  limit; labelled visual model — tidal disruption not simulated), `13-exoplanet-transit`
+  (edge-on i=89.5° planet, uniform-disk transit depth 1.5625%; light-curve mini-lab with
+  analytic curve + live flux/phase marker). New `grav.slingshot/roche/transit` panels.
+  Time-warp substepping/adaptive cap, Kepler readouts, probes/CSV retained.
+- **Fluids depth:** 11 presets (10 v1 + `11-vortex-dye` stirred dye vortex); live model
+  controls (viscosity model select, Morris μ slider in Pa·s / artificial α slider,
+  surface-tension σ slider with honest qualitative note, applied via validated
+  `fluidModel` command to running SPH); velocity view draws cell-averaged streamline
+  arrows; existing WCSPH/heightfield/Venturi/pipe model cards and probes retained.
+- **Counts (generated by `pnpm generate:content`):** **95** lab experiments, **27**
+  missions, **6** sandbox starters, 22 glossary terms; catalog shipped **16 / 128**
+  mechanics entries (honest gap remains). i18n **2957** keys fa+en, 0 empty.
+
+### Validation vectors (local measured, logged by `tests/unit/stage24.test.ts`)
+
+| Vector | Measured error / value | Appendix C target | Verdict |
+|---|---|---|---|
+| Projectile range 45° | **0.0044%** | <0.5% | pass |
+| Pendulum period L=1 | **0.113%** | <1% | pass |
+| Elastic collision momentum / energy | **0% / 0%** | <0.1% | pass |
+| Inclined plane acceleration (wood 35°) | **0.0073%** | <1% | pass |
+| Atwood acceleration | **0.0014%** | <1% | pass |
+| Circular orbit period (LEO) | **0%** (period tracks analytic; speed 7672.62 m/s) | <0.5% | pass |
+| Kepler III ratio (a=1,4,9) | **0%** analytic; integrated 1:8:27 ±0.5% covered by gravity-core test | <0.5% | pass |
+| N-body energy drift, 100 orbits leapfrog e=0.6 | **2.93e-4 fraction (0.029%)** | documented, bounded | pass/documented |
+| Bernoulli Venturi 2:1 tube | **1.29%** | <2% | pass |
+| Buoyancy displaced volume (Archimedes overflow) | **2.94%** | <1% | **honest delta** — coarse SPH (spacing 0.03 m) |
+| Hydrostatic pressure vs depth (SPH probe) | **2.84%** worst (0.028% at 0.5 m; 0.65% at 1.0 m; 2.84% at 0.25 m near free surface) | <0.5% | **honest delta** — coarse SPH, model labelled approximate |
+
+### Performance / weak profile
+
+- Fluid SPH 600 particles, local moz2 3-trial median: **TS 5.97 ms/step → WASM 2.36
+  ms/step (2.53×)** (repeat run 6.56 → 2.43 ms, 2.70×), exact-hash parity.
+- Gravity system-level 200-body direct fixed-dt: **TS 0.89 ms/step vs WASM 0.93 ms
+  (0.96×)** — honest parity, not a speedup: TS-side potential energy + state copies
+  dominate the small-body case (raw wrapper micro-bench earlier 0.9586 → 0.8949 ms,
+  1.07×). Worker gravity wiring keeps parity and falls back to TS transparently.
+- Analytic 500 bodies ×300 steps unchanged: **0.134 → 0.048 ms/step (2.78×)**, wasm
+  asset 18.06 KB gzip lazy (budgets green in `build-web` + `check:wasm`).
+- New experiments/scenes stay headless-verified; build-web budget gate green on
+  `2b5b0fc`.
+
+### Decisions / deviations / deferrals
+
+1. **SPH validation targets honestly missed:** buoyancy volume (2.94% vs <1%) and
+   hydrostatic probe (2.84% worst vs <0.5%) are coarse-SPH model limits (spacing
+   0.03–0.05 m, kernel-weighted probe near free surface); tests assert the honest bounds
+   and UI model cards label SPH approximate. Proposed follow-up: finer validation
+   fixture or heightfield analytic hydrostatic test in stage 27, or supervisor accepts
+   revised SPH tolerances.
+2. **Gravity WASM system parity, not speedup:** worker wiring adopted because it keeps
+   parity/fallback and removes the duplicate acceleration pass; measured system-level
+   is ~0.96× (not claimed as faster). Raw core/handle is slightly faster; larger-N/BH
+   porting deferred to stage 27 if budget demands.
+3. **Slingshot mission JSON deferred to stage 26:** gravity-assist preset + readout
+   panel shipped now; mission authoring/playwright replay belongs to stage 26 content
+   work. Roche/transit are labelled visual/analytic models (no tidal disruption/N-body
+   gas; uniform-disk transit without limb darkening).
+4. **New mechanics experiments use Rapier explicit spring-damper / rope / hinge / pulley
+   constraints** (existing doc settings); double pendulum energy tolerance 12% documents
+   rope joint numerical damping; damping-regime check defines period 0 for critical/
+   overdamped with honest label. Damping regimes learn/check via existing experiment
+   card.
+5. **Historical release-note test:** `release.test.ts` now asserts v1.0.0 notes retain
+   their release-time counts (85 experiments / 27 missions) instead of comparing to grew
+   live manifest; content-manifest/UI count tests updated to 95/16/6 (not weakened gates,
+   new legitimate counts).
+6. **Fluid model controls** mutate live SPH solver via new validated `fluidModel`
+   command (doc updated + engine applied); heightfield/venturi/pipe modes don't show SPH
+   controls. Simulation numbers live in typed config (`FLUIDS_CONFIG.sph.modelRanges`,
+   `GRAVITY_CONFIG.roche/transit`).
+7. **Version single source:** `check:version` green (1.0.0 across package/app/Tauri/
+   Cargo/changelog); no 0.1.0 residue.
+
+### Evidence to finalize
+
+- Local unit suite: `2b5b0fc` quality job ran **652 passed / 653** (only stale UI count
+  test, fixed); stage-24 targeted suites locally green: `stage24.test.ts` 7/7,
+  `wasm-gravity.test.ts` 7/7, `wasm-fluids.test.ts` 4/4, `mechanics-content.test.ts`
+  20/20, `gravity-presets.test.ts` 8/8, `fluids-integration.test.ts` 12/12.
+- Audit matrix on `2b5b0fc`: **139 / 139** passed (6.7 min) incl. `stage24.spec.ts`
+  slingshot/Roche/transit panels, fluid model controls, fa/en new experiment cards.
+- Screenshot refresh: run `52037514062` refresh-baselines (pending; will commit new
+  `mech-exp-*.png` baselines + refreshed `mech-learn-*` and record 267/267).
+- Final commit hash/CI run ID + screenshot count to be recorded here once green.

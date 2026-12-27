@@ -125,7 +125,7 @@ describe('App shell', () => {
     expect(within(dialog).getByText('Version 1.0.0')).toBeInTheDocument();
     expect(within(dialog).getByText('License: MIT')).toBeInTheDocument();
     expect(await within(dialog).findByTestId('about-content-summary')).toHaveTextContent(
-      /85 lab experiments, 27 missions/,
+      /95 lab experiments, 27 missions/,
     );
     expect(within(dialog).getByText(/no telemetry/i)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: /Telegram/ }));
