@@ -39,6 +39,23 @@ if (fs.existsSync(baselineFile)) {
     );
   }
 }
+const tourFile = path.join(root, 'test-results', 'perf', 'lab-tour.json');
+if (!fs.existsSync(tourFile)) {
+  failures.push('lab tour report missing: run perf.spec lab-tour test');
+} else {
+  const tour = JSON.parse(fs.readFileSync(tourFile, 'utf8'));
+  check(
+    tour.peakMb <= PERF_BUDGETS.tiers.medium.heapMb,
+    `lab tour peak ${tour.peakMb} MB > ${PERF_BUDGETS.tiers.medium.heapMb} MB`,
+  );
+  check(
+    tour.growthMb <= PERF_BUDGETS.soak.labTourGrowthMbMax,
+    `lab tour second-tour growth ${tour.growthMb} MB > ${PERF_BUDGETS.soak.labTourGrowthMbMax} MB`,
+  );
+  console.log(
+    `Lab tour soak (${tour.profile}): tour1 ${tour.tour1HeapMb} MB → tour2 ${tour.tour2HeapMb} MB, growth ${tour.growthMb} MB, peak ${tour.peakMb} MB`,
+  );
+}
 console.log(
   `Perf soak (${report.profile}): heap ${report.heapStartMb}→peak ${report.heapPeakMb} MB, slope ${report.leakSlopeMbPerMin} MB/min (R² ${report.leakR2}), long tasks ${report.longTaskCount} max ${report.longestLongTaskMs} ms`,
 );

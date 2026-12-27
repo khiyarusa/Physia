@@ -161,6 +161,11 @@ export class AdaptiveQualityController {
     return this.emaMs;
   }
 
+  /** Battery-saver render cap (30 fps) when Auto is on a low discharging battery. */
+  fpsCapNow(): number | null {
+    return this.batteryLow() && this.override === 'auto' ? ADAPTIVE_QUALITY.batteryCapFps : null;
+  }
+
   decisionLog(): readonly QualityDecision[] {
     return this.decisions;
   }

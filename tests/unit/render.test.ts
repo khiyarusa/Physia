@@ -339,6 +339,7 @@ describe('adaptive quality controller', () => {
     const real = events.filter((event) => event !== null);
     expect(real.some((event) => event?.type === 'battery-cap')).toBe(true);
     expect(controller.tierNow()).toBe('low');
+    expect(controller.fpsCapNow()).toBe(ADAPTIVE_QUALITY.batteryCapFps);
     const later = feed(controller, 6100, 80_000, 5, 100);
     expect(later.events.filter((event) => event?.type === 'tier-up')).toHaveLength(0);
   });
@@ -358,6 +359,8 @@ describe('adaptive quality controller', () => {
       battery: { charging: false, level: 0.1 },
     });
     expect(feed(manual, 0, 6000, 30, 100).events.filter(Boolean)).toHaveLength(0);
+    expect(manual.fpsCapNow()).toBeNull();
+    expect(charging.fpsCapNow()).toBeNull();
   });
 
   it('resets consecutive streaks when an evaluation is between thresholds', () => {

@@ -98,6 +98,7 @@ export const PERF_BUDGETS = {
     sampleWindowSec: 12,
     sampleIntervalMs: 1_000,
     maxHeapGrowthMb: 8,
+    labTourGrowthMbMax: 12,
   },
   scenes: {
     hero: 'hero',

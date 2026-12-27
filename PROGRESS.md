@@ -3606,7 +3606,7 @@ test/tolerance/budget was weakened.
 
 ## Stage 26 — Experiments, missions, sandbox, graphs, and instruments — content depth
 
-**Status: IN PROGRESS**
+**Status: DONE — final commit `089a5fa`, green CI run `52066118339`**
 
 ### Step 1 — deep/11 catalog coverage generated honestly
 
@@ -3644,4 +3644,50 @@ test/tolerance/budget was weakened.
 - **Gallery depth:** Sandbox local gallery now includes built-in curated starter cards
   with thumbnails, one-click “Remix in sandbox”, search filter (name/title) and
   recent/name sort (fa/en); sandbox interaction test asserts 8 built-ins + search/sort.
+### Stage-26 final evidence
+
+- **Final green CI `52066118339` on `089a5fa` (2026-12-27):** quality green — **667/667**
+  unit tests in 55 files (incl. `catalog-coverage`, `sandbox-core` 26 incl. 8 starters
+  60 s simulation + byte-stable round-trip, `missions-engine` 13 incl. legacy/v1/v2
+  migration, `missions-content` 3 incl. per-lab path graph), lint/typecheck/format/
+  i18n 2999 keys/content+catalog manifest/version/inventory/budget/token/wasm/data-bench
+  gates; audit-matrix **144/144** (11.0m); screenshots **268/268** (20.9m, incl. new
+  Playwright full fluids lab path) + render/data/UI/perf gates; all Tauri bundles +
+  docs + web build/budget green. Perf soak: heap 14.11→14.17 MB peak, slope 0.224
+  MB/min, long tasks 0 max 0 ms. Render bench: hero medium draw calls 35, tris 10,386,
+  CPU low p95 0.3 ms / medium 6.7 ms, context restore 731 ms. Startup (4× CPU throttle):
+  FCP 332 ms, interactive 454 ms; UI palette open 4.2 ms, panel 2 ms.
+- **Honest deferrals:** (1) sandbox circuit-playground template deferred — sandbox
+  palette has no circuit-authoring tool; MNA circuits are authored in the Electricity
+  lab (19 presets); v3 backlog. (2) Gallery thumbnails use the existing deterministic
+  local SVG thumbnail pipeline (no offscreen GPU capture) — labelled; real-pipeline
+  thumbnail capture deferred. (3) Per-lab ordered paths are configured/validated in
+  `MISSIONS_CONFIG.labPaths` and exercised end-to-end in Playwright for fluids; Learn
+  home still surfaces the 3 cross-lab curriculum paths (no extra UI clutter/baseline
+  churn); surfacing lab-path cards in Learn is a stage-28 UX candidate. (4) Prediction-
+  first pedagogy is covered by 27 mission predict locks + existing experiment predict/
+  notice cards; no new prediction schema added.
+
+## Stage 27 — Performance, lightness, and weak-system hardening
+
+**Status: IN PROGRESS**
+
+### Step 1 — battery-saver FPS cap + full lab-tour leak gate
+
+- `AdaptiveQualityController.fpsCapNow()` returns `ADAPTIVE_QUALITY.batteryCapFps = 30`
+  only when Auto is active on a low discharging battery (manual override and charging
+  return null); renderer skips frames below the 33.3 ms budget while keeping the low-tier
+  post/bloom/ssao-off sacrifice, and logs the existing quality-changed toast with Undo.
+  Unit tests assert cap + override/charging null.
+- New Playwright perf test runs all 10 surfaces (home, learn, 7 labs, sandbox) twice on
+  low tier, garbage-collects via CDP after each stop, records `test-results/perf/lab-tour.json`
+  and asserts peak heap ≤ 600 MB and second-tour growth ≤ `PERF_BUDGETS.soak.labTourGrowthMbMax`
+  (12 MB). `scripts/check-perf.mjs` now fails if the lab-tour report is missing or exceeds
+  either bound. Local moz2 run: tour1 6.65 MB → tour2 6.69 MB, growth 0.03 MB, peak
+  12.74 MB (171 s local; test timeout 480 s for CI).
+- Budgets remain frozen at `V2_BUDGETS` (never loosened); current local bundle: initial
+  JS **196.88 KB gzip** (≤200), initial CSS **23.05 KB gzip** (≤30), fonts 126.17 KB
+  raw (≤300), three lazy chunk 134.69 KB gzip (≤450), WASM core **55.20 KB raw /
+  19.96 KB gzip** (≤300 raw / ≤120 gzip).
+
 

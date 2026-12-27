@@ -113,6 +113,7 @@ export const ADAPTIVE_QUALITY = Object.freeze({
   batteryLowPercent: 20,
   maxAutoTier: 'high' as QualityTier,
   batteryCapTier: 'low' as QualityTier,
+  batteryCapFps: 30,
   dprLadderStep: 0.25,
   dprFloor: 1,
   bloomSacrificeFactor: 0.5,

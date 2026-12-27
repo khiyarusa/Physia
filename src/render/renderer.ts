@@ -95,6 +95,7 @@ export function createRenderer(options: RendererOptions): RendererHandle {
   let frameIndex = 0;
   let elapsed = 0;
   let lastFrameMs: number | null = null;
+  let lastRenderedMs: number | null = null;
   let rafId: number | null = null;
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
   let widthPx = 1;
@@ -589,6 +590,17 @@ export function createRenderer(options: RendererOptions): RendererHandle {
       return;
     }
     rafId = null;
+    const fpsCap = controller.fpsCapNow();
+    if (fpsCap !== null && lastRenderedMs !== null) {
+      const minIntervalMs = MS_PER_SECOND / fpsCap;
+      if (nowMs - lastRenderedMs < minIntervalMs) {
+        if (!screenshotMode && !disposed) {
+          rafId = requestAnimationFrame(handleFrame);
+        }
+        return;
+      }
+    }
+    lastRenderedMs = nowMs;
     const dtMs =
       lastFrameMs === null
         ? MS_PER_SECOND / CAM.defaultStepFps
@@ -644,8 +656,10 @@ export function createRenderer(options: RendererOptions): RendererHandle {
         rafId = null;
       }
       lastFrameMs = null;
+      lastRenderedMs = null;
     } else {
       lastFrameMs = null;
+      lastRenderedMs = null;
       scheduleFrame();
     }
   };
