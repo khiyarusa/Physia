@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 async function seed(page: Page, locale: 'en' | 'fa' = 'en') {
   await page.addInitScript((lang) => {
@@ -18,6 +18,16 @@ async function seed(page: Page, locale: 'en' | 'fa' = 'en') {
     );
   }, locale);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+}
+
+async function setRange(locator: Locator, value: string) {
+  await locator.evaluate((el, v) => {
+    const input = el as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, v);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, value);
 }
 
 test.describe('stage 25 model cards, formula reference and advanced parameters', () => {
@@ -45,7 +55,7 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     const leftFa = page.locator('[data-testid="lab-tab-waves-left"]');
     if (await leftFa.isVisible().catch(() => false)) await leftFa.click();
     const cardFa = page.locator('[data-testid="model-card"]').first();
-    await expect(cardFa.locator('summary')).toContainText('کارت مدل');
+    await expect(cardFa.locator('summary').first()).toContainText('کارت مدل');
   });
 
   test('electricity and thermo model cards are present, and van der Waals toggle is advanced-only', async ({
@@ -93,6 +103,8 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     await page.waitForSelector('[data-testid="rq-preset-name"]', { timeout: 60_000 });
     const left = page.locator('[data-testid="lab-tab-rq-left"]');
     if (await left.isVisible().catch(() => false)) await left.click();
+    const inspector = page.locator('[data-testid="lab-tab-rq-inspector"]');
+    if (await inspector.isVisible().catch(() => false)) await inspector.click();
     await page.waitForSelector('[data-testid="rq-model-card"]', { timeout: 60_000 });
     const card = page.locator('[data-testid="rq-model-card"]');
     await expect(card).toContainText('◈');
@@ -112,11 +124,11 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     await expect(page.locator('[data-testid="wave-polarization-panel"]')).toBeVisible();
     const slider = page.locator('[data-testid="wave-polarization-angle"]');
     const readout = page.locator('[data-testid="wave-polarization-intensity"]');
-    await slider.fill('0');
+    await setRange(slider, '0');
     await expect(readout).toContainText('100');
-    await slider.fill('60');
+    await setRange(slider, '60');
     await expect(readout).toContainText('25');
-    await slider.fill('90');
+    await setRange(slider, '90');
     await expect(readout).toContainText('0');
   });
   test('waves advanced damping toggle is progressive and rejects hidden default', async ({
@@ -132,7 +144,7 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     await expect(page.locator('[data-testid="wave-damping"]')).toHaveCount(0);
     await page.locator('[data-testid="wave-advanced-toggle"]').click();
     await expect(page.locator('[data-testid="wave-damping"]')).toBeVisible();
-    await page.locator('[data-testid="wave-damping"]').fill('0.05');
+    await setRange(page.locator('[data-testid="wave-damping"]'), '0.05');
     await expect(page.locator('[data-testid="wave-advanced-toggle"]')).toHaveAttribute(
       'aria-pressed',
       'true',
