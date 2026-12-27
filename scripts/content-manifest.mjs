@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = path.join(root, 'src/content/manifest.json');
+const coveragePath = path.join(root, 'docs/qa/catalog-coverage.json');
 
 const LABS = ['mechanics', 'gravity', 'fluids', 'waves', 'electricity', 'thermo', 'rq'];
 const FLOORS = {
@@ -110,9 +111,11 @@ function buildManifest() {
   if (sandbox.challenges < FLOORS.sandboxChallenges) {
     gaps.push(`sandbox.challenges: ${sandbox.challenges}/${FLOORS.sandboxChallenges}`);
   }
-  const catalogShipped = mechIds.length;
+  const coverage = fs.existsSync(coveragePath) ? readJson(coveragePath) : null;
+  const catalogShipped = coverage?.totals?.shipped ?? 0;
+  const catalogListed = coverage?.totals?.listed ?? FLOORS.catalogExperiments;
   if (catalogShipped < FLOORS.catalogExperiments) {
-    gaps.push(`catalog.experiments: ${catalogShipped}/${FLOORS.catalogExperiments}`);
+    gaps.push(`catalog.experiments: ${catalogShipped}/${catalogListed}`);
   }
 
   return {
@@ -122,6 +125,7 @@ function buildManifest() {
       'src/content/{gravity,fluids,waves,electricity,thermo,rq,sandbox}/*.physia.json',
       'src/content/missions/*.mission.json',
       'src/content/glossary.ts',
+      'docs/qa/catalog-coverage.json',
     ],
     labs,
     sandbox,
@@ -132,7 +136,8 @@ function buildManifest() {
       glossaryTerms: glossary,
       missionsWithPredict: missions.withPredict,
       catalogExperimentsShipped: catalogShipped,
-      catalogExperimentsTotal: FLOORS.catalogExperiments,
+      catalogExperimentsTotal: catalogListed,
+      catalogExperimentsCut: coverage?.totals?.cut ?? 0,
     },
     targets: {
       perLab: {
@@ -145,6 +150,8 @@ function buildManifest() {
         challenges: FLOORS.sandboxChallenges,
       },
       catalogExperiments: FLOORS.catalogExperiments,
+      catalogCoverageShipped: catalogShipped,
+      catalogCoverageCut: coverage?.totals?.cut ?? 0,
     },
     meetsStage18Floors: gaps.length === 0,
     gaps,
@@ -169,7 +176,7 @@ function readmeBlocks(manifest) {
     `- Content manifest (generated): **${t.experiments}** lab experiments, **${t.missions}** missions ` +
     `(floor ${missionFloor}), **${t.sandboxStarters}** sandbox starters (floor ${manifest.targets.sandbox.starters}), ` +
     `**${t.sandboxChallenges}** sandbox challenges (floor ${challengesFloor}), **${t.glossaryTerms}** glossary terms; ` +
-    `**${t.catalogExperimentsShipped} / ${t.catalogExperimentsTotal}** catalog experiments shipped (mechanics entries); ` +
+    `**${t.catalogExperimentsShipped} / ${t.catalogExperimentsTotal}** deep/11 catalog entries shipped across labs (${t.catalogExperimentsCut} cut with reasons); ` +
     `meets stage-18 floors: **${manifest.meetsStage18Floors}** (honest gaps: ${manifest.gaps.join(', ')}).\n` +
     `<!-- content-manifest:end -->`;
   const fa =
@@ -177,7 +184,7 @@ function readmeBlocks(manifest) {
     `- فهرست تولیدشدهٔ محتوا: **${faDigits(t.experiments)}** آزمایش آزمایشگاهی، **${faDigits(t.missions)}** ماموریت ` +
     `(کف ${faDigits(missionFloor)})، **${faDigits(t.sandboxStarters)}** شروع‌کنندهٔ سندباکس (کف ${faDigits(manifest.targets.sandbox.starters)})، ` +
     `**${faDigits(t.sandboxChallenges)}** چالش سندباکس (کف ${faDigits(challengesFloor)})، **${faDigits(t.glossaryTerms)}** اصطلاح واژه‌نامه؛ ` +
-    `**${faDigits(t.catalogExperimentsShipped)} / ${faDigits(t.catalogExperimentsTotal)}** آزمایش کاتالوگ ساخته شده (ورودی‌های مکانیک)؛ ` +
+    `**${faDigits(t.catalogExperimentsShipped)} / ${faDigits(t.catalogExperimentsTotal)}** ورودی کاتالوگ deep/11 در آزمایشگاه‌ها ساخته شده (${faDigits(t.catalogExperimentsCut)} با دلیل حذف شده)؛ ` +
     `رسیدن به کف‌های گام ۱۸: **${manifest.meetsStage18Floors ? 'بله' : 'نه'}** (شکاف‌های صادقانه در src/content/manifest.json و PROGRESS).\n` +
     `<!-- content-manifest:end -->`;
   return { en, fa };

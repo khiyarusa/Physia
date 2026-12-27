@@ -3,6 +3,7 @@ import { MISSIONS_CONFIG } from '../config/missions';
 import {
   defaultProgress,
   mergeProgress,
+  migrateLegacyMechanicsProgress,
   parseProgressJson,
   serializeProgress,
   type MissionProgressEntry,
@@ -14,7 +15,17 @@ function readStorage(): ProgressV1 {
   if (typeof window === 'undefined') return defaultProgress();
   try {
     const raw = window.localStorage.getItem(MISSIONS_CONFIG.storage.progressKey);
-    if (!raw) return defaultProgress();
+    if (!raw) {
+      const legacy = window.localStorage.getItem(MISSIONS_CONFIG.storage.legacyMechanicsKey);
+      if (legacy) {
+        const migrated = migrateLegacyMechanicsProgress(legacy);
+        if (migrated.ok) {
+          writeStorage(migrated.progress);
+          return migrated.progress;
+        }
+      }
+      return defaultProgress();
+    }
     const parsed = parseProgressJson(raw);
     return parsed.ok ? parsed.progress : defaultProgress();
   } catch {

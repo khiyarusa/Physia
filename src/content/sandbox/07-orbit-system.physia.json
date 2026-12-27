@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-107",
+  "name": "Orbit system \u2014 Earth\u2013Moon & L4",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "sandbox",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0.0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 107,
+    "timeScaleDefault": 1.0
+  },
+  "gravity": {
+    "G": 6.6743e-11,
+    "softeningM": 0.0,
+    "method": "auto",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 4714.782335433309,
+    "collisions": "pass",
+    "timeScale": 100000.0,
+    "frame": "inertial",
+    "adaptive": true
+  },
+  "entities": [
+    {
+      "id": "earth",
+      "kind": "grav-body",
+      "name": "Earth",
+      "position": [-4668280.176392165, 0.0, 0.0],
+      "velocity": [0.0, 12.442427805698173, 0.0],
+      "params": {
+        "massKg": 5.9722e24,
+        "displayRadiusM": 110000000.00000001,
+        "physicalRadiusM": 6371000.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [220000000.00000003, 220000000.00000003, 220000000.00000003],
+        "color": "#3B82F6",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "planet",
+        "trail": true
+      }
+    },
+    {
+      "id": "moon",
+      "kind": "grav-body",
+      "name": "Moon",
+      "position": [379731719.82360786, 0.0, 0.0],
+      "velocity": [0.0, -1012.1038864231903, 0.0],
+      "params": {
+        "massKg": 7.342e22,
+        "displayRadiusM": 42000000.0,
+        "physicalRadiusM": 1737400.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [84000000.0, 84000000.0, 84000000.0],
+        "color": "#CBD5E1",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.moon",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "moon",
+        "trail": true
+      }
+    },
+    {
+      "id": "l4-probe",
+      "kind": "grav-body",
+      "name": "L4 test particle",
+      "position": [187531719.82360783, 332900165.2147382, 0.0],
+      "velocity": [887.2831354759311, -499.83072930874584, 0.0],
+      "params": {
+        "massKg": 0.0,
+        "displayRadiusM": 12000000.0,
+        "physicalRadiusM": 0.0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [24000000.0, 24000000.0, 24000000.0],
+        "color": "#FDE68A",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.testParticle",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "testParticle",
+        "trail": true
+      }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 11,
+    "azimuth": 0.55,
+    "polar": 1.25
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Orbit-system sandbox starter: Earth, Moon and an L4 test particle with real N-body gravity, trails and editable masses (idealised circular, not an ephemeris).",
+    "tags": ["starter", "orbit", "gravity"]
+  }
+}

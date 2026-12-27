@@ -293,6 +293,10 @@ export function resolveWaveFromDoc(doc: SceneDocument): WaveEnvIR | null {
     mode: 'ripple',
     tank: {
       sizeM,
+      gridSize: Math.max(
+        32,
+        Math.min(512, Math.round(numericParam(entities[0]!, 'gridSize', 192))),
+      ),
       waveSpeedMps: numericParam(
         entities[0]!,
         'waveSpeedMps',

@@ -205,6 +205,8 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryQuery, setGalleryQuery] = useState('');
+  const [gallerySort, setGallerySort] = useState<'recent' | 'name'>('recent');
   const [startersOpen, setStartersOpen] = useState(false);
   const [galleryItems, setGalleryItems] = useState(() => listGallery());
   const [recovery, setRecovery] = useState<{ doc: SceneDocument; source: string } | null>(null);
@@ -1862,6 +1864,24 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
         })
       : null;
 
+  const galleryNeedle = galleryQuery.trim().toLowerCase();
+  const galleryVisible = galleryItems
+    .filter((item) => !galleryNeedle || item.name.toLowerCase().includes(galleryNeedle))
+    .sort((a, b) =>
+      gallerySort === 'name'
+        ? a.name.localeCompare(b.name)
+        : b.updatedAt.localeCompare(a.updatedAt),
+    );
+  const builtinVisible = starters.filter((starter) => {
+    if (!galleryNeedle) return true;
+    const label = t(starterTitleKey(starter.file));
+    return (
+      label.toLowerCase().includes(galleryNeedle) ||
+      starter.file.toLowerCase().includes(galleryNeedle) ||
+      starter.doc.name.toLowerCase().includes(galleryNeedle)
+    );
+  });
+
   return (
     <div
       ref={stageRef}
@@ -3041,11 +3061,64 @@ export function SandboxLab({ capabilities }: { readonly capabilities: Capabiliti
             {t('sandbox.gallery.delete')}
           </Button>
         </div>
+        <div className="sim-actions">
+          <label className="field-label" htmlFor="sandbox-gallery-search">
+            {t('sandbox.gallery.search')}
+          </label>
+          <input
+            id="sandbox-gallery-search"
+            className="input"
+            type="search"
+            value={galleryQuery}
+            data-testid="sandbox-gallery-search"
+            placeholder={t('sandbox.gallery.search')}
+            onChange={(event) => setGalleryQuery(event.target.value)}
+          />
+          <select
+            className="select"
+            aria-label={t('sandbox.gallery.sortRecent')}
+            value={gallerySort}
+            data-testid="sandbox-gallery-sort"
+            onChange={(event) => setGallerySort(event.target.value as 'recent' | 'name')}
+          >
+            <option value="recent">{t('sandbox.gallery.sortRecent')}</option>
+            <option value="name">{t('sandbox.gallery.sortName')}</option>
+          </select>
+        </div>
+        <h3 className="grav-section__title">{t('sandbox.gallery.builtin')}</h3>
+        <div className="sandbox-gallery-grid" data-testid="sandbox-builtin-gallery">
+          {builtinVisible.map((starter) => (
+            <article
+              key={starter.file}
+              className="sandbox-gallery-card"
+              data-builtin={starter.file}
+            >
+              <img src={thumbnailForDoc(starter.doc)} alt="" />
+              <strong>{t(starterTitleKey(starter.file))}</strong>
+              <div className="sim-actions">
+                <button
+                  type="button"
+                  className="sim-chip-btn"
+                  onClick={() => {
+                    loadSceneSafe(starter.doc);
+                    setGalleryOpen(false);
+                  }}
+                >
+                  {t('sandbox.gallery.remix')}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        <h3 className="grav-section__title">{t('sandbox.gallery.title')}</h3>
+        {galleryVisible.length === 0 && galleryItems.length > 0 ? (
+          <p className="field-description">{t('sandbox.gallery.noMatch')}</p>
+        ) : null}
         {galleryItems.length === 0 ? (
           <p className="field-description">{t('sandbox.gallery.empty')}</p>
         ) : null}
         <div className="sandbox-gallery-grid">
-          {galleryItems.map((item) => (
+          {galleryVisible.map((item) => (
             <article key={item.id} className="sandbox-gallery-card" data-gallery-id={item.id}>
               <img src={item.thumbnail} alt="" />
               <strong>{item.name}</strong>

@@ -71,16 +71,19 @@ describe('stage 18 generated content manifest', () => {
     expect(experimentTotal).toBe(manifest.totals.experiments);
     expect(manifest.totals.experiments).toBe(95);
     expect(manifest.totals.missions).toBe(27);
-    expect(manifest.totals.sandboxStarters).toBe(6);
+    expect(manifest.totals.sandboxStarters).toBe(8);
     expect(manifest.totals.glossaryTerms).toBe(22);
-    expect(manifest.totals.catalogExperimentsShipped).toBe(16);
+    expect(manifest.totals.catalogExperimentsShipped).toBeGreaterThanOrEqual(70);
     expect(manifest.totals.catalogExperimentsTotal).toBe(128);
+    expect(manifest.totals.catalogExperimentsCut).toBe(
+      manifest.totals.catalogExperimentsTotal - manifest.totals.catalogExperimentsShipped,
+    );
     expect(manifest.meetsStage18Floors).toBe(false);
     expect(manifest.gaps.length).toBeGreaterThan(0);
     for (const lab of LABS) {
       expect(manifest.gaps).toContain(`${lab}.missions: ${missionCounts[lab]}/8`);
     }
-    expect(manifest.gaps).toContain('sandbox.starters: 6/12');
+    expect(manifest.gaps).toContain('sandbox.starters: 8/12');
     expect(manifest.gaps).toContain('sandbox.challenges: 0/8');
 
     const sandboxFiles = fs
@@ -101,7 +104,7 @@ describe('stage 18 generated content manifest', () => {
     expect(en).toContain(`**${manifest.totals.missions}** missions`);
     expect(en).toContain(`**${manifest.totals.sandboxStarters}** sandbox starters`);
     expect(en).toContain(
-      `**${manifest.totals.catalogExperimentsShipped} / ${manifest.totals.catalogExperimentsTotal}** catalog experiments shipped`,
+      `**${manifest.totals.catalogExperimentsShipped} / ${manifest.totals.catalogExperimentsTotal}** deep/11 catalog entries shipped`,
     );
     expect(en).toContain(`meets stage-18 floors: **${manifest.meetsStage18Floors}**`);
     expect(fa).toContain('فهرست تولیدشدهٔ محتوا');

@@ -1,6 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openPanel } from './panel-utils';
 
+async function setRangeValue(page: Page, testId: string, value: string) {
+  const locator = page.locator(`[data-testid="${testId}"]`);
+  await locator.evaluate((el, v) => {
+    const input = el as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, v);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, value);
+}
+
 type Tier = 'potato' | 'medium' | 'high';
 type Locale = 'en' | 'fa';
 type Theme = 'light' | 'dark';
@@ -182,6 +193,114 @@ test.describe('stage 11 missions interactions', () => {
     expect(stored.missions['elec-01-first-light'].stars).toBe(2);
     expect(stored.missions['elec-01-first-light'].hintsUsed).toBe(1);
     expect(stored.session ?? null).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('full fluids lab path completes end-to-end in Playwright via reference solutions', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await seedEnglishSettings(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+    });
+    // Mirrors MISSIONS_CONFIG.labPaths for fluids (validated in unit tests).
+    const path = [
+      { lab: 'fluids', id: 'fluid-01-float-sink' },
+      { lab: 'fluids', id: 'fluid-02-pressure-depth' },
+    ];
+    for (const mission of path) {
+      await page.goto(`/?debug=1&lab=${mission.lab}&mission=${mission.id}#/play`);
+      await page.waitForSelector('[data-testid="mission-overlay"]', { timeout: 60_000 });
+      await page.waitForTimeout(500);
+      const needsProbe = mission.id === 'fluid-02-pressure-depth';
+      const setProbeDeep = async () => {
+        if (!needsProbe) return;
+        await openPanel(page, 'fluids', 'inspector');
+        await page.waitForSelector('[data-testid="fluid-probe-depth"]', { timeout: 15_000 });
+        await setRangeValue(page, 'fluid-probe-depth', '0.78');
+        await page.waitForTimeout(200);
+      };
+      let probeSet = false;
+      let complete = false;
+      for (let guard = 0; guard < 80; guard += 1) {
+        if (
+          await page
+            .locator('[data-testid="mission-complete-card"]')
+            .isVisible()
+            .catch(() => false)
+        ) {
+          complete = true;
+          break;
+        }
+        const predictModal = page.locator('[data-testid="mission-predict-modal"]');
+        if (await predictModal.isVisible().catch(() => false)) {
+          const option = predictModal.locator('[data-testid^="mission-predict-option-"]').first();
+          if (await option.isVisible().catch(() => false)) {
+            await option.click({ timeout: 5_000 }).catch(() => undefined);
+            await page.waitForTimeout(200);
+          }
+          const continueBtn = page.locator('[data-testid="mission-predict-continue"]');
+          if (await continueBtn.isVisible().catch(() => false)) {
+            await continueBtn.click({ timeout: 5_000 }).catch(() => undefined);
+            await page.waitForTimeout(250);
+          } else {
+            await page.waitForTimeout(250);
+          }
+          if (needsProbe && !probeSet) {
+            await setProbeDeep();
+            probeSet = true;
+          }
+          continue;
+        }
+        if (needsProbe && !probeSet) {
+          await setProbeDeep();
+          probeSet = true;
+        }
+        const banner = page.locator('[data-testid="mission-step-continue"]');
+        if (await banner.isVisible().catch(() => false)) {
+          await banner.click({ timeout: 5_000 }).catch(() => undefined);
+          await page.waitForTimeout(200);
+          continue;
+        }
+        const solutionBtn = page.locator('[data-testid="mission-show-solution"]');
+        if (await solutionBtn.isVisible().catch(() => false)) {
+          const clicked = await solutionBtn
+            .click({ timeout: 3_000 })
+            .then(() => true)
+            .catch(() => false);
+          if (clicked) {
+            const applyBtn = page.locator('[data-testid="mission-solution-apply"]');
+            await applyBtn.waitFor({ state: 'visible', timeout: 10_000 });
+            await applyBtn.click();
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(200);
+            if (needsProbe) {
+              await setProbeDeep();
+              probeSet = true;
+            }
+            const playBtn = page.locator('[data-testid$="-play-pause"]').first();
+            if (await playBtn.isVisible().catch(() => false)) {
+              const label = (await playBtn.getAttribute('aria-label')) ?? '';
+              if (/play/i.test(label)) await playBtn.click();
+            }
+            await page.waitForTimeout(1200);
+          }
+          continue;
+        }
+        await page.waitForTimeout(300);
+      }
+      expect(complete, `${mission.id} completed`).toBe(true);
+      await page.locator('[data-testid="mission-complete-card"]').waitFor({ timeout: 5_000 });
+    }
+    const stored = await page.evaluate(() => {
+      const raw = window.localStorage.getItem('physia.progress.v1');
+      return raw ? (JSON.parse(raw) as { missions?: Record<string, { stars?: number }> }) : null;
+    });
+    expect(stored?.missions?.['fluid-01-float-sink']).toBeTruthy();
+    expect(stored?.missions?.['fluid-02-pressure-depth']).toBeTruthy();
     expect(errors).toEqual([]);
   });
 

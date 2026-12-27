@@ -2,13 +2,13 @@
   "generatedBy": "scripts/audit-inventory.mjs",
   "appVersion": "1.0.0",
   "source": {
-    "tsTsxFiles": 252,
-    "tsTsxLines": 113109,
+    "tsTsxFiles": 253,
+    "tsTsxLines": 113544,
     "cssFiles": 8,
     "cssLines": 8577,
     "rustFiles": 3,
     "rustLines": 35,
-    "unitTestFiles": 54,
+    "unitTestFiles": 55,
     "screenshotSpecFiles": 19,
     "committedBaselines": 197
   },
@@ -120,7 +120,7 @@
     }
   ],
   "sandbox": {
-    "starters": 6,
+    "starters": 8,
     "challenges": 0,
     "starterFiles": [
       "01-first-machine.physia.json",
@@ -128,26 +128,29 @@
       "03-domino-run.physia.json",
       "04-pendulum-clock.physia.json",
       "05-cannon-target.physia.json",
-      "06-bridge-truss.physia.json"
+      "06-bridge-truss.physia.json",
+      "07-orbit-system.physia.json",
+      "08-ripple-tank.physia.json"
     ]
   },
   "totals": {
     "experiments": 95,
     "missions": 27,
     "presets": 95,
-    "sandboxStarters": 6,
+    "sandboxStarters": 8,
     "sandboxChallenges": 0,
     "glossaryTerms": 22,
     "missionsWithPredict": 27,
-    "catalogExperimentsShipped": 16,
-    "catalogExperimentsTotal": 128
+    "catalogExperimentsShipped": 82,
+    "catalogExperimentsTotal": 128,
+    "catalogExperimentsCut": 46
   },
   "contentAuthoring": {
     "handAuthoredExperiments": 95,
     "generatedExperiments": 0,
     "handAuthoredMissions": 27,
     "generatedMissions": 0,
-    "handAuthoredSandboxStarters": 6,
+    "handAuthoredSandboxStarters": 8,
     "generatedSandboxStarters": 0,
     "generatedMarkers": [],
     "contentLocaleCheck": [
@@ -183,8 +186,8 @@
       },
       {
         "dir": "sandbox",
-        "files": 6,
-        "missingLocaleFields": 6
+        "files": 8,
+        "missingLocaleFields": 8
       },
       {
         "dir": "missions",
@@ -194,8 +197,8 @@
     ]
   },
   "i18n": {
-    "enKeys": 2977,
-    "faKeys": 2977,
+    "enKeys": 2999,
+    "faKeys": 2999,
     "keysNotLiteralInUi": []
   },
   "settings": {
@@ -264,8 +267,8 @@
     "electricity.missions: 6/8",
     "thermo.missions: 4/8",
     "rq.missions: 5/8",
-    "sandbox.starters: 6/12",
+    "sandbox.starters: 8/12",
     "sandbox.challenges: 0/8",
-    "catalog.experiments: 16/128"
+    "catalog.experiments: 82/128"
   ]
 }

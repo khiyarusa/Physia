@@ -43,6 +43,7 @@ import {
   createLogicNode,
 } from '../../src/sim/logic';
 import { migrateSceneDocument } from '../../src/sim/migrations';
+import { exportSceneJson, importSceneJson } from '../../src/sim/persistence';
 import { ensureRapier } from '../../src/sim/solvers/rapier/init';
 import { validateSceneDocument } from '../../src/sim/validation';
 import {
@@ -151,14 +152,14 @@ describe('stage 04 IR v2, migration and starter files', () => {
     expect(validateSceneDocument(migrated).valid).toBe(true);
   });
 
-  it('ships 6 hand-authored starter scenes on disk that validate and round-trip', () => {
+  it('ships hand-authored starter scenes on disk that validate and export/import byte-stably', () => {
     const dir = path.resolve('src/content/sandbox');
     const files = fs
       .readdirSync(dir)
       .filter((name) => name.endsWith('.physia.json'))
       .sort();
     expect(files).toEqual([...SANDBOX_CONFIG.starters.files].sort());
-    expect(files).toHaveLength(6);
+    expect(files).toHaveLength(8);
     for (const file of files) {
       const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as SceneDocument;
       expect(raw.schemaVersion).toBe(2);
@@ -168,8 +169,46 @@ describe('stage 04 IR v2, migration and starter files', () => {
       );
       expect((raw.entities ?? []).length).toBeGreaterThan(2);
       expect(validateLogic(raw).valid, `${file} logic`).toBe(true);
+      const exported = exportSceneJson(validation.doc!);
+      const imported = importSceneJson(exported);
+      expect(imported.ok, `${file} import`).toBe(true);
+      const canonical = exportSceneJson(imported.doc!);
+      const again = importSceneJson(canonical);
+      expect(again.ok, `${file} re-import`).toBe(true);
+      expect(exportSceneJson(again.doc!)).toBe(canonical);
+      expect(canonicalJson(ensureSandboxDocument(validation.doc!))).toBe(
+        canonicalJson(validation.doc!),
+      );
     }
   });
+
+  it('simulates every starter scene for 60 s stably with finite diagnostics', async () => {
+    await ensureRapier();
+    const dir = path.resolve('src/content/sandbox');
+    for (const file of SANDBOX_CONFIG.starters.files) {
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as SceneDocument;
+      const validation = validateSceneDocument(raw);
+      expect(validation.valid, file).toBe(true);
+      const doc = validation.doc!;
+      const engine = new SimulationEngine(doc);
+      const dtHz = doc.environment.dtHz ?? 120;
+      const steps = Math.round(60 * dtHz);
+      for (let i = 0; i < steps; i += 1) engine.stepOnce();
+      expect(engine.stepIndex(), file).toBe(steps);
+      const hash = engine.hash();
+      expect(hash, file).toMatch(/^[0-9a-f]+$/);
+      const buffers = engine.getStateBuffers();
+      for (const value of buffers.curr) {
+        expect(Number.isFinite(value), file).toBe(true);
+      }
+      if (file.includes('ripple')) {
+        const diag = engine.waveDiagnostics();
+        expect(diag?.nonFinite, file).toBe(false);
+        expect(Number.isFinite(diag?.tank?.maxEta ?? 0), file).toBe(true);
+      }
+      engine.dispose();
+    }
+  }, 120_000);
 
   it('preserves unknown toolId as inert placeholder and excludes it from solver bodies', () => {
     const doc = createSandboxDocument({ name: 'unknown', seed: 5 });

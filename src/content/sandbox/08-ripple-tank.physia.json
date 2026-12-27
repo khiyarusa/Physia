@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-108",
+  "name": "Ripple tank \u2014 two coherent sources",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "sandbox",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 60,
+    "integrator": "semi-implicit-euler",
+    "seed": 108,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "source-a",
+      "kind": "wave-tool",
+      "name": "Source A",
+      "position": [-0.9, 0.2, -0.25],
+      "velocity": [0, 0, 0],
+      "params": {
+        "frequencyHz": 2,
+        "amplitude": 0.08,
+        "phaseRad": 0,
+        "waveSpeedMps": 0.4,
+        "gridSize": 128
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.16, 0.16, 0.16],
+        "color": "#0EA5E9",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "glass",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "wave.pointSource",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "source-b",
+      "kind": "wave-tool",
+      "name": "Source B",
+      "position": [-0.9, 0.2, 0.25],
+      "velocity": [0, 0, 0],
+      "params": {
+        "frequencyHz": 2,
+        "amplitude": 0.08,
+        "phaseRad": 0,
+        "waveSpeedMps": 0.4,
+        "gridSize": 128
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.16, 0.16, 0.16],
+        "color": "#38BDF8",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "glass",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "wave.pointSource",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "barrier",
+      "kind": "wave-tool",
+      "name": "Double-slit barrier",
+      "position": [0.55, 0.2, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "slitCount": 2,
+        "slitWidthM": 0.08,
+        "slitSpacingM": 0.4,
+        "xM": 2.6
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.08, 0.1, 1.4],
+        "color": "#64748B",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": false,
+      "toolId": "wave.barrier",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0.2, 0],
+    "distance": 6,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Ripple-tank sandbox starter: two coherent point sources and a double-slit barrier on the scalar 2D wave grid (128\u00b2, WASM when available).",
+    "tags": ["starter", "waves", "ripple"]
+  }
+}

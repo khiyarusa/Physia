@@ -214,7 +214,14 @@ test.describe('stage 04 sandbox interactions', () => {
       .toBe(prePlayHash);
     // Gallery save + open.
     await page.locator('[data-testid="sandbox-gallery-open"]').click();
+    await expect(page.locator('[data-testid="sandbox-builtin-gallery"] article')).toHaveCount(8);
+    await page.locator('[data-testid="sandbox-gallery-search"]').fill('ripple');
+    await expect(page.locator('[data-testid="sandbox-builtin-gallery"] article')).toHaveCount(1);
+    await expect(page.locator('[data-gallery-id]')).toHaveCount(0);
+    await page.locator('[data-testid="sandbox-gallery-search"]').fill('');
     await page.getByRole('button', { name: 'Save current scene' }).click();
+    await expect(page.locator('[data-gallery-id]')).toHaveCount(1);
+    await page.locator('[data-testid="sandbox-gallery-sort"]').selectOption('name');
     await expect(page.locator('[data-gallery-id]')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-testid="sandbox-mode"]')).toHaveText('edit');

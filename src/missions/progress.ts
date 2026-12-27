@@ -33,6 +33,70 @@ export interface ProgressV1 {
   readonly session?: MissionSessionSave;
 }
 
+function coerceEntry(raw: unknown): MissionProgressEntry | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const e = raw as Record<string, unknown>;
+  const stars = typeof e.stars === 'number' && Number.isFinite(e.stars) ? e.stars : 0;
+  const attempts = typeof e.attempts === 'number' && Number.isFinite(e.attempts) ? e.attempts : 1;
+  const hintsUsed =
+    typeof e.hintsUsed === 'number' && Number.isFinite(e.hintsUsed) ? e.hintsUsed : 0;
+  const bestMetrics =
+    e.bestMetrics && typeof e.bestMetrics === 'object' && !Array.isArray(e.bestMetrics)
+      ? { ...(e.bestMetrics as Record<string, number>) }
+      : {};
+  const predictions =
+    e.predictions && typeof e.predictions === 'object' && !Array.isArray(e.predictions)
+      ? { ...(e.predictions as MissionProgressEntry['predictions']) }
+      : {};
+  return {
+    stars: Math.max(0, Math.min(3, Math.floor(stars))) as 0 | 1 | 2 | 3,
+    attempts: Math.max(0, Math.floor(attempts)),
+    hintsUsed: Math.max(0, Math.floor(hintsUsed)),
+    bestMetrics,
+    predictions,
+    ...(typeof e.completedAt === 'string' ? { completedAt: e.completedAt } : {}),
+    ...(e.showedSolution === true ? { showedSolution: true } : {}),
+  };
+}
+
+/**
+ * Stage-26 migration for the stage-03 mechanics progress blob
+ * (`physia.missions.v1`): either `{ missions: { id: entry } }` or a direct
+ * `{ id: entry }` map. Missing fields default safely; malformed input rejects.
+ */
+export function migrateLegacyMechanicsProgress(json: string): {
+  readonly ok: boolean;
+  readonly progress: ProgressV1;
+  readonly error?: string;
+} {
+  if (json.length > MISSIONS_CONFIG.storage.maxImportBytes) {
+    return { ok: false, progress: defaultProgress(), error: 'file too large' };
+  }
+  try {
+    const raw = JSON.parse(json) as unknown;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return { ok: false, progress: defaultProgress(), error: 'invalid JSON' };
+    }
+    const record = raw as Record<string, unknown>;
+    const source =
+      record.missions && typeof record.missions === 'object' && !Array.isArray(record.missions)
+        ? (record.missions as Record<string, unknown>)
+        : record;
+    const missions: Record<string, MissionProgressEntry> = {};
+    for (const [id, value] of Object.entries(source)) {
+      if (id === 'version' || id === 'schemaVersion' || id === 'settings') continue;
+      const entry = coerceEntry(value);
+      if (entry) missions[id] = entry;
+    }
+    if (Object.keys(missions).length === 0 && Object.keys(source).length > 0) {
+      return { ok: false, progress: defaultProgress(), error: 'unsupported schema' };
+    }
+    return { ok: true, progress: { ...defaultProgress(), missions } };
+  } catch {
+    return { ok: false, progress: defaultProgress(), error: 'invalid JSON' };
+  }
+}
+
 export function defaultProgress(locale: 'fa' | 'en' = 'en'): ProgressV1 {
   return {
     version: 1,
@@ -92,7 +156,13 @@ export function parseProgressJson(json: string): {
   }
   try {
     const raw = JSON.parse(json) as Record<string, unknown>;
-    if (raw.version !== 1 || typeof raw.missions !== 'object' || raw.missions === null) {
+    // Accept v1 and the v2.0 shape (same fields, version 2) without wiping progress;
+    // canonical in-memory/storage form stays v1 for backwards compatibility.
+    if (
+      (raw.version !== 1 && raw.version !== 2) ||
+      typeof raw.missions !== 'object' ||
+      raw.missions === null
+    ) {
       return { ok: false, progress: defaultProgress(), error: 'unsupported schema' };
     }
     const missions: Record<string, MissionProgressEntry> = {};

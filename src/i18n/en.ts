@@ -685,6 +685,12 @@ export const en = {
   'sandbox.gallery.empty': 'No saved scenes yet.',
   'sandbox.gallery.saved': 'Saved to gallery.',
   'sandbox.gallery.failed': 'Could not save to gallery (storage full).',
+  'sandbox.gallery.search': 'Search scenes',
+  'sandbox.gallery.sortRecent': 'Newest first',
+  'sandbox.gallery.sortName': 'Name A–Z',
+  'sandbox.gallery.builtin': 'Built-in curated scenes',
+  'sandbox.gallery.remix': 'Remix in sandbox',
+  'sandbox.gallery.noMatch': 'No scenes match your search.',
   'sandbox.starters.title': 'Starter scenes',
   'sandbox.starters.count': '{count} hand-authored scenes',
   'sandbox.starters.open': 'Open scene',
@@ -694,6 +700,8 @@ export const en = {
   'sandbox.starters.04-pendulum-clock': 'Pendulum clock',
   'sandbox.starters.05-cannon-target': 'Cannon target',
   'sandbox.starters.06-bridge-truss': 'Bridge truss load',
+  'sandbox.starters.07-orbit-system': 'Orbit system',
+  'sandbox.starters.08-ripple-tank': 'Ripple tank',
   'sandbox.recovery.title': 'Recover autosave?',
   'sandbox.recovery.body': 'An earlier autosave was found ({source}). Recover it or start fresh.',
   'sandbox.recovery.recover': 'Recover',
@@ -2682,6 +2690,25 @@ export const en = {
   'learn.title': 'Learn',
   'learn.subtitle': 'Pick a path — each mission is a real lab task checked live by the simulation.',
   'learn.path.school': 'School',
+  'learn.labPath.mechanics': 'Mechanics path',
+  'learn.labPath.mechanicsDesc':
+    'Beginner to advanced: push and friction, ramp energy, pendulum, collisions.',
+  'learn.labPath.gravity': 'Gravity path',
+  'learn.labPath.gravityDesc': 'Beginner to advanced: orbits, escape speed, binary stars.',
+  'learn.labPath.fluids': 'Fluids path',
+  'learn.labPath.fluidsDesc': 'Beginner to advanced: sink or float, pressure with depth.',
+  'learn.labPath.waves': 'Waves path',
+  'learn.labPath.wavesDesc':
+    'Beginner to advanced: ripple interference, lens image, prism dispersion.',
+  'learn.labPath.electricity': 'Electricity path',
+  'learn.labPath.electricityDesc':
+    'Beginner to advanced: first circuit, series/parallel, divider, fuse, motor, induction.',
+  'learn.labPath.thermo': 'Thermodynamics path',
+  'learn.labPath.thermoDesc':
+    'Beginner to advanced: Boyle squeeze, adiabatic, Carnot bound, phase change.',
+  'learn.labPath.rq': 'Relativity & quantum path',
+  'learn.labPath.rqDesc':
+    'Beginner to advanced: light clock, twin trip, double slit, photoelectric, orbitals.',
   'learn.path.schoolDesc':
     'Grades 7–12 topics: motion, circuits, heat, waves, Earth and space. An alignment aid, not an official curriculum.',
   'learn.path.university': 'University Intro',

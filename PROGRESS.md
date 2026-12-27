@@ -3498,7 +3498,7 @@ test/tolerance/budget was weakened.
 
 ## Stage 25 — Honest physics depth II — waves & optics, electricity & magnetism, thermodynamics, relativity & quantum
 
-**Status: IN PROGRESS**
+**Status: DONE — final commit `4f98c23`, green CI run `52058146890`**
 
 ### Step 1 — Rust/WASM wave-tank kernel (owner directive)
 
@@ -3589,4 +3589,59 @@ test/tolerance/budget was weakened.
   `.first()` (nested Source & epoch details); RQ test opens the left panel before
   asserting `rq-model-card`. No assertions were weakened (malformed nested summary and
   unopened panel were test bugs caught by CI run `52051357758`).
-- Next: full CI on the baseline-refresh commit.
+- **Final green CI `52058146890` on `4f98c23` (2026-12-27):** quality green — **664/664**
+  unit tests in 54 files, lint/typecheck/format/i18n 2977 keys/version/inventory/budget/
+  token/wasm freshness **55.20 KB raw + 19.956 KB gzip** + data-bench gate; audit-matrix
+  **144/144** passed (8.2m) including 5 stage-25 tests (model cards fa/en + formula
+  focus, elec/thermo + vdW advanced-only, RQ card ref, Malus 0/60/90°, damping
+  advanced-only); screenshots **267/267** passed (20.3m) + render-budget gate; all
+  three Tauri platform bundles + docs + web build/budget green. CI unit bench
+  `WAVE_WASM_BENCH` 256²: TS 1.716 → WASM 1.109 ms/step (**1.55×**).
+- Screenshot evidence: refreshed 197 CI baselines committed in `42fcc0f` (artifact
+  from run `52051357758`); inspected `tests/screenshots/baselines/wave-tank-low-en-light.png`
+  (en light) and `thermo-gas-low-fa-dark.png` / `elec-circuit-low-en-light.png`
+  (model card summary, fa RTL, Advanced dock toggle). Stage-25 honesty cards wired
+  for 41 waves/electricity/thermo experiments; RQ per-experiment model cards existed
+  in content with icon/ref unified.
+
+## Stage 26 — Experiments, missions, sandbox, graphs, and instruments — content depth
+
+**Status: IN PROGRESS**
+
+### Step 1 — deep/11 catalog coverage generated honestly
+
+- `src/config/catalog.ts` maps shipped catalog rows to real experiment files (82/128
+  across all seven labs) and gives category-level bilingual cut reasons for the
+  remaining 46; `scripts/catalog-coverage.mjs` parses `docs/deep/11` (128 unique IDs),
+  verifies every shipped target exists on disk, writes `docs/qa/catalog-coverage.json`,
+  and runs in `check:content` + `tests/unit/catalog-coverage.test.ts`. Content manifest
+  and README/README.fa blocks now report the generated 82/128 shipped + 46 cut counts
+  across labs (instead of mechanics-only 16).
+- Catalog rows also carry their deep/11 difficulty (1–5) in the generated coverage
+  (validated in CI), giving honest per-entry level metadata.
+
+### Step 2 — sandbox templates, progress migration, per-lab paths, gallery depth, Playwright lab path
+
+- **Sandbox starters (8 total):** added `07-orbit-system.physia.json` (real N-body
+  Earth–Moon + L4 gravity starter, lab sandbox) and `08-ripple-tank.physia.json`
+  (wave-tool point sources + barrier, 128² grid, WASM-capable). `resolveWaveFromDoc`
+  reads optional `gridSize` for sandbox wave scenes; `tests/unit/sandbox-core.test.ts`
+  validates all 8, export→import→export canonical byte stability, and simulates every
+  starter for 60 s with finite state (Rapier/gravity/wave solvers). Circuit-playground
+  sandbox template is deferred with reason: the sandbox palette has no circuit-authoring
+  tool (MNA circuits live in the Electricity lab with 19 presets); recorded as v3 backlog.
+- **Mission progress migration:** `migrateLegacyMechanicsProgress` migrates the legacy
+  `physia.missions.v1` blob (`{missions:...}` or direct map) to v1 without losing stars/
+  hints/attempts; `parseProgressJson` accepts both v1 and v2.0 shapes and normalizes to
+  canonical v1; `readStorage` falls back/migrates the legacy key. Tests cover legacy
+  wrapper/direct shapes, malformed rejection, and v2.0 shape preservation.
+- **Per-lab ordered paths:** `MISSIONS_CONFIG.labPaths` covers all 27 missions across
+  7 labs ordered beginner→advanced; `missions-content.test.ts` validates graph/prereqs/
+  difficulty order and full coverage; fa/en title/desc keys added.
+- **Playwright full lab path:** `tests/screenshots/missions.spec.ts` completes the full
+  fluids lab path (2 missions, prediction → reference solution → probe depth → completion,
+  local 15.2 s) end-to-end through visible controls and asserts persisted progress.
+- **Gallery depth:** Sandbox local gallery now includes built-in curated starter cards
+  with thumbnails, one-click “Remix in sandbox”, search filter (name/title) and
+  recent/name sort (fa/en); sandbox interaction test asserts 8 built-ins + search/sort.
+

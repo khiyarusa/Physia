@@ -1,0 +1,1136 @@
+{
+  "generatedBy": "scripts/catalog-coverage.mjs",
+  "catalogSource": "docs/deep/11-experiment-catalog.md",
+  "totals": {
+    "listed": 128,
+    "shipped": 82,
+    "cut": 46,
+    "byLab": {
+      "mechanics": 12,
+      "gravity": 10,
+      "fluids": 8,
+      "waves": 10,
+      "electricity": 16,
+      "thermo": 13,
+      "rq": 13
+    }
+  },
+  "entries": [
+    {
+      "id": "MEC-01",
+      "title": "Drop tower",
+      "difficulty": 1,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-02",
+      "title": "Galileo's ramp",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-03",
+      "title": "Projectile range",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "projectile-range"
+    },
+    {
+      "id": "MEC-04",
+      "title": "Projectile with drag",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-05",
+      "title": "Friction sled",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "friction-stop"
+    },
+    {
+      "id": "MEC-06",
+      "title": "Incline slip angle",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "incline-slip"
+    },
+    {
+      "id": "MEC-07",
+      "title": "Elastic collision",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "elastic-collision"
+    },
+    {
+      "id": "MEC-08",
+      "title": "Inelastic crash",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "inelastic-collision"
+    },
+    {
+      "id": "MEC-09",
+      "title": "Newton's cradle",
+      "difficulty": 1,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-10",
+      "title": "Pendulum period",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "pendulum-period"
+    },
+    {
+      "id": "MEC-11",
+      "title": "Double pendulum",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "double-pendulum"
+    },
+    {
+      "id": "MEC-12",
+      "title": "Spring oscillator",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "spring-oscillator"
+    },
+    {
+      "id": "MEC-13",
+      "title": "Resonance swing",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-14",
+      "title": "Circular motion",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-15",
+      "title": "Torque balance",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "torque-balance"
+    },
+    {
+      "id": "MEC-16",
+      "title": "Center of mass",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "center-of-mass"
+    },
+    {
+      "id": "MEC-17",
+      "title": "Angular momentum",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "angular-momentum"
+    },
+    {
+      "id": "MEC-18",
+      "title": "Rolling race",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "MEC-19",
+      "title": "Atwood machine",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "mechanics",
+      "experiment": "atwood-machine"
+    },
+    {
+      "id": "MEC-20",
+      "title": "Rocket sled / impulse",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped mechanics set covers the core teaching arc; this variant needs an extra 3D/contact scene or solver not authored yet (v3 content backlog).",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ مکانیکِ ارائه‌شده قوس آموزشی اصلی را پوشش می‌دهد؛ این گونه به صحنهٔ سه‌بعدی/تماسی یا حل‌کنندهٔ اضافه نیاز دارد که هنوز نوشته نشده (فهرست کار v3)."
+      }
+    },
+    {
+      "id": "GRV-01",
+      "title": "Orbit insertion",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "hohmann-leo-geo"
+    },
+    {
+      "id": "GRV-02",
+      "title": "Kepler's second law",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped gravity presets cover orbits, chaos, Lagrange, slingshot, tides and galaxies; this entry needs a dedicated visual/particle-scaled scene deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: پیش‌تنظیم‌های گرانشِ ارائه‌شده مدار، آشوب، لاگرانژ، قلاب‌سنگ، جزرومد و کهکشان را پوشش می‌دهند؛ این ورودی صحنهٔ بصری/ذره‌ای اختصاصی می‌خواهد و به v3 موکول شد."
+      }
+    },
+    {
+      "id": "GRV-03",
+      "title": "Kepler's third law",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped gravity presets cover orbits, chaos, Lagrange, slingshot, tides and galaxies; this entry needs a dedicated visual/particle-scaled scene deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: پیش‌تنظیم‌های گرانشِ ارائه‌شده مدار، آشوب، لاگرانژ، قلاب‌سنگ، جزرومد و کهکشان را پوشش می‌دهند؛ این ورودی صحنهٔ بصری/ذره‌ای اختصاصی می‌خواهد و به v3 موکول شد."
+      }
+    },
+    {
+      "id": "GRV-04",
+      "title": "Escape velocity",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "escape-velocity"
+    },
+    {
+      "id": "GRV-05",
+      "title": "Earth–Moon system",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "earth-moon"
+    },
+    {
+      "id": "GRV-06",
+      "title": "Binary stars",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "binary-stars"
+    },
+    {
+      "id": "GRV-07",
+      "title": "Three-body chaos",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "figure-eight"
+    },
+    {
+      "id": "GRV-08",
+      "title": "Lagrange points",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "lagrange-playground"
+    },
+    {
+      "id": "GRV-09",
+      "title": "Slingshot",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "slingshot-assist"
+    },
+    {
+      "id": "GRV-10",
+      "title": "Tidal forces",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "roche-limit"
+    },
+    {
+      "id": "GRV-11",
+      "title": "Galaxy collision",
+      "difficulty": 5,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "galaxy-collision"
+    },
+    {
+      "id": "GRV-12",
+      "title": "Black hole orbits",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped gravity presets cover orbits, chaos, Lagrange, slingshot, tides and galaxies; this entry needs a dedicated visual/particle-scaled scene deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: پیش‌تنظیم‌های گرانشِ ارائه‌شده مدار، آشوب، لاگرانژ، قلاب‌سنگ، جزرومد و کهکشان را پوشش می‌دهند؛ این ورودی صحنهٔ بصری/ذره‌ای اختصاصی می‌خواهد و به v3 موکول شد."
+      }
+    },
+    {
+      "id": "GRV-13",
+      "title": "Spacetime grid",
+      "difficulty": 1,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped gravity presets cover orbits, chaos, Lagrange, slingshot, tides and galaxies; this entry needs a dedicated visual/particle-scaled scene deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: پیش‌تنظیم‌های گرانشِ ارائه‌شده مدار، آشوب، لاگرانژ، قلاب‌سنگ، جزرومد و کهکشان را پوشش می‌دهند؛ این ورودی صحنهٔ بصری/ذره‌ای اختصاصی می‌خواهد و به v3 موکول شد."
+      }
+    },
+    {
+      "id": "GRV-14",
+      "title": "Gravitational lensing",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped gravity presets cover orbits, chaos, Lagrange, slingshot, tides and galaxies; this entry needs a dedicated visual/particle-scaled scene deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: پیش‌تنظیم‌های گرانشِ ارائه‌شده مدار، آشوب، لاگرانژ، قلاب‌سنگ، جزرومد و کهکشان را پوشش می‌دهند؛ این ورودی صحنهٔ بصری/ذره‌ای اختصاصی می‌خواهد و به v3 موکول شد."
+      }
+    },
+    {
+      "id": "GRV-15",
+      "title": "Solar system tour",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "gravity",
+      "experiment": "full-solar"
+    },
+    {
+      "id": "GRV-16",
+      "title": "Build a stable system",
+      "difficulty": 5,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped gravity presets cover orbits, chaos, Lagrange, slingshot, tides and galaxies; this entry needs a dedicated visual/particle-scaled scene deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: پیش‌تنظیم‌های گرانشِ ارائه‌شده مدار، آشوب، لاگرانژ، قلاب‌سنگ، جزرومد و کهکشان را پوشش می‌دهند؛ این ورودی صحنهٔ بصری/ذره‌ای اختصاصی می‌خواهد و به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-01",
+      "title": "Sink or float",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "float-or-sink"
+    },
+    {
+      "id": "FLU-02",
+      "title": "Archimedes scale",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "archimedes"
+    },
+    {
+      "id": "FLU-03",
+      "title": "Pressure vs depth",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "pressure-vs-depth"
+    },
+    {
+      "id": "FLU-04",
+      "title": "Pascal's press",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-05",
+      "title": "Torricelli jet",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "torricelli"
+    },
+    {
+      "id": "FLU-06",
+      "title": "Bernoulli tube",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "bernoulli-venturi"
+    },
+    {
+      "id": "FLU-07",
+      "title": "Continuity squeeze",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-08",
+      "title": "Viscosity race",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-09",
+      "title": "Magnus effect",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-10",
+      "title": "Wave maker",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "wave-pool"
+    },
+    {
+      "id": "FLU-11",
+      "title": "Tsunami shoaling",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-12",
+      "title": "Airfoil lift",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-13",
+      "title": "Surface tension",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "FLU-14",
+      "title": "Vortex & drain",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "vortex-dye"
+    },
+    {
+      "id": "FLU-15",
+      "title": "Laminar vs turbulent",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "fluids",
+      "experiment": "laminar-turbulent"
+    },
+    {
+      "id": "FLU-16",
+      "title": "Buoyant plume / convection",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped WCSPH/heightfield/pipe set covers floating, pressure, Torricelli, Bernoulli, waves, vortices and turbulence; this special case is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مجموعهٔ WCSPH/ارتفاع‌سنج/لولهٔ ارائه‌شده شناوری، فشار، توریچلی، برنولی، موج، گردابه و آشفتگی را پوشش می‌دهد؛ این حالت ویژه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "WAV-01",
+      "title": "Ripple tank basics",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "two-pebbles"
+    },
+    {
+      "id": "WAV-02",
+      "title": "Two-source interference",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "double-slit-tank"
+    },
+    {
+      "id": "WAV-03",
+      "title": "Diffraction at a gap",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "single-slit-barrier"
+    },
+    {
+      "id": "WAV-04",
+      "title": "Reflection & echo",
+      "difficulty": 1,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-05",
+      "title": "Standing wave string",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "standing-string"
+    },
+    {
+      "id": "WAV-06",
+      "title": "Resonance tube",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "beats-resonance"
+    },
+    {
+      "id": "WAV-07",
+      "title": "Doppler effect",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "doppler-passby"
+    },
+    {
+      "id": "WAV-08",
+      "title": "Beats",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "beats-resonance"
+    },
+    {
+      "id": "WAV-09",
+      "title": "Snell's law",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-10",
+      "title": "Total internal reflection",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "total-internal-reflection"
+    },
+    {
+      "id": "WAV-11",
+      "title": "Prism dispersion",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "prism-rainbow"
+    },
+    {
+      "id": "WAV-12",
+      "title": "Thin lens imaging",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "waves",
+      "experiment": "lens-bench"
+    },
+    {
+      "id": "WAV-13",
+      "title": "Mirror funhouse",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-14",
+      "title": "Telescope & microscope",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-15",
+      "title": "Double-slit (light)",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-16",
+      "title": "Single-slit diffraction",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-17",
+      "title": "Diffraction grating",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-18",
+      "title": "Polarization",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-19",
+      "title": "Chladni patterns",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "WAV-20",
+      "title": "Seismic waves",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: wave tank, string, optics and sound experiments cover the core vectors; this catalog entry is deferred to v3 (polarization has an analytic Malus calculator panel, not a full bench).",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های حوضچهٔ موج، رشته، اپتیک و صوت بردارهای اصلی را پوشش می‌دهند؛ این ورودی کاتالوگ به v3 موکول شد (قطبش یک پنل ماشین‌حساب تحلیلی مالوس دارد، نه میز کامل)."
+      }
+    },
+    {
+      "id": "ELM-01",
+      "title": "First circuit",
+      "difficulty": 1,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "first-light"
+    },
+    {
+      "id": "ELM-02",
+      "title": "Ohm's law",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "internal-resistance"
+    },
+    {
+      "id": "ELM-03",
+      "title": "Series vs parallel",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "series-parallel-lamps"
+    },
+    {
+      "id": "ELM-04",
+      "title": "Kirchhoff's laws",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped MNA/field/Boris/machine experiments cover DC/AC/fields/Lorentz/induction/transformers/motors; this entry is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های MNA/میدان/بوریس/ماشینِ ارائه‌شده جریان مستقیم/متناوب/میدان‌ها/لورنتس/القا/ترانسفورماتور/موتور را پوشش می‌دهند؛ این ورودی به v3 موکول شد."
+      }
+    },
+    {
+      "id": "ELM-05",
+      "title": "Voltage divider",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "voltage-divider"
+    },
+    {
+      "id": "ELM-06",
+      "title": "RC charging",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "rc-charge"
+    },
+    {
+      "id": "ELM-07",
+      "title": "RL & inductor kick",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "rl-kick"
+    },
+    {
+      "id": "ELM-08",
+      "title": "Capacitor energy",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped MNA/field/Boris/machine experiments cover DC/AC/fields/Lorentz/induction/transformers/motors; this entry is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های MNA/میدان/بوریس/ماشینِ ارائه‌شده جریان مستقیم/متناوب/میدان‌ها/لورنتس/القا/ترانسفورماتور/موتور را پوشش می‌دهند؛ این ورودی به v3 موکول شد."
+      }
+    },
+    {
+      "id": "ELM-09",
+      "title": "Electric field lines",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "dipole-lines"
+    },
+    {
+      "id": "ELM-10",
+      "title": "Coulomb force",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "two-charges"
+    },
+    {
+      "id": "ELM-11",
+      "title": "Equipotentials",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "equipotential-map"
+    },
+    {
+      "id": "ELM-12",
+      "title": "Capacitor plates",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "plates-test-charge"
+    },
+    {
+      "id": "ELM-13",
+      "title": "Magnetic field of wire/loop",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped MNA/field/Boris/machine experiments cover DC/AC/fields/Lorentz/induction/transformers/motors; this entry is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های MNA/میدان/بوریس/ماشینِ ارائه‌شده جریان مستقیم/متناوب/میدان‌ها/لورنتس/القا/ترانسفورماتور/موتور را پوشش می‌دهند؛ این ورودی به v3 موکول شد."
+      }
+    },
+    {
+      "id": "ELM-14",
+      "title": "Lorentz force",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "velocity-selector"
+    },
+    {
+      "id": "ELM-15",
+      "title": "Cyclotron",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "cyclotron-circle"
+    },
+    {
+      "id": "ELM-16",
+      "title": "Induction (Faraday)",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "induction-lenz"
+    },
+    {
+      "id": "ELM-17",
+      "title": "DC motor",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "motor-spinup"
+    },
+    {
+      "id": "ELM-18",
+      "title": "Generator & AC",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "generator-braking"
+    },
+    {
+      "id": "ELM-19",
+      "title": "Transformer",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "electricity",
+      "experiment": "transformer-turns"
+    },
+    {
+      "id": "ELM-20",
+      "title": "EM wave",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: the shipped MNA/field/Boris/machine experiments cover DC/AC/fields/Lorentz/induction/transformers/motors; this entry is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: آزمایش‌های MNA/میدان/بوریس/ماشینِ ارائه‌شده جریان مستقیم/متناوب/میدان‌ها/لورنتس/القا/ترانسفورماتور/موتور را پوشش می‌دهند؛ این ورودی به v3 موکول شد."
+      }
+    },
+    {
+      "id": "THM-01",
+      "title": "Gas particle box",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "squeeze-boyle"
+    },
+    {
+      "id": "THM-02",
+      "title": "Maxwell–Boltzmann",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "speed-distribution"
+    },
+    {
+      "id": "THM-03",
+      "title": "Boyle's law",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "squeeze-boyle"
+    },
+    {
+      "id": "THM-04",
+      "title": "Charles & Gay-Lussac",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "charles-expansion"
+    },
+    {
+      "id": "THM-05",
+      "title": "Adiabatic squeeze",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "adiabatic-squeeze"
+    },
+    {
+      "id": "THM-06",
+      "title": "Heat conduction",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "conduction-melt-race"
+    },
+    {
+      "id": "THM-07",
+      "title": "Convection cell",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: gas kinetics, processes, conduction, radiation, phase change and cycles are shipped; this extension is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: سینتیک گاز، فرایندها، رسانش، تابش، تغییر فاز و چرخه‌ها ارائه شده‌اند؛ این گسترش به v3 موکول شد."
+      }
+    },
+    {
+      "id": "THM-08",
+      "title": "Radiation & color",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "radiation-wien"
+    },
+    {
+      "id": "THM-09",
+      "title": "Phase change",
+      "difficulty": 2,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "ice-to-steam"
+    },
+    {
+      "id": "THM-10",
+      "title": "Specific heat",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: gas kinetics, processes, conduction, radiation, phase change and cycles are shipped; this extension is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: سینتیک گاز، فرایندها، رسانش، تابش، تغییر فاز و چرخه‌ها ارائه شده‌اند؛ این گسترش به v3 موکول شد."
+      }
+    },
+    {
+      "id": "THM-11",
+      "title": "Thermal expansion",
+      "difficulty": 2,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: gas kinetics, processes, conduction, radiation, phase change and cycles are shipped; this extension is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: سینتیک گاز، فرایندها، رسانش، تابش، تغییر فاز و چرخه‌ها ارائه شده‌اند؛ این گسترش به v3 موکول شد."
+      }
+    },
+    {
+      "id": "THM-12",
+      "title": "Carnot engine",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "carnot-bound"
+    },
+    {
+      "id": "THM-13",
+      "title": "Otto cycle",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "otto-cycle"
+    },
+    {
+      "id": "THM-14",
+      "title": "Refrigerator / heat pump",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "fridge-cop"
+    },
+    {
+      "id": "THM-15",
+      "title": "Entropy & mixing",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "free-expansion"
+    },
+    {
+      "id": "THM-16",
+      "title": "Brownian motion",
+      "difficulty": 3,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: gas kinetics, processes, conduction, radiation, phase change and cycles are shipped; this extension is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: سینتیک گاز، فرایندها، رسانش، تابش، تغییر فاز و چرخه‌ها ارائه شده‌اند؛ این گسترش به v3 موکول شد."
+      }
+    },
+    {
+      "id": "REL-01",
+      "title": "Light clock",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "light-clock"
+    },
+    {
+      "id": "REL-02",
+      "title": "Time dilation trip",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "twin-journey"
+    },
+    {
+      "id": "REL-03",
+      "title": "Length contraction",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "length-both-frames"
+    },
+    {
+      "id": "REL-04",
+      "title": "Relativistic Doppler",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "doppler-spectrum"
+    },
+    {
+      "id": "REL-05",
+      "title": "Velocity addition",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "velocity-addition"
+    },
+    {
+      "id": "REL-06",
+      "title": "E=mc² & momentum",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "energy-cost"
+    },
+    {
+      "id": "REL-07",
+      "title": "Simultaneity",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: honest computed relativistic visual models cover clocks, twins, length, Doppler, velocity addition and energy; this extra diagram/scene is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مدل‌های بصری محاسبه‌شدهٔ صادقانهٔ نسبیتی ساعت، دوقلو، طول، دوپلر، جمع سرعت و انرژی را پوشش می‌دهند؛ این نمودار/صحنهٔ اضافه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "REL-08",
+      "title": "Spacetime diagram",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: honest computed relativistic visual models cover clocks, twins, length, Doppler, velocity addition and energy; this extra diagram/scene is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مدل‌های بصری محاسبه‌شدهٔ صادقانهٔ نسبیتی ساعت، دوقلو، طول، دوپلر، جمع سرعت و انرژی را پوشش می‌دهند؛ این نمودار/صحنهٔ اضافه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "REL-09",
+      "title": "Gravitational redshift",
+      "difficulty": 5,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: honest computed relativistic visual models cover clocks, twins, length, Doppler, velocity addition and energy; this extra diagram/scene is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مدل‌های بصری محاسبه‌شدهٔ صادقانهٔ نسبیتی ساعت، دوقلو، طول، دوپلر، جمع سرعت و انرژی را پوشش می‌دهند؛ این نمودار/صحنهٔ اضافه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "REL-10",
+      "title": "Muon rain",
+      "difficulty": 4,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: honest computed relativistic visual models cover clocks, twins, length, Doppler, velocity addition and energy; this extra diagram/scene is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: مدل‌های بصری محاسبه‌شدهٔ صادقانهٔ نسبیتی ساعت، دوقلو، طول، دوپلر، جمع سرعت و انرژی را پوشش می‌دهند؛ این نمودار/صحنهٔ اضافه به v3 موکول شد."
+      }
+    },
+    {
+      "id": "QNT-01",
+      "title": "Double-slit buildup",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "double-slit-buildup"
+    },
+    {
+      "id": "QNT-02",
+      "title": "Particle in a box",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "box-levels"
+    },
+    {
+      "id": "QNT-03",
+      "title": "Tunneling",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "tunneling-stm"
+    },
+    {
+      "id": "QNT-04",
+      "title": "Photoelectric effect",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "photoelectric"
+    },
+    {
+      "id": "QNT-05",
+      "title": "Atomic spectra",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "balmer-lines"
+    },
+    {
+      "id": "QNT-06",
+      "title": "Orbital clouds",
+      "difficulty": 3,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "orbital-shapes"
+    },
+    {
+      "id": "QNT-07",
+      "title": "Uncertainty principle",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "rq",
+      "experiment": "uncertainty-squeeze"
+    },
+    {
+      "id": "QNT-08",
+      "title": "Stern–Gerlach",
+      "difficulty": 5,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: double-slit buildup, box levels, tunneling, photoelectric, Balmer, orbitals, uncertainty and Planck are shipped; this extension is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: انباشت دوشکافی، ترازهای جعبه، تونل‌زنی، فوتوالکتریک، بالمر، اوربیتال‌ها، عدم‌قطعیت و پلانک ارائه شده‌اند؛ این گسترش به v3 موکول شد."
+      }
+    },
+    {
+      "id": "QNT-09",
+      "title": "Quantum eraser (lite)",
+      "difficulty": 5,
+      "status": "cut",
+      "reason": {
+        "en": "Cut from the v2 content wave: double-slit buildup, box levels, tunneling, photoelectric, Balmer, orbitals, uncertainty and Planck are shipped; this extension is deferred to v3.",
+        "fa": "از موج محتوای v2 حذف شد: انباشت دوشکافی، ترازهای جعبه، تونل‌زنی، فوتوالکتریک، بالمر، اوربیتال‌ها، عدم‌قطعیت و پلانک ارائه شده‌اند؛ این گسترش به v3 موکول شد."
+      }
+    },
+    {
+      "id": "QNT-10",
+      "title": "Blackbody & Planck",
+      "difficulty": 4,
+      "status": "shipped",
+      "lab": "thermo",
+      "experiment": "radiation-wien"
+    }
+  ]
+}

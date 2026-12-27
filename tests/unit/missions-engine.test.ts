@@ -12,6 +12,7 @@ import {
   validateSession,
   fnvHash,
   makeSessionSave,
+  migrateLegacyMechanicsProgress,
   type ProgressV1,
 } from '../../src/missions/progress';
 import { SimulationEngine } from '../../src/sim/engine';
@@ -326,6 +327,52 @@ describe('stage 11 progress persistence and graph validation', () => {
     expect(validateSession(session).ok).toBe(true);
     expect(validateSession({ ...session, sceneJson: JSON.stringify({ a: 2 }) }).ok).toBe(false);
     expect(validateSession(undefined).ok).toBe(false);
+  });
+
+  it('migrates legacy mechanics progress and v2.0 progress shapes without losing best stars', () => {
+    const legacy = migrateLegacyMechanicsProgress(
+      JSON.stringify({
+        version: 1,
+        missions: {
+          'mech-01-first-push': { stars: 3, attempts: 2, hintsUsed: 0 },
+          'mech-02-ramp-energy': { stars: 1, bestMetrics: { hintsUsed: 2 } },
+        },
+      }),
+    );
+    expect(legacy.ok).toBe(true);
+    expect(legacy.progress.missions['mech-01-first-push']?.stars).toBe(3);
+    expect(legacy.progress.missions['mech-02-ramp-energy']?.stars).toBe(1);
+    expect(legacy.progress.missions['mech-02-ramp-energy']?.attempts).toBe(1);
+    expect(legacy.progress.missions['mech-01-first-push']?.predictions).toEqual({});
+    const direct = migrateLegacyMechanicsProgress(
+      JSON.stringify({ 'mech-03-pendulum': { stars: 2, attempts: 4, hintsUsed: 1 } }),
+    );
+    expect(direct.ok).toBe(true);
+    expect(direct.progress.missions['mech-03-pendulum']?.attempts).toBe(4);
+    expect(migrateLegacyMechanicsProgress('[]').ok).toBe(false);
+    expect(migrateLegacyMechanicsProgress('garbage').ok).toBe(false);
+    // v2.0 shape (version 2) loads and keeps data in canonical v1 form.
+    const v2 = parseProgressJson(
+      JSON.stringify({
+        version: 2,
+        missions: {
+          'elec-01-first-light': {
+            stars: 2,
+            attempts: 1,
+            hintsUsed: 1,
+            bestMetrics: { hintsUsed: 1 },
+            predictions: { lit: { choice: 'lit', correct: true } },
+          },
+        },
+        paths: { school: { currentMissionId: 'elec-01-first-light' } },
+        settings: { locale: 'fa', reducedMotion: true },
+      }),
+    );
+    expect(v2.ok).toBe(true);
+    expect(v2.progress.version).toBe(1);
+    expect(v2.progress.missions['elec-01-first-light']?.stars).toBe(2);
+    expect(v2.progress.paths.school?.currentMissionId).toBe('elec-01-first-light');
+    expect(v2.progress.settings.locale).toBe('fa');
   });
 
   it('detects graph cycles, missing prerequisites, orphans, difficulty drops and unknown tags', () => {
