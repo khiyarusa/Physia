@@ -20,7 +20,7 @@ describe('stage 18 generated content manifest', () => {
     const mechIds = [
       ...mechSource.matchAll(/^const \w+Experiment: ExperimentDef = \{\n\s+id: '([^']+)'/gm),
     ].map((match) => match[1]);
-    expect(mechIds).toHaveLength(10);
+    expect(mechIds).toHaveLength(16);
 
     const missionDir = path.resolve('src/content/missions');
     const missionFiles = fs
@@ -69,18 +69,18 @@ describe('stage 18 generated content manifest', () => {
       expect(manifest.labs[lab].locales).toEqual(['fa', 'en']);
     }
     expect(experimentTotal).toBe(manifest.totals.experiments);
-    expect(manifest.totals.experiments).toBe(85);
+    expect(manifest.totals.experiments).toBe(95);
     expect(manifest.totals.missions).toBe(27);
-    expect(manifest.totals.sandboxStarters).toBe(5);
+    expect(manifest.totals.sandboxStarters).toBe(6);
     expect(manifest.totals.glossaryTerms).toBe(22);
-    expect(manifest.totals.catalogExperimentsShipped).toBe(10);
+    expect(manifest.totals.catalogExperimentsShipped).toBe(16);
     expect(manifest.totals.catalogExperimentsTotal).toBe(128);
     expect(manifest.meetsStage18Floors).toBe(false);
     expect(manifest.gaps.length).toBeGreaterThan(0);
     for (const lab of LABS) {
       expect(manifest.gaps).toContain(`${lab}.missions: ${missionCounts[lab]}/8`);
     }
-    expect(manifest.gaps).toContain('sandbox.starters: 5/12');
+    expect(manifest.gaps).toContain('sandbox.starters: 6/12');
     expect(manifest.gaps).toContain('sandbox.challenges: 0/8');
 
     const sandboxFiles = fs

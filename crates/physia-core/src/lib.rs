@@ -735,6 +735,7 @@ struct Gravity {
     integrator: u32,
     step_index: u64,
     time: f64,
+    accel_valid: bool,
 }
 
 impl Gravity {
@@ -759,6 +760,7 @@ impl Gravity {
             integrator: 0,
             step_index: 0,
             time: 0.0,
+            accel_valid: false,
         }
     }
 
@@ -805,6 +807,7 @@ impl Gravity {
                 self.az[i] = 0.0;
             }
         }
+        self.accel_valid = true;
     }
 
     fn leapfrog(&mut self, h: f64) {
@@ -841,7 +844,10 @@ impl Gravity {
         if !dt.is_finite() || !(dt > 0.0) {
             return 1;
         }
-        self.compute_accelerations();
+        if !self.accel_valid {
+            self.compute_accelerations();
+            self.accel_valid = true;
+        }
         if self.integrator == 1 {
             self.yoshida(dt);
         } else {
@@ -859,6 +865,7 @@ impl Gravity {
                 || !self.vy[i].is_finite()
                 || !self.vz[i].is_finite()
             {
+                self.accel_valid = false;
                 return 2;
             }
         }
@@ -924,6 +931,7 @@ pub extern "C" fn physia_gravity_init(
     solver.step_index = 0;
     solver.time = 0.0;
     solver.compute_accelerations();
+    solver.accel_valid = true;
     1
 }
 
@@ -990,6 +998,7 @@ pub extern "C" fn physia_gravity_write_state(
     solver.step_index = if step_index.is_finite() && step_index >= 0.0 { step_index as u64 } else { 0 };
     solver.time = if time.is_finite() { time } else { 0.0 };
     solver.compute_accelerations();
+    solver.accel_valid = true;
     1
 }
 

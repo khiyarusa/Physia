@@ -105,6 +105,52 @@ describe('stage 24 Rust/WASM WCSPH fluids hot-loop parity', () => {
     }
   });
 
+  it('benchmark: 600-particle SPH 12 steps TS vs WASM (recorded evidence)', () => {
+    const opts: SphOptions = {
+      tankWidth: 0.6,
+      tankHeight: 0.8,
+      fillHeight: 0.4,
+      spacingM: 0.03,
+      c0: 20,
+      alpha: 0.3,
+      xsph: 0.05,
+      maxParticles: 1800,
+      maxSubsteps: 2,
+      seed: 7,
+    };
+    const median = (v: number[]) => {
+      const a = [...v].sort((x, y) => x - y);
+      return a[Math.floor(a.length / 2)] ?? 0;
+    };
+    const timeRun = (withWasm: boolean): number => {
+      const sys = new SphSystem(withWasm ? { ...opts, wasmCore: core } : opts);
+      for (let i = 0; i < 3; i += 1) sys.step(1 / 120, { maxSubsteps: 2 });
+      const start = performance.now();
+      for (let i = 0; i < 12; i += 1) sys.step(1 / 120, { maxSubsteps: 2 });
+      const ms = performance.now() - start;
+      sys.dispose();
+      return ms / 12;
+    };
+    const tsRuns: number[] = [];
+    const wasmRuns: number[] = [];
+    for (let trial = 0; trial < 3; trial += 1) {
+      tsRuns.push(timeRun(false));
+      wasmRuns.push(timeRun(true));
+    }
+    const ts = median(tsRuns);
+    const wasm = median(wasmRuns);
+    console.log(
+      'SPH_WASM_BENCH',
+      JSON.stringify({
+        particles: 600,
+        tsMsPerStep: Number(ts.toFixed(3)),
+        wasmMsPerStep: Number(wasm.toFixed(3)),
+        speedup: Number((ts / Math.max(1e-6, wasm)).toFixed(2)),
+      }),
+    );
+    expect(wasm).toBeGreaterThan(0);
+  });
+
   it('worker handler awaitWasm selects fluid-wasm and matches TS engine hash', async () => {
     setLoadedPhysiaCore(core);
     const preset = JSON.parse(

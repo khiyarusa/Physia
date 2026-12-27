@@ -542,6 +542,8 @@ export const fa: TranslationDictionary = {
     'آشکارساز تونل‌زنی: {count} جسم سریع از یک برخورددهندهٔ نازک عبور کرد (نمای توسعه).',
   'mech.field.mass': 'جرم (kg)',
   'mech.experiments.stepsChecks': '{steps} گام · {checks} بررسی',
+  'mech.experiment.prediction': 'اول پیش‌بینی کن',
+  'mech.experiment.notice': 'چه چیزی را ببین',
   'mech.experiment.whyDiffer':
     'اختلاف‌های کوچک از حل‌کنندهٔ گام‌ثابت ۱۲۰ هرتز، نرمی تماس و اصطکاک می‌آید؛ تلورانس نشان می‌دهد چه اندازه نزدیک قابل قبول است.',
   'sandbox.lab': 'کارگاه ساخت صحنه',
@@ -685,6 +687,7 @@ export const fa: TranslationDictionary = {
   'sandbox.starters.03-domino-run': 'دوی دومینو',
   'sandbox.starters.04-pendulum-clock': 'ساعت آونگی',
   'sandbox.starters.05-cannon-target': 'هدف توپ',
+  'sandbox.starters.06-bridge-truss': 'بار خرپای پل',
   'sandbox.recovery.title': 'بازیابی ذخیرهٔ خودکار؟',
   'sandbox.recovery.body': 'یک ذخیرهٔ خودکار قبلی پیدا شد ({source}). بازیابی کن یا از نو شروع کن.',
   'sandbox.recovery.recover': 'بازیابی',
@@ -865,6 +868,9 @@ export const fa: TranslationDictionary = {
   'grav.preset.hohmann-leo-geo': 'انتقال هومان LEO→GEO',
   'grav.preset.lagrange-playground': 'زمین‌بازی لاگرانژ',
   'grav.preset.escape-velocity': 'سرعت گریز',
+  'grav.preset.slingshot-assist': 'فلک‌سنگ (کمک گرانشی)',
+  'grav.preset.roche-limit': 'نمای محدودهٔ روشه',
+  'grav.preset.exoplanet-transit': 'عبور سیارهٔ فراخورشیدی',
   'grav.preset.editor': 'ویرایشگر مدار',
   'grav.preset.guided': 'نخستین مدار راهنما',
   'grav.presetDesc.apple-drop': 'مقایسهٔ گرانش ۱/r² با g یکنواخت برای سیب در حال سقوط.',
@@ -877,6 +883,12 @@ export const fa: TranslationDictionary = {
   'grav.presetDesc.hohmann-leo-geo': 'ماموریت انتقال دومرحله‌ای هومان با نمایش بودجهٔ Δv.',
   'grav.presetDesc.lagrange-playground': 'قاب دوار خورشید–زمین با نشانگرهای محاسبه‌شدهٔ L1 تا L5.',
   'grav.presetDesc.escape-velocity': 'پرتاب کاوشگر بالای یا زیر v_esc=√(2GM/R).',
+  'grav.presetDesc.slingshot-assist':
+    'کاوه از پشت سیارهٔ در حال حرکت می‌گذرد و بدون سوخت سرعت خورشیدمرکزی می‌گیرد.',
+  'grav.presetDesc.roche-limit':
+    'شعاع‌های سیال و صلب روشه به‌صورت نشانگر؛ شکست کشندی مدل دیداری برچسب‌دار است.',
+  'grav.presetDesc.exoplanet-transit':
+    'سیارهٔ لبه‌نگر با مینی‌آزمایشگاه نمودار نور گذر؛ دیسک یکنواخت بدون تیره‌شدگی لبه.',
   'grav.presetDesc.editor':
     'جسم‌ها را بگذارید و جرم، سرعت و گزینه‌های شبکه را تنظیم کنید؛ مدار با ویرایش شما به‌روز می‌شود.',
   'grav.presetDesc.guided':
@@ -1093,6 +1105,27 @@ export const fa: TranslationDictionary = {
   'grav.hohmann.notes':
     'فقط ضربه‌های Δv؛ مدل سوخت، موتور یا طبقه‌بندی وجود ندارد و زمین جرم نقطه‌ای ثابت است.',
   'grav.hohmann.reset': 'بازنشانی ماموریت',
+  'grav.slingshot.title': 'خوانش کمک گرانشی',
+  'grav.slingshot.initialSpeed': 'سرعت اولیهٔ خورشیدمرکزی',
+  'grav.slingshot.currentSpeed': 'سرعت فعلی',
+  'grav.slingshot.boost': 'نسبت سرعت',
+  'grav.slingshot.notes':
+    'گذر از پشت سیارهٔ در حال حرکت انرژی مداری را از سیاره به کاوه منتقل می‌کند. جرم‌های نقطه‌ای نیوتنی مقیاس‌شده با نرم‌سازی؛ بدون سوخت، جو یا نسبیت.',
+  'grav.roche.title': 'محدودهٔ روشه',
+  'grav.roche.fluid': 'حد روشهٔ سیال (2.44 Rₚ(ρₚ/ρₛ)^⅓)',
+  'grav.roche.rigid': 'حد روشهٔ صلب (1.26 Rₚ(ρₚ/ρₛ)^⅓)',
+  'grav.roche.moon': 'شعاع مدار ماه',
+  'grav.roche.notes':
+    'نشانگرها شعاع‌های محاسبه‌شده در واحدهای مقیاس‌شده‌اند؛ شکست کشندی ماه در این مدل جرم نقطه‌ای شبیه‌سازی نمی‌شود.',
+  'grav.transit.title': 'مینی‌آزمایشگاه نمودار نور گذر',
+  'grav.transit.depth': 'عمق کامل افت (Rₚ/R★)²',
+  'grav.transit.period': 'دورهٔ مداری T',
+  'grav.transit.flux': 'شار فعلی',
+  'grav.transit.inFront': 'سیاره جلوی ستاره است (سمت گذر).',
+  'grav.transit.behind': 'سیاره پشت ستاره است (سمت اختفا).',
+  'grav.transit.curveLabel': 'نمودار نور تحلیلی دیسک یکنواخت در یک مدار',
+  'grav.transit.notes':
+    'مدل گذر دیسک یکنواخت که به‌صورت تحلیلی از هندسهٔ مدار حساب می‌شود؛ تیره‌شدگی لبه و جو سیاره مدل نشده‌اند.',
   'grav.lagrange.title': 'نقاط لاگرانژ (خورشید–زمین)',
   'grav.lagrange.stable':
     'L4 و L5 برای نسبت جرمی q ≲ ۰٫۰۳۸۵ (روث) پایدارند؛ برای خورشید–زمین q ≈ ۳٫۰×۱۰⁻⁶.',
@@ -1252,6 +1285,7 @@ export const fa: TranslationDictionary = {
   'fluid.preset.laminar-turbulent': 'لولهٔ آرام در برابر آشفته',
   'fluid.preset.dam-break': 'شکستن سد',
   'fluid.preset.sandbox-pump': 'منطق حسگر + پمپ',
+  'fluid.preset.vortex-dye': 'گرداب هم‌زده با رنگ',
   'fluid.preset.guided': 'نخستین ریزش راهنما',
   'fluid.presetDesc.float-or-sink':
     'پیش‌بینی کن کدام بلوک‌های چگالی پیش از رها شدن در مخزن شناور می‌مانند.',
@@ -1268,6 +1302,8 @@ export const fa: TranslationDictionary = {
   'fluid.presetDesc.dam-break': 'ریزش ستون؛ مکان جبهه در برابر ریتر و باند مارتین-مویس.',
   'fluid.presetDesc.sandbox-pump':
     'حسگر سطح پمپ را روشن/خاموش می‌کند تا سطح مخزن نزدیک آستانه بماند.',
+  'fluid.presetDesc.vortex-dye':
+    'همزن چرخان و دو تزریق‌کنندهٔ رنگ؛ نمای سرعت خط‌جریان میانگین سلول‌ها را نشان می‌دهد.',
   'fluid.presetDesc.guided':
     'آب بریز، چوب و فولاد را پیش‌بینی کن، هر دو را رها کن و ارشمیدس را بررسی کن.',
   'fluid.visual.title': 'نما',
@@ -1412,6 +1448,15 @@ export const fa: TranslationDictionary = {
   'fluid.probe.noPinned': 'هنوز کاوشگر سنجاق‌شده‌ای نیست.',
   'fluid.probe.flowWindow':
     'دبی جمع ستونی با پنجرهٔ هموارسازی {window} ثانیه است؛ منفی یعنی جریان به چپ.',
+  'fluid.controls.title': 'کنترل‌های مدل',
+  'fluid.controls.viscosityModel': 'مدل گران‌روی',
+  'fluid.controls.artificialModel': 'گران‌روی مصنوعی (α، بی‌بعد)',
+  'fluid.controls.morrisModel': 'گران‌روی دینامیکی موریس (μ، پاسکال‌ثانیه)',
+  'fluid.controls.artificial': 'گران‌روی مصنوعی α',
+  'fluid.controls.morris': 'گران‌روی دینامیکی μ',
+  'fluid.controls.surfaceTension': 'کشش سطحی σ',
+  'fluid.controls.note':
+    'تنظیم زنده روی حل‌کنندهٔ SPH در حال اجرا: موریس از گران‌روی دینامیکی واقعی با واحد پاسکال‌ثانیه استفاده می‌کند (سینماتیک ν = μ/ρ)؛ α پایدارساز عددی است نه کمیت فیزیکی؛ σ کیفی است چون طول مویینگی از فاصلهٔ ذرات کوچک‌تر است. پیکان‌های نمای سرعت جهت میانگین جریان هر سلول را نشان می‌دهند.',
   'fluid.inspector.title': 'بازرس سیال',
   'fluid.inspector.modelVsReal': 'مدل در برابر آب واقعی',
   'fluid.inspector.restDensity': 'چگالی سکون ρ₀',

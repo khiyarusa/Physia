@@ -33,7 +33,14 @@ import {
   type GravityBodyState,
   type GravityDiagnostics,
 } from '../sim/gravity/core';
-import { geostationaryRadius, hohmannTransfer, type KeplerElements } from '../sim/gravity/kepler';
+import {
+  geostationaryRadius,
+  hohmannTransfer,
+  rocheLimit,
+  transitCurve,
+  transitFluxAt,
+  type KeplerElements,
+} from '../sim/gravity/kepler';
 import { useLabPanelState } from '../state/lab-panels';
 import {
   missionSessionActiveFor,
@@ -2457,6 +2464,95 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
       : 0;
   const appleFallTime = Math.sqrt((2 * Math.max(appleHeight, 0)) / 9.81);
 
+  // Stage 24 slingshot / Roche / transit derived values
+  const slingshotBase = baseDoc.entities.find((e) => e.id === 'probe');
+  const slingshotBody = bodies.find((b) => b.id === 'probe');
+  const slingshotInitialSpeed = slingshotBase ? Math.hypot(...slingshotBase.velocity) : 0;
+  const slingshotCurrentSpeed = slingshotBody ? Math.hypot(...slingshotBody.velocity) : 0;
+  const slingshotRatio =
+    slingshotInitialSpeed > 0 ? slingshotCurrentSpeed / slingshotInitialSpeed : 1;
+  const rochePlanet = docState.entities.find((e) => e.id === 'planet');
+  const rochePlanetRadius =
+    rochePlanet?.params.physicalRadiusM ?? GRAVITY_CONFIG.roche.planetRadiusUnits;
+  const rocheFluid = rocheLimit(
+    rochePlanetRadius,
+    GRAVITY_CONFIG.roche.planetDensityKgM3,
+    GRAVITY_CONFIG.roche.moonDensityKgM3,
+    true,
+  );
+  const rocheRigid = rocheLimit(
+    rochePlanetRadius,
+    GRAVITY_CONFIG.roche.planetDensityKgM3,
+    GRAVITY_CONFIG.roche.moonDensityKgM3,
+    false,
+  );
+  const rocheMoonBody = bodies.find((b) => b.id === 'moon');
+  const rocheMoonRadius = rocheMoonBody
+    ? Math.hypot(rocheMoonBody.position[0], rocheMoonBody.position[1], rocheMoonBody.position[2])
+    : 0;
+  const transitStar = docState.entities.find((e) => e.id === 'star');
+  const transitPlanetBody = bodies.find((b) => b.id === 'planet');
+  const transitStarRadius =
+    transitStar?.params.physicalRadiusM ?? GRAVITY_CONFIG.transit.starRadiusM;
+  const transitPlanetRadius = GRAVITY_CONFIG.transit.planetRadiusM;
+  const transitMu = envG.G * (transitStar?.params.massKg ?? 0);
+  const transitNow =
+    transitPlanetBody && transitStar
+      ? transitFluxAt(
+          transitPlanetBody.position,
+          transitStar.position,
+          transitStarRadius,
+          transitPlanetRadius,
+        )
+      : null;
+  const transitBasePlanet = baseDoc.entities.find((e) => e.id === 'planet');
+  const transitOrbitRadius = transitBasePlanet
+    ? Math.hypot(...transitBasePlanet.position)
+    : GRAVITY_CONFIG.transit.orbitRadiusM;
+  const transitSamples =
+    transitMu > 0
+      ? transitCurve({
+          mu: transitMu,
+          orbitRadiusM: transitOrbitRadius,
+          starRadiusM: transitStarRadius,
+          planetRadiusM: transitPlanetRadius,
+          inclinationDeg: GRAVITY_CONFIG.transit.inclinationDeg,
+          samples: GRAVITY_CONFIG.transit.samples,
+        })
+      : [];
+  const transitDepth = (transitPlanetRadius / Math.max(1e-9, transitStarRadius)) ** 2;
+  const transitPeriod =
+    transitMu > 0 && transitOrbitRadius > 0
+      ? 2 * Math.PI * Math.sqrt(transitOrbitRadius ** 3 / transitMu)
+      : 0;
+  const transitGraph = (() => {
+    if (transitSamples.length < 4) return null;
+    const w = 220;
+    const h = 58;
+    const curvePath = transitSamples
+      .map((sample, i) => {
+        const x = (i / (transitSamples.length - 1)) * w;
+        const y = 4 + ((1 - sample.flux) / Math.max(1e-9, transitDepth)) * (h - 10);
+        return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      })
+      .join(' ');
+    let marker: { readonly x: number; readonly y: number } | null = null;
+    if (transitPlanetBody && transitNow) {
+      const inc = (GRAVITY_CONFIG.transit.inclinationDeg * Math.PI) / 180;
+      const px = transitPlanetBody.position[0];
+      const pu =
+        transitPlanetBody.position[1] * Math.cos(inc) +
+        transitPlanetBody.position[2] * Math.sin(inc);
+      const phase = Math.atan2(pu, px);
+      const phase01 = (((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+      marker = {
+        x: phase01 * w,
+        y: 4 + ((1 - transitNow.flux) / Math.max(1e-9, transitDepth)) * (h - 10),
+      };
+    }
+    return { w, h, curvePath, marker };
+  })();
+
   // Probe graph paths
   const probeGraph = (() => {
     if (probeSamples.length < 2) return null;
@@ -3191,6 +3287,103 @@ export function GravityLab({ capabilities }: { readonly capabilities: Capabiliti
               <Button variant="ghost" onClick={resetScene}>
                 {t('grav.hohmann.reset')}
               </Button>
+            </section>
+          ) : null}
+          {presetId === 'slingshot-assist' ? (
+            <section className="grav-section" data-testid="grav-slingshot-panel">
+              <h3 className="grav-section__title">{t('grav.slingshot.title')}</h3>
+              <dl className="grav-readout num">
+                <div>
+                  <dt>{t('grav.slingshot.initialSpeed')}</dt>
+                  <dd>{format.speed(slingshotInitialSpeed)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.slingshot.currentSpeed')}</dt>
+                  <dd data-testid="grav-slingshot-speed">{format.speed(slingshotCurrentSpeed)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.slingshot.boost')}</dt>
+                  <dd data-testid="grav-slingshot-boost">
+                    ×{number(slingshotRatio, { maximumFractionDigits: 2 })}
+                  </dd>
+                </div>
+              </dl>
+              <p className="field-description">{t('grav.slingshot.notes')}</p>
+            </section>
+          ) : null}
+          {presetId === 'roche-limit' ? (
+            <section className="grav-section" data-testid="grav-roche-panel">
+              <h3 className="grav-section__title">{t('grav.roche.title')}</h3>
+              <dl className="grav-readout num">
+                <div>
+                  <dt>{t('grav.roche.fluid')}</dt>
+                  <dd data-testid="grav-roche-fluid">
+                    {format.distance(rocheFluid * GRAVITY_CONFIG.roche.scaledUnitM)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('grav.roche.rigid')}</dt>
+                  <dd data-testid="grav-roche-rigid">
+                    {format.distance(rocheRigid * GRAVITY_CONFIG.roche.scaledUnitM)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('grav.roche.moon')}</dt>
+                  <dd>{format.distance(rocheMoonRadius * GRAVITY_CONFIG.roche.scaledUnitM)}</dd>
+                </div>
+              </dl>
+              <p className="field-description">{t('grav.roche.notes')}</p>
+            </section>
+          ) : null}
+          {presetId === 'exoplanet-transit' ? (
+            <section className="grav-section" data-testid="grav-transit-panel">
+              <h3 className="grav-section__title">{t('grav.transit.title')}</h3>
+              <dl className="grav-readout num">
+                <div>
+                  <dt>{t('grav.transit.depth')}</dt>
+                  <dd data-testid="grav-transit-depth">
+                    {number(transitDepth * 100, { maximumFractionDigits: 3 })}%
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('grav.transit.period')}</dt>
+                  <dd>{format.time(transitPeriod)}</dd>
+                </div>
+                <div>
+                  <dt>{t('grav.transit.flux')}</dt>
+                  <dd data-testid="grav-transit-flux">
+                    {number((transitNow?.flux ?? 1) * 100, { maximumFractionDigits: 3 })}%
+                  </dd>
+                </div>
+              </dl>
+              {transitGraph ? (
+                <svg
+                  className="grav-transit-graph"
+                  viewBox={`0 0 ${transitGraph.w} ${transitGraph.h}`}
+                  role="img"
+                  aria-label={t('grav.transit.curveLabel')}
+                  data-testid="grav-transit-graph"
+                >
+                  <path
+                    d={transitGraph.curvePath}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  />
+                  {transitGraph.marker ? (
+                    <circle
+                      cx={transitGraph.marker.x}
+                      cy={transitGraph.marker.y}
+                      r="3"
+                      fill="currentColor"
+                    />
+                  ) : null}
+                </svg>
+              ) : null}
+              <p className="field-description">
+                {transitNow?.inFront ? t('grav.transit.inFront') : t('grav.transit.behind')}
+              </p>
+              <p className="field-description">{t('grav.transit.notes')}</p>
             </section>
           ) : null}
           {presetId === 'lagrange-playground' ? (

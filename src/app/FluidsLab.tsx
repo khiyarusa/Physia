@@ -17,6 +17,7 @@ import { mapFluids } from '../missions/lab-mappers';
 import { startMissionForLab } from '../missions/loader';
 import { toTierProbe, type Capabilities } from '../platform/capabilities';
 import { SimulationClient } from '../sim/client';
+import { applyCommand as applySimCommand, type SimCommand } from '../sim/commands';
 import { SimulationEngine } from '../sim/engine';
 import { useLabPanelState } from '../state/lab-panels';
 import {
@@ -47,7 +48,6 @@ import { drawFluidScene, fitFluidTank, type ProbeMarker } from './fluids/render'
 import { LabPanelCollapse, LabPanelTab } from './LabPanelTab';
 import { MissionOverlay } from './MissionOverlay';
 import { readScreenshotParams } from './screenshot-mode';
-import type { SimCommand } from '../sim/commands';
 import type { FluidDiagnostics } from '../sim/fluids/solver';
 import type { SceneDocument } from '../sim/ir';
 
@@ -358,6 +358,24 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
       }
     }
   }, []);
+
+  const applyFluidModel = useCallback(
+    (patch: {
+      alpha?: number;
+      viscosityModel?: 'morris' | 'artificial';
+      viscosity?: number;
+      surfaceTension?: number;
+    }) => {
+      const cmd: SimCommand = { type: 'fluidModel', patch };
+      applyCmd(cmd);
+      const outcome = applySimCommand(docRef.current, cmd);
+      if (outcome.ok && outcome.doc) {
+        docRef.current = outcome.doc;
+        setDocState(outcome.doc);
+      }
+    },
+    [applyCmd],
+  );
 
   const drawNow = useCallback(() => {
     const canvas = canvasRef.current;
@@ -2502,6 +2520,91 @@ export function FluidsLab({ capabilities }: { readonly capabilities: Capabilitie
             ) : null}
             {mode === 'venturi' ? (
               <p className="field-description">{t('fluid.inspector.reduceTitle')}</p>
+            ) : null}
+            {mode === 'sph' ? (
+              <div className="grav-section" data-testid="fluid-model-controls">
+                <h3 className="grav-section__title">{t('fluid.controls.title')}</h3>
+                <label className="sim-field">
+                  <span className="field-label">{t('fluid.controls.viscosityModel')}</span>
+                  <select
+                    className="select"
+                    data-testid="fluid-viscosity-model"
+                    value={docState.fluid?.viscosityModel ?? 'artificial'}
+                    onChange={(event) =>
+                      applyFluidModel({
+                        viscosityModel: event.target.value === 'morris' ? 'morris' : 'artificial',
+                      })
+                    }
+                  >
+                    <option value="artificial">{t('fluid.controls.artificialModel')}</option>
+                    <option value="morris">{t('fluid.controls.morrisModel')}</option>
+                  </select>
+                </label>
+                {(docState.fluid?.viscosityModel ?? 'artificial') === 'morris' ? (
+                  <label className="sim-field">
+                    <span className="field-label num">
+                      {t('fluid.controls.morris')}:{' '}
+                      {number(docState.fluid?.viscosity ?? FLUIDS_CONFIG.water.realViscosity, {
+                        maximumFractionDigits: 4,
+                      })}{' '}
+                      Pa·s
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={FLUIDS_CONFIG.sph.modelRanges.viscosityMax}
+                      step={0.001}
+                      value={docState.fluid?.viscosity ?? FLUIDS_CONFIG.water.realViscosity}
+                      data-testid="fluid-viscosity"
+                      onChange={(event) =>
+                        applyFluidModel({ viscosity: Number(event.target.value) })
+                      }
+                    />
+                  </label>
+                ) : (
+                  <label className="sim-field">
+                    <span className="field-label num">
+                      {t('fluid.controls.artificial')}:{' '}
+                      {number(docState.fluid?.tank?.alpha ?? FLUIDS_CONFIG.sph.defaultAlpha, {
+                        maximumFractionDigits: 2,
+                      })}
+                    </span>
+                    <input
+                      type="range"
+                      min={FLUIDS_CONFIG.sph.modelRanges.alphaMin}
+                      max={FLUIDS_CONFIG.sph.modelRanges.alphaMax}
+                      step={0.05}
+                      value={docState.fluid?.tank?.alpha ?? FLUIDS_CONFIG.sph.defaultAlpha}
+                      data-testid="fluid-alpha"
+                      onChange={(event) => applyFluidModel({ alpha: Number(event.target.value) })}
+                    />
+                  </label>
+                )}
+                <label className="sim-field">
+                  <span className="field-label num">
+                    {t('fluid.controls.surfaceTension')}:{' '}
+                    {number(
+                      docState.fluid?.tank?.surfaceTension ?? FLUIDS_CONFIG.sph.defaultSigmaModel,
+                      { maximumFractionDigits: 3 },
+                    )}{' '}
+                    N/m
+                  </span>
+                  <input
+                    type="range"
+                    min={FLUIDS_CONFIG.sph.modelRanges.surfaceTensionMin}
+                    max={FLUIDS_CONFIG.sph.modelRanges.surfaceTensionMax}
+                    step={0.004}
+                    value={
+                      docState.fluid?.tank?.surfaceTension ?? FLUIDS_CONFIG.sph.defaultSigmaModel
+                    }
+                    data-testid="fluid-surface-tension"
+                    onChange={(event) =>
+                      applyFluidModel({ surfaceTension: Number(event.target.value) })
+                    }
+                  />
+                </label>
+                <p className="field-description">{t('fluid.controls.note')}</p>
+              </div>
             ) : null}
           </section>
         </aside>

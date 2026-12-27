@@ -210,11 +210,11 @@ export class SphSystem {
   readonly thickness: number;
   readonly c0: number;
   readonly gamma: number;
-  readonly alpha: number;
-  readonly viscosityModel: 'morris' | 'artificial';
-  readonly viscosity: number;
+  alpha: number;
+  viscosityModel: 'morris' | 'artificial';
+  viscosity: number;
   readonly xsph: number;
-  readonly surfaceTension: number;
+  surfaceTension: number;
   gravity: number;
   readonly maxParticles: number;
   readonly maxSubsteps: number;
@@ -354,6 +354,34 @@ export class SphSystem {
     this.tankBaseX = this.px.slice(0, this.staticCount);
     this.fluidEnd = this.count;
     if (options.fillHeight > 0) this.fillFluid(options.fillHeight);
+  }
+
+  /** Live model tuning (viscosity model / surface tension) with honest SI units. */
+  setModelParams(patch: {
+    readonly alpha?: number;
+    readonly viscosityModel?: 'morris' | 'artificial';
+    readonly viscosity?: number;
+    readonly surfaceTension?: number;
+  }): void {
+    const ranges = FLUIDS_CONFIG.sph.modelRanges;
+    if (patch.alpha !== undefined && Number.isFinite(patch.alpha)) {
+      this.alpha = Math.max(ranges.alphaMin, Math.min(ranges.alphaMax, patch.alpha));
+    }
+    if (patch.viscosityModel === 'morris' || patch.viscosityModel === 'artificial') {
+      this.viscosityModel = patch.viscosityModel;
+    }
+    if (patch.viscosity !== undefined && Number.isFinite(patch.viscosity)) {
+      this.viscosity = Math.max(
+        ranges.viscosityMin,
+        Math.min(ranges.viscosityMax, patch.viscosity),
+      );
+    }
+    if (patch.surfaceTension !== undefined && Number.isFinite(patch.surfaceTension)) {
+      this.surfaceTension = Math.max(
+        ranges.surfaceTensionMin,
+        Math.min(ranges.surfaceTensionMax, patch.surfaceTension),
+      );
+    }
   }
 
   /** True when density/pressure/force kernels run on the Rust/WASM core. */

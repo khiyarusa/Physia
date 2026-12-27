@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { APP_VERSION } from '../../src/config/app';
-import manifest from '../../src/content/manifest.json';
 
 const read = (file: string) => fs.readFileSync(path.resolve(file), 'utf8');
 
@@ -29,8 +28,9 @@ describe('stage 19 release truth and materials', () => {
       expect(text).toContain('SHA256SUMS');
       expect(text).toMatch(/1\.0\.0|۱٫۰٫۰/);
     }
-    expect(notes).toContain(manifest.totals.experiments.toString());
-    expect(notes).toContain(manifest.totals.missions.toString());
+    // v1.0.0 release notes are a historical snapshot; later stages grew the live manifest.
+    expect(notes).toContain('85');
+    expect(notes).toContain('27');
     expect(notes).toMatch(/Known issues|مشکلات شناخته/);
     expect(notes).toContain('@mozrd');
     expect(notes).toContain('@angosht0');

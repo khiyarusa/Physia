@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-roche-limit",
+  "name": "Roche limit visual",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 112,
+    "timeScaleDefault": 1
+  },
+  "gravity": {
+    "G": 1,
+    "softeningM": 0,
+    "method": "direct",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 0.002,
+    "collisions": "pass",
+    "timeScale": 1,
+    "frame": "inertial",
+    "adaptive": false
+  },
+  "entities": [
+    {
+      "id": "planet",
+      "kind": "grav-body",
+      "name": "Ringed giant",
+      "position": [0, 0, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "massKg": 10000,
+        "displayRadiusM": 2,
+        "physicalRadiusM": 2
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [4, 4, 4],
+        "color": "#38BDF8",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "planet",
+        "trail": false
+      }
+    },
+    {
+      "id": "moon",
+      "kind": "grav-body",
+      "name": "Moon (outside Roche)",
+      "position": [7, 0, 0],
+      "velocity": [0, 37.79644730092272, 0],
+      "params": {
+        "massKg": 0.000001,
+        "displayRadiusM": 0.6,
+        "physicalRadiusM": 0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [1.2, 1.2, 1.2],
+        "color": "#E5E7EB",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.moon",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "moon",
+        "trail": true
+      }
+    },
+    {
+      "id": "roche-fluid-0",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [5.785879775303836, 0, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-rigid-0",
+      "kind": "grav-marker",
+      "name": "Roche limit (rigid)",
+      "position": [2.987790375771653, 0, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#A78BFA",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-1",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [5.010718868655722, 0, 2.8929398876519175],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-2",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [2.8929398876519183, 0, 5.010718868655721],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-rigid-2",
+      "kind": "grav-marker",
+      "name": "Roche limit (rigid)",
+      "position": [1.4938951878858266, 0, 2.5875023666009054],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#A78BFA",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-3",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [3.542829573538625e-16, 0, 5.785879775303836],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-4",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [-2.8929398876519166, 0, 5.010718868655722],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-rigid-4",
+      "kind": "grav-marker",
+      "name": "Roche limit (rigid)",
+      "position": [-1.4938951878858258, 0, 2.5875023666009054],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#A78BFA",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-5",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [-5.010718868655722, 0, 2.8929398876519175],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-6",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [-5.785879775303836, 0, 7.08565914707725e-16],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-rigid-6",
+      "kind": "grav-marker",
+      "name": "Roche limit (rigid)",
+      "position": [-2.987790375771653, 0, 3.658987920212022e-16],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#A78BFA",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-7",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [-5.010718868655721, 0, -2.8929398876519183],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-8",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [-2.8929398876519206, 0, -5.0107188686557205],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-rigid-8",
+      "kind": "grav-marker",
+      "name": "Roche limit (rigid)",
+      "position": [-1.4938951878858278, 0, -2.587502366600905],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#A78BFA",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-9",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [-1.0628488720615873e-15, 0, -5.785879775303836],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-10",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [2.8929398876519183, 0, -5.010718868655721],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-rigid-10",
+      "kind": "grav-marker",
+      "name": "Roche limit (rigid)",
+      "position": [1.4938951878858266, 0, -2.5875023666009054],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#A78BFA",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    },
+    {
+      "id": "roche-fluid-11",
+      "kind": "grav-marker",
+      "name": "Roche limit (fluid)",
+      "position": [5.01071886865572, 0, -2.8929398876519206],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.3, 0.3, 0.3],
+        "color": "#F59E0B",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.lagrangeMarker",
+      "locked": false,
+      "visible": true,
+      "options": {}
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 22,
+    "azimuth": 0.4,
+    "polar": 0.75
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Roche limit visual: computed fluid and rigid Roche radii for a 5000 kg/m³ planet and 3000 kg/m³ moon, plus one moon orbiting outside the limit.",
+    "tags": ["gravity", "preset", "roche-limit"],
+    "preset": {
+      "id": "roche-limit",
+      "source": "Roche limit formulas r_fluid = 2.44 R_p (ρ_p/ρ_s)^(1/3) and r_rigid = 1.26 R_p (ρ_p/ρ_s)^(1/3) for R_p=2 units, ρ_p=5000 kg/m³, ρ_s=3000 kg/m³ in scaled Newtonian units (G=1, M=10000). Visual model: tidal disruption itself is not simulated — rings are computed markers, not debris.",
+      "epoch": "idealised planet–moon",
+      "lengthScale": "1 unit = 10,000 km (scaled G=1 units)",
+      "timeScale": "1 s = 1,000 s displayed at 1×",
+      "massScale": "arbitrary scaled units (planet 10000)",
+      "scaleFactor": 10000000,
+      "timeFactor": 1,
+      "massFactor": 1,
+      "suggestedSpeed": 1,
+      "notesFa": "محدودهٔ روشه: شعاع‌های سیال و صلب از فرمول محاسبه و با نشانگر نمایش داده می‌شوند؛ ماه بیرون محدوده روی مدار دایره‌ای می‌چرخد. شکست کشندی شبیه‌سازی نمی‌شود و مدل فقط دیداری با گرانش نقطه‌ای است.",
+      "notesEn": "Roche limit: fluid and rigid radii are computed and shown as markers; the moon orbits outside on a circular path. Tidal disruption itself is not simulated — this is an honest visual model with point-mass gravity.",
+      "description": "Roche limit visual preset"
+    }
+  }
+}

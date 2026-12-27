@@ -103,6 +103,19 @@ export const GRAVITY_CONFIG = {
     cometTailPoints: 24,
     blackholeRingScale: 2.6,
   },
+  roche: {
+    planetRadiusUnits: 2,
+    planetDensityKgM3: 5000,
+    moonDensityKgM3: 3000,
+    scaledUnitM: 1e7,
+  },
+  transit: {
+    starRadiusM: 2,
+    planetRadiusM: 0.25,
+    orbitRadiusM: 10,
+    inclinationDeg: 89.5,
+    samples: 160,
+  },
   presets: {
     directory: 'src/content/gravity',
     files: [
@@ -116,6 +129,9 @@ export const GRAVITY_CONFIG = {
       '08-hohmann-leo-geo.physia.json',
       '09-lagrange-playground.physia.json',
       '10-escape-velocity.physia.json',
+      '11-slingshot-assist.physia.json',
+      '12-roche-limit.physia.json',
+      '13-exoplanet-transit.physia.json',
     ] as readonly string[],
   },
   guided: {

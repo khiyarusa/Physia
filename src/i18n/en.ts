@@ -538,6 +538,8 @@ export const en = {
     'Tunneling detector: {count} fast body crossing a thin collider (dev overlay).',
   'mech.field.mass': 'Mass (kg)',
   'mech.experiments.stepsChecks': '{steps} steps · {checks} checks',
+  'mech.experiment.prediction': 'Predict first',
+  'mech.experiment.notice': 'What to notice',
   'mech.experiment.whyDiffer':
     'Small differences come from the 120 Hz fixed-step solver, contact softness, and friction; the tolerance shows what counts as close enough.',
   'sandbox.lab': 'Sandbox builder',
@@ -681,6 +683,7 @@ export const en = {
   'sandbox.starters.03-domino-run': 'Domino run',
   'sandbox.starters.04-pendulum-clock': 'Pendulum clock',
   'sandbox.starters.05-cannon-target': 'Cannon target',
+  'sandbox.starters.06-bridge-truss': 'Bridge truss load',
   'sandbox.recovery.title': 'Recover autosave?',
   'sandbox.recovery.body': 'An earlier autosave was found ({source}). Recover it or start fresh.',
   'sandbox.recovery.recover': 'Recover',
@@ -862,6 +865,9 @@ export const en = {
   'grav.preset.hohmann-leo-geo': 'Hohmann LEO→GEO',
   'grav.preset.lagrange-playground': 'Lagrange playground',
   'grav.preset.escape-velocity': 'Escape velocity',
+  'grav.preset.slingshot-assist': 'Gravity-assist slingshot',
+  'grav.preset.roche-limit': 'Roche limit visual',
+  'grav.preset.exoplanet-transit': 'Exoplanet transit',
   'grav.preset.editor': 'Orbit editor',
   'grav.preset.guided': 'Guided first orbit',
   'grav.presetDesc.apple-drop':
@@ -877,6 +883,12 @@ export const en = {
   'grav.presetDesc.hohmann-leo-geo': 'Two-burn Hohmann transfer mission with Δv budget readout.',
   'grav.presetDesc.lagrange-playground': 'Sun–Earth rotating frame with computed L1–L5 markers.',
   'grav.presetDesc.escape-velocity': 'Launch the probe above or below v_esc=√(2GM/R).',
+  'grav.presetDesc.slingshot-assist':
+    'Probe passes behind a moving planet and gains heliocentric speed without fuel.',
+  'grav.presetDesc.roche-limit':
+    'Computed fluid and rigid Roche radii as markers; tidal disruption is a labelled visual model.',
+  'grav.presetDesc.exoplanet-transit':
+    'Edge-on planet with an analytic transit light-curve mini-lab; uniform disk, no limb darkening.',
   'grav.presetDesc.editor':
     'Place bodies and set mass, velocity, and grid options; the orbit updates as you edit.',
   'grav.presetDesc.guided': 'Follow short steps to place a planet and make its orbit circular.',
@@ -1101,6 +1113,27 @@ export const en = {
   'grav.hohmann.notes':
     'Impulsive Δv burns only; no propellant, engine or staging model, and Earth is a fixed point mass.',
   'grav.hohmann.reset': 'Reset mission',
+  'grav.slingshot.title': 'Gravity-assist readout',
+  'grav.slingshot.initialSpeed': 'Initial heliocentric speed',
+  'grav.slingshot.currentSpeed': 'Current speed',
+  'grav.slingshot.boost': 'Speed ratio',
+  'grav.slingshot.notes':
+    'A flyby behind a moving planet transfers orbital energy from the planet to the probe. Scaled Newtonian point masses with softening; no burns, atmosphere or relativity.',
+  'grav.roche.title': 'Roche limit',
+  'grav.roche.fluid': 'Fluid Roche limit (2.44 Rₚ(ρₚ/ρₛ)^⅓)',
+  'grav.roche.rigid': 'Rigid Roche limit (1.26 Rₚ(ρₚ/ρₛ)^⅓)',
+  'grav.roche.moon': 'Moon orbital radius',
+  'grav.roche.notes':
+    'Markers are computed radii in scaled units; tidal disruption of the moon is not simulated in this point-mass model.',
+  'grav.transit.title': 'Transit light-curve mini-lab',
+  'grav.transit.depth': 'Full dip depth (Rₚ/R★)²',
+  'grav.transit.period': 'Orbital period T',
+  'grav.transit.flux': 'Current flux',
+  'grav.transit.inFront': 'Planet is in front of the star (transit side).',
+  'grav.transit.behind': 'Planet is behind the star (occultation side).',
+  'grav.transit.curveLabel': 'Analytic uniform-disk light curve over one orbit',
+  'grav.transit.notes':
+    'Uniform-disk transit model computed analytically from the orbit geometry; limb darkening and the planet’s atmosphere are not modelled.',
   'grav.lagrange.title': 'Lagrange points (Sun–Earth)',
   'grav.lagrange.stable':
     'L4/L5 are stable for mass ratio q ≲ 0.0385 (Routh); Sun–Earth q ≈ 3.0×10⁻⁶.',
@@ -1266,6 +1299,7 @@ export const en = {
   'fluid.preset.laminar-turbulent': 'Laminar vs turbulent pipe',
   'fluid.preset.dam-break': 'Dam break',
   'fluid.preset.sandbox-pump': 'Sensor + pump logic',
+  'fluid.preset.vortex-dye': 'Stirred vortex with dye',
   'fluid.preset.guided': 'Guided first pour',
   'fluid.presetDesc.float-or-sink':
     'Predict which density blocks float before dropping them into the tank.',
@@ -1284,6 +1318,8 @@ export const en = {
     'Poiseuille Q benchmark, Reynolds readout and labelled regime indicator.',
   'fluid.presetDesc.dam-break':
     'Column collapse; front position vs Ritter and the Martin–Moyce band.',
+  'fluid.presetDesc.vortex-dye':
+    'Rotating stirrer and two dye injectors; Velocity view shows cell-averaged streamlines.',
   'fluid.presetDesc.sandbox-pump':
     'A level sensor toggles a pump to hold the tank level near threshold.',
   'fluid.presetDesc.guided': 'Pour water, predict wood vs steel, drop both and check Archimedes.',
@@ -1428,6 +1464,15 @@ export const en = {
   'fluid.probe.noPinned': 'No pinned probes yet.',
   'fluid.probe.flowWindow':
     'Flow is a column sum with a {window} s smoothing window; negative means leftward flow.',
+  'fluid.controls.title': 'Model controls',
+  'fluid.controls.viscosityModel': 'Viscosity model',
+  'fluid.controls.artificialModel': 'Artificial viscosity (α, dimensionless)',
+  'fluid.controls.morrisModel': 'Morris dynamic viscosity (μ, Pa·s)',
+  'fluid.controls.artificial': 'Artificial viscosity α',
+  'fluid.controls.morris': 'Dynamic viscosity μ',
+  'fluid.controls.surfaceTension': 'Surface tension σ',
+  'fluid.controls.note':
+    'Live tuning on the running SPH solver: Morris uses real dynamic viscosity in Pa·s (kinematic ν = μ/ρ); α is a numerical stabiliser, not a physical unit; σ is qualitative because the capillary length is below the particle spacing. Velocity view arrows show cell-averaged flow direction.',
   'fluid.inspector.title': 'Fluid inspector',
   'fluid.inspector.modelVsReal': 'Model vs real water',
   'fluid.inspector.restDensity': 'Rest density ρ₀',

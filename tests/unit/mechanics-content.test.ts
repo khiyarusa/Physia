@@ -126,9 +126,11 @@ beforeAll(async () => {
 });
 
 describe('stage 03 content validator (deep/20, stage 03 §6.6–6.7)', () => {
-  it('ships exactly 10 hand-authored experiments with complete fa/en content', () => {
-    expect(EXPERIMENTS).toHaveLength(10);
-    expect(EXPERIMENTS.map((item) => item.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it('ships 16 hand-authored experiments with complete fa/en content', () => {
+    expect(EXPERIMENTS).toHaveLength(16);
+    expect(EXPERIMENTS.map((item) => item.order)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    ]);
     const ids = new Set<string>();
     for (const experiment of EXPERIMENTS) {
       expect(ids.has(experiment.id), `unique ${experiment.id}`).toBe(false);
@@ -138,6 +140,12 @@ describe('stage 03 content validator (deep/20, stage 03 §6.6–6.7)', () => {
       expect(localizedComplete(experiment.why)).toBe(true);
       expect(localizedComplete(experiment.commonMistake)).toBe(true);
       expect(localizedComplete(experiment.hint)).toBe(true);
+      if (experiment.prediction !== undefined) {
+        expect(localizedComplete(experiment.prediction)).toBe(true);
+      }
+      if (experiment.whatToNotice !== undefined) {
+        expect(localizedComplete(experiment.whatToNotice)).toBe(true);
+      }
       expect(experiment.title.fa).not.toBe(experiment.title.en);
       expect(experiment.steps.length).toBeGreaterThan(0);
       expect(experiment.steps.length).toBeLessThanOrEqual(6);
@@ -281,6 +289,73 @@ describe('stage 03 experiment measurement acceptance (stage 03 §12)', () => {
     const dIce = 25 / (2 * 0.05 * 9.81);
     expect(Math.abs((ice.values.stopDistance ?? 0) - dIce) / dIce).toBeLessThanOrEqual(0.05);
     expect(ice.values.stopDistance ?? 0).toBeGreaterThan((rubber.values.stopDistance ?? 0) * 10);
+  });
+
+  it('stage 24 Atwood acceleration within 5% of (m2-m1)g/(m1+m2)', () => {
+    const run = runExperiment('atwood-machine', {}, 4);
+    const check = experimentById('atwood-machine')?.checks[0];
+    if (!check) throw new Error('missing atwood check');
+    const result = formulaResult(
+      check,
+      createDefaultParams(experimentById('atwood-machine')!),
+      run.values,
+    );
+    expect(result.available).toBe(true);
+    expect(result.passes, `accel ${String(run.values.accel)} vs ${String(result.analytic)}`).toBe(
+      true,
+    );
+  });
+
+  it('stage 24 ballistic pendulum block speed within 8% of m*u/(m+M)', () => {
+    const run = runExperiment('ballistic-pendulum', {}, 4);
+    const exp = experimentById('ballistic-pendulum')!;
+    const result = formulaResult(exp.checks[0]!, createDefaultParams(exp), run.values);
+    expect(result.available, 'ballistic measured').toBe(true);
+    expect(result.passes, `v ${String(run.values.targetSpeed)} vs ${String(result.analytic)}`).toBe(
+      true,
+    );
+  });
+
+  it('stage 24 rotational inertia physical-rod period within 5% of 2π√(2L/3g)', () => {
+    const run = runExperiment('rotational-inertia', {}, 8);
+    const exp = experimentById('rotational-inertia')!;
+    const result = formulaResult(exp.checks[0]!, createDefaultParams(exp), run.values);
+    expect(result.available, 'rod period measured').toBe(true);
+    expect(result.passes, `T ${String(run.values.period)} vs ${String(result.analytic)}`).toBe(
+      true,
+    );
+  });
+
+  it('stage 24 angular momentum conserved within 1% (zero gravity baton)', () => {
+    const run = runExperiment('angular-momentum', {}, 2);
+    const exp = experimentById('angular-momentum')!;
+    const result = formulaResult(exp.checks[0]!, createDefaultParams(exp), run.values);
+    expect(result.available, 'L measured').toBe(true);
+    expect(
+      result.passes,
+      `L ${String(run.values.angularMomentum)} vs ${String(result.analytic)}`,
+    ).toBe(true);
+  });
+
+  it('stage 24 damped oscillator period within 4% of damped formula (and overdamped reports 0)', () => {
+    const run = runExperiment('damped-oscillator', {}, 5);
+    const exp = experimentById('damped-oscillator')!;
+    const params = createDefaultParams(exp);
+    const result = formulaResult(exp.checks[0]!, params, run.values);
+    expect(result.available, 'damped period measured').toBe(true);
+    expect(result.passes, `T ${String(run.values.period)} vs ${String(result.analytic)}`).toBe(
+      true,
+    );
+  });
+
+  it('stage 24 double pendulum conserves total mechanical energy within stated tolerance', () => {
+    const run = runExperiment('double-pendulum', {}, 3);
+    const exp = experimentById('double-pendulum')!;
+    const result = formulaResult(exp.checks[0]!, createDefaultParams(exp), run.values);
+    expect(result.available, 'double pendulum energy measured').toBe(true);
+    expect(result.passes, `E ${String(run.values.totalEnergy)} vs ${String(result.analytic)}`).toBe(
+      true,
+    );
   });
 
   it('missions evaluate false/true from measurement context', () => {

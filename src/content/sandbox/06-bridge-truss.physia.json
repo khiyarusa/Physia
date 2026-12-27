@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 2,
+  "id": "sandbox-starter-106",
+  "name": "Bridge truss load",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 106,
+    "timeScaleDefault": 1
+  },
+  "entities": [
+    {
+      "id": "floor",
+      "kind": "rigid-body",
+      "name": "Floor",
+      "position": [0, -0.25, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [24, 0.5, 18],
+        "color": "#64748B",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": {
+        "density": 700,
+        "friction": 0.7,
+        "restitution": 0.05
+      },
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "tower-left",
+      "kind": "rigid-body",
+      "name": "Tower A",
+      "position": [-2.6, 1.6, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [0.3, 3.2, 1.6],
+        "color": "#475569",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "tower-right",
+      "kind": "rigid-body",
+      "name": "Tower B",
+      "position": [2.6, 1.6, 0],
+      "velocity": [0, 0, 0],
+      "params": {},
+      "appearance": {
+        "shape": "box",
+        "size": [0.3, 3.2, 1.6],
+        "color": "#475569",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "deck-0",
+      "kind": "rigid-body",
+      "name": "Deck plank 1",
+      "position": [-2, 1.3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1.2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.8, 0.14, 1.3],
+        "color": "#B45309",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "deck-1",
+      "kind": "rigid-body",
+      "name": "Deck plank 2",
+      "position": [-1.2, 1.3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1.2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.8, 0.14, 1.3],
+        "color": "#F59E0B",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "deck-2",
+      "kind": "rigid-body",
+      "name": "Deck plank 3",
+      "position": [-0.3999999999999999, 1.3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1.2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.8, 0.14, 1.3],
+        "color": "#B45309",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "deck-3",
+      "kind": "rigid-body",
+      "name": "Deck plank 4",
+      "position": [0.40000000000000036, 1.3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1.2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.8, 0.14, 1.3],
+        "color": "#F59E0B",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "deck-4",
+      "kind": "rigid-body",
+      "name": "Deck plank 5",
+      "position": [1.2000000000000002, 1.3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1.2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.8, 0.14, 1.3],
+        "color": "#B45309",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "deck-5",
+      "kind": "rigid-body",
+      "name": "Deck plank 6",
+      "position": [2, 1.3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 1.2
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.8, 0.14, 1.3],
+        "color": "#F59E0B",
+        "materialId": "wood"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "wood",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    },
+    {
+      "id": "load",
+      "kind": "rigid-body",
+      "name": "Heavy load",
+      "position": [0, 3, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "mass": 6
+      },
+      "appearance": {
+        "shape": "box",
+        "size": [0.7, 0.6, 0.7],
+        "color": "#2563EB",
+        "materialId": "metal"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "material": "steel",
+      "linearDamping": 0,
+      "angularDamping": 0,
+      "ccd": "auto"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "deck-hinge-1",
+      "type": "hinge",
+      "a": "deck-0",
+      "b": "deck-1",
+      "params": {},
+      "anchorA": [0.4, 0, 0],
+      "anchorB": [-0.4, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck-hinge-2",
+      "type": "hinge",
+      "a": "deck-1",
+      "b": "deck-2",
+      "params": {},
+      "anchorA": [0.4, 0, 0],
+      "anchorB": [-0.4, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck-hinge-3",
+      "type": "hinge",
+      "a": "deck-2",
+      "b": "deck-3",
+      "params": {},
+      "anchorA": [0.4, 0, 0],
+      "anchorB": [-0.4, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck-hinge-4",
+      "type": "hinge",
+      "a": "deck-3",
+      "b": "deck-4",
+      "params": {},
+      "anchorA": [0.4, 0, 0],
+      "anchorB": [-0.4, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck-hinge-5",
+      "type": "hinge",
+      "a": "deck-4",
+      "b": "deck-5",
+      "params": {},
+      "anchorA": [0.4, 0, 0],
+      "anchorB": [-0.4, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cable-left",
+      "type": "rope",
+      "a": "tower-left",
+      "b": "deck-0",
+      "params": {},
+      "maxLength": 0.85
+    },
+    {
+      "id": "cable-right",
+      "type": "rope",
+      "a": "tower-right",
+      "b": "deck-5",
+      "params": {},
+      "maxLength": 0.85
+    }
+  ],
+  "probes": [],
+  "dataGraph": {
+    "dock": "floating",
+    "collapsed": false,
+    "xMode": "time"
+  },
+  "dataRecordings": [],
+  "camera": {
+    "target": [0, 1.6, 0],
+    "distance": 11,
+    "azimuth": 0.25,
+    "polar": 1.15
+  },
+  "lab": "sandbox",
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "tags": []
+  }
+}

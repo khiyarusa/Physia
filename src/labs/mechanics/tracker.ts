@@ -324,6 +324,152 @@ export function createExperimentTracker(
     current = measureOf(values, done, done ? 'done' : 'measuring');
   };
 
+  const updateAtwood = (input: MeasurementUpdateInput) => {
+    const massB = doc.entities.find((item) => item.id === 'mass-b');
+    const mass = massB?.params.mass ?? 2;
+    const total = mass + (doc.entities.find((item) => item.id === 'mass-a')?.params.mass ?? 1);
+    void total;
+    const v = velOf(input, 'mass-b');
+    const state = (current.values as Record<string, number>) ?? {};
+    const values: Record<string, number> = { ...state };
+    let startTime = state.startTime ?? 0;
+    let startVy = state.startVy ?? 0;
+    if (startTime === 0 && v[1] < -0.05) {
+      startTime = input.time;
+      startVy = v[1];
+      values.startTime = startTime;
+      values.startVy = startVy;
+    }
+    let hasData = current.hasData;
+    if (startTime > 0 && input.time - startTime >= 0.5) {
+      values.accel = -(v[1] - startVy) / (input.time - startTime);
+      hasData = true;
+    }
+    current = measureOf(values, hasData, hasData ? 'done' : 'measuring');
+  };
+
+  const updateBallistic = (input: MeasurementUpdateInput) => {
+    const pBullet = posOf(input, 'bullet');
+    const pTarget = posOf(input, 'target');
+    const vTarget = velOf(input, 'target');
+    const state = (current.values as Record<string, number>) ?? {};
+    const values: Record<string, number> = { ...state };
+    const distance = Math.hypot(
+      pBullet[0] - pTarget[0],
+      pBullet[1] - pTarget[1],
+      pBullet[2] - pTarget[2],
+    );
+    const touchedByEvent = input.events.contacts.some(
+      (contact) =>
+        (contact.a === 'bullet' && contact.b === 'target') ||
+        (contact.a === 'target' && contact.b === 'bullet'),
+    );
+    let contactTime = state.contactTime ?? 0;
+    if (contactTime === 0 && (distance <= 0.55 || touchedByEvent)) {
+      contactTime = input.time;
+      values.contactTime = contactTime;
+    }
+    let hasData = current.hasData;
+    if (contactTime > 0 && input.time - contactTime <= 0.18) {
+      const speed = Math.hypot(vTarget[0], vTarget[1], vTarget[2]);
+      const peak = Math.max(state.peakTargetSpeed ?? 0, speed);
+      values.peakTargetSpeed = peak;
+      values.targetSpeed = peak;
+      if (input.time - contactTime >= 0.08 && peak > 0.01) {
+        hasData = true;
+      }
+    }
+    current = measureOf(values, hasData, hasData ? 'done' : 'measuring');
+  };
+
+  const updateRotational = (input: MeasurementUpdateInput) => {
+    const q = quatOf(input, 'bar');
+    const axis = rotateLocal([1, 0, 0], q);
+    const theta = Math.atan2(axis[0], -axis[1]);
+    const state = (current.values as Record<string, number>) ?? {};
+    const values: Record<string, number> = { ...state };
+    const prevTheta = state.prevTheta ?? theta;
+    const crossingCount = state.crossingCount ?? 0;
+    let firstCross = state.firstCross ?? 0;
+    let period = state.period;
+    if (input.time > 0.05 && prevTheta > 0 && theta <= 0) {
+      if (crossingCount === 0) {
+        firstCross = input.time;
+        values.firstCross = firstCross;
+      } else if (period === undefined) {
+        period = (input.time - firstCross) / crossingCount;
+        values.period = period;
+      }
+      values.crossingCount = crossingCount + 1;
+    }
+    values.prevTheta = theta;
+    current = measureOf(values, period !== undefined, period !== undefined ? 'done' : 'measuring');
+  };
+
+  const updateAngularMomentum = (input: MeasurementUpdateInput) => {
+    const masses = new Map(doc.entities.map((entity) => [entity.id, entity.params.mass ?? 1]));
+    let lz = 0;
+    for (const id of ['ball-a', 'ball-b']) {
+      const p = posOf(input, id);
+      const v = velOf(input, id);
+      const m = masses.get(id) ?? 1;
+      lz += m * (p[0] * v[1] - p[1] * v[0]);
+    }
+    const values: Record<string, number> = { angularMomentum: lz };
+    const hasData = input.time >= 0.6;
+    current = measureOf(values, hasData, hasData ? 'done' : 'measuring');
+  };
+
+  const updateDamped = (input: MeasurementUpdateInput) => {
+    const anchor = doc.entities.find((item) => item.id === 'anchor');
+    const constraint = doc.constraints.find((item) => item.id === 'spring');
+    const equilibriumX = (anchor?.position[0] ?? 0) + (constraint?.restLength ?? 1);
+    const p = posOf(input, 'mass');
+    const relX = p[0] - equilibriumX;
+    const stiffness = num(params, 'stiffness', 60);
+    const damping = num(params, 'damping', 4);
+    const mass = num(params, 'mass', 1);
+    const zeta = damping / (2 * Math.sqrt(Math.max(1e-9, mass * stiffness)));
+    const state = (current.values as Record<string, number>) ?? {};
+    const values: Record<string, number> = { ...state, zeta };
+    const prevRelX = state.prevRelX ?? relX;
+    const crossingCount = state.crossingCount ?? 0;
+    let firstCross = state.firstCross ?? 0;
+    let period = state.period;
+    if (input.time > 0.02 && prevRelX > 0 && relX <= 0) {
+      if (crossingCount === 0) {
+        firstCross = input.time;
+        values.firstCross = firstCross;
+      } else if (period === undefined) {
+        period = (input.time - firstCross) / crossingCount;
+        values.period = period;
+      }
+      values.crossingCount = crossingCount + 1;
+    }
+    values.prevRelX = relX;
+    let hasData = period !== undefined;
+    if (period === undefined && zeta >= 1 && input.time >= 1.5 && Math.abs(relX) < 0.05) {
+      values.period = 0;
+      hasData = true;
+    }
+    current = measureOf(values, hasData, hasData ? 'done' : 'measuring');
+  };
+
+  const updateDoublePendulum = (input: MeasurementUpdateInput) => {
+    const g = Math.abs(doc.environment.gravity[1]);
+    const masses = new Map(doc.entities.map((entity) => [entity.id, entity.params.mass ?? 0.5]));
+    let total = 0;
+    for (const id of ['bob-a', 'bob-b']) {
+      const p = posOf(input, id);
+      const v = velOf(input, id);
+      const m = masses.get(id) ?? 0.5;
+      total += 0.5 * m * (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) + m * g * p[1];
+    }
+    const values: Record<string, number> = { totalEnergy: total };
+    const hasData = input.time >= 1.2;
+    current = measureOf(values, hasData, hasData ? 'done' : 'measuring');
+  };
+
   const updaters: Record<string, (input: MeasurementUpdateInput) => void> = {
     'projectile-range': updateProjectile,
     'bounce-restitution': updateBounce,
@@ -335,6 +481,12 @@ export function createExperimentTracker(
     'torque-balance': updateTorque,
     'center-of-mass': updateCom,
     'friction-stop': updateFriction,
+    'atwood-machine': updateAtwood,
+    'ballistic-pendulum': updateBallistic,
+    'rotational-inertia': updateRotational,
+    'angular-momentum': updateAngularMomentum,
+    'damped-oscillator': updateDamped,
+    'double-pendulum': updateDoublePendulum,
   };
 
   return {

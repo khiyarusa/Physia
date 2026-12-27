@@ -91,6 +91,7 @@ export const SANDBOX_CONFIG = {
       '03-domino-run.physia.json',
       '04-pendulum-clock.physia.json',
       '05-cannon-target.physia.json',
+      '06-bridge-truss.physia.json',
     ] as readonly string[],
   },
   benchmarks: {

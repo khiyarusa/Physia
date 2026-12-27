@@ -301,6 +301,62 @@ function drawSph(
         ctx.fill();
       }
     }
+    // velocity vector field / streamlines (velocity view): coarse cell-averaged arrows
+    if (visualMode === 'velocity' && count > 0) {
+      const cols = 16;
+      const rows = 10;
+      const cellW = tank.widthM / cols;
+      const cellH = tank.heightM / rows;
+      const sumVx = new Float64Array(cols * rows);
+      const sumVy = new Float64Array(cols * rows);
+      const sumN = new Uint32Array(cols * rows);
+      for (let k = 0; k < particles.length; k += stride) {
+        const px = particles[k] ?? 0;
+        const py = particles[k + 1] ?? 0;
+        const ix = Math.max(0, Math.min(cols - 1, Math.floor(px / cellW)));
+        const iy = Math.max(0, Math.min(rows - 1, Math.floor(py / cellH)));
+        const cell = iy * cols + ix;
+        sumVx[cell] = (sumVx[cell] ?? 0) + (particles[k + 2] ?? 0);
+        sumVy[cell] = (sumVy[cell] ?? 0) + (particles[k + 3] ?? 0);
+        sumN[cell] = (sumN[cell] ?? 0) + 1;
+      }
+      ctx.globalAlpha = dark ? 0.85 : 0.7;
+      ctx.lineCap = 'round';
+      for (let iy = 0; iy < rows; iy += 1) {
+        for (let ix = 0; ix < cols; ix += 1) {
+          const cell = iy * cols + ix;
+          const n = sumN[cell] ?? 0;
+          if (n === 0) continue;
+          const avx = (sumVx[cell] ?? 0) / n;
+          const avy = (sumVy[cell] ?? 0) / n;
+          const speed = Math.hypot(avx, avy);
+          if (speed < 1e-3) continue;
+          const cx = sx((ix + 0.5) * cellW);
+          const cy = sy((iy + 0.5) * cellH);
+          const len = Math.min(28, 8 + (speed / maxSpeed) * 22);
+          const ux = avx / speed;
+          const uy = avy / speed;
+          const x2 = cx + ux * len;
+          const y2 = cy - uy * len;
+          ctx.strokeStyle = colorMapCss(stops, speed / maxSpeed);
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - ux * len * 0.5, cy + uy * len * 0.5);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          const head = 4;
+          const ang = Math.atan2(-uy, ux);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - Math.cos(ang - 0.5) * head, y2 - Math.sin(ang - 0.5) * head);
+          ctx.lineTo(x2 - Math.cos(ang + 0.5) * head, y2 - Math.sin(ang + 0.5) * head);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
     // surface glint line (realistic only)
     if (visualMode === 'realistic' && (diag?.levelM ?? 0) > 0.02) {
       const surf = sy(Math.min(tank.heightM, diag?.levelM ?? 0));

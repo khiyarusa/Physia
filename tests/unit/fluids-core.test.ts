@@ -25,7 +25,7 @@ describe('stage 06 fluids config and constants', () => {
     });
     expect(FLUIDS_CONFIG.sph.gamma).toBe(7);
     expect(FLUIDS_CONFIG.sph.defaultSpacingM).toBeGreaterThan(0);
-    expect(FLUIDS_CONFIG.experiments.files).toHaveLength(10);
+    expect(FLUIDS_CONFIG.experiments.files).toHaveLength(11);
     expect(FLUIDS_CONFIG.heightfield.gravityMps2).toBe(9.81);
     expect(FLUIDS_CONFIG.render.colorMaps).toEqual([
       'realistic',

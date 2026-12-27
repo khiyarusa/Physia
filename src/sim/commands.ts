@@ -1,3 +1,4 @@
+import { FLUIDS_CONFIG } from '../config/fluids';
 import { MECHANICS_CONFIG } from '../config/mechanics';
 import { RQ_CONFIG, RQ_METALS, type RQMetal } from '../config/relativity-quantum';
 import { SIM_CONFIG } from '../config/sim';
@@ -99,6 +100,15 @@ export type SimCommand =
       readonly targetId: string;
       readonly enabled?: boolean;
       readonly ratePerSec?: number;
+    }
+  | {
+      readonly type: 'fluidModel';
+      readonly patch: {
+        readonly alpha?: number;
+        readonly viscosityModel?: 'morris' | 'artificial';
+        readonly viscosity?: number;
+        readonly surfaceTension?: number;
+      };
     }
   | {
       readonly type: 'fluidPulse';
@@ -485,6 +495,58 @@ function tryApply(doc: SceneDocument, command: SimCommand): CommandOutcome {
           },
         };
       }
+      break;
+    }
+    case 'fluidModel': {
+      const env = next.fluid;
+      if (!env) {
+        return {
+          ok: false,
+          doc: null,
+          error: { path: 'fluidModel', code: 'missing', messageKey: 'sim.error.commandFailed' },
+        };
+      }
+      const p = command.patch;
+      const ranges = FLUIDS_CONFIG.sph.modelRanges;
+      const bad =
+        (p.alpha !== undefined &&
+          (!Number.isFinite(p.alpha) || p.alpha < ranges.alphaMin || p.alpha > ranges.alphaMax)) ||
+        (p.viscosity !== undefined &&
+          (!Number.isFinite(p.viscosity) ||
+            p.viscosity < ranges.viscosityMin ||
+            p.viscosity > ranges.viscosityMax)) ||
+        (p.surfaceTension !== undefined &&
+          (!Number.isFinite(p.surfaceTension) ||
+            p.surfaceTension < ranges.surfaceTensionMin ||
+            p.surfaceTension > ranges.surfaceTensionMax)) ||
+        (p.viscosityModel !== undefined &&
+          p.viscosityModel !== 'morris' &&
+          p.viscosityModel !== 'artificial');
+      if (bad) {
+        return {
+          ok: false,
+          doc: null,
+          error: {
+            path: 'fluidModel',
+            code: 'invalid-value',
+            messageKey: 'sim.error.commandFailed',
+          },
+        };
+      }
+      next.fluid = {
+        ...env,
+        ...(p.viscosityModel !== undefined ? { viscosityModel: p.viscosityModel } : {}),
+        ...(p.viscosity !== undefined ? { viscosity: p.viscosity } : {}),
+        ...(env.tank
+          ? {
+              tank: {
+                ...env.tank,
+                ...(p.alpha !== undefined ? { alpha: p.alpha } : {}),
+                ...(p.surfaceTension !== undefined ? { surfaceTension: p.surfaceTension } : {}),
+              },
+            }
+          : {}),
+      };
       break;
     }
     case 'fluidPulse': {

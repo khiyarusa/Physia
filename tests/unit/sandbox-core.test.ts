@@ -151,14 +151,14 @@ describe('stage 04 IR v2, migration and starter files', () => {
     expect(validateSceneDocument(migrated).valid).toBe(true);
   });
 
-  it('ships 5 hand-authored starter scenes on disk that validate and round-trip', () => {
+  it('ships 6 hand-authored starter scenes on disk that validate and round-trip', () => {
     const dir = path.resolve('src/content/sandbox');
     const files = fs
       .readdirSync(dir)
       .filter((name) => name.endsWith('.physia.json'))
       .sort();
     expect(files).toEqual([...SANDBOX_CONFIG.starters.files].sort());
-    expect(files).toHaveLength(5);
+    expect(files).toHaveLength(6);
     for (const file of files) {
       const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as SceneDocument;
       expect(raw.schemaVersion).toBe(2);

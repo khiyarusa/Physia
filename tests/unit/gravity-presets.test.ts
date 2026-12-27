@@ -8,6 +8,8 @@ import {
   hohmannTransfer,
   escapeSpeed,
   geostationaryRadius,
+  rocheLimit,
+  transitCurve,
 } from '../../src/sim/gravity/kepler';
 import { gravityBodyFromEntity } from '../../src/sim/gravity/solver';
 import { validateSceneDocument } from '../../src/sim/validation';
@@ -49,15 +51,15 @@ function systemFromDoc(doc: SceneDocument): GravitySystem {
   );
 }
 
-describe('stage 05 presets on disk (10 files, sourced, scaled, validated)', () => {
-  it('exactly 10 preset files matching config; each validates, has meta.preset source/scales/notes and runs finite', () => {
+describe('stage 05/24 presets on disk (13 files, sourced, scaled, validated)', () => {
+  it('exactly 13 preset files matching config; each validates, has meta.preset source/scales/notes and runs finite', () => {
     const dir = path.resolve('src/content/gravity');
     const files = fs
       .readdirSync(dir)
       .filter((f) => f.endsWith('.physia.json'))
       .sort();
     expect(files).toEqual([...GRAVITY_CONFIG.presets.files].sort());
-    expect(files).toHaveLength(10);
+    expect(files).toHaveLength(13);
     for (const file of files) {
       const doc = loadPreset(file);
       expect(doc.schemaVersion).toBe(2);
@@ -190,5 +192,79 @@ describe('stage 05 presets on disk (10 files, sourced, scaled, validated)', () =
     expect(el.bound).toBe(true);
     expect(el.e).toBeLessThan(0.02);
     expect(full.meta?.preset?.notesEn).toMatch(/GR precession|not simulated/i);
+  });
+});
+
+describe('stage 24 gravity depth presets (slingshot, Roche, transit)', () => {
+  it('slingshot preset: probe gains >25% heliocentric speed after a close planet flyby with small energy drift', () => {
+    const doc = loadPreset('11-slingshot-assist.physia.json');
+    const sys = systemFromDoc(doc);
+    const probeIdx = sys.indexOf('probe');
+    const planetIdx = sys.indexOf('planet');
+    const initialSpeed = Math.hypot(...doc.entities.find((e) => e.id === 'probe')!.velocity);
+    let minPlanet = Infinity;
+    let speedAfter = initialSpeed;
+    for (let i = 0; i < 80; i += 1) {
+      sys.step(0.005);
+      const p = sys.bodyStates()[probeIdx]!;
+      const pl = sys.bodyStates()[planetIdx]!;
+      const d = Math.hypot(
+        p.position[0] - pl.position[0],
+        p.position[1] - pl.position[1],
+        p.position[2] - pl.position[2],
+      );
+      if (d < minPlanet) minPlanet = d;
+      if (i >= 60) speedAfter = Math.hypot(...p.velocity);
+    }
+    expect(minPlanet).toBeLessThan(1.5);
+    expect(speedAfter / initialSpeed).toBeGreaterThan(1.25);
+    expect(Math.abs(sys.diagnostics().energyDriftFraction)).toBeLessThan(1e-3);
+    expect(doc.meta?.preset?.notesEn).toMatch(/softening|not modelled/i);
+  });
+
+  it('Roche preset: fluid/rigid marker radii match rocheLimit formula and moon orbits outside the fluid limit', () => {
+    const doc = loadPreset('12-roche-limit.physia.json');
+    const fluid = rocheLimit(2, 5000, 3000, true);
+    const rigid = rocheLimit(2, 5000, 3000, false);
+    const fluidMarker = doc.entities.find((e) => e.id === 'roche-fluid-0')!;
+    const rigidMarker = doc.entities.find((e) => e.id === 'roche-rigid-0')!;
+    expect(Math.abs(Math.hypot(...fluidMarker.position) - fluid) / fluid).toBeLessThan(1e-6);
+    expect(Math.abs(Math.hypot(...rigidMarker.position) - rigid) / rigid).toBeLessThan(1e-6);
+    expect(fluid).toBeGreaterThan(rigid);
+    const moon = doc.entities.find((e) => e.id === 'moon')!;
+    expect(Math.hypot(...moon.position)).toBeGreaterThan(fluid);
+    expect(doc.meta?.preset?.notesEn).toMatch(/not simulated/i);
+  });
+
+  it('Transit preset: uniform-disk depth (Rp/R*)^2 = 1.5625% and analytic curve matches Kepler period', () => {
+    const doc = loadPreset('13-exoplanet-transit.physia.json');
+    const star = doc.entities.find((e) => e.id === 'star')!;
+    const planet = doc.entities.find((e) => e.id === 'planet')!;
+    const starR = star.params.physicalRadiusM as number;
+    const planetR = planet.params.physicalRadiusM as number;
+    const mu = doc.gravity!.G * (star.params.massKg as number);
+    const r = Math.hypot(...planet.position);
+    const depth = (planetR / starR) ** 2;
+    expect(Math.abs(depth - 0.015625)).toBeLessThan(1e-9);
+    const curve = transitCurve({
+      mu,
+      orbitRadiusM: r,
+      starRadiusM: starR,
+      planetRadiusM: planetR,
+      inclinationDeg: 89.5,
+      samples: 400,
+    });
+    const minFlux = Math.min(...curve.map((s) => s.flux));
+    expect(1 - minFlux).toBeGreaterThan(depth * 0.85);
+    expect(1 - minFlux).toBeLessThanOrEqual(depth + 1e-9);
+    expect(Math.max(...curve.map((s) => s.flux))).toBeCloseTo(1, 12);
+    const period = 2 * Math.PI * Math.sqrt(r ** 3 / mu);
+    expect(Math.abs(period - 1.987) / 1.987).toBeLessThan(0.01);
+    const v = Math.hypot(...planet.velocity);
+    expect(Math.abs(v - Math.sqrt(mu / r)) / Math.sqrt(mu / r)).toBeLessThan(1e-6);
+    // full-width half-depth duration estimate: in-front partial dip symmetric
+    const dips = curve.filter((s) => s.flux < 1 - depth * 0.5);
+    expect(dips.length).toBeGreaterThan(0);
+    expect(dips.every((s) => s.inFront)).toBe(true);
   });
 });

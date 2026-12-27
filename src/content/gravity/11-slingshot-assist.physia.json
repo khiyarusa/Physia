@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-slingshot-assist",
+  "name": "Gravity-assist slingshot",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 111,
+    "timeScaleDefault": 1
+  },
+  "gravity": {
+    "G": 1,
+    "softeningM": 0.2,
+    "method": "direct",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 0.005,
+    "collisions": "pass",
+    "timeScale": 1,
+    "frame": "inertial",
+    "adaptive": false
+  },
+  "entities": [
+    {
+      "id": "star",
+      "kind": "grav-body",
+      "name": "Star",
+      "position": [0, 0, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "massKg": 10000,
+        "displayRadiusM": 1.2,
+        "physicalRadiusM": 1
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [2.4, 2.4, 2.4],
+        "color": "#FBBF24",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.star",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "star",
+        "trail": false
+      }
+    },
+    {
+      "id": "planet",
+      "kind": "grav-body",
+      "name": "Gas giant",
+      "position": [20, 0, 0],
+      "velocity": [0, 22.360679774997898, 0],
+      "params": {
+        "massKg": 50,
+        "displayRadiusM": 1.1,
+        "physicalRadiusM": 0.8
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [2.2, 2.2, 2.2],
+        "color": "#60A5FA",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "planet",
+        "trail": true
+      }
+    },
+    {
+      "id": "probe",
+      "kind": "grav-body",
+      "name": "Flyby probe",
+      "position": [20, 4, 0],
+      "velocity": [0, -6, 0],
+      "params": {
+        "massKg": 0.000001,
+        "displayRadiusM": 0.35,
+        "physicalRadiusM": 0
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.7, 0.7, 0.7],
+        "color": "#F97316",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.testParticle",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "testParticle",
+        "trail": true
+      }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [12, 2, 0],
+    "distance": 34,
+    "azimuth": 0.4,
+    "polar": 1.1
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Gravity-assist flyby: a probe passes close behind a planet orbiting a star and picks up heliocentric speed without fuel.",
+    "tags": ["gravity", "preset", "slingshot-assist"],
+    "preset": {
+      "id": "slingshot-assist",
+      "source": "Scaled Newtonian three-body flyby (G=1, star M=10000, planet M=50 at r=20 with circular speed v=√(GM/r)=22.3607, probe v=6 passing at b≈4 behind the planet, softening ε=0.2). Speed gain from a moving planet gravity assist is the standard patched-conic result; no burns or atmosphere.",
+      "epoch": "idealised circular star–planet",
+      "lengthScale": "1 unit = 10,000 km (scaled G=1 units)",
+      "timeScale": "1 s = 1,000 s displayed at 1×",
+      "massScale": "arbitrary scaled units (star 10000, planet 50)",
+      "scaleFactor": 10000000,
+      "timeFactor": 1,
+      "massFactor": 1,
+      "suggestedSpeed": 1,
+      "notesFa": "کاوه از پشت سیارهٔ در حال حرکت عبور می‌کند و بدون سوخت سرعت خورشیدمرکزی می‌گیرد؛ گرانش نقطه‌ای نیوتنی با نرم‌سازی ۰٫۲ و واحدهای مقیاس‌شده (G=1). جو، کشند و نسبیت مدل نشده‌اند.",
+      "notesEn": "A probe passes behind a moving planet and gains heliocentric speed without fuel; point-mass Newtonian gravity with softening 0.2 in scaled units (G=1). Atmosphere, tides and relativity are not modelled.",
+      "description": "Gravity-assist slingshot preset"
+    }
+  }
+}

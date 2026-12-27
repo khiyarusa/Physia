@@ -290,3 +290,98 @@ export function rk4ReferenceStep(
     ],
   };
 }
+
+/** Fraction of a small disk of radius r covered by a large disk of radius R at centre distance d. */
+export function diskOverlapFraction(
+  radiusBig: number,
+  radiusSmall: number,
+  distance: number,
+): number {
+  const R = radiusBig;
+  const r = radiusSmall;
+  if (!(R > 0) || !(r > 0)) return 0;
+  if (!(distance > 0)) return R >= r ? 1 : (R * R) / (r * r);
+  if (distance >= R + r) return 0;
+  if (distance <= Math.abs(R - r)) {
+    return R >= r ? 1 : (R * R) / (r * r);
+  }
+  const d = distance;
+  const a1 = Math.acos(Math.max(-1, Math.min(1, (d * d + r * r - R * R) / (2 * d * r))));
+  const a2 = Math.acos(Math.max(-1, Math.min(1, (d * d + R * R - r * r) / (2 * d * R))));
+  const k = Math.max(0, (-d + r + R) * (d + r - R) * (d - r + R) * (d + r + R));
+  const area = r * r * a1 + R * R * a2 - 0.5 * Math.sqrt(k);
+  return Math.max(0, Math.min(1, area / (Math.PI * r * r)));
+}
+
+export interface TransitFluxResult {
+  readonly flux: number;
+  readonly separation: number;
+  readonly inFront: boolean;
+  readonly overlapFraction: number;
+}
+
+/** Uniform-disk transit flux for observer along +z; planet in front when planet.z > star.z. */
+export function transitFluxAt(
+  planet: Vec3,
+  star: Vec3,
+  starRadiusM: number,
+  planetRadiusM: number,
+): TransitFluxResult {
+  const dx = planet[0] - star[0];
+  const dy = planet[1] - star[1];
+  const separation = Math.hypot(dx, dy);
+  const inFront = planet[2] > star[2];
+  if (!inFront || !(starRadiusM > 0) || !(planetRadiusM > 0)) {
+    return { flux: 1, separation, inFront, overlapFraction: 0 };
+  }
+  const overlapFraction = diskOverlapFraction(starRadiusM, planetRadiusM, separation);
+  const depth = (planetRadiusM / starRadiusM) ** 2;
+  const flux = Math.max(0, 1 - depth * overlapFraction);
+  return { flux, separation, inFront, overlapFraction };
+}
+
+export interface TransitCurveSample {
+  readonly phase: number;
+  readonly timeSec: number;
+  readonly flux: number;
+  readonly separation: number;
+  readonly inFront: boolean;
+}
+
+/** Analytic uniform-disk light curve for a circular orbit inclined about the x-axis. */
+export function transitCurve(options: {
+  readonly mu: number;
+  readonly orbitRadiusM: number;
+  readonly starRadiusM: number;
+  readonly planetRadiusM: number;
+  readonly inclinationDeg: number;
+  readonly samples: number;
+}): TransitCurveSample[] {
+  const { mu, orbitRadiusM, starRadiusM, planetRadiusM } = options;
+  if (!(mu > 0) || !(orbitRadiusM > 0) || !(starRadiusM > 0) || !(planetRadiusM > 0)) {
+    return [];
+  }
+  const samples = Math.max(8, Math.floor(options.samples));
+  const inc = (options.inclinationDeg * Math.PI) / 180;
+  const period = keplerPeriod(mu, orbitRadiusM);
+  const cosInc = Math.cos(inc);
+  const sinInc = Math.sin(inc);
+  const out: TransitCurveSample[] = [];
+  for (let i = 0; i < samples; i += 1) {
+    const phase = (i / samples) * Math.PI * 2;
+    const pos: Vec3 = [
+      orbitRadiusM * Math.cos(phase),
+      orbitRadiusM * Math.sin(phase) * cosInc,
+      orbitRadiusM * Math.sin(phase) * sinInc,
+    ];
+    const r = transitFluxAt(pos, [0, 0, 0], starRadiusM, planetRadiusM);
+    out.push({
+      phase,
+      timeSec: (phase / (Math.PI * 2)) * period,
+      flux: r.flux,
+      separation: r.separation,
+      inFront: r.inFront,
+    });
+  }
+  return out;
+}

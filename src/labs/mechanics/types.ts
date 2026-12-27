@@ -66,6 +66,10 @@ export interface ExperimentDef {
   readonly why: LocalizedText;
   readonly commonMistake: LocalizedText;
   readonly hint: LocalizedText;
+  /** Prediction prompt shown before running a stage-24 experiment. */
+  readonly prediction?: LocalizedText;
+  /** Short "what to notice" cue shown with the experiment card. */
+  readonly whatToNotice?: LocalizedText;
   readonly steps: readonly ExperimentStep[];
   readonly variables: readonly ExperimentVariable[];
   readonly checks: readonly ExperimentCheck[];

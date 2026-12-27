@@ -8,27 +8,27 @@
   ],
   "labs": {
     "mechanics": {
-      "experiments": 10,
+      "experiments": 16,
       "missions": 4,
-      "presets": 10,
+      "presets": 16,
       "locales": [
         "fa",
         "en"
       ]
     },
     "gravity": {
-      "experiments": 10,
+      "experiments": 13,
       "missions": 3,
-      "presets": 10,
+      "presets": 13,
       "locales": [
         "fa",
         "en"
       ]
     },
     "fluids": {
-      "experiments": 10,
+      "experiments": 11,
       "missions": 2,
-      "presets": 10,
+      "presets": 11,
       "locales": [
         "fa",
         "en"
@@ -72,25 +72,26 @@
     }
   },
   "sandbox": {
-    "starters": 5,
+    "starters": 6,
     "challenges": 0,
     "starterFiles": [
       "01-first-machine.physia.json",
       "02-seesaw-balance.physia.json",
       "03-domino-run.physia.json",
       "04-pendulum-clock.physia.json",
-      "05-cannon-target.physia.json"
+      "05-cannon-target.physia.json",
+      "06-bridge-truss.physia.json"
     ]
   },
   "totals": {
-    "experiments": 85,
+    "experiments": 95,
     "missions": 27,
-    "presets": 85,
-    "sandboxStarters": 5,
+    "presets": 95,
+    "sandboxStarters": 6,
     "sandboxChallenges": 0,
     "glossaryTerms": 22,
     "missionsWithPredict": 27,
-    "catalogExperimentsShipped": 10,
+    "catalogExperimentsShipped": 16,
     "catalogExperimentsTotal": 128
   },
   "targets": {
@@ -114,8 +115,8 @@
     "electricity.missions: 6/8",
     "thermo.missions: 4/8",
     "rq.missions: 5/8",
-    "sandbox.starters: 5/12",
+    "sandbox.starters: 6/12",
     "sandbox.challenges: 0/8",
-    "catalog.experiments: 10/128"
+    "catalog.experiments: 16/128"
   ]
 }

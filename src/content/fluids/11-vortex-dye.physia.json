@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "id": "fluids-vortex-dye",
+  "name": "Stirred vortex with dye streamlines",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "fluids",
+  "environment": {
+    "gravity": [0, -9.81, 0],
+    "airDensity": 1.225,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 311,
+    "timeScaleDefault": 1
+  },
+  "fluid": {
+    "mode": "sph",
+    "tank": {
+      "widthM": 0.9,
+      "heightM": 0.65,
+      "initialFillM": 0.4,
+      "spacingM": 0.065,
+      "c0": 16,
+      "alpha": 0.12,
+      "xsph": 0.04,
+      "surfaceTension": 0.02
+    },
+    "viscosityModel": "artificial",
+    "viscosity": 0.001,
+    "stirrers": [
+      {
+        "id": "stirrer",
+        "xM": 0.45,
+        "yM": 0.3,
+        "radiusM": 0.26,
+        "omegaRadPerSec": 3.2,
+        "enabled": true
+      }
+    ],
+    "emitters": [
+      {
+        "id": "dye-a",
+        "xM": 0.2,
+        "yM": 0.52,
+        "vxMps": 0.15,
+        "vyMps": -0.25,
+        "ratePerSec": 45,
+        "spreadDeg": 18,
+        "dye": 0.9,
+        "enabled": true,
+        "color": "#0EA5E9"
+      },
+      {
+        "id": "dye-b",
+        "xM": 0.7,
+        "yM": 0.52,
+        "vxMps": -0.15,
+        "vyMps": -0.25,
+        "ratePerSec": 45,
+        "spreadDeg": 18,
+        "dye": 0.75,
+        "enabled": true,
+        "color": "#A78BFA"
+      }
+    ],
+    "maxParticles": 1800,
+    "maxSubsteps": 10
+  },
+  "entities": [],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0.45, 0.45, 0],
+    "distance": 3.5,
+    "azimuth": 0,
+    "polar": 1.2
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "SPH tank with a rotating stirrer and two dye injectors; switch to Velocity view to see cell-averaged streamline arrows of the vortex. Dye is a scalar tracer moved by particles and XSPH numerical smoothing, not molecular diffusion.",
+    "tags": ["fluids", "experiment", "vortex-dye"],
+    "preset": {
+      "id": "vortex-dye",
+      "source": "2D vertical-slice weakly-compressible SPH (Tait EOS, XSPH smoothing, cohesion surface tension, Akinci-style boundary pressure) with a numerical paddle stirrer (rigid rotation blend) and dye injectors. Vortex/streamline arrows are cell-averaged velocities for visualisation; no turbulence DNS/LES, no molecular diffusion.",
+      "epoch": "tank-scale idealised (not an ephemeris)",
+      "lengthScale": "1 world unit = 1 m",
+      "timeScale": "1 s sim = 1 s real at 1× (slow-mo available)",
+      "massScale": "kg (SI)",
+      "notesEn": "SPH tank with rotating stirrer and two dye injectors. Velocity view shows cell-averaged streamline arrows. Dye mixes by advection and XSPH numerical smoothing, not molecular diffusion; surface tension is qualitative at this particle spacing.",
+      "notesFa": "مخزن SPH با همزن چرخان و دو تزریق‌کنندهٔ رنگ؛ نمای سرعت پیکان‌های خط‌جریان میانگین سلول‌ها را نشان می‌دهد. رنگ با جابه‌جایی و هموارسازی عددی XSPH مخلوط می‌شود نه نفوذ مولکولی؛ کشش سطحی در این فاصلهٔ ذرات کیفی است."
+    }
+  }
+}

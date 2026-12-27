@@ -125,6 +125,54 @@ describe('stage 24 Rust/WASM gravity direct N-body parity', () => {
     });
   }
 
+  it('benchmark: 200-body direct GravitySystem 120 steps TS vs wasmCore (recorded evidence)', () => {
+    const input = bodies(200);
+    const opts = {
+      G: 1,
+      softeningM: 0.05,
+      method: 'direct' as const,
+      integrator: 'leapfrog' as const,
+      collisions: 'pass' as const,
+      adaptive: false,
+      deterministic: true,
+      dtSeconds: 1 / 120,
+    };
+    const median = (v: number[]) => {
+      const a = [...v].sort((x, y) => x - y);
+      return a[Math.floor(a.length / 2)] ?? 0;
+    };
+    const timeRun = (wasm: boolean): number => {
+      const sys = new GravitySystem(
+        wasm ? input : input,
+        wasm ? { ...opts, wasmCore: core } : opts,
+      );
+      for (let i = 0; i < 4; i += 1) sys.step(1 / 120);
+      const start = performance.now();
+      for (let i = 0; i < 120; i += 1) sys.step(1 / 120);
+      const ms = performance.now() - start;
+      sys.dispose();
+      return ms / 120;
+    };
+    const tsRuns: number[] = [];
+    const wasmRuns: number[] = [];
+    for (let trial = 0; trial < 3; trial += 1) {
+      tsRuns.push(timeRun(false));
+      wasmRuns.push(timeRun(true));
+    }
+    const ts = median(tsRuns);
+    const wasm = median(wasmRuns);
+    console.log(
+      'GRAVITY_SYSTEM_BENCH',
+      JSON.stringify({
+        bodies: 200,
+        tsMsPerStep: Number(ts.toFixed(4)),
+        wasmMsPerStep: Number(wasm.toFixed(4)),
+        speedup: Number((ts / Math.max(1e-6, wasm)).toFixed(2)),
+      }),
+    );
+    expect(wasm).toBeGreaterThan(0);
+  });
+
   it('reports invalid dt and non-finite overload without crashing', () => {
     const input = bodies(2);
     const wasm = makeWasm(input, 'leapfrog');

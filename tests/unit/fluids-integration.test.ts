@@ -19,7 +19,7 @@ function loadExperiment(file: string): SceneDocument {
 }
 
 describe('stage 06 experiment files and engine integration', () => {
-  it('ships exactly the ten real configured experiments; all validate and advance without NaN', () => {
+  it('ships exactly 11 real configured experiments; all validate and advance without NaN', () => {
     const files = fs
       .readdirSync('src/content/fluids')
       .filter((file) => file.endsWith('.physia.json'))

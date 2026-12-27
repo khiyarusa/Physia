@@ -292,3 +292,18 @@ export const inertiaFormula = Object.freeze({
   rodEnd: (m: number, length: number): number => (m * length * length) / 3,
   disc: (m: number, r: number): number => 0.5 * m * r * r,
 });
+
+/** Physical (rod) pendulum pivoted at one end: T = 2π√(2L/3g). */
+export function physicalRodPeriod(lengthM: number, g = G_DEFAULT): number {
+  return TWO_PI * Math.sqrt((2 * Math.abs(lengthM)) / (3 * Math.abs(g)));
+}
+
+/** Underdamped oscillation period T_d = 2π/(ω₀√(1−ζ²)); 0 for critical/overdamped. */
+export function dampedPeriod(massKg: number, stiffness: number, damping: number): number {
+  const km = Math.abs(massKg * stiffness);
+  if (!(km > 0) || !(massKg > 0)) return 0;
+  const omega0 = Math.sqrt(stiffness / massKg);
+  const zeta = dampingRatio(damping, massKg, stiffness);
+  if (zeta >= 1) return 0;
+  return TWO_PI / (omega0 * Math.sqrt(1 - zeta * zeta));
+}

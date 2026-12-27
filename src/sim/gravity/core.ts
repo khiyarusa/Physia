@@ -1196,11 +1196,7 @@ export class GravitySystem {
       heatJ: this.heatJ,
       mergeEvents: this.lastMergeEvents,
       bodies: this.bodyStates(),
-      nonFinite: !(
-        Number.isFinite(kinetic) &&
-        Number.isFinite(potential) &&
-        Number.isFinite(total)
-      ),
+      nonFinite: this.hasNonFiniteState(kinetic, potential, total),
       stepMs: this.stepMsLast,
     };
   }
@@ -1221,6 +1217,26 @@ export class GravitySystem {
       kind: this.kinds[i] ?? 'body',
     }));
     return this.bodiesCache;
+  }
+
+  private hasNonFiniteState(kinetic: number, potential: number, total: number): boolean {
+    if (!Number.isFinite(kinetic) || !Number.isFinite(potential) || !Number.isFinite(total)) {
+      return true;
+    }
+    for (let i = 0; i < this.n; i += 1) {
+      if (!this.alive[i]) continue;
+      if (
+        !Number.isFinite(this.px[i] ?? 0) ||
+        !Number.isFinite(this.py[i] ?? 0) ||
+        !Number.isFinite(this.pz[i] ?? 0) ||
+        !Number.isFinite(this.vx[i] ?? 0) ||
+        !Number.isFinite(this.vy[i] ?? 0) ||
+        !Number.isFinite(this.vz[i] ?? 0)
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   diagnostics(): GravityDiagnostics {
@@ -1262,11 +1278,7 @@ export class GravitySystem {
       heatJ: this.heatJ,
       mergeEvents: this.lastMergeEvents,
       bodies: this.bodyStates(),
-      nonFinite: !(
-        Number.isFinite(kinetic) &&
-        Number.isFinite(potential) &&
-        Number.isFinite(total)
-      ),
+      nonFinite: this.hasNonFiniteState(kinetic, potential, total),
       stepMs: this.stepMsLast,
     };
   }

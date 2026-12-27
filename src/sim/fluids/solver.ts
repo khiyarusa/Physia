@@ -1004,6 +1004,12 @@ export class FluidSolver implements Solver {
     command: SimCommand,
     doc: SceneDocument,
   ): { readonly ok: boolean; readonly messageKey: string | null } {
+    if (command.type === 'fluidModel') {
+      if (!this.sph) return { ok: false, messageKey: 'sim.error.commandFailed' };
+      this.sph.setModelParams(command.patch);
+      void doc;
+      return { ok: true, messageKey: null };
+    }
     if (command.type === 'fluidTool') {
       const targetId = command.targetId;
       let applied = false;

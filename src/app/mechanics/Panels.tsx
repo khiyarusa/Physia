@@ -112,6 +112,13 @@ export function ExperimentCard({
         <strong>{t('mech.experiment.goal')}:</strong> {localized(experiment.goal, language)}
       </p>
 
+      {experiment.prediction ? (
+        <p className="field-description" data-testid="mech-prediction">
+          <strong>{t('mech.experiment.prediction')}:</strong>{' '}
+          {localized(experiment.prediction, language)}
+        </p>
+      ) : null}
+
       <div
         className="mech-steps"
         role="group"
@@ -297,6 +304,12 @@ export function ExperimentCard({
         {hintOpen ? (
           <p className="mech-card__hint">
             <strong>{t('mech.experiment.hintBtn')}:</strong> {localized(experiment.hint, language)}
+          </p>
+        ) : null}
+        {experiment.whatToNotice ? (
+          <p className="mech-card__hint" data-testid="mech-what-to-notice">
+            <strong>{t('mech.experiment.notice')}:</strong>{' '}
+            {localized(experiment.whatToNotice, language)}
           </p>
         ) : null}
         <details className="mech-details">

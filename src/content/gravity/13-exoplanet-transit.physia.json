@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "id": "gravity-exoplanet-transit",
+  "name": "Exoplanet transit light curve",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "lab": "gravity",
+  "environment": {
+    "gravity": [0, 0, 0],
+    "airDensity": 0,
+    "dtHz": 120,
+    "integrator": "semi-implicit-euler",
+    "seed": 113,
+    "timeScaleDefault": 1
+  },
+  "gravity": {
+    "G": 1,
+    "softeningM": 0,
+    "method": "direct",
+    "theta": 0.7,
+    "integrator": "leapfrog",
+    "dtSeconds": 0.002,
+    "collisions": "pass",
+    "timeScale": 1,
+    "frame": "inertial",
+    "adaptive": false
+  },
+  "entities": [
+    {
+      "id": "star",
+      "kind": "grav-body",
+      "name": "Host star",
+      "position": [0, 0, 0],
+      "velocity": [0, 0, 0],
+      "params": {
+        "massKg": 10000,
+        "displayRadiusM": 2,
+        "physicalRadiusM": 2
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [4, 4, 4],
+        "color": "#FBBF24",
+        "materialId": "emissive"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "fixed",
+      "toolId": "grav.star",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "star",
+        "trail": false
+      }
+    },
+    {
+      "id": "planet",
+      "kind": "grav-body",
+      "name": "Transiting planet",
+      "position": [10, 0, 0],
+      "velocity": [0, 0.27595728257174107, 31.621572503248405],
+      "params": {
+        "massKg": 0.000001,
+        "displayRadiusM": 0.25,
+        "physicalRadiusM": 0.25
+      },
+      "appearance": {
+        "shape": "sphere",
+        "size": [0.5, 0.5, 0.5],
+        "color": "#1D4ED8",
+        "materialId": "matte"
+      },
+      "orientation": [0, 0, 0, 1],
+      "angularVelocity": [0, 0, 0],
+      "bodyType": "dynamic",
+      "toolId": "grav.planet",
+      "locked": false,
+      "visible": true,
+      "options": {
+        "bodyKind": "planet",
+        "trail": true
+      }
+    }
+  ],
+  "constraints": [],
+  "probes": [],
+  "camera": {
+    "target": [0, 0, 0],
+    "distance": 28,
+    "azimuth": 0.3,
+    "polar": 0.9
+  },
+  "groups": [],
+  "logic": [],
+  "wires": [],
+  "meta": {
+    "description": "Edge-on transiting planet (i=89.5°) around a star; the light-curve panel computes the fractional flux dip analytically from the current geometry with dip depth (R_p/R_star)² = 1.56%.",
+    "tags": ["gravity", "preset", "exoplanet-transit"],
+    "preset": {
+      "id": "exoplanet-transit",
+      "source": "Scaled circular orbit (G=1, star M=10000, orbit radius 10, period T=2π√(r³/GM)≈1.987) inclined i=89.5° to the line of sight; uniform-disk transit model with circle-overlap area, R_star=2, R_p=0.25 → depth (R_p/R_star)²=1.5625%. Limb darkening is not modelled.",
+      "epoch": "idealised circular edge-on",
+      "lengthScale": "1 unit = 10,000 km (scaled G=1 units)",
+      "timeScale": "1 s = 1,000 s displayed at 1×",
+      "massScale": "arbitrary scaled units (star 10000)",
+      "scaleFactor": 10000000,
+      "timeFactor": 1,
+      "massFactor": 1,
+      "suggestedSpeed": 1,
+      "notesFa": "سیارهٔ فراخورشیدی از مقابل ستاره می‌گذرد؛ پنل نمودار نور، افت شار را با مدل دیسک یکنواخت و از هندسهٔ همین لحظه حساب می‌کند. تیره‌شدگی لبه (لیمب دارکنینگ) و جو مدل نشده‌اند و افت عمق (R_p/R_star)²≈1.56٪ است.",
+      "notesEn": "An exoplanet transits its star; the light-curve panel computes flux dip from the current geometry with a uniform-disk overlap model. Limb darkening and atmosphere are not modelled; full dip depth is (R_p/R_star)²≈1.56%.",
+      "description": "Exoplanet transit light curve preset"
+    }
+  }
+}
