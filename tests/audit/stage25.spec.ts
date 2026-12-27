@@ -50,7 +50,7 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     await expect(page.locator('[data-testid="wave-lens-f"]')).toBeFocused();
 
     await seed(page, 'fa');
-    await page.goto('/?debug=1&lab=waves&preset=lens-bench&tier=low#/play');
+    await page.reload();
     await page.waitForSelector('[data-testid="wave-preset-name"]', { timeout: 60_000 });
     const leftFa = page.locator('[data-testid="lab-tab-waves-left"]');
     if (await leftFa.isVisible().catch(() => false)) await leftFa.click();
