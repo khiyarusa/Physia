@@ -3788,7 +3788,20 @@ test/tolerance/budget was weakened.
   `https://github.com/khiyarusa/Physia/releases/latest` (allowlist updated to the
   official github.com host, tooltip says manual download; auto-update remains
   disabled without owner keys; `docs/release/updater.md` updated to 2.0.0 status).
-- Next: CI baseline refresh for 2.0.0 version label + About button, final green CI,
-  tag `v2.0.0`, release workflow build/checksums/publication, evidence close.
+### Step 2 — CI screenshot baseline refresh for 2.0.0 + final gate prep
+
+- Refreshed all **197** CI screenshot baselines in workflow_dispatch run
+  `52081733107` on `33c6b53` (artifact `refreshed-baselines`). Written reason:
+  version bump 1.0.0 → 2.0.0 changes the persistent “Shell build 2.0.0” status line
+  in every screen/footer (all 197 PNGs changed by that text); About dialog gains
+  the bilingual “Check releases” button. Inspected refreshed `home-en-light.png`
+  (Shell build 2.0.0, creator corner Amin/@mozrd/@angosht0, 3 choices) and
+  `wave-tank-low-fa-dark.png` (fa RTL, build 2.0.0, model card present).
+- Note: the workflow_dispatch run’s audit-matrix job failed at “Set up job” before
+  running (GitHub runner setup failure, no test executed); refresh-baselines and
+  quality jobs succeeded. Final push CI will run the complete matrix on the final
+  release commit.
+- Next: wait final green CI on baseline commit, tag `v2.0.0`, run tag-triggered
+  release workflow, verify/publish GitHub Release + checksums, final evidence.
 
 
