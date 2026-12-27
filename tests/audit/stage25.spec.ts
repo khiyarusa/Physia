@@ -31,7 +31,7 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     if (await left.isVisible().catch(() => false)) await left.click();
     const card = page.locator('[data-testid="model-card"]').first();
     await expect(card).toBeVisible();
-    await card.locator('summary').click();
+    await card.locator('summary').first().click();
     await expect(card.locator('[data-testid="model-card-model"]')).toBeVisible();
     await expect(card.locator('[data-testid="model-card-limits"]')).toBeVisible();
     await expect(card.locator('[data-testid="model-card-validation"]')).toBeVisible();
@@ -58,7 +58,7 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     if (await elecLeft.isVisible().catch(() => false)) await elecLeft.click();
     const elecCard = page.locator('[data-testid="model-card"]').first();
     await expect(elecCard).toBeVisible();
-    await elecCard.locator('summary').click();
+    await elecCard.locator('summary').first().click();
     await expect(elecCard.locator('[data-testid="model-card-model"]')).toBeVisible();
     await expect(elecCard.locator('[data-testid="model-card-reference"]')).toHaveCount(0);
     await expect(elecCard).toContainText('docs/deep/12');
@@ -69,7 +69,7 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
     if (await thermoLeft.isVisible().catch(() => false)) await thermoLeft.click();
     const thermoCard = page.locator('[data-testid="model-card"]').first();
     await expect(thermoCard).toBeVisible();
-    await thermoCard.locator('summary').click();
+    await thermoCard.locator('summary').first().click();
     await expect(thermoCard.locator('[data-testid="model-card-validation"]')).toBeVisible();
 
     // van der Waals toggle hidden until Advanced is enabled
@@ -90,6 +90,9 @@ test.describe('stage 25 model cards, formula reference and advanced parameters',
   }) => {
     await seed(page, 'en');
     await page.goto('/?debug=1&lab=rq&preset=light-clock&tier=low#/play');
+    await page.waitForSelector('[data-testid="rq-preset-name"]', { timeout: 60_000 });
+    const left = page.locator('[data-testid="lab-tab-rq-left"]');
+    if (await left.isVisible().catch(() => false)) await left.click();
     await page.waitForSelector('[data-testid="rq-model-card"]', { timeout: 60_000 });
     const card = page.locator('[data-testid="rq-model-card"]');
     await expect(card).toContainText('◈');

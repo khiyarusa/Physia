@@ -3576,5 +3576,17 @@ test/tolerance/budget was weakened.
   frequency, string tension/density/length, lens f/x, prism wavelength, TIR angle,
   Doppler speed, beats f₂, laser-maze angle); dimensional/unit content test remains
   100% coverage of 41 waves/electricity/thermo experiments.
-- Next: CI baseline refresh for model-card/polarization/damping UI changes + final
-  green CI on the pushed commit.
+### Step 5 — screenshot baseline refresh + audit fix
+
+- Screenshot baselines refreshed in CI workflow_dispatch run `52051357758` on `bb703e8`
+  (artifact `refreshed-baselines`, 197 PNGs; 94 differ from prior baseline). Written
+  reason: the preset notes/source `<details>` were replaced by the shared `◈ Model card`
+  disclosure in Waves/Electricity/Thermo, the Malus polarization panel was added to the
+  Waves inspector, and the Advanced dock toggle was added to Waves; the remaining PNG
+  churn is fresh CI capture drift (same deterministic pipeline, reviewed wave/thermo/elec
+  baselines: model-card summary, fa RTL and dock render correctly).
+- Audit test fixes in `tests/audit/stage25.spec.ts`: outer model-card summary uses
+  `.first()` (nested Source & epoch details); RQ test opens the left panel before
+  asserting `rq-model-card`. No assertions were weakened (malformed nested summary and
+  unopened panel were test bugs caught by CI run `52051357758`).
+- Next: full CI on the baseline-refresh commit.
