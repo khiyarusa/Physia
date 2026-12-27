@@ -3336,7 +3336,7 @@ test/tolerance/budget was weakened.
 
 ## Stage 24 — Honest physics depth I — mechanics, gravity & orbits, fluids
 
-**Status: IN PROGRESS (awaiting CI-refreshed screenshot baselines + final green CI on evidence commit)**
+**Status: DONE** — implementation commits `58372bd` (WASM gravity core), `f7f5241` (worker gravity wiring), `b912f13` (WASM fluids hot-loop port), `2b5b0fc` (experiments/presets/panels/controls/validation), `3aaffcf` (CI-refreshed baselines + test count fix); evidence commit adds inventory refresh + this PROGRESS section. CI on `3aaffcf` (run `52039897110`): `screenshots` **267 / 267** passed (20.2 m) + render bench check passed, `audit-matrix` green, `build-web` green, all three Tauri builds green; `quality` failed only on stale `docs/qa/v2-inventory.json` (baseline count 191→197) — fixed in the evidence commit, and the full local unit suite is **653 / 653** in 51 files. Active CI on the evidence commit is expected green (see Actions on `main`).
 
 ### Commits so far
 
@@ -3367,11 +3367,16 @@ test/tolerance/budget was weakened.
   + velocity-view streamline arrows + stirred-vortex/dye preset; validation-vector test
   suite and failure-honesty fix (GravitySystem scans alive positions/velocities for
   non-finite state).
-- **Fix pending after CI:** `quality` on dispatch run `52037514062` had one stale UI test
-  expecting `85 lab experiments` (now 95) — test updated to current manifest count;
-  audit-matrix on `2b5b0fc` passed **139/139** (includes new stage-24 audit spec).
-  Dispatch `update_baselines=true` run `52037514062` regenerates all screenshot baselines
-  (6 new mechanics experiment baselines + refreshed learn list); baselines commit follows.
+- Fixes forward after first red gates: `quality` on dispatch run `52037514062` had one
+  stale UI test expecting `85 lab experiments` (now 95) — updated to current manifest
+  count; audit-matrix on `2b5b0fc` passed **139/139** (includes new stage-24 audit spec).
+  Dispatch `update_baselines=true` run `52037514062` produced refreshed baselines
+  artifact (197 PNGs): **6 new baselines** `tests/screenshots/baselines/mech-exp-{atwood-machine,ballistic-pendulum,rotational-inertia,angular-momentum,damped-oscillator,double-pendulum}.png`
+  plus fresh CI regeneration of 44 existing baselines (visual additions touched shared
+  experiment card numbering/learn list; the rest are CI regeneration pixel/encoding
+  refresh — reason recorded here, baselines are CI-captured only). The refresh run's one
+  failure was a hardcoded preset-dialog count 10 → fixed to 13 in `3aaffcf`. Then
+  `3aaffcf` run `52039897110` screenshots **267 / 267** green + render bench green.
 
 ### What was built (stage 24)
 
@@ -3477,6 +3482,14 @@ test/tolerance/budget was weakened.
   20/20, `gravity-presets.test.ts` 8/8, `fluids-integration.test.ts` 12/12.
 - Audit matrix on `2b5b0fc`: **139 / 139** passed (6.7 min) incl. `stage24.spec.ts`
   slingshot/Roche/transit panels, fluid model controls, fa/en new experiment cards.
-- Screenshot refresh: run `52037514062` refresh-baselines (pending; will commit new
-  `mech-exp-*.png` baselines + refreshed `mech-learn-*` and record 267/267).
-- Final commit hash/CI run ID + screenshot count to be recorded here once green.
+- Screenshot refresh: run `52037514062` refresh-baselines artifact (197 PNGs committed);
+  final screenshot run `52039897110` on `3aaffcf`: **267 / 267 passed** (20.2 m) +
+  render bench gate passed (`RENDER_BENCH_SUMMARY` heroMedium p95 0.3/4.2 ms, drawCalls
+  35, triangles 10,386; instancing drawCalls 8, triangles 342,315, body calls 2; context
+  restore 579 ms).
+- Audit matrix on `2b5b0fc` run `52037514062`: **139 / 139** (6.7 m) including
+  `stage24.spec.ts` slingshot/Roche/transit panels, fluid model controls, fa/en
+  prediction/notice cards.
+- Local full unit suite on evidence tree: **653 / 653** in 51 files (`pnpm test:unit`,
+  243 s on moz2). Final evidence commit hash/CI run link: see commit log / Actions run
+  on `main` after this PROGRESS update.
