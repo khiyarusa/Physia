@@ -63,6 +63,13 @@ const REQUIRED_EXPORTS = [
   'physia_sph_new',
   'physia_sph_free',
   'physia_sph_forces',
+  'physia_wave_new',
+  'physia_wave_free',
+  'physia_wave_init_static',
+  'physia_wave_write_state',
+  'physia_wave_read_state',
+  'physia_wave_step',
+  'physia_wave_reset_avg',
 ];
 
 if (!fs.existsSync(committedFile)) {

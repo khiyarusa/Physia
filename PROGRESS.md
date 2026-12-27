@@ -3336,7 +3336,9 @@ test/tolerance/budget was weakened.
 
 ## Stage 24 — Honest physics depth I — mechanics, gravity & orbits, fluids
 
-**Status: DONE** — implementation commits `58372bd` (WASM gravity core), `f7f5241` (worker gravity wiring), `b912f13` (WASM fluids hot-loop port), `2b5b0fc` (experiments/presets/panels/controls/validation), `3aaffcf` (CI-refreshed baselines + test count fix); evidence commit adds inventory refresh + this PROGRESS section. CI on `3aaffcf` (run `52039897110`): `screenshots` **267 / 267** passed (20.2 m) + render bench check passed, `audit-matrix` green, `build-web` green, all three Tauri builds green; `quality` failed only on stale `docs/qa/v2-inventory.json` (baseline count 191→197) — fixed in the evidence commit, and the full local unit suite is **653 / 653** in 51 files. Active CI on the evidence commit is expected green (see Actions on `main`).
+**Status: DONE** — implementation commits `58372bd` (WASM gravity core), `f7f5241` (worker gravity wiring), `b912f13` (WASM fluids hot-loop port), `2b5b0fc` (experiments/presets/panels/controls/validation), `3aaffcf` (CI-refreshed baselines + test count fix); evidence commit adds inventory refresh + this PROGRESS section. CI on `3aaffcf` (run `52039897110`): `screenshots` **267 / 267** passed (20.2 m) + render bench check passed, `audit-matrix` green, `build-web` green, all three Tauri builds green; `quality` failed only on stale `docs/qa/v2-inventory.json` (baseline count 191→197) — fixed in the evidence commit, and the full local unit suite is **653 / 653** in 51 files. Final push CI green on `3a66ec9`: **run `52042269253`** — all jobs success: `quality`
+(653/653), `audit-matrix` (139/139), `screenshots` (267/267 + render bench), `docs`,
+`build-web`, `tauri` ubuntu/windows/macos. Stage 24 DONE.
 
 ### Commits so far
 
@@ -3493,3 +3495,25 @@ test/tolerance/budget was weakened.
 - Local full unit suite on evidence tree: **653 / 653** in 51 files (`pnpm test:unit`,
   243 s on moz2). Final evidence commit hash/CI run link: see commit log / Actions run
   on `main` after this PROGRESS update.
+
+## Stage 25 — Honest physics depth II — waves & optics, electricity & magnetism, thermodynamics, relativity & quantum
+
+**Status: IN PROGRESS**
+
+### Step 1 — Rust/WASM wave-tank kernel (owner directive)
+
+- Ported the scalar 2D wave-tank grid kernel to `crates/physia-core/src/waves.rs`
+  (`physia_wave_new/free/init_static/write_state/read_state/step/reset_avg`):
+  interior 5-point update, barrier mask, sponge absorption, Mur/reflective edges,
+  lock-in `avgRe/avgIm` intensity accumulation and leaky averaging with f32 storage
+  parity. Typed boundary `src/sim/wasm/waves.ts`; `WaveTank` accepts optional
+  `wasmCore`, `WaveSolver`/engine/worker select `wave-wasm` with TS fallback;
+  source injection stays TS (so sin/exp parity is identical) and syncs once per step.
+- Tests: `tests/unit/wasm-waves.test.ts` 4/4 green locally — 25-step parity vs TS
+  (eta/prev/avg, exact hash) with sources+barrier+Mur edges, reflective walls +
+  snapshot/restore + barrier update parity, worker `wave-wasm` engine hash match,
+  benchmark 256² ripple tank **TS 4.59 ms/step → WASM 2.87 ms/step (1.60×)**.
+  `waves-core` + `waves-integration` green (30 tests incl. wasm). WASM artifact now
+  **55.21 KB raw / 19.96 KB gzip** (≤120 KB gzip budget, fresh/import-free/deterministic).
+- Next: cross-lab model cards (100% experiments fa/en), formula reference integration,
+  advanced von der Waals toggle, stage-25 validation evidence.

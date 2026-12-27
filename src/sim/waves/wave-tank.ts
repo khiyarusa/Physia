@@ -1,6 +1,8 @@
 import { WAVES_CONFIG } from '../../config/waves';
 import { mulberry32 } from '../../render/random';
+import { WasmWaveTank } from '../wasm/waves';
 import { findFringePeaks, type FringeReading } from './fringe';
+import type { PhysiaCore } from '../wasm/core';
 
 export interface WaveTankSourceSpec {
   id: string;
@@ -35,6 +37,8 @@ export interface WaveTankOptions {
   readonly barriers?: readonly WaveTankBarrierSpec[];
   readonly maxSubsteps?: number;
   readonly seed?: number;
+  /** Optional Rust/WASM core for the 2D grid kernel. */
+  readonly wasmCore?: PhysiaCore | null;
 }
 
 export interface WaveTankDiagnostics {
@@ -94,6 +98,7 @@ export class WaveTank {
   private readonly rng: ReturnType<typeof mulberry32>;
   private sourcePhases = new Map<string, number>();
   private readonly seedVal: number;
+  private wasm: WasmWaveTank | null = null;
 
   constructor(options: WaveTankOptions) {
     const cfg = WAVES_CONFIG.tank;
@@ -132,6 +137,25 @@ export class WaveTank {
       this.sourcePhases.set(s.id, s.randomPhase ? this.rng.range(0, Math.PI * 2) : s.phaseRad);
     }
     this.rasterizeBarriers();
+    if (options.wasmCore) {
+      try {
+        this.wasm = new WasmWaveTank(options.wasmCore, n);
+        this.wasm.syncStatic(this.mask, this.sponge);
+        this.wasm.syncState(this.currentEta, this.prevEta);
+      } catch {
+        this.wasm = null;
+      }
+    }
+  }
+
+  /** True when the 2D grid kernel runs on the Rust/WASM core. */
+  get wasmAccelerated(): boolean {
+    return this.wasm !== null;
+  }
+
+  dispose(): void {
+    this.wasm?.dispose();
+    this.wasm = null;
   }
 
   cflDt(): number {
@@ -182,6 +206,7 @@ export class WaveTank {
     this.avgRe.fill(0);
     this.avgIm.fill(0);
     this.avgCount = 0;
+    this.wasm?.resetAverage();
   }
 
   updateSource(id: string, patch: Partial<WaveTankSourceSpec>): boolean {
@@ -200,6 +225,7 @@ export class WaveTank {
   setBarriers(barriers: readonly WaveTankBarrierSpec[]): void {
     this.barriers = barriers.map((b) => ({ ...b }));
     this.rasterizeBarriers();
+    this.wasm?.syncStatic(this.mask, this.sponge);
   }
 
   effectiveSlitWidthM(spec: WaveTankBarrierSpec): number {
@@ -374,99 +400,132 @@ export class WaveTank {
     const incoherent = this.sources.some(
       (src) => src.enabled !== false && src.randomPhase === true,
     );
-    for (let s = 0; s < substeps; s += 1) {
-      this.inject(this.timeSec);
-      const u = this.currentEta;
-      const up = this.prevEta;
-      const un = this.nextEta;
-      for (let iz = 1; iz < n - 1; iz += 1) {
-        const row = iz * n;
-        for (let ix = 1; ix < n - 1; ix += 1) {
-          const idx = row + ix;
-          if (this.mask[idx]) {
-            un[idx] = 0;
-            continue;
-          }
-          const e = u[idx] ?? 0;
-          const ep = up[idx] ?? 0;
-          const lap =
-            (u[idx - 1] ?? 0) + (u[idx + 1] ?? 0) + (u[idx - n] ?? 0) + (u[idx + n] ?? 0) - 4 * e;
-          let next = 2 * e - ep + (c2dt2 / (this.cellM * this.cellM)) * lap - damp * (e - ep);
-          const sp = this.sponge[idx] ?? 0;
-          if (sp > 0) next -= spongeK * sp * (e - ep);
-          next += (this.sourceScratch[idx] ?? 0) * dt * dt * 24;
-          if (!Number.isFinite(next)) {
-            this.nonFinite = true;
-            next = 0;
-          }
-          un[idx] = next;
-        }
-      }
-      // edges: reflective Neumann walls or first-order Mur absorbing boundary
+    if (this.wasm) {
+      const wasm = this.wasm;
+      wasm.syncState(this.currentEta, this.prevEta);
+      const coeff = c2dt2 / (this.cellM * this.cellM);
       const mur = (this.waveSpeedMps * dt - this.cellM) / (this.waveSpeedMps * dt + this.cellM);
-      for (let ix = 0; ix < n; ix += 1) {
-        if (this.reflective) {
-          un[ix] = u[n + ix] ?? 0;
-          un[(n - 1) * n + ix] = u[(n - 2) * n + ix] ?? 0;
-        } else {
-          un[ix] = (u[n + ix] ?? 0) + mur * ((un[n + ix] ?? 0) - (up[ix] ?? 0));
-          un[(n - 1) * n + ix] =
-            (u[(n - 2) * n + ix] ?? 0) +
-            mur * ((un[(n - 2) * n + ix] ?? 0) - (up[(n - 1) * n + ix] ?? 0));
-        }
+      const demodActive = demodFreq > 0 && !incoherent;
+      const alpha = Math.min(1, dt / demodTau);
+      for (let s = 0; s < substeps; s += 1) {
+        this.inject(this.timeSec);
+        const nextTime = this.timeSec + dt;
+        const phase = 2 * Math.PI * demodFreq * nextTime;
+        const flagged = wasm.substep(
+          {
+            dt,
+            coeff,
+            damp,
+            spongeK,
+            mur,
+            cosPhase: demodActive ? Math.cos(phase) : 0,
+            sinPhase: demodActive ? Math.sin(phase) : 0,
+            demodSteps,
+            incoherent,
+            alpha,
+            reflective: this.reflective,
+            demodActive,
+          },
+          this.sourceScratch,
+        );
+        if (flagged) this.nonFinite = true;
+        this.timeSec += dt;
       }
-      for (let iz = 0; iz < n; iz += 1) {
-        if (this.reflective) {
-          un[iz * n] = u[iz * n + 1] ?? 0;
-          un[iz * n + n - 1] = u[iz * n + n - 2] ?? 0;
-        } else {
-          un[iz * n] = (u[iz * n + 1] ?? 0) + mur * ((un[iz * n + 1] ?? 0) - (up[iz * n] ?? 0));
-          un[iz * n + n - 1] =
-            (u[iz * n + n - 2] ?? 0) +
-            mur * ((un[iz * n + n - 2] ?? 0) - (up[iz * n + n - 1] ?? 0));
-        }
-      }
-      const tmp = this.prevEta;
-      this.prevEta = this.currentEta;
-      this.currentEta = this.nextEta;
-      this.nextEta = tmp;
-      this.timeSec += dt;
-      const avg = this.avgIntensity;
-      const cur = this.currentEta;
-      // Lock-in average over whole source periods: accumulate eta·e^{iωt} and
-      // publish |complex amplitude|² once per period. This removes the 2ω
-      // intensity ripple from the probe line while keeping the steady fringes.
-      if (demodFreq > 0 && !incoherent) {
-        const phase = 2 * Math.PI * demodFreq * this.timeSec;
-        const cph = Math.cos(phase);
-        const sph = Math.sin(phase);
-        const re = this.avgRe;
-        const im = this.avgIm;
-        for (let i = 0; i < cur.length; i += 1) {
-          const v = cur[i] ?? 0;
-          re[i] = (re[i] ?? 0) + v * cph;
-          im[i] = (im[i] ?? 0) + v * sph;
-        }
-        this.avgCount += 1;
-        if (this.avgCount >= demodSteps) {
-          const norm = 1 / Math.max(1, this.avgCount);
-          for (let i = 0; i < cur.length; i += 1) {
-            const rv = (re[i] ?? 0) * norm;
-            const iv = (im[i] ?? 0) * norm;
-            avg[i] = rv * rv + iv * iv;
-            re[i] = 0;
-            im[i] = 0;
+      wasm.readOut(this.currentEta, this.prevEta, this.avgIntensity);
+    } else
+      for (let s = 0; s < substeps; s += 1) {
+        this.inject(this.timeSec);
+        const u = this.currentEta;
+        const up = this.prevEta;
+        const un = this.nextEta;
+        for (let iz = 1; iz < n - 1; iz += 1) {
+          const row = iz * n;
+          for (let ix = 1; ix < n - 1; ix += 1) {
+            const idx = row + ix;
+            if (this.mask[idx]) {
+              un[idx] = 0;
+              continue;
+            }
+            const e = u[idx] ?? 0;
+            const ep = up[idx] ?? 0;
+            const lap =
+              (u[idx - 1] ?? 0) + (u[idx + 1] ?? 0) + (u[idx - n] ?? 0) + (u[idx + n] ?? 0) - 4 * e;
+            let next = 2 * e - ep + (c2dt2 / (this.cellM * this.cellM)) * lap - damp * (e - ep);
+            const sp = this.sponge[idx] ?? 0;
+            if (sp > 0) next -= spongeK * sp * (e - ep);
+            next += (this.sourceScratch[idx] ?? 0) * dt * dt * 24;
+            if (!Number.isFinite(next)) {
+              this.nonFinite = true;
+              next = 0;
+            }
+            un[idx] = next;
           }
-          this.avgCount = 0;
         }
-      } else {
-        const alpha = Math.min(1, dt / demodTau);
-        for (let i = 0; i < cur.length; i += 1) {
-          const v = cur[i] ?? 0;
-          avg[i] = (avg[i] ?? 0) + (v * v - (avg[i] ?? 0)) * alpha;
+        // edges: reflective Neumann walls or first-order Mur absorbing boundary
+        const mur = (this.waveSpeedMps * dt - this.cellM) / (this.waveSpeedMps * dt + this.cellM);
+        for (let ix = 0; ix < n; ix += 1) {
+          if (this.reflective) {
+            un[ix] = u[n + ix] ?? 0;
+            un[(n - 1) * n + ix] = u[(n - 2) * n + ix] ?? 0;
+          } else {
+            un[ix] = (u[n + ix] ?? 0) + mur * ((un[n + ix] ?? 0) - (up[ix] ?? 0));
+            un[(n - 1) * n + ix] =
+              (u[(n - 2) * n + ix] ?? 0) +
+              mur * ((un[(n - 2) * n + ix] ?? 0) - (up[(n - 1) * n + ix] ?? 0));
+          }
+        }
+        for (let iz = 0; iz < n; iz += 1) {
+          if (this.reflective) {
+            un[iz * n] = u[iz * n + 1] ?? 0;
+            un[iz * n + n - 1] = u[iz * n + n - 2] ?? 0;
+          } else {
+            un[iz * n] = (u[iz * n + 1] ?? 0) + mur * ((un[iz * n + 1] ?? 0) - (up[iz * n] ?? 0));
+            un[iz * n + n - 1] =
+              (u[iz * n + n - 2] ?? 0) +
+              mur * ((un[iz * n + n - 2] ?? 0) - (up[iz * n + n - 1] ?? 0));
+          }
+        }
+        const tmp = this.prevEta;
+        this.prevEta = this.currentEta;
+        this.currentEta = this.nextEta;
+        this.nextEta = tmp;
+        this.timeSec += dt;
+        const avg = this.avgIntensity;
+        const cur = this.currentEta;
+        // Lock-in average over whole source periods: accumulate eta·e^{iωt} and
+        // publish |complex amplitude|² once per period. This removes the 2ω
+        // intensity ripple from the probe line while keeping the steady fringes.
+        if (demodFreq > 0 && !incoherent) {
+          const phase = 2 * Math.PI * demodFreq * this.timeSec;
+          const cph = Math.cos(phase);
+          const sph = Math.sin(phase);
+          const re = this.avgRe;
+          const im = this.avgIm;
+          for (let i = 0; i < cur.length; i += 1) {
+            const v = cur[i] ?? 0;
+            re[i] = (re[i] ?? 0) + v * cph;
+            im[i] = (im[i] ?? 0) + v * sph;
+          }
+          this.avgCount += 1;
+          if (this.avgCount >= demodSteps) {
+            const norm = 1 / Math.max(1, this.avgCount);
+            for (let i = 0; i < cur.length; i += 1) {
+              const rv = (re[i] ?? 0) * norm;
+              const iv = (im[i] ?? 0) * norm;
+              avg[i] = rv * rv + iv * iv;
+              re[i] = 0;
+              im[i] = 0;
+            }
+            this.avgCount = 0;
+          }
+        } else {
+          const alpha = Math.min(1, dt / demodTau);
+          for (let i = 0; i < cur.length; i += 1) {
+            const v = cur[i] ?? 0;
+            avg[i] = (avg[i] ?? 0) + (v * v - (avg[i] ?? 0)) * alpha;
+          }
         }
       }
-    }
     const ended = typeof performance !== 'undefined' ? performance.now() : Date.now();
     return this.diagnostics(ended - started);
   }

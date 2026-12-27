@@ -466,6 +466,38 @@ export class PhysiaCore {
     if (handle) this.callNumber('physia_sph_free', handle);
   }
 
+  waveNew(n: number): number {
+    const handle = this.callNumber('physia_wave_new', n >>> 0);
+    if (!handle) throw new Error('physia-core: failed to allocate wave solver');
+    return handle;
+  }
+
+  waveFree(handle: number): void {
+    if (handle) this.callNumber('physia_wave_free', handle);
+  }
+
+  waveInitStatic(handle: number, maskPtr: number, spongePtr: number): void {
+    const code = this.callNumber('physia_wave_init_static', handle, maskPtr, spongePtr);
+    if (code !== 0) throw new Error(`physia-core: wave init_static failed (${code})`);
+  }
+
+  waveWriteState(handle: number, curPtr: number, prevPtr: number): void {
+    const code = this.callNumber('physia_wave_write_state', handle, curPtr, prevPtr);
+    if (code !== 0) throw new Error(`physia-core: wave write_state failed (${code})`);
+  }
+
+  waveReadState(handle: number, curPtr: number, prevPtr: number, avgPtr: number): void {
+    this.callNumber('physia_wave_read_state', handle, curPtr, prevPtr, avgPtr);
+  }
+
+  waveStep(handle: number, grid: number, paramsPtr: number, sourcePtr: number): number {
+    return this.callNumber('physia_wave_step', handle, grid >>> 0, paramsPtr, sourcePtr);
+  }
+
+  waveResetAvg(handle: number): void {
+    this.callNumber('physia_wave_reset_avg', handle);
+  }
+
   sphForces(
     handle: number,
     n: number,

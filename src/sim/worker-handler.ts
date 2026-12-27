@@ -8,6 +8,7 @@ import {
   documentUsesFluids,
   documentUsesGravity,
   documentUsesRapier,
+  documentUsesWaves,
 } from './engine';
 import { hashText } from './hash';
 import { createDefaultSceneDocument } from './ir';
@@ -469,7 +470,8 @@ export function createWorkerHandler(reply: WorkerReplySink, options?: WorkerHand
         request.type === 'load' &&
         (documentUsesAnalytic(request.doc) ||
           documentUsesGravity(request.doc) ||
-          documentUsesFluids(request.doc))
+          documentUsesFluids(request.doc) ||
+          documentUsesWaves(request.doc))
       ) {
         // Analytic, gravity and fluids scenes prefer the Rust/WASM core; TS fallback when unavailable.
         const next: Promise<void> = loadPhysiaCore()

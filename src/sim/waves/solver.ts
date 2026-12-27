@@ -24,6 +24,7 @@ import type {
   WaveSourceIR,
 } from '../ir';
 import type { Solver, StepEvents } from '../solvers';
+import type { PhysiaCore } from '../wasm/core';
 import type { StringDiagnostics, MembraneSystem as MembraneSystemType } from './string';
 
 export type WaveMode = 'ripple' | 'string' | 'membrane' | 'optics' | 'sound';
@@ -306,6 +307,15 @@ export function resolveWaveFromDoc(doc: SceneDocument): WaveEnvIR | null {
 
 export class WaveSolver implements Solver {
   readonly id = 'waves';
+  private readonly wasmCore: PhysiaCore | null;
+
+  constructor(wasmCore?: PhysiaCore | null) {
+    this.wasmCore = wasmCore ?? null;
+  }
+
+  get solverId(): string {
+    return this.tank?.wasmAccelerated ? 'wave-wasm' : this.id;
+  }
   private mode: WaveMode = 'ripple';
   private tank: WaveTank | null = null;
   private stringSys: StringSystem | null = null;
@@ -358,6 +368,7 @@ export class WaveSolver implements Solver {
         barriers: cfg.barrier ? [cfg.barrier] : [],
         maxSubsteps: WAVES_CONFIG.tank.maxSubstepsByTier.medium,
         seed,
+        ...(this.wasmCore ? { wasmCore: this.wasmCore } : {}),
       });
     } else if (mode === 'string') {
       const cfg = env?.string ?? {
@@ -584,6 +595,7 @@ export class WaveSolver implements Solver {
   }
 
   dispose(): void {
+    this.tank?.dispose();
     this.tank = null;
     this.stringSys = null;
     this.membrane = null;

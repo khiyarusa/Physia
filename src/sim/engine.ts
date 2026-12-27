@@ -102,7 +102,7 @@ function createSolverFor(doc: SceneDocument, wasmCore?: PhysiaCore | null): Solv
   if (documentUsesRq(doc)) return new RqSolver();
   if (documentUsesThermo(doc)) return new ThermoSolver();
   if (documentUsesElectricity(doc)) return new ElectricitySolver();
-  if (documentUsesWaves(doc)) return new WaveSolver();
+  if (documentUsesWaves(doc)) return new WaveSolver(wasmCore);
   if (documentUsesFluids(doc)) return new FluidSolver(wasmCore);
   if (documentUsesGravity(doc)) return new GravitySolver(wasmCore);
   if (documentUsesRapier(doc)) return new RapierSolver();
